@@ -68,6 +68,7 @@ export default function ContactPage() {
   const didNavigate = useRef(false);
 
   const [verifyStage, setVerifyStage] = useState<VerifyStage>("idle");
+  const [submitError, setSubmitError] = useState("");
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -130,6 +131,7 @@ export default function ContactPage() {
     if (!canSubmit) return;
     if (didNavigate.current) return;
     didNavigate.current = true;
+    setSubmitError("");
 
     // Start verification overlay once the user confirms their contact info
     setVerifyStage("verifying");
@@ -160,24 +162,41 @@ export default function ContactPage() {
       const leadResult = (await leadRes.json().catch(() => null)) as { ok?: boolean } | null;
       const leadSavedSuccessfully = leadRes.ok && leadResult?.ok === true;
 
-      if (leadSavedSuccessfully) {
-        window.gtag?.("event", "conversion", {
-          send_to: "AW-14883340182/syRmCNbUuJMdEJbRxe1E",
-          value: 1.0,
-          currency: "USD",
-        });
-      }
+      if (!leadSavedSuccessfully) throw new Error("Lead was not saved");
     } catch (err) {
       console.error("[ContactPage] Lead submission failed", err);
-      // We still continue to confirmation so the UX is not blocked.
+      didNavigate.current = false;
+      setVerifyStage("idle");
+      setSubmitError("We couldn't save your request. Please try again or call (442) 436-8161.");
+      return;
     }
 
-    const q = new URLSearchParams(baseParams.toString());
-    q.set("name", fullName.trim());
-    q.set("phone", cleanPhone(phone));
+    // A successful lead save is the conversion, not a button click.
+    try {
+      window.gtag?.("event", "conversion", {
+        send_to: "AW-18483340182/zyRmCNbUuJMdEJbHxe1E",
+        value: 1.0,
+        currency: "USD",
+      });
+    } catch {
+      // Analytics failures must not block confirmation.
+    }
 
-    if (email.trim()) q.set("email", email.trim());
-    if (notes.trim()) q.set("notes", notes.trim());
+    const q = new URLSearchParams();
+    for (const key of ["mission", "intent", "source", "ref", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "gad_source", "gad_campaignid"]) {
+      const value = baseParams.get(key);
+      if (value) q.set(key, value);
+    }
+    // Keep contact details out of the confirmation URL.
+    try {
+      sessionStorage.setItem("hf_contact_confirmation", JSON.stringify({
+        name: fullName.trim(), phone: cleanPhone(phone), email: email.trim(),
+        expiresAt: Date.now() + 15 * 60 * 1000,
+      }));
+      q.set("hf_contact", "1");
+    } catch {
+      // The request was saved even if browser storage is unavailable.
+    }
     q.set("consent_contact", "1");
     q.set("consent_terms", "1");
 
@@ -315,6 +334,7 @@ export default function ContactPage() {
               .
             </CheckboxRow>
           </div>
+          {submitError && <p role="alert" className="mt-2 text-sm text-red-300">{submitError}</p>}
           <button
             type="submit"
             disabled={!canSubmit}
