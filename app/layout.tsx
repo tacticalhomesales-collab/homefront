@@ -74,14 +74,17 @@ export default function RootLayout({
     <html lang="en" className="h-full">
       <head>
         <Script
-          src="https://www.googletagmanager.com/gtag/js?id=AW-14883340182"
+          src="https://www.googletagmanager.com/gtag/js?id=AW-18483340182"
           strategy="afterInteractive"
         />
         <Script id="google-ads-base-tag" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'AW-14883340182');`}
+// Do not send legacy URLs containing customer contact details to analytics.
+if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i.test(key))) {
+  gtag('config', 'AW-18483340182');
+}`}
         </Script>
         <link
           rel="apple-touch-icon"
