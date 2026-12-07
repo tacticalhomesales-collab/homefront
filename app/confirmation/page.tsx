@@ -7,6 +7,21 @@ import AppShell from "../../components/AppShell";
 import AddToHomeScreen from "../_components/AddToHomeScreen";
 import ShareSheetModal from "../_components/ShareSheetModal";
 
+function readContactDetails(params: { get: (key: string) => string | null }) {
+  if (params.get("hf_contact") === "1") {
+    try {
+      const raw = sessionStorage.getItem("hf_contact_confirmation");
+      const saved = raw ? JSON.parse(raw) as { name?: string; phone?: string; email?: string; expiresAt?: number } : null;
+      if (saved && typeof saved.expiresAt === "number" && saved.expiresAt > Date.now()) {
+        return { name: saved.name || "", phone: saved.phone || "", email: saved.email || "" };
+      }
+      sessionStorage.removeItem("hf_contact_confirmation");
+    } catch {}
+    return { name: "", phone: "", email: "" };
+  }
+  return { name: params.get("name") || "", phone: params.get("phone") || "", email: params.get("email") || "" };
+}
+
 export default function ConfirmationPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -55,8 +70,7 @@ export default function ConfirmationPage() {
     if (typeof window === "undefined") return;
     if (hasPartner) return;
 
-    const name = searchParams.get("name");
-    const phone = searchParams.get("phone");
+    const { name, phone } = readContactDetails(searchParams);
 
     if (!name || !phone) return;
 
@@ -97,8 +111,7 @@ export default function ConfirmationPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const name = searchParams.get("name");
-    const phone = searchParams.get("phone");
+    const { name, phone } = readContactDetails(searchParams);
 
     // If we already have a partner or no contact info, just show A2HS after 3s
     if (hasPartner || !name || !phone) {
@@ -160,9 +173,10 @@ export default function ConfirmationPage() {
   const handleAmbassadorAccept = async () => {
     if (ambassadorLoading) return;
 
-    const rawName = (searchParams.get("name") || "").trim();
-    const rawPhone = (searchParams.get("phone") || "").trim();
-    const rawEmail = (searchParams.get("email") || "").trim();
+    const details = readContactDetails(searchParams);
+    const rawName = details.name.trim();
+    const rawPhone = details.phone.trim();
+    const rawEmail = details.email.trim();
 
     if (!rawName || !rawPhone) {
       setAmbassadorError("We couldn't find your contact details. Please try again later.");
