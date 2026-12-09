@@ -1,0 +1,71 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { buildApiUrl } from "@/lib/publicApp";
+
+const field = "mt-1 w-full rounded-lg border border-white/25 bg-[#151b22] px-3 py-3 text-base text-white focus:outline-2 focus:outline-rose-400";
+const attributionKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "gad_campaignid", "gad_source"];
+
+export default function ConsultationForm() {
+  const locked = useRef(false);
+  const [state, setState] = useState<"ready" | "saving" | "saved">("ready");
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (locked.current) return;
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") || "").trim();
+    const phone = String(form.get("phone") || "").replace(/\D/g, "");
+    if (name.length < 2 || phone.length < 10 || phone.length > 15) {
+      setError("Enter your name and a phone number including the area code.");
+      return;
+    }
+    locked.current = true;
+    setState("saving");
+    setError("");
+    const query = new URLSearchParams(window.location.search);
+    const journey: Record<string, string> = { source: "consultation", intent: String(form.get("interest")), consent_contact: "1" };
+    for (const key of attributionKeys) {
+      const value = query.get(key);
+      if (value) journey[key] = value;
+    }
+    try {
+      const response = await fetch(buildApiUrl("/api/lead"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lead_name: name, lead_phone: phone, journey, ref_code: query.get("ref") }),
+      });
+      if (!response.ok || (await response.json()).ok !== true) throw new Error("Save failed");
+    } catch {
+      locked.current = false;
+      setState("ready");
+      setError("We couldn't confirm your request. Please try again or call (442) 436-8161.");
+      return;
+    }
+    setState("saved");
+    try {
+      window.gtag?.("event", "conversion", { send_to: "AW-18483340182/zyRmCNbUuJMdEJbHxe1E", value: 1, currency: "USD" });
+    } catch {
+      // The request is already saved if analytics is unavailable.
+    }
+  }
+
+  if (state === "saved") return <p role="status" className="rounded-xl border border-white/20 p-5">Request received. A HomeFront agent will follow up at the number you provided.</p>;
+  return (
+    <form onSubmit={submit} className="grid gap-4 text-sm font-medium">
+      <label>Your name<input className={field} name="name" autoComplete="name" required maxLength={100} /></label>
+      <label>Phone number<input className={field} name="phone" type="tel" autoComplete="tel" required maxLength={24} /></label>
+      <label>What would you like help with?
+        <select className={field} name="interest" required defaultValue="">
+          <option disabled value="">Choose one</option><option value="buyer">Buying</option><option value="seller">Selling</option><option value="both">Both</option>
+        </select>
+      </label>
+      <label className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />I agree to be contacted by HomeFront about this consultation.</label>
+      {error && <p role="alert">{error}</p>}
+      <button disabled={state === "saving"} className="rounded-lg bg-[#c32948] px-5 py-3.5 text-base font-bold text-white hover:bg-[#ac233e] disabled:opacity-60">
+        {state === "saving" ? "Sending request…" : "Request a free consultation"}
+      </button>
+    </form>
+  );
+}
