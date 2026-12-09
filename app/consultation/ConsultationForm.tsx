@@ -6,7 +6,12 @@ import { buildApiUrl } from "@/lib/publicApp";
 const field = "mt-1 w-full rounded-lg border border-white/25 bg-[#151b22] px-3 py-3 text-base text-white focus:outline-2 focus:outline-rose-400";
 const attributionKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "gad_campaignid", "gad_source"];
 
-export default function ConsultationForm() {
+type Offer = "buyer" | "seller" | "general";
+
+export default function ConsultationForm({ offer }: { offer: Offer }) {
+  const buyer = offer === "buyer";
+  const specific = offer !== "general";
+  const button = buyer ? "Text me matching homes" : offer === "seller" ? "Get my repair advice" : "Request a free consultation";
   const locked = useRef(false);
   const [state, setState] = useState<"ready" | "saving" | "saved">("ready");
   const [error, setError] = useState("");
@@ -25,7 +30,13 @@ export default function ConsultationForm() {
     setState("saving");
     setError("");
     const query = new URLSearchParams(window.location.search);
-    const journey: Record<string, string> = { source: "consultation", intent: String(form.get("interest")), consent_contact: "1" };
+    const journey: Record<string, string> = { source: "consultation", intent: specific ? offer : String(form.get("interest")), consent_contact: "1" };
+    if (specific) {
+      journey.offer = buyer ? "home_shortlist" : "repair_advice";
+      journey.notes = buyer
+        ? `Preferred area: ${form.get("area")}; budget: ${form.get("budget")}`
+        : `Repair question: ${form.get("repair")}`;
+    }
     for (const key of attributionKeys) {
       const value = query.get(key);
       if (value) journey[key] = value;
@@ -51,20 +62,25 @@ export default function ConsultationForm() {
     }
   }
 
-  if (state === "saved") return <p role="status" className="rounded-xl border border-white/20 p-5">Request received. A HomeFront agent will follow up at the number you provided.</p>;
+  if (state === "saved") return <p role="status" className="rounded-xl border border-white/20 p-5">{buyer ? "Request received. HomeFront will text you about homes that fit your search." : offer === "seller" ? "Request received. HomeFront will text you about the repair you described." : "Request received. A HomeFront agent will follow up at the number you provided."}</p>;
   return (
     <form onSubmit={submit} className="grid gap-4 text-sm font-medium">
       <label>Your name<input className={field} name="name" autoComplete="name" required maxLength={100} /></label>
       <label>Phone number<input className={field} name="phone" type="tel" autoComplete="tel" required maxLength={24} /></label>
-      <label>What would you like help with?
+      {buyer && <>
+        <label>Preferred city or ZIP<input className={field} name="area" required maxLength={80} placeholder="e.g. Fallbrook" /></label>
+        <label>Price range<input className={field} name="budget" required maxLength={60} placeholder="e.g. $650,000–$750,000" /></label>
+      </>}
+      {offer === "seller" && <label>Which repair are you considering?<textarea className={field} name="repair" required maxLength={600} placeholder="e.g. Replacing carpet before listing in Vista" /></label>}
+      {!specific && <label>What would you like help with?
         <select className={field} name="interest" required defaultValue="">
           <option disabled value="">Choose one</option><option value="buyer">Buying</option><option value="seller">Selling</option><option value="both">Both</option>
         </select>
-      </label>
-      <label className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />I agree to be contacted by HomeFront about this consultation.</label>
+      </label>}
+      <label className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />{specific ? "I agree to receive a text from HomeFront about this request." : "I agree to be contacted by HomeFront about this consultation."}</label>
       {error && <p role="alert">{error}</p>}
       <button disabled={state === "saving"} className="rounded-lg bg-[#c32948] px-5 py-3.5 text-base font-bold text-white hover:bg-[#ac233e] disabled:opacity-60">
-        {state === "saving" ? "Sending request…" : "Request a free consultation"}
+        {state === "saving" ? "Sending request…" : button}
       </button>
     </form>
   );
