@@ -15,7 +15,7 @@ export default async function ConsultationPage({ searchParams }: {
   const offer = requested === "buyer" || requested === "seller" ? requested : "general";
   const copy = {
     buyer: ["Which North County homes fit your budget?", "Tell us your area and price range. A local agent will text you up to three available homes and why each fits. If matches are scarce, we’ll let you know."],
-    seller: ["What could your North County home sell for?", "I’ll compare your home with recent nearby sales and text you a free comparative market analysis with an estimated selling range. — Kienan Wubs, HomeFront Realty Group"],
+    seller: ["Get a free report on your North County home’s value", "HomeFront will text you a comparative market analysis with recent nearby sales and an estimated selling range for your home."],
     general: ["Buying or selling in North County?", "Request a free consultation with our local real estate team. Tell us how we can help, and a HomeFront agent will follow up."],
   }[offer];
   return (
@@ -30,6 +30,7 @@ export default async function ConsultationPage({ searchParams }: {
             <Image src="/homefront-team-sharp.jpg" width={1000} height={700} sizes="(min-width: 768px) 420px, 100vw" alt="The three members of the HomeFront real estate team" priority className="mb-5 h-auto w-full rounded-xl" />
             <h1 className="text-3xl font-bold leading-tight md:text-4xl">{copy[0]}</h1>
             <p className="mt-3 text-base leading-relaxed text-white/80">{copy[1]}</p>
+            {offer === "seller" && <p className="mt-3 text-sm text-white/75">Your report is free. <a className="underline underline-offset-2" href="https://www.homelight.com/blog/how-do-i-get-a-comparative-market-analysis/">HomeLight reports</a> that some agents charge $100–$200 for a CMA.</p>}
           </section>
           <ConsultationForm offer={offer} />
         </div>
