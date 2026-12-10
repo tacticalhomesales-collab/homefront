@@ -15,7 +15,7 @@ export default async function ConsultationPage({ searchParams }: {
   const offer = requested === "buyer" || requested === "seller" ? requested : "general";
   const copy = {
     buyer: ["Which North County homes fit your budget?", "Tell us your area and price range. A local agent will text you up to three available homes and why each fits. If matches are scarce, we’ll let you know."],
-    seller: ["Selling your North County home?", "Request a free seller consultation. A local HomeFront agent will text you about pricing, timing and your next steps."],
+    seller: ["What could your North County home sell for?", "I’ll compare your home with recent nearby sales and text you a free comparative market analysis with an estimated selling range. — Kienan Wubs, HomeFront Realty Group"],
     general: ["Buying or selling in North County?", "Request a free consultation with our local real estate team. Tell us how we can help, and a HomeFront agent will follow up."],
   }[offer];
   return (
