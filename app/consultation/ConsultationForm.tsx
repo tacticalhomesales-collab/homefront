@@ -11,7 +11,7 @@ type Offer = "buyer" | "seller" | "general";
 export default function ConsultationForm({ offer }: { offer: Offer }) {
   const buyer = offer === "buyer";
   const specific = offer !== "general";
-  const button = buyer ? "Text me matching homes" : offer === "seller" ? "Get my repair advice" : "Request a free consultation";
+  const button = buyer ? "Text me matching homes" : offer === "seller" ? "Request a seller consultation" : "Request a free consultation";
   const locked = useRef(false);
   const [state, setState] = useState<"ready" | "saving" | "saved">("ready");
   const [error, setError] = useState("");
@@ -32,10 +32,10 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     const query = new URLSearchParams(window.location.search);
     const journey: Record<string, string> = { source: "consultation", intent: specific ? offer : String(form.get("interest")), consent_contact: "1" };
     if (specific) {
-      journey.offer = buyer ? "home_shortlist" : "repair_advice";
+      journey.offer = buyer ? "home_shortlist" : "seller_consultation";
       journey.notes = buyer
         ? `Preferred area: ${form.get("area")}; budget: ${form.get("budget")}`
-        : `Repair question: ${form.get("repair")}`;
+        : String(form.get("seller_notes") || "").trim();
     }
     for (const key of attributionKeys) {
       const value = query.get(key);
@@ -62,7 +62,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     }
   }
 
-  if (state === "saved") return <p role="status" className="rounded-xl border border-white/20 p-5">{buyer ? "Request received. HomeFront will text you about homes that fit your search." : offer === "seller" ? "Request received. HomeFront will text you about the repair you described." : "Request received. A HomeFront agent will follow up at the number you provided."}</p>;
+  if (state === "saved") return <p role="status" className="rounded-xl border border-white/20 p-5">{buyer ? "Request received. HomeFront will text you about homes that fit your search." : offer === "seller" ? "Request received. HomeFront will text you about selling your home." : "Request received. A HomeFront agent will follow up at the number you provided."}</p>;
   return (
     <form onSubmit={submit} className="grid gap-4 text-sm font-medium">
       <label>Your name<input className={field} name="name" autoComplete="name" required maxLength={100} /></label>
@@ -71,7 +71,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
         <label>Preferred city or ZIP<input className={field} name="area" required maxLength={80} placeholder="e.g. Fallbrook" /></label>
         <label>Price range<input className={field} name="budget" required maxLength={60} placeholder="e.g. $650,000–$750,000" /></label>
       </>}
-      {offer === "seller" && <label>Which repair are you considering?<textarea className={field} name="repair" required maxLength={600} placeholder="e.g. Replacing carpet before listing in Vista" /></label>}
+      {offer === "seller" && <label>What would you like to discuss? (optional)<textarea className={field} name="seller_notes" maxLength={600} placeholder="Pricing, timing or a question about your home" /></label>}
       {!specific && <label>What would you like help with?
         <select className={field} name="interest" required defaultValue="">
           <option disabled value="">Choose one</option><option value="buyer">Buying</option><option value="seller">Selling</option><option value="both">Both</option>
