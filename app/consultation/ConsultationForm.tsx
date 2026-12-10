@@ -11,7 +11,7 @@ type Offer = "buyer" | "seller" | "general";
 export default function ConsultationForm({ offer }: { offer: Offer }) {
   const buyer = offer === "buyer";
   const specific = offer !== "general";
-  const button = buyer ? "Text me matching homes" : offer === "seller" ? "Send me my free home value analysis" : "Request a free consultation";
+  const button = buyer ? "Text me matching homes" : offer === "seller" ? "Send my free home value report" : "Request a free consultation";
   const locked = useRef(false);
   const [state, setState] = useState<"ready" | "saving" | "saved">("ready");
   const [error, setError] = useState("");
@@ -68,7 +68,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     }
   }
 
-  if (state === "saved") return <p role="status" className="rounded-xl border border-white/20 p-5">{buyer ? "Request received. HomeFront will text you about homes that fit your search." : offer === "seller" ? "Request received. Kienan will review comparable sales and text you your free home value analysis." : "Request received. A HomeFront agent will follow up at the number you provided."}</p>;
+  if (state === "saved") return <p role="status" className="rounded-xl border border-white/20 p-5">{buyer ? "Request received. HomeFront will text you about homes that fit your search." : offer === "seller" ? "Request received. HomeFront will text you your free home value report after reviewing comparable sales." : "Request received. A HomeFront agent will follow up at the number you provided."}</p>;
   return (
     <form onSubmit={submit} className="grid gap-4 text-sm font-medium">
       <label>Your name<input className={field} name="name" autoComplete="name" required maxLength={100} /></label>
