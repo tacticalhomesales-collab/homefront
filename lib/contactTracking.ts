@@ -26,18 +26,38 @@ export function configuredGa4Id(value: string | undefined = process.env.NEXT_PUB
   return id || undefined;
 }
 
+/** Same keys the Ads tag refuses to send. Matches app/layout.tsx. */
+export const SENSITIVE_CONTACT_QUERY = /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i;
+
+export function contactQueryIsSensitive(search: string): boolean {
+  const query = search.startsWith("?") ? search.slice(1) : search;
+  return Array.from(new URLSearchParams(query).keys()).some((key) => SENSITIVE_CONTACT_QUERY.test(key));
+}
+
+/** Drop name, phone, email, and the other contact keys. Other params stay. */
+export function locationWithoutContactDetails(href: string): string {
+  const url = new URL(href);
+  for (const key of [...url.searchParams.keys()]) {
+    if (SENSITIVE_CONTACT_QUERY.test(key)) url.searchParams.delete(key);
+  }
+  return url.toString();
+}
+
 /**
  * Real visits send the Google Ads conversion and, when GA4 is configured, a matching event.
  * ?hf_test=1 still fires an event, marked hf_test, and skips the Ads conversion label.
  */
-export function planContactEvents(action: ContactAction, options: { test: boolean; ga4Id?: string }): PlannedTagEvent[] {
+export function planContactEvents(action: ContactAction, options: { test: boolean; ga4Id?: string; pageLocation?: string }): PlannedTagEvent[] {
   const eventName = GA4_EVENT_NAMES[action];
   if (options.test) {
     const params: Record<string, string> = {
       transport_type: "beacon",
       hf_test: "1",
     };
-    if (options.ga4Id) params.send_to = options.ga4Id;
+    if (options.ga4Id) {
+      params.send_to = options.ga4Id;
+      if (options.pageLocation) params.page_location = options.pageLocation;
+    }
     return [{ name: eventName, params }];
   }
 
@@ -53,13 +73,12 @@ export function planContactEvents(action: ContactAction, options: { test: boolea
     },
   ];
   if (options.ga4Id) {
-    events.push({
-      name: eventName,
-      params: {
-        send_to: options.ga4Id,
-        transport_type: "beacon",
-      },
-    });
+    const params: Record<string, string> = {
+      send_to: options.ga4Id,
+      transport_type: "beacon",
+    };
+    if (options.pageLocation) params.page_location = options.pageLocation;
+    events.push({ name: eventName, params });
   }
   return events;
 }
@@ -110,6 +129,10 @@ let ga4Ready = false;
 export function ensureGa4(ga4Id = configuredGa4Id()) {
   if (!ga4Id || typeof window === "undefined" || ga4Ready) return;
   ga4Ready = true;
+  if (contactQueryIsSensitive(window.location.search)) {
+    getGtag()("config", ga4Id, { page_location: locationWithoutContactDetails(window.location.href) });
+    return;
+  }
   getGtag()("config", ga4Id);
 }
 
@@ -123,8 +146,11 @@ export function trackContactAction(action: ContactAction) {
   try {
     const ga4Id = configuredGa4Id();
     prepareContactTracking();
+    const pageLocation = contactQueryIsSensitive(window.location.search)
+      ? locationWithoutContactDetails(window.location.href)
+      : undefined;
     const tag = getGtag();
-    for (const event of planContactEvents(action, { test: readTestMode(), ga4Id })) {
+    for (const event of planContactEvents(action, { test: readTestMode(), ga4Id, pageLocation })) {
       tag("event", event.name, event.params);
     }
   } catch {
