@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { trackContactAction } from "@/lib/contactTracking";
 import { buildApiUrl } from "@/lib/publicApp";
 
 const field = "mt-1 w-full rounded-lg border border-white/25 bg-[#151b22] px-3 py-3 text-base text-white focus:outline-2 focus:outline-rose-400";
@@ -61,16 +62,14 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
       return;
     }
     setState("saved");
-    try {
-      window.gtag?.("event", "conversion", { send_to: "AW-18483340182/zyRmCNbUuJMdEJbHxe1E", value: 1, currency: "USD" });
-    } catch {
-      // The request is already saved if analytics is unavailable.
-    }
+    trackContactAction("lead");
   }
 
   if (state === "saved") return <p role="status" className="rounded-xl border border-white/20 p-5">{buyer ? "Request received. HomeFront will text you about homes that fit your search." : offer === "seller" ? "Request received. HomeFront will text you your free home value report after reviewing comparable sales." : "Request received. A HomeFront agent will follow up at the number you provided."}</p>;
   return (
-    <form onSubmit={submit} className="grid gap-4 text-sm font-medium">
+    <div>
+      <h2 className="text-base font-bold leading-snug">Prefer a callback? Leave your info</h2>
+      <form onSubmit={submit} className="mt-4 grid gap-4 text-sm font-medium">
       <label>Your name<input className={field} name="name" autoComplete="name" required maxLength={100} /></label>
       <label>Phone number<input className={field} name="phone" type="tel" autoComplete="tel" required maxLength={24} /></label>
       {buyer && <>
@@ -89,5 +88,6 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
         {state === "saving" ? "Sending request…" : button}
       </button>
     </form>
+    </div>
   );
 }
