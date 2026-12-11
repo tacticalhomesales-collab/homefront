@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import AdContact from "../AdContact";
+import AdContactView from "../AdContactView";
+import { contactQueryFromRecord } from "@/lib/contactQuery";
 
 export const metadata: Metadata = {
   title: "Talk or Text With a HomeFront Realtor | North County San Diego",
@@ -8,6 +9,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RealtorContactPage() {
-  return <AdContact />;
+export default async function RealtorContactPage({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = contactQueryFromRecord(await searchParams);
+  return <AdContactView query={query} priorityImage />;
 }

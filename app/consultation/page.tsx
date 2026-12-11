@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import ContactTrackingReady from "@/components/ContactTrackingReady";
+import ComplianceFooter from "./ComplianceFooter";
+import ConsultationActions from "./ConsultationActions";
 import ConsultationForm from "./ConsultationForm";
 
 export const metadata: Metadata = {
@@ -20,6 +23,7 @@ export default async function ConsultationPage({ searchParams }: {
   }[offer];
   return (
     <main className="min-h-screen bg-[#0b0f14] px-5 pb-12 text-white">
+      <ContactTrackingReady />
       <div className="mx-auto max-w-4xl">
         <header className="flex items-center justify-between gap-4 border-b border-white/15 py-5">
           <span className="text-sm font-bold tracking-wide">HomeFront Realty Group</span>
@@ -32,8 +36,14 @@ export default async function ConsultationPage({ searchParams }: {
             <p className="mt-3 text-base leading-relaxed text-white/80">{copy[1]}</p>
             {offer === "seller" && <p className="mt-3 text-sm text-white/75">Your report is free. <a className="underline underline-offset-2" href="https://www.homelight.com/blog/how-do-i-get-a-comparative-market-analysis/">HomeLight reports</a> that some agents charge $100–$200 for a CMA.</p>}
           </section>
-          <ConsultationForm offer={offer} />
+          <div>
+            <ConsultationActions offer={offer} />
+            <div className="mt-5 border-t border-white/15 pt-5">
+              <ConsultationForm offer={offer} />
+            </div>
+          </div>
         </div>
+        <ComplianceFooter />
       </div>
     </main>
   );

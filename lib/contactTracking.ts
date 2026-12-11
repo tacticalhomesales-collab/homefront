@@ -1,0 +1,133 @@
+export const GOOGLE_ADS_ID = "AW-18483340182";
+
+export const CONVERSION_SEND_TO = {
+  sms: "AW-18483340182/DcFGCNTeusodEJbHxe1E",
+  call: "AW-18483340182/d9xZCNfeusodEJbHxe1E",
+  lead: "AW-18483340182/zyRmCNbUuJMdEJbHxe1E",
+} as const;
+
+export const GA4_EVENT_NAMES = {
+  sms: "sms_tap",
+  call: "call_tap",
+  lead: "form_submit",
+} as const;
+
+export type ContactAction = keyof typeof CONVERSION_SEND_TO;
+
+const TEST_STORAGE_KEY = "hf_test";
+
+export type PlannedTagEvent = {
+  name: string;
+  params: Record<string, string | number>;
+};
+
+export function configuredGa4Id(value: string | undefined = process.env.NEXT_PUBLIC_GA4_ID): string | undefined {
+  const id = value?.trim();
+  return id || undefined;
+}
+
+/**
+ * Real visits send the Google Ads conversion and, when GA4 is configured, a matching event.
+ * ?hf_test=1 still fires an event, marked hf_test, and skips the Ads conversion label.
+ */
+export function planContactEvents(action: ContactAction, options: { test: boolean; ga4Id?: string }): PlannedTagEvent[] {
+  const eventName = GA4_EVENT_NAMES[action];
+  if (options.test) {
+    const params: Record<string, string> = {
+      transport_type: "beacon",
+      hf_test: "1",
+    };
+    if (options.ga4Id) params.send_to = options.ga4Id;
+    return [{ name: eventName, params }];
+  }
+
+  const events: PlannedTagEvent[] = [
+    {
+      name: "conversion",
+      params: {
+        send_to: CONVERSION_SEND_TO[action],
+        transport_type: "beacon",
+        value: 1,
+        currency: "USD",
+      },
+    },
+  ];
+  if (options.ga4Id) {
+    events.push({
+      name: eventName,
+      params: {
+        send_to: options.ga4Id,
+        transport_type: "beacon",
+      },
+    });
+  }
+  return events;
+}
+
+function getGtag(): (...args: unknown[]) => void {
+  const w = window as Window & {
+    dataLayer?: IArguments[];
+    gtag?: (...args: unknown[]) => void;
+  };
+  w.dataLayer = w.dataLayer || [];
+  if (typeof w.gtag !== "function") {
+    const dataLayer = w.dataLayer;
+    // gtag.js expects the arguments object, not a rest array.
+    w.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      dataLayer.push(arguments);
+    };
+  }
+  return w.gtag;
+}
+
+export function readTestMode(): boolean {
+  if (typeof window === "undefined") return false;
+  let fromUrl = false;
+  try {
+    fromUrl = new URLSearchParams(window.location.search).get("hf_test") === "1";
+  } catch {
+    fromUrl = false;
+  }
+  if (fromUrl) {
+    try {
+      sessionStorage.setItem(TEST_STORAGE_KEY, "1");
+    } catch {
+      // Private mode can block storage; the URL flag still applies on this page.
+    }
+    return true;
+  }
+  try {
+    return sessionStorage.getItem(TEST_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+let ga4Ready = false;
+
+/** Turn on GA4 with the gtag.js already loaded for Ads. No second script. */
+export function ensureGa4(ga4Id = configuredGa4Id()) {
+  if (!ga4Id || typeof window === "undefined" || ga4Ready) return;
+  ga4Ready = true;
+  getGtag()("config", ga4Id);
+}
+
+export function prepareContactTracking() {
+  readTestMode();
+  ensureGa4();
+}
+
+export function trackContactAction(action: ContactAction) {
+  if (typeof window === "undefined") return;
+  try {
+    const ga4Id = configuredGa4Id();
+    prepareContactTracking();
+    const tag = getGtag();
+    for (const event of planContactEvents(action, { test: readTestMode(), ga4Id })) {
+      tag("event", event.name, event.params);
+    }
+  } catch {
+    // A call, text, or saved lead must not depend on analytics.
+  }
+}
