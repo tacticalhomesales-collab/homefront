@@ -4,6 +4,7 @@ import { track } from "@vercel/analytics";
 import { Analytics } from "@vercel/analytics/react";
 import Image from "next/image";
 import Link from "next/link";
+import ComplianceFooter from "@/app/consultation/ComplianceFooter";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import { IntentBanner } from "@/components/IntentVisuals";
 import { trackContactAction } from "@/lib/contactTracking";
@@ -34,8 +35,8 @@ function trackTap(action: TapAction, intent: ContactIntent) {
 }
 
 const contactCopy = {
-  generic: { heading: "Talk to a Local Realtor", intro: "Buying or selling? Connect with HomeFront’s veteran-led real estate team. Free consultation.", call: "Talk to an Agent Now", text: "Message an Agent Now", detail: "Local guidance on buying, selling, VA loans and pricing." },
-  buyer: { heading: "Talk to a Local Buyer’s Agent", intro: "Find your next home. Get local guidance on home tours, offers, VA loans and inspections.", call: "Talk to a Buyer’s Agent", text: "Message a Buyer’s Agent", detail: "Free consultation for first-time buyers, military families and experienced homebuyers." },
+  generic: { heading: "Talk to a Local Realtor", intro: "Buying or selling? Connect with HomeFront’s veteran-led real estate team. Free consultation.", call: "Talk to an Agent Now", text: "Message an Agent Now", detail: "Local guidance on buying, selling and pricing." },
+  buyer: { heading: "Talk to a Local Buyer’s Agent", intro: "Find your next home. Get local guidance on home tours, offers and inspections.", call: "Talk to a Buyer’s Agent", text: "Message a Buyer’s Agent", detail: "Free consultation for first-time buyers, military families and experienced homebuyers." },
   seller: { heading: "What's My Home Worth?", intro: "Thinking of selling? Request a free, personalized pricing review from a local listing agent.", call: "Talk to a Listing Agent", text: "Text for a Home Valuation", detail: "Discuss comparable sales, your home’s condition, pricing and timing with a real Realtor—not an automated calculator." },
 };
 
@@ -51,7 +52,8 @@ export default function AdContactView({
   priorityImage?: boolean;
 }) {
   const requested = query.intent || query.utm_content;
-  const intent: ContactIntent = fixedIntent ?? (requested === "seller" || requested === "home_valuation" ? "seller" : requested === "buyer" ? "buyer" : "generic");
+  const offerVariant = query.offer === "buyer" || query.offer === "seller" ? query.offer : undefined;
+  const intent: ContactIntent = fixedIntent ?? (requested === "seller" || requested === "home_valuation" ? "seller" : requested === "buyer" ? "buyer" : offerVariant ?? "generic");
   const message = contactCopy[intent];
   const formParams = new URLSearchParams();
   for (const key of formKeys) {
@@ -115,6 +117,7 @@ export default function AdContactView({
             <p className="mt-3 max-w-[450px] text-[10px] leading-relaxed text-white/40">
               Free, no-obligation consultation. VA loan eligibility and approval are determined by the VA and participating lenders.
             </p>
+            <ComplianceFooter />
           </section>
           <Analytics />
         </div>
