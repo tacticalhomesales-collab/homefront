@@ -133,7 +133,20 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold mb-4">9. Contact Us</h2>
+            <h2 className="text-2xl font-bold mb-4">9. Mobile app and partner codes</h2>
+            <p className="text-white/80 leading-relaxed mb-4">
+              The HomeFront app lets partners create a profile, including a name, business or role,
+              phone, email, and an optional photo. Each partner receives a partner code and link. If you open
+              that link or enter the code, we store that you came from that partner. Partners can see the name
+              and status of people they invited. They do not see your phone number or email in that list.
+              The app can store a notification token so we can send partner updates later. You can delete a
+              partner account in the app. Kienan Wubs is licensed in California and does not represent clients
+              outside California. We'll connect you with a trusted agent where you're headed.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-2xl font-bold mb-4">10. Contact Us</h2>
             <p className="text-white/80 leading-relaxed mb-4">
               If you have questions about this Privacy Policy, please contact us at{" "}
               <a href="mailto:privacy@homefront.com" className="text-[#ff385c] hover:text-[#ff284d] underline">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import TcpaConsent from "@/components/TcpaConsent";
 
 const MISSIONS = [
   { label: "Buy", value: "buy" },
@@ -16,6 +17,7 @@ export default function BulkReferralForm() {
     { name: "", phone: "", mission: "" },
   ]);
   const [submitting, setSubmitting] = useState(false);
+  const [tcpaChecked, setTcpaChecked] = useState(false);
 
   const handleChange = (idx: number, field: string, value: string) => {
     setRows((prev) => prev.map((row, i) => i === idx ? { ...row, [field]: value } : row));
@@ -29,7 +31,7 @@ export default function BulkReferralForm() {
     setRows((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const canSubmit = rows.every(r => r.name.trim() && r.phone.trim() && r.mission);
+  const canSubmit = tcpaChecked && rows.every(r => r.name.trim() && r.phone.trim() && r.mission);
 
   const handleSubmit = async () => {
     if (!canSubmit || submitting) return;
@@ -63,8 +65,10 @@ export default function BulkReferralForm() {
         body: JSON.stringify({
           partner_id: partnerId,
           leads,
-          submitted_at: new Date().toISOString(),
-        }),
+        submitted_at: new Date().toISOString(),
+        tcpa_checked: true,
+        page_url: window.location.href,
+      }),
       });
 
       if (!response.ok) {
@@ -142,6 +146,7 @@ export default function BulkReferralForm() {
           </tbody>
         </table>
       </div>
+      <TcpaConsent checked={tcpaChecked} onChange={setTcpaChecked} />
       <div className="flex gap-2">
         <button
           type="button"

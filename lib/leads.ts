@@ -1,5 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabaseServer";
 import { ensureReferrer } from "@/lib/referrers";
+import { normalizeProductType } from "@/lib/referrals/model";
+import { attachReferralLead } from "@/lib/referrals/store";
 import { createHash } from "crypto";
 import {
 	buildEligibilityFromInput,
@@ -125,18 +127,38 @@ export async function createSupabaseLead(payload: LeadPayload) {
 		finalJourney = Object.keys(baseJourney).length ? baseJourney : null;
 	}
 
+	const leadRowInput: Record<string, unknown> = {
+		NAME: lead_name,
+		lead_phone,
+		lead_email,
+		ref_code,
+		journey: finalJourney,
+		status: "new",
+	};
+	if (process.env.LEADS_EXTENDED_COLUMNS === "1" && finalJourney) {
+		const tcpa = finalJourney.tcpa as Record<string, unknown> | undefined;
+		leadRowInput.partner_code = ref_code;
+		leadRowInput.gclid = typeof finalJourney.gclid === "string" ? finalJourney.gclid : null;
+		leadRowInput.attribution = {
+			utm_source: finalJourney.utm_source || null,
+			utm_medium: finalJourney.utm_medium || null,
+			utm_campaign: finalJourney.utm_campaign || null,
+			utm_content: finalJourney.utm_content || null,
+			utm_term: finalJourney.utm_term || null,
+			gclid: finalJourney.gclid || null,
+			partner_code: ref_code,
+		};
+		leadRowInput.tcpa_checked = tcpa?.checked === true;
+		leadRowInput.tcpa_accepted_at = typeof tcpa?.accepted_at === "string" ? tcpa.accepted_at : null;
+		leadRowInput.tcpa_ip = typeof tcpa?.ip === "string" ? tcpa.ip : null;
+		leadRowInput.tcpa_page_url = typeof tcpa?.page_url === "string" ? tcpa.page_url : null;
+		leadRowInput.tcpa_disclosure_version =
+			typeof tcpa?.disclosure_version === "string" ? tcpa.disclosure_version : null;
+	}
+
 	const { data, error } = await supabaseAdmin
 		.from("Leads")
-		.insert([
-			{
-				NAME: lead_name,
-				lead_phone,
-				lead_email,
-				ref_code,
-				journey: finalJourney,
-				status: "new",
-			},
-		])
+		.insert([leadRowInput])
 		.select();
 
 	if (error) {
@@ -186,6 +208,23 @@ export async function createSupabaseLead(payload: LeadPayload) {
 			}
 		} catch (e) {
 			console.error("Failed to record marketing signup event", e);
+		}
+
+		try {
+			if (ref_code) {
+				const productRaw =
+					finalJourney && (finalJourney.product_type || finalJourney.product);
+				await attachReferralLead({
+					refCode: ref_code,
+					leadId: leadRow.id ?? null,
+					displayName: lead_name,
+					phone: lead_phone,
+					email: lead_email,
+					productType: normalizeProductType(typeof productRaw === "string" ? productRaw : null),
+				});
+			}
+		} catch (e) {
+			console.error("Failed to attach referral lead", e);
 		}
 	}
 

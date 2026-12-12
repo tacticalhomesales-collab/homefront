@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HomeFront</string>
+    <string name="title_activity_main">HomeFront</string>
+    <string name="package_name">ai.thehomefront.app</string>
+    <string name="custom_url_scheme">ai.thehomefront.app</string>
+</resources>

@@ -1,9 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseLead } from "@/lib/leads";
+import { applyLeadAttribution } from "@/lib/leadStamp";
+import { allowLeadAttempt, honeypotTripped } from "@/lib/leadGuard";
+import { clientIp } from "@/lib/referrals/http";
 
 export async function POST(request: NextRequest) {
 	try {
 		const body = await request.json();
+		if (honeypotTripped(body?.company_website)) {
+			return NextResponse.json({ success: true, leads_processed: 0, leads_rejected: 0 });
+		}
+		const ip = clientIp(request) || "unknown";
+		if (!allowLeadAttempt(`bulk:${ip}`, 4)) {
+			return NextResponse.json({ error: "Please wait a moment and try again." }, { status: 429 });
+		}
+		if (body?.tcpa_checked !== true) {
+			return NextResponse.json({ error: "Consent is required." }, { status: 400 });
+		}
 
 		const { partner_id, leads, submitted_at } = body;
 
@@ -44,22 +57,29 @@ export async function POST(request: NextRequest) {
 
 		for (const lead of validLeads) {
 			const fullName = `${lead.first_name} ${lead.last_name}`.trim();
-			const journey = {
-				source: "partner_bulk",
-				mission: lead.mission || "buy",
-				location: lead.location || null,
-				notes: lead.notes || null,
-				consented_at: lead.consented_at,
-				partner_id,
-				submitted_at,
-			};
+			const stamped = applyLeadAttribution({
+				journey: {
+					source: "partner_bulk",
+					mission: lead.mission || "buy",
+					location: lead.location || null,
+					notes: lead.notes || null,
+					consented_at: lead.consented_at,
+					partner_id,
+					submitted_at,
+				},
+				refCode: null,
+				cookieHeader: request.headers.get("cookie"),
+				tcpaChecked: true,
+				pageUrl: typeof body.page_url === "string" ? body.page_url : null,
+				ip,
+			});
 
 			const result = await createSupabaseLead({
 				lead_name: fullName,
 				lead_phone: lead.phone,
 				lead_email: null,
-				ref_code: null,
-				journey,
+				ref_code: stamped.refCode,
+				journey: stamped.journey,
 			});
 
 			if (result.ok) {

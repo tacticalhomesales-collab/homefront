@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { TCPA_DISCLOSURE_VERSION } from "@/lib/compliance";
 import { ensureReferrer, ReferrerKind } from "@/lib/referrers";
+import { clientIp } from "@/lib/referrals/http";
+import { supabaseAdmin } from "@/lib/supabaseServer";
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,7 +18,12 @@ export async function POST(req: NextRequest) {
       brokerageName,
       confirmLicensed,
       refCode,
+      tcpa_checked,
     } = data;
+
+    if (tcpa_checked !== true) {
+      return NextResponse.json({ error: "Consent is required." }, { status: 400 });
+    }
 
     // Basic required fields for all partner types
     if (!type || !firstName || !phone) {
@@ -46,7 +54,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: result.error }, { status: 500 });
     }
 
-    return NextResponse.json({ referrer: result.referrer, ref_code: result.ref_code });
+    await supabaseAdmin
+      .from("Referrers")
+      .update({
+        notes: `tcpa ${TCPA_DISCLOSURE_VERSION} ${new Date().toISOString()} ${clientIp(req).slice(0, 80)} ${String(data.page_url || "").slice(0, 180)}`,
+      })
+      .eq("ref_code", result.ref_code);
+
+    return NextResponse.json({ ref_code: result.ref_code });
   } catch (error) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
