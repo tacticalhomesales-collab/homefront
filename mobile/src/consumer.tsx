@@ -16,10 +16,26 @@ import { publicAsset } from "./publicAsset";
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
 const SHOW_MLO = mloActiveForBuild(APP_DEMO);
 
-/** Golden sunset street. Crop matches the full-d3 comparison screen. */
+/** Golden sunset street. Option 1 keeps the houses just above the search card. */
 export const HOME_HERO = "d3";
 const HOME_HERO_SRC = publicAsset("/photos/hero-d3.jpg");
-const HOME_HERO_FOCUS = "center 46%";
+const D3_FITS = ["1", "2", "3", "4"] as const;
+type D3Fit = (typeof D3_FITS)[number];
+
+function previewFrame(): boolean {
+  return String(import.meta.env.BASE_URL || "").includes("app-demo");
+}
+
+function readD3Fit(): D3Fit {
+  if (import.meta.env.VITE_DEMO === "false") return "1";
+  try {
+    const value = new URLSearchParams(window.location.search).get("d3");
+    if (value && (D3_FITS as readonly string[]).includes(value)) return value as D3Fit;
+  } catch {
+    // Option 1 stays in place.
+  }
+  return "1";
+}
 
 const HERO_BY_CONCEPT: Record<ConceptId, string> = {
   search: HOME_HERO_SRC,
@@ -519,11 +535,19 @@ function SearchHome({
   const [email, setEmail] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
+  const [fit, setFit] = useState<D3Fit>(readD3Fit);
+  const capture = (() => {
+    try {
+      return new URLSearchParams(window.location.search).get("capture") === "1";
+    } catch {
+      return false;
+    }
+  })();
   const headline = tab === "sell" ? "What's my home worth?" : tab === "qualify" ? "See what you may qualify for" : "Find your next home";
   return (
     <div data-testid="consumer-home">
-      <section className="search-hero layout-fullbleed">
-        <img className="hero-photo" data-testid="home-hero" data-hero={HOME_HERO} src={HOME_HERO_SRC} alt="" style={{ objectPosition: HOME_HERO_FOCUS }} />
+      <section className="search-hero layout-fullbleed" data-fit={fit}>
+        <img className="hero-photo" data-testid="home-hero" data-hero={HOME_HERO} data-fit={fit} src={HOME_HERO_SRC} alt="" />
         <div className="hero-overlay">
         <img className="hero-badge" src={publicAsset("/badge.png")} alt="HomeFront" />
         <p className="hero-line">{headline}</p>
@@ -659,6 +683,15 @@ function SearchHome({
         </div>
         </div>
       </section>
+      {previewFrame() && !capture ? (
+        <div className="hero-picker" data-testid="hero-picker">
+          {D3_FITS.map((id) => (
+            <button key={id} type="button" className={fit === id ? "on" : ""} onClick={() => setFit(id)}>
+              {id}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="quick-row" data-testid="quick-actions">
         <button type="button" onClick={() => { setTab("buy"); setBuyStep("search"); }}>
           <IconHome />
