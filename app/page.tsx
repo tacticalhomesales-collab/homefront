@@ -131,19 +131,7 @@ export default function LandingPage() {
 
       <WelcomeBack />
 
-      <section className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8 md:grid-cols-2">
-        <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-amber-200">The veteran story</p>
-          <h2 className="mt-2 text-2xl font-extrabold">A Gunnery Sergeant who stayed local</h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/80">
-            Kienan Wubs is a retired Marine Gunnery Sergeant, team lead of HomeFront Realty Group, and a California Realtor (DRE #02044387). The team is brokered by Stemmerman Realty Group. He has an MBA and a California general contractor license.
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-white/80">
-            The work is in North San Diego County and Southwest Riverside County: Fallbrook, Oceanside, Vista, Bonsall, Escondido, Temecula, and Murrieta, including households moving for Camp Pendleton.
-          </p>
-          <p className="mt-3 text-sm font-semibold">Mortgage services, coming in 2027.</p>
-          <Link href="/about" className="mt-4 inline-block text-sm font-semibold underline underline-offset-2">About the team</Link>
-        </article>
+      <section className="mx-auto w-full max-w-5xl px-4 py-8">
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-wide text-amber-200">Social proof</h2>
           <div className="mt-3 grid gap-3">
