@@ -29,10 +29,32 @@ export type DemoEvent = {
   createdAt: string;
 };
 
+export type ConsumerRequestKind =
+  | "home_value"
+  | "market_analysis"
+  | "homes_for_sale"
+  | "question"
+  | "programs"
+  | "buy_readiness"
+  | "market_alert";
+
+export const CONSUMER_SELF_ID = "consumer-self";
+
+export type ConsumerRequest = {
+  id: string;
+  kind: ConsumerRequestKind;
+  name: string;
+  phone: string;
+  partnerCode: string | null;
+  note: string | null;
+  createdAt: string;
+};
+
 export type DemoDb = {
   partners: DemoPartner[];
   leads: DemoLead[];
   events: DemoEvent[];
+  requests?: ConsumerRequest[];
 };
 
 export const DEMO_SEED_CODE = "HF-DEMO42";
@@ -170,6 +192,79 @@ export function registerDemoPartner(
   }
 
   return { ok: true, partner, db: { ...db, partners: [...db.partners, partner], leads, events } };
+}
+
+export function submitConsumerRequest(
+  db: DemoDb,
+  input: {
+    kind: ConsumerRequestKind;
+    name: string;
+    phone: string;
+    partnerCode?: string | null;
+    note?: string | null;
+    tcpaAccepted?: boolean;
+  },
+  now = new Date()
+): { ok: true; db: DemoDb; partnerCode: string | null } | { ok: false; error: string } {
+  const name = input.name.trim().replace(/\s+/g, " ");
+  const phone = input.phone.replace(/\D+/g, "");
+  if (name.length < 2) return { ok: false, error: "Enter your name." };
+  if (phone.length < 10) return { ok: false, error: "Enter a phone number." };
+  if (input.tcpaAccepted !== true) return { ok: false, error: "Consent is required." };
+  const partner = findDemoPartner(db, input.partnerCode);
+  const createdAt = now.toISOString();
+  const request: ConsumerRequest = {
+    id: `request-${now.getTime()}`,
+    kind: input.kind,
+    name,
+    phone,
+    partnerCode: partner ? partner.refCode : null,
+    note: input.note?.trim() || null,
+    createdAt,
+  };
+  const requests = [...(db.requests || []), request];
+  if (!partner) return { ok: true, partnerCode: null, db: { ...db, requests } };
+  return {
+    ok: true,
+    partnerCode: partner.refCode,
+    db: {
+      ...db,
+      requests,
+      leads: [
+        ...db.leads,
+        {
+          id: `lead-${request.id}`,
+          partnerCode: partner.refCode,
+          displayName: name,
+          status: "signed_up",
+          productType: "real_estate",
+          createdAt,
+        },
+      ],
+      events: [...db.events, { refCode: partner.refCode, type: "signup", createdAt }],
+    },
+  };
+}
+
+export function ensureConsumerShareCode(
+  db: DemoDb,
+  _now = new Date(),
+  nextCode = generatePartnerCode()
+): { db: DemoDb; code: string } {
+  const existing = db.partners.find((partner) => partner.id === CONSUMER_SELF_ID);
+  if (existing) return { db, code: existing.refCode };
+  const partner: DemoPartner = {
+    id: CONSUMER_SELF_ID,
+    displayName: "You",
+    businessName: null,
+    role: "other",
+    email: "self@device.local",
+    phone: "4420000000",
+    refCode: nextCode,
+    referredBy: null,
+    photoDataUrl: null,
+  };
+  return { db: { ...db, partners: [...db.partners, partner] }, code: partner.refCode };
 }
 
 export function demoDashboard(db: DemoDb, partnerId: string) {

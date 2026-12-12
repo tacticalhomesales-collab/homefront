@@ -4,6 +4,10 @@ The Android and iOS apps are a Capacitor shell with the partner experience bundl
 
 The debug APK uses **sample data stored on the phone**. It does not call production Supabase. Taps on Text and Call are marked with the existing `hf_test` flag so they do not send Google Ads conversion labels.
 
+The home screen is for buyers and sellers. Each tool is a short set of steps that ends with contact details and the consent checkbox. A partner code already on the phone stays attached to that request. Get ready to buy is labeled “Mortgage services, coming in 2027” and is not a loan application. It can be replaced with a pre-qualification flow after January 1, 2027.
+
+The market analysis opens with “In-depth MLS competitive market analysis, the kind some services charge for, free from HomeFront.” `CMA_VALUE_TEXT` in `lib/education/cma.ts` stays empty until a sourced price is added. See a sample report is ready for page images or a PDF; both lists are empty until those files are uploaded. Share with a friend uses a personal code stored like a partner code, so people who open that link stay connected to the person who shared it. Market update lists Fallbrook, Temecula, Oceanside, Vista, Murrieta, Escondido, and nearby areas. The rows on screen are labeled samples. `POST /api/market-updates` accepts a job only when `MARKET_UPDATE_TOKEN` is set, and it does not write to the database until the `market_updates` migration is approved.
+
 ## What you can install now
 
 `homefront-debug.apk` is signed with the Android debug key. It is for sideloading only. It is not the Play Store upload.

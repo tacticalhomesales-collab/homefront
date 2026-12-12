@@ -1,10 +1,13 @@
 import { strict as assert } from "node:assert";
 import {
+  CONSUMER_SELF_ID,
   createSeedDemo,
   demoDashboard,
+  ensureConsumerShareCode,
   findDemoPartner,
   recordDemoClick,
   registerDemoPartner,
+  submitConsumerRequest,
 } from "./demoStore";
 
 const seed = createSeedDemo();
@@ -64,6 +67,83 @@ const missing = registerDemoPartner(seed, {
   password: "homefront",
 });
 assert.equal(missing.ok, false);
+
+const before = demoDashboard(seed, "partner-alex");
+const homeValue = submitConsumerRequest(seed, {
+  kind: "home_value",
+  name: "Sam Ortiz",
+  phone: "(442) 555-0177",
+  partnerCode: "hf-demo42",
+  tcpaAccepted: true,
+});
+assert.equal(homeValue.ok, true);
+if (!homeValue.ok) throw new Error("expected home value request");
+const afterValue = demoDashboard(homeValue.db, "partner-alex");
+assert.equal(afterValue?.stats.clicks, before?.stats.clicks);
+assert.equal(afterValue?.stats.installs, before?.stats.installs);
+assert.equal(afterValue?.stats.signups, (before?.stats.signups || 0) + 1);
+assert.equal(afterValue?.leads[0]?.displayName, "Sam Ortiz");
+assert.equal(homeValue.partnerCode, "HF-DEMO42");
+
+const unlinked = submitConsumerRequest(seed, {
+  kind: "homes_for_sale",
+  name: "Sam Ortiz",
+  phone: "4425550177",
+  partnerCode: null,
+  tcpaAccepted: true,
+});
+assert.equal(unlinked.ok, true);
+if (!unlinked.ok) throw new Error("expected unlinked request");
+assert.equal(unlinked.partnerCode, null);
+assert.equal(demoDashboard(unlinked.db, "partner-alex")?.stats.signups, before?.stats.signups);
+
+const ready = submitConsumerRequest(homeValue.ok ? homeValue.db : seed, {
+  kind: "buy_readiness",
+  name: "Alex Kim",
+  phone: "4425550166",
+  partnerCode: "HF-DEMO42",
+  tcpaAccepted: true,
+});
+assert.equal(ready.ok, true);
+if (!ready.ok) throw new Error("expected readiness request");
+const afterReady = demoDashboard(ready.db, "partner-alex");
+assert.equal(afterReady?.stats.clicks, before?.stats.clicks);
+assert.equal(afterReady?.stats.installs, before?.stats.installs);
+assert.equal(afterReady?.stats.signups, (before?.stats.signups || 0) + 2);
+assert.equal(afterReady?.leads.some((lead) => lead.displayName === "Alex Kim"), true);
+
+const noConsent = submitConsumerRequest(seed, {
+  kind: "question",
+  name: "Sam Ortiz",
+  phone: "4425550177",
+  partnerCode: "HF-DEMO42",
+  tcpaAccepted: false,
+});
+assert.equal(noConsent.ok, false);
+
+const shared = ensureConsumerShareCode(seed, new Date("2026-12-12T12:00:00Z"), "HF-SHARE1");
+assert.equal(shared.code, "HF-SHARE1");
+assert.notEqual(shared.code, "HF-DEMO42");
+const again = ensureConsumerShareCode(shared.db, new Date(), "HF-OTHER1");
+assert.equal(again.code, "HF-SHARE1");
+assert.equal(again.db.partners.filter((partner) => partner.id === CONSUMER_SELF_ID).length, 1);
+
+const fromFriend = submitConsumerRequest(shared.db, {
+  kind: "market_analysis",
+  name: "Riley Cho",
+  phone: "4425550199",
+  partnerCode: shared.code,
+  tcpaAccepted: true,
+});
+assert.equal(fromFriend.ok, true);
+if (!fromFriend.ok) throw new Error("expected a friend request");
+const selfBoard = demoDashboard(fromFriend.db, CONSUMER_SELF_ID);
+const alexAfterFriend = demoDashboard(fromFriend.db, "partner-alex");
+assert.equal(selfBoard?.stats.signups, 1);
+assert.equal(selfBoard?.leads[0]?.displayName, "Riley Cho");
+assert.equal(alexAfterFriend?.stats.clicks, before?.stats.clicks);
+assert.equal(alexAfterFriend?.stats.installs, before?.stats.installs);
+assert.equal(alexAfterFriend?.stats.signups, before?.stats.signups);
 
 console.log("demo store tests passed");
 console.log(

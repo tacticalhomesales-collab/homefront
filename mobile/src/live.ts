@@ -156,6 +156,32 @@ export async function deleteLiveAccount(token: string): Promise<{ ok: true } | {
   return { ok: true };
 }
 
+export async function submitLiveLead(input: {
+  name: string;
+  phone: string;
+  partnerCode: string | null;
+  kind: string;
+  note?: string;
+  shareCode?: string | null;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const response = await fetch(`${apiBase()}/api/lead`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      lead_name: input.name,
+      lead_phone: input.phone.replace(/\D+/g, ""),
+      ref_code: input.partnerCode,
+      tcpa_checked: true,
+      page_url: window.location.href,
+      company_website: "",
+      journey: { source: "contact", request: input.kind, note: input.note || null, share_code: input.shareCode || null },
+    }),
+  });
+  const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+  if (!response.ok || body?.ok !== true) return { ok: false, error: body?.error || "Could not send the request." };
+  return { ok: true };
+}
+
 export async function lookupLiveCode(code: string): Promise<{ displayName: string; businessName: string | null; refCode: string } | null> {
   const response = await fetch(`${apiBase()}/api/referrals/resolve?code=${encodeURIComponent(code)}`);
   const body = (await response.json().catch(() => null)) as {

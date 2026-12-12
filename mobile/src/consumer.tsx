@@ -1,0 +1,593 @@
+import { useState } from "react";
+import { BROKER_DISCLOSURE, TCPA_DISCLOSURE } from "@/lib/compliance";
+import { CMA_SAMPLE_PAGES, CMA_SAMPLE_PDF, cmaPitch } from "@/lib/education/cma";
+import { PROGRAMS_LAST_CHECKED, programsYouMayQualifyFor, type ProgramAnswers } from "@/lib/education/programs";
+import { CREDIT_BUCKETS, READINESS_LABEL, READINESS_PROMISE } from "@/lib/education/readiness";
+import { MARKET_AREAS, SAMPLE_MARKET_UPDATES } from "@/lib/market/updates";
+import { buildPartnerShareUrl } from "../../lib/referrals/model";
+import type { ConsumerRequestKind } from "../../lib/referrals/demoStore";
+import { trackContactAction } from "@/lib/contactTracking";
+import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
+
+export type ConsumerRoute = "home" | "worth" | "analysis" | "programs" | "homes" | "question" | "team" | "ready" | "updates";
+
+const TILES: { route: ConsumerRoute; title: string; detail: string }[] = [
+  { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate." },
+  { route: "analysis", title: "Free market analysis report", detail: "In-depth MLS analysis, free from HomeFront." },
+  { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted." },
+  { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL },
+  { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages." },
+  { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see." },
+  { route: "question", title: "Ask a question", detail: "Text, call, or send a note." },
+  { route: "team", title: "Meet the team", detail: "Photos and names are on the way." },
+];
+
+const TEAM = [
+  { id: "1", title: "REALTOR®" },
+  { id: "2", title: "REALTOR®" },
+  { id: "3", title: "REALTOR®" },
+];
+
+export function ConsumerScreens({
+  screen,
+  partnerCode,
+  shareCode,
+  onShare,
+  onNavigate,
+  onPartnerCode,
+  onBecomePartner,
+  onPartnerHome,
+  onSubmit,
+}: {
+  screen: ConsumerRoute;
+  partnerCode: string | null;
+  shareCode: string | null;
+  onShare: () => void;
+  onNavigate: (route: ConsumerRoute) => void;
+  onPartnerCode: () => void;
+  onBecomePartner: () => void;
+  onPartnerHome: (() => void) | null;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+}) {
+  if (screen === "home") {
+    return (
+      <div data-testid="consumer-home">
+        <img src="/badge.png" alt="HomeFront" style={{ width: 220, display: "block", margin: "4px auto 12px" }} />
+        <p className="kicker">Buyers and sellers</p>
+        <h1 style={{ fontSize: 32 }}>Your home plan starts here.</h1>
+        <p className="lede">We'll connect you with a trusted agent where you're headed. Military and veteran buyers are welcome, and so is everyone else.</p>
+        <div className="stack">
+          {TILES.map((tile) => (
+            <button key={tile.route} className="tile" type="button" data-testid={`tile-${tile.route}`} onClick={() => onNavigate(tile.route)}>
+              <strong>{tile.title}</strong>
+              <span>{tile.detail}</span>
+            </button>
+          ))}
+          <ShareWithFriend code={shareCode} onShare={onShare} />
+          <p className="kicker">Partners</p>
+          {onPartnerHome ? (
+            <button className="btn secondary" type="button" onClick={onPartnerHome}>Your partner home</button>
+          ) : null}
+          <button className="btn secondary" type="button" data-testid="have-code" onClick={onPartnerCode}>I have a partner code</button>
+          <button className="btn secondary" type="button" data-testid="become-partner" onClick={onBecomePartner}>Become a partner</button>
+        </div>
+        <p className="lede" style={{ marginTop: 16 }}>{BROKER_DISCLOSURE}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <button className="btn secondary" type="button" data-testid="back-home" onClick={() => onNavigate("home")}>Back</button>
+      {screen === "worth" ? (
+        <Stepper
+          testId="home_value"
+          title="What's my home worth?"
+          promise="A local agent will send you a home value estimate."
+          kind="home_value"
+          steps={[
+            { title: "Address", fields: [{ name: "address", label: "Property address" }] },
+            { title: "The home", fields: [{ name: "type", label: "Home type" }, { name: "timing", label: "When you might sell" }] },
+          ]}
+          shareCode={shareCode}
+          onShare={onShare}
+          onSubmit={onSubmit}
+        />
+      ) : null}
+      {screen === "analysis" ? <CmaFlow shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
+      {screen === "updates" ? <MarketUpdates partnerCode={partnerCode} shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
+      {screen === "ready" ? <ReadyToBuy partnerCode={partnerCode} shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
+      {screen === "programs" ? <Programs partnerCode={partnerCode} shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
+      {screen === "homes" ? (
+        <Stepper
+          testId="homes_for_sale"
+          title="Homes for sale in my area"
+          promise="A local agent will send homes that fit what you describe. This is not a live listing feed."
+          kind="homes_for_sale"
+          steps={[
+            { title: "Area", fields: [{ name: "area", label: "City or neighborhood" }] },
+            { title: "What to send", fields: [{ name: "range", label: "Price range, in your own words" }, { name: "beds", label: "Bedrooms" }] },
+          ]}
+          shareCode={shareCode}
+          onShare={onShare}
+          onSubmit={onSubmit}
+        />
+      ) : null}
+      {screen === "question" ? <Question shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
+      {screen === "team" ? <Team /> : null}
+    </div>
+  );
+}
+
+function Stepper({
+  testId,
+  title,
+  promise,
+  kind,
+  steps,
+  shareCode,
+  onShare,
+  onSubmit,
+}: {
+  testId: string;
+  title: string;
+  promise: string;
+  kind: ConsumerRequestKind;
+  steps: { title: string; fields: { name: string; label: string }[] }[];
+  shareCode: string | null;
+  onShare: () => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+}) {
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [tcpa, setTcpa] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  const last = steps.length;
+
+  if (done) {
+    return (
+      <div data-testid={`${testId}-done`}>
+        <h2>Request received</h2>
+        <p className="lede">{promise}</p>
+        <ShareWithFriend code={shareCode} onShare={onShare} />
+        <p className="lede">{BROKER_DISCLOSURE}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div data-testid={`${testId}-form`}>
+      <div className="steps" data-testid="flow-steps">
+        {Array.from({ length: last + 1 }, (_, index) => (
+          <span key={index} className={index <= step ? "on" : ""} />
+        ))}
+      </div>
+      <h2>{title}</h2>
+      <p className="lede">{promise}</p>
+      {step < last ? (
+        <div className="stack">
+          <p className="kicker">{steps[step].title}</p>
+          {steps[step].fields.map((field) => (
+            <label key={field.name}>
+              {field.label}
+              <input data-testid={`field-${field.name}`} />
+            </label>
+          ))}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => setStep(step + 1)}>Continue</button>
+        </div>
+      ) : (
+        <form
+          className="stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!tcpa) {
+              setError("Consent is required.");
+              return;
+            }
+            void onSubmit(kind, name, phone).then((failure) => {
+              if (failure) setError(failure);
+              else setDone(true);
+            });
+          }}
+        >
+          <p className="kicker">How to reach you</p>
+          <label>
+            Name
+            <input data-testid="lead-name" value={name} onChange={(event) => setName(event.target.value)} />
+          </label>
+          <label>
+            Phone
+            <input data-testid="lead-phone" value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" />
+          </label>
+          <Consent checked={tcpa} onChange={setTcpa} />
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="submit" data-testid="flow-send">Send request</button>
+        </form>
+      )}
+      <p className="lede">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function Consent({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className="lede" style={{ display: "flex", gap: 8, textTransform: "none", letterSpacing: 0, fontWeight: 500 }}>
+      <input data-testid="tcpa" type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span>{TCPA_DISCLOSURE}</span>
+    </label>
+  );
+}
+
+function ReadyToBuy({
+  partnerCode,
+  shareCode,
+  onShare,
+  onSubmit,
+}: {
+  partnerCode: string | null;
+  shareCode: string | null;
+  onShare: () => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+}) {
+  const [step, setStep] = useState(0);
+  const [credit, setCredit] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [tcpa, setTcpa] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  if (done) {
+    return (
+      <div data-testid="buy_readiness-done">
+        <h2>Request received</h2>
+        <p className="lede">{READINESS_PROMISE}</p>
+        <p className="lede">{READINESS_LABEL}</p>
+        <ShareWithFriend code={shareCode} onShare={onShare} />
+        <p className="lede">{BROKER_DISCLOSURE}</p>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="buy_readiness-form">
+      <div className="steps">{[0, 1, 2].map((index) => <span key={index} className={index <= step ? "on" : ""} />)}</div>
+      <p className="kicker">{READINESS_LABEL}</p>
+      <h2>Get ready to buy</h2>
+      <p className="lede">{READINESS_PROMISE} {partnerCode ? `Partner code ${partnerCode} stays with this request.` : ""}</p>
+      {step === 0 ? (
+        <div className="stack">
+          <label>Goals<input data-testid="field-goals" /></label>
+          <label>Timeline<input data-testid="field-timeline" /></label>
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => setStep(1)}>Continue</button>
+        </div>
+      ) : null}
+      {step === 1 ? (
+        <div className="stack">
+          <label>Area<input data-testid="field-area" /></label>
+          <label className="lede" style={{ display: "flex", gap: 8, textTransform: "none", letterSpacing: 0 }}>
+            <input type="checkbox" /> <span>First-time buyer</span>
+          </label>
+          <label className="lede" style={{ display: "flex", gap: 8, textTransform: "none", letterSpacing: 0 }}>
+            <input type="checkbox" /> <span>Military or veteran</span>
+          </label>
+          <p className="kicker">Rough credit</p>
+          {CREDIT_BUCKETS.map((bucket) => (
+            <button key={bucket} type="button" className={credit === bucket ? "role selected" : "role"} onClick={() => setCredit(bucket)}>{bucket}</button>
+          ))}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => setStep(2)}>Continue</button>
+        </div>
+      ) : null}
+      {step === 2 ? (
+        <form
+          className="stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!tcpa) {
+              setError("Consent is required.");
+              return;
+            }
+            void onSubmit("buy_readiness", name, phone).then((failure) => {
+              if (failure) setError(failure);
+              else setDone(true);
+            });
+          }}
+        >
+          <label>Name<input data-testid="lead-name" value={name} onChange={(event) => setName(event.target.value)} /></label>
+          <label>Phone<input data-testid="lead-phone" value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" /></label>
+          <Consent checked={tcpa} onChange={setTcpa} />
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="submit" data-testid="flow-send">Send request</button>
+        </form>
+      ) : null}
+      <p className="lede">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function Programs({
+  partnerCode,
+  shareCode,
+  onShare,
+  onSubmit,
+}: {
+  partnerCode: string | null;
+  shareCode: string | null;
+  onShare: () => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+}) {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<ProgramAnswers>({ veteran: false, california: false, firstHome: false });
+  const matches = programsYouMayQualifyFor(answers);
+  return (
+    <div data-testid="programs-screen">
+      <div className="steps">{[0, 1, 2].map((index) => <span key={index} className={index <= step ? "on" : ""} />)}</div>
+      <h2>Find programs you may qualify for</h2>
+      <p className="lede">Educational only. Results say you may qualify and link to the official page.</p>
+      {step === 0 ? (
+        <div className="stack">
+          <Check label="I am a service member, veteran, or surviving spouse." checked={answers.veteran} onChange={(veteran) => setAnswers({ ...answers, veteran })} />
+          <Check label="The home is in California." checked={answers.california} onChange={(california) => setAnswers({ ...answers, california })} />
+          <Check label="This would be my first home." checked={answers.firstHome} onChange={(firstHome) => setAnswers({ ...answers, firstHome })} />
+          <button className="btn" type="button" data-testid="see-programs" onClick={() => setStep(1)}>See programs</button>
+        </div>
+      ) : null}
+      {step === 1 ? (
+        <div data-testid="program-results" className="stack">
+          <p className="lede">Last checked {PROGRAMS_LAST_CHECKED}.</p>
+          {matches.length === 0 ? <p className="lede">No program on this list matches those answers. A local agent can still talk it through.</p> : null}
+          {matches.map((program) => (
+            <div className="card" key={program.id}>
+              <strong>{program.name}</strong>
+              <p className="lede">{program.summary}</p>
+              <a href={program.officialUrl}>Official page</a>
+            </div>
+          ))}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => setStep(2)}>Continue</button>
+        </div>
+      ) : null}
+      {step === 2 ? (
+        <Stepper
+          testId="programs"
+          title="Ask an agent about these"
+          promise={partnerCode ? `This note stays with partner code ${partnerCode}.` : "A local agent can follow up."}
+          kind="programs"
+          steps={[]}
+          shareCode={shareCode}
+          onShare={onShare}
+          onSubmit={onSubmit}
+        />
+      ) : null}
+      <p className="lede">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className="lede" style={{ display: "flex", gap: 8, textTransform: "none", letterSpacing: 0 }}>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span>{label}</span>
+    </label>
+  );
+}
+
+function Question({
+  shareCode,
+  onShare,
+  onSubmit,
+}: {
+  shareCode: string | null;
+  onShare: () => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+}) {
+  return (
+    <div data-testid="question-screen">
+      <h2>Ask a question</h2>
+      <div className="stack">
+        {([
+          ["seller", SMS_DRAFTS.seller],
+          ["buyer", SMS_DRAFTS.buyer],
+          ["general", SMS_DRAFTS.general],
+        ] as const).map(([key, draft]) => (
+          <a key={key} className="btn" href={smsHref(draft)} onClick={() => trackContactAction("sms")}>
+            Text 442-436-8161
+            <span style={{ display: "block", fontWeight: 600, fontSize: 13 }}>{draft}</span>
+          </a>
+        ))}
+        <a className="btn secondary" href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call 442-436-8161</a>
+      </div>
+      <Stepper
+        testId="question"
+        title="Or send a note"
+        promise="A local agent will reply."
+        kind="question"
+        steps={[{ title: "Your question", fields: [{ name: "question", label: "Question" }] }]}
+        shareCode={shareCode}
+        onShare={onShare}
+        onSubmit={onSubmit}
+      />
+    </div>
+  );
+}
+
+function Team() {
+  return (
+    <div data-testid="team-screen">
+      <h2>Meet the team</h2>
+      <p className="lede">Names and photos will be added here. Placeholders stay until then.</p>
+      <div className="stack">
+        {TEAM.map((member) => (
+          <div className="card" key={member.id} data-testid="team-card">
+            <div className="avatar" style={{ display: "grid", placeItems: "center", fontSize: 11, textAlign: "center", padding: 8 }}>Photo coming soon</div>
+            <strong style={{ display: "block", marginTop: 8 }}>Team member</strong>
+            <span className="lede">{member.title}</span>
+          </div>
+        ))}
+      </div>
+      <p className="lede" style={{ fontSize: 14 }}>{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function ShareWithFriend({ code, onShare }: { code: string | null; onShare: () => void }) {
+  if (!code) return null;
+  return (
+    <div className="card" data-testid="share-friend">
+      <strong>Share with a friend</strong>
+      <p className="lede">Your personal link. People who open it stay connected to you.</p>
+      <p className="lede">{buildPartnerShareUrl(code)}</p>
+      <button className="btn secondary" type="button" data-testid="share-friend-button" onClick={onShare}>Share with a friend</button>
+    </div>
+  );
+}
+
+function CmaFlow({
+  shareCode,
+  onShare,
+  onSubmit,
+}: {
+  shareCode: string | null;
+  onShare: () => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+}) {
+  const [view, setView] = useState<"pitch" | "sample" | "address" | "questions" | "contact" | "done">("pitch");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [tcpa, setTcpa] = useState(false);
+  const [error, setError] = useState("");
+  const pitch = cmaPitch();
+  if (view === "sample") {
+    return (
+      <div data-testid="cma-sample">
+        <h2>See a sample report</h2>
+        <p className="lede">A redacted sample will show here as page images or a PDF.</p>
+        {CMA_SAMPLE_PAGES.length === 0 && !CMA_SAMPLE_PDF ? (
+          <div className="card" data-testid="cma-sample-placeholder">Sample report coming soon</div>
+        ) : null}
+        {CMA_SAMPLE_PAGES.map((page) => (
+          <img key={page} src={page} alt="Sample report page" />
+        ))}
+        {CMA_SAMPLE_PDF ? <a href={CMA_SAMPLE_PDF}>Open the sample PDF</a> : null}
+        <button className="btn secondary" type="button" onClick={() => setView("pitch")}>Back to the offer</button>
+      </div>
+    );
+  }
+  if (view === "done") {
+    return (
+      <div data-testid="market_analysis-done">
+        <h2>Request received</h2>
+        <p className="lede">{pitch}</p>
+        <ShareWithFriend code={shareCode} onShare={onShare} />
+        <p className="lede">{BROKER_DISCLOSURE}</p>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="market_analysis-form">
+      <h2>Free market analysis report</h2>
+      <p className="lede" data-testid="cma-pitch">{pitch}</p>
+      {view === "pitch" ? (
+        <div className="stack">
+          <button className="btn secondary" type="button" data-testid="see-sample" onClick={() => setView("sample")}>See a sample report</button>
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => setView("address")}>Continue</button>
+        </div>
+      ) : null}
+      {view === "address" ? (
+        <div className="stack">
+          <label>Home address<input data-testid="field-address" /></label>
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => setView("questions")}>Continue</button>
+        </div>
+      ) : null}
+      {view === "questions" ? (
+        <div className="stack">
+          <label>What do you want from the report?<input data-testid="field-goals" /></label>
+          <label>Timeline<input data-testid="field-timeline" /></label>
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => setView("contact")}>Continue</button>
+        </div>
+      ) : null}
+      {view === "contact" ? (
+        <form
+          className="stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!tcpa) {
+              setError("Consent is required.");
+              return;
+            }
+            void onSubmit("market_analysis", name, phone).then((failure) => {
+              if (failure) setError(failure);
+              else setView("done");
+            });
+          }}
+        >
+          <label>Name<input data-testid="lead-name" value={name} onChange={(event) => setName(event.target.value)} /></label>
+          <label>Phone<input data-testid="lead-phone" value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" /></label>
+          <Consent checked={tcpa} onChange={setTcpa} />
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="submit" data-testid="flow-send">Send request</button>
+        </form>
+      ) : null}
+      <p className="lede">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function MarketUpdates({
+  partnerCode,
+  shareCode,
+  onShare,
+  onSubmit,
+}: {
+  partnerCode: string | null;
+  shareCode: string | null;
+  onShare: () => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+}) {
+  const [area, setArea] = useState<(typeof MARKET_AREAS)[number] | null>(null);
+  const [done, setDone] = useState(false);
+  const update = SAMPLE_MARKET_UPDATES.find((item) => item.area === area) || null;
+  if (done && area) {
+    return (
+      <div data-testid="market_alert-done">
+        <h2>Request received</h2>
+        <p className="lede">We'll send {area} updates when a real summary is posted.</p>
+        <ShareWithFriend code={shareCode} onShare={onShare} />
+        <p className="lede">{BROKER_DISCLOSURE}</p>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="market-updates">
+      <h2>Market update</h2>
+      <p className="lede">Each note shows its date and source. Sample rows are not market data.</p>
+      <div className="stack">
+        {MARKET_AREAS.map((name) => (
+          <button key={name} className={area === name ? "role selected" : "role"} type="button" data-testid={`area-${name}`} onClick={() => setArea(name)}>{name}</button>
+        ))}
+      </div>
+      {update ? (
+        <div className="card" data-testid="market-update-card">
+          <p className="kicker">Sample</p>
+          <strong>{update.area}</strong>
+          <p className="lede">{update.publishedOn} · {update.source}</p>
+          <p className="lede">{update.summary}</p>
+          <Stepper
+            testId="market_alert"
+            title={`Updates for ${update.area}`}
+            promise={partnerCode ? `This request stays with partner code ${partnerCode}.` : "A local agent can follow up when a real update is posted."}
+            kind="market_alert"
+            steps={[]}
+            shareCode={shareCode}
+            onShare={onShare}
+            onSubmit={async (kind, name, phone) => {
+              const failure = await onSubmit(kind, name, phone, update.area);
+              if (!failure) setDone(true);
+              return failure;
+            }}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}

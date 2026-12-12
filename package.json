@@ -8,7 +8,7 @@
     "start": "next start",
     "smoke:routes": "node scripts/route-smoke.mjs",
     "lint": "eslint .",
-    "test:referrals": "tsx lib/referrals/model.test.ts && tsx lib/referrals/demoStore.test.ts && tsx lib/education/housingTopics.test.ts",
+    "test:referrals": "tsx lib/referrals/model.test.ts && tsx lib/referrals/demoStore.test.ts && tsx lib/education/housingTopics.test.ts && tsx lib/education/cma.test.ts",
     "generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",

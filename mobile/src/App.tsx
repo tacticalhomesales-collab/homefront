@@ -5,6 +5,7 @@ import {
   ROLE_LABELS,
   buildHomePlanUrl,
   buildPartnerShareUrl,
+  generatePartnerCode,
   type PartnerRole,
 } from "../../lib/referrals/model";
 import {
@@ -21,13 +22,16 @@ import { HOUSING_TOPICS } from "@/lib/education/housingTopics";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { copyText, openHomePlan, pickPhoto, shareNative, watchPartnerLinks } from "./native";
-import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, type LiveView } from "./live";
+import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, submitLiveLead, type LiveView } from "./live";
+import { ConsumerScreens, type ConsumerRoute } from "./consumer";
+import { ensureConsumerShareCode, submitConsumerRequest, type ConsumerRequestKind } from "../../lib/referrals/demoStore";
 
 const DB_KEY = "hf_demo_db_v1";
 const SESSION_KEY = "hf_demo_session_v1";
+const SHARE_KEY = "hf_share_code";
 const DEMO = import.meta.env.VITE_DEMO !== "false";
 
-type Route = "welcome" | "code" | "onboarding" | "about" | "shell";
+type Route = "home" | ConsumerRoute | "welcome" | "code" | "onboarding" | "about" | "shell";
 type Tab = "home" | "referrals" | "profile";
 
 function loadDb(): DemoDb {
@@ -52,12 +56,13 @@ export default function App() {
   const [booting, setBooting] = useState(true);
   const [db, setDb] = useState<DemoDb>(() => createSeedDemo());
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [route, setRoute] = useState<Route>("welcome");
+  const [route, setRoute] = useState<Route>("home");
   const [tab, setTab] = useState<Tab>("home");
   const [pendingCode, setPendingCode] = useState<string | null>(null);
   const [inviteLabel, setInviteLabel] = useState<string | null>(null);
   const [live, setLive] = useState<LiveView | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [shareCode, setShareCode] = useState<string | null>(null);
 
   useEffect(() => {
     void watchPartnerLinks((code) => {
@@ -69,11 +74,14 @@ export default function App() {
   useEffect(() => {
     if (DEMO) {
       const stored = loadDb();
-      setDb(stored);
+      const hadShare = stored.partners.some((partner) => partner.id === "consumer-self");
+      const shared = ensureConsumerShareCode(stored);
+      if (!hadShare) saveDb(shared.db);
+      setDb(shared.db);
+      setShareCode(shared.code);
       const session = localStorage.getItem(SESSION_KEY);
       if (session && stored.partners.some((partner) => partner.id === session)) {
         setSessionId(session);
-        setRoute("shell");
       }
       try {
         sessionStorage.setItem("hf_test", "1");
@@ -83,6 +91,10 @@ export default function App() {
       const timer = window.setTimeout(() => setBooting(false), 700);
       return () => window.clearTimeout(timer);
     }
+    const existingShare = localStorage.getItem(SHARE_KEY);
+    const nextShare = existingShare || generatePartnerCode();
+    if (!existingShare) localStorage.setItem(SHARE_KEY, nextShare);
+    setShareCode(nextShare);
     const token = storedAccessToken();
     if (!token) {
       setBooting(false);
@@ -93,7 +105,6 @@ export default function App() {
       if (cancel) return;
       if (result.ok) {
         setLive(result.view);
-        setRoute("shell");
       } else {
         clearAccessToken();
       }
@@ -132,6 +143,44 @@ export default function App() {
           <div className="banner" data-testid="sample-banner">
             Sample data on this phone. Nothing is sent to HomeFront servers until the site update is live.
           </div>
+        ) : null}
+        {route === "home" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" ? (
+          <ConsumerScreens
+            screen={route}
+            partnerCode={pendingCode}
+            shareCode={shareCode}
+            onShare={() => {
+              if (!shareCode) return;
+              const url = buildPartnerShareUrl(shareCode);
+              void shareNative(url, "A local agent can help with your home plan.").then(async (result) => {
+                if (result === "unavailable") await copyText(url);
+              });
+            }}
+            onNavigate={(next) => setRoute(next)}
+            onPartnerCode={() => setRoute("code")}
+            onBecomePartner={() => {
+              setPendingCode(null);
+              setRoute("onboarding");
+            }}
+            onPartnerHome={sessionId || live ? () => setRoute("shell") : null}
+            onSubmit={async (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => {
+              if (!DEMO) {
+                const result = await submitLiveLead({ name, phone, partnerCode: pendingCode, kind, note, shareCode });
+                return result.ok ? null : result.error;
+              }
+              const result = submitConsumerRequest(db, {
+                kind,
+                name,
+                phone,
+                note,
+                partnerCode: pendingCode,
+                tcpaAccepted: true,
+              });
+              if (!result.ok) return result.error;
+              persist(result.db, sessionId);
+              return null;
+            }}
+          />
         ) : null}
         {route === "welcome" ? (
           <Welcome

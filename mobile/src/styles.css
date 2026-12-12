@@ -94,6 +94,18 @@ h2 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.03em; }
 .btn:disabled { opacity: 0.45; }
 .btn:active { transform: scale(0.99); }
 
+.tile {
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tile strong { font-size: 16px; }
+.tile span { color: var(--muted); font-size: 13px; font-weight: 600; }
 .card {
   background: var(--card);
   border: 1px solid var(--line);
