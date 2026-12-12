@@ -16,6 +16,13 @@ export const LEADER_FOUNDER_LINE = "Founder & CEO, TheHomeFront.ai";
 export const LEADER_MLO_TITLE_LINE = "Licensed Mortgage Loan Originator";
 export const LEADER_TEAM_LINE = "Team Lead, HomeFront Realty Group at Stemmerman Realty Group";
 
+/** Nationwide product. Education and tools, not representation. */
+export const NATIONWIDE_EDUCATION_LINE =
+  "TheHomeFront.ai is a nationwide home buying and real estate education service.";
+
+/** Local team. Representation stays in California. */
+export const REALTY_HOME_LINE = "HomeFront Realty Group is based in Fallbrook, CA.";
+
 export const LEADER_MLO_SENTENCE =
   "He is also a Mortgage Loan Originator, so clients can plan their purchase and financing with one team.";
 

@@ -7,6 +7,9 @@ export const TEAM_LINE_DIGITS = "4424368161";
 export const TEAM_MODE_PASSCODE = "HF-TEAM";
 
 export const AGENT_SHARE_MESSAGE = "Here's our free home search app from HomeFront Realty Group";
+export const FRIEND_SHARE_MESSAGE = "A local agent can help with your home plan.";
+/** Used when a visitor has no personal code and is not in team mode. */
+export const TEAM_SHARE_CODE = "HF-KIENAN";
 
 export const AGENT_STORAGE_KEY = "hf_agent_code";
 export const TEAM_SELF_KEY = "hf_team_self";
@@ -63,6 +66,14 @@ export function contactFor(agent: TeamAgentConfig | null | undefined): {
 
 export function agentShareUrl(agent: TeamAgentConfig): string {
   return buildPartnerShareUrl(agent.code);
+}
+
+export function resolveShareLink(input: { teamSelfId?: string | null; shareCode?: string | null }): { url: string; message: string } {
+  const agent = agentById(input.teamSelfId);
+  if (agent) return { url: agentShareUrl(agent), message: AGENT_SHARE_MESSAGE };
+  const own = normalizeRefCode(input.shareCode);
+  if (own) return { url: buildPartnerShareUrl(own), message: FRIEND_SHARE_MESSAGE };
+  return { url: buildPartnerShareUrl(TEAM_SHARE_CODE), message: FRIEND_SHARE_MESSAGE };
 }
 
 export function orderWithFeatured<T extends { id: string }>(members: readonly T[], featuredId: string | null | undefined): T[] {

@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { BROKER_DISCLOSURE, TCPA_DISCLOSURE } from "@/lib/compliance";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import QRCode from "qrcode";
+import { BROKER_DISCLOSURE, CALIFORNIA_LINE, MORTGAGE_LATER_LINE, TCPA_DISCLOSURE, VA_LINE } from "@/lib/compliance";
 import { CMA_SAMPLE_PAGES, CMA_SAMPLE_PDF, cmaPitch } from "@/lib/education/cma";
 import { PROGRAMS_LAST_CHECKED, programsYouMayQualifyFor, type ProgramAnswers } from "@/lib/education/programs";
 import { CREDIT_BUCKETS, READINESS_LABEL, READINESS_PROMISE } from "@/lib/education/readiness";
@@ -9,7 +10,7 @@ import type { ConsumerRequestKind } from "../../lib/referrals/demoStore";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
-import { LEADER_PARAGRAPHS, MLO_NMLS, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "@/lib/people/leader";
+import { LEADER_FOUNDER_LINE, LEADER_PARAGRAPHS, MLO_NMLS, NATIONWIDE_EDUCATION_LINE, REALTY_HOME_LINE, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "@/lib/people/leader";
 import {
   AGENT_SHARE_MESSAGE,
   TEAM_AGENTS,
@@ -17,9 +18,11 @@ import {
   agentShareUrl,
   contactFor,
   orderWithFeatured,
+  resolveShareLink,
   teamPasscodeMatches,
   type TeamAgentConfig,
 } from "@/lib/people/team";
+import { copyText, shareNative } from "./native";
 import type { ConceptId } from "./theme";
 import { publicAsset } from "./publicAsset";
 
@@ -53,7 +56,8 @@ export type ConsumerRoute =
   | "team"
   | "ready"
   | "updates"
-  | "qualify";
+  | "qualify"
+  | "incentives";
 
 export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", "who", "me"];
 
@@ -261,6 +265,10 @@ export function ConsumerScreens({
       {screen === "qualify" ? (
         <QualifyFlow shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} mloActive={SHOW_MLO} />
       ) : null}
+      {screen === "incentives" ? <IncentivesScreen onContinue={() => {
+        try { sessionStorage.setItem("hf_lead_intent", "incentives"); } catch { /* quiz still opens */ }
+        onNavigate("qualify");
+      }} /> : null}
     </div>
     </TeamSessionContext.Provider>
   );
@@ -307,6 +315,7 @@ function Hub({
       <div data-testid="tools-tab">
         <h1>Tools</h1>
         <p className="lede">Each one is a short request. A local agent follows up.</p>
+        <IncentivesCard onOpen={() => onNavigate("incentives")} />
         <div className="job-grid">
           {JOBS.map((job) => (
             <JobCard key={job.route} job={job} onOpen={() => onNavigate(job.route)} />
@@ -331,6 +340,7 @@ function Hub({
     return (
       <div data-testid="profile-tab">
         <h1>Profile</h1>
+        <p className="lede" data-testid="nationwide-line">{NATIONWIDE_EDUCATION_LINE}</p>
         <Team />
         <TeamModeEntry />
         <div className="stack" style={{ marginTop: 16 }}>
@@ -598,6 +608,89 @@ const BUY_AREAS = ["Fallbrook", "Temecula", "Oceanside", "Carlsbad", "San Marcos
 const BUY_BEDS = ["1+", "2+", "3+", "4+"];
 const BUY_TIMELINES = ["ASAP", "1-3 months", "3-6 months", "Just looking"];
 
+function IncentivesCard({ onOpen }: { onOpen: () => void }) {
+  return (
+    <article className="card incentives-card" data-testid="incentives-card">
+      <strong>First-time buyer incentives</strong>
+      <p className="lede">See incentives you may qualify for</p>
+      <button className="btn" type="button" data-testid="incentives-open" onClick={onOpen}>See incentives</button>
+    </article>
+  );
+}
+
+function IncentivesScreen({ onContinue }: { onContinue: () => void }) {
+  return (
+    <div data-testid="incentives-screen">
+      <h1>First-time buyer incentives</h1>
+      <p className="lede">See incentives you may qualify for</p>
+      <div className="stack">
+        <div className="card"><strong>CalHFA programs</strong></div>
+        <div className="card"><strong>County and city down payment assistance programs, including San Diego County DAP</strong></div>
+        <div className="card"><strong>Golden State Finance Authority programs</strong></div>
+        <div className="card"><strong>{VA_LINE}</strong></div>
+      </div>
+      <p className="lede">Eligibility varies by program. We'll check which ones fit you.</p>
+      <p className="lede">{MORTGAGE_LATER_LINE}</p>
+      <button className="btn" type="button" data-testid="incentives-continue" onClick={onContinue}>Continue</button>
+      <p className="lede">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function ShareQrSheet({ link, onClose }: { link: { url: string; message: string }; onClose: () => void }) {
+  const [qr, setQr] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    let cancel = false;
+    let lock: WakeLockSentinel | undefined;
+    void QRCode.toDataURL(link.url, {
+      width: 720,
+      margin: 2,
+      errorCorrectionLevel: "M",
+      color: { dark: "#0b1220", light: "#ffffff" },
+    }).then((data) => {
+      if (!cancel) setQr(data);
+    });
+    void navigator.wakeLock?.request("screen").then((sent) => {
+      if (cancel) void sent.release();
+      else lock = sent;
+    }).catch(() => undefined);
+    return () => {
+      cancel = true;
+      void lock?.release();
+    };
+  }, [link.url]);
+  return (
+    <div className="share-sheet" data-testid="share-sheet" role="dialog" aria-label="Share">
+      <button className="btn secondary" type="button" onClick={onClose}>Close</button>
+      <h1>Share</h1>
+      {qr ? <img className="share-qr" src={qr} alt="" /> : <p className="lede">Preparing the code</p>}
+      <p className="lede" data-testid="share-caption">Scan to get the HomeFront app</p>
+      <p className="lede" data-testid="share-url">{link.url}</p>
+      <button
+        className="btn"
+        type="button"
+        data-testid="share-send"
+        onClick={() => {
+          void shareNative(link.url, link.message);
+        }}
+      >
+        Send link
+      </button>
+      <button
+        className="btn secondary"
+        type="button"
+        data-testid="share-copy"
+        onClick={() => {
+          void copyText(link.url).then(() => setCopied(true));
+        }}
+      >
+        {copied ? "Link copied" : "Copy link"}
+      </button>
+    </div>
+  );
+}
+
 function SearchHome({
   address,
   onAddress,
@@ -625,6 +718,8 @@ function SearchHome({
   const [email, setEmail] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
+  const [shareOpen, setShareOpen] = useState(false);
+  const { teamSelf } = useTeamSession();
   const headline = tab === "sell" ? "What's my home worth?" : tab === "qualify" ? "See what you may qualify for" : "Find your next home";
   return (
     <div data-testid="consumer-home">
@@ -632,7 +727,11 @@ function SearchHome({
         <img className="hero-photo" data-testid="home-hero" data-hero={HOME_HERO} src={HOME_HERO_SRC} alt="" />
         <div className="hero-overlay">
         <img className="hero-badge" src={publicAsset("/badge.png")} alt="HomeFront" />
-        <p className="hero-line">{headline}</p>
+        <button className="home-share" type="button" data-testid="home-share" onClick={() => setShareOpen(true)}>
+          <IconShare />
+          Share
+        </button>
+        <p className={headline.length > 22 ? "hero-line compact" : "hero-line"}>{headline}</p>
         <div className="search-panel" data-testid="lead-card">
           <div className="lead-tabs" role="tablist">
             {(["buy", "sell", "qualify"] as const).map((id) => (
@@ -757,7 +856,7 @@ function SearchHome({
           ) : null}
           {tab === "qualify" ? (
             <div data-testid="home-qualify-tab">
-              <button className="btn" type="button" data-testid="qualify-start" onClick={() => onNavigate("qualify")}>
+              <button className="btn one-line" type="button" data-testid="qualify-start" onClick={() => onNavigate("qualify")}>
                 See what you may qualify for
               </button>
             </div>
@@ -790,7 +889,8 @@ function SearchHome({
       <div data-testid="home-tools">
         <h2 className="section-title">Start here</h2>
         <div className="h-scroll">
-          <button className="job-card" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
+          <IncentivesCard onOpen={() => onNavigate("incentives")} />
+          <button className="job-card one-line-title" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
             <img src={publicAsset("/photos/oceanside.jpg")} alt="" />
             <span className="job-copy">
               <strong>See what you may qualify for</strong>
@@ -806,6 +906,12 @@ function SearchHome({
       <AreaCarousel onOpen={() => onNavigate("updates")} />
       <LocalTeamStrip />
       {foot}
+      {shareOpen ? (
+        <ShareQrSheet
+          link={resolveShareLink({ teamSelfId: teamSelf?.id, shareCode })}
+          onClose={() => setShareOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -946,6 +1052,7 @@ function Stepper({
   onShare,
   onSubmit,
   initialValues,
+  askEmail = false,
 }: {
   testId: string;
   title: string;
@@ -954,12 +1061,14 @@ function Stepper({
   steps: { title: string; fields: { name: string; label: string }[] }[];
   shareCode: string | null;
   onShare: () => void;
-  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
   initialValues?: Record<string, string>;
+  askEmail?: boolean;
 }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -1006,6 +1115,10 @@ function Stepper({
           className="stack"
           onSubmit={(event) => {
             event.preventDefault();
+            if (askEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+              setError("Enter a valid email.");
+              return;
+            }
             if (!tcpa) {
               setError("Consent is required.");
               return;
@@ -1015,7 +1128,7 @@ function Stepper({
               .map((field) => values[field.name]?.trim())
               .filter(Boolean)
               .join(" · ");
-            void onSubmit(kind, name, phone, note || undefined).then((failure) => {
+            void onSubmit(kind, name, phone, note || undefined, askEmail ? email.trim() : undefined).then((failure) => {
               if (failure) setError(failure);
               else setDone(true);
             });
@@ -1030,6 +1143,12 @@ function Stepper({
             Phone
             <input data-testid="lead-phone" value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" />
           </label>
+          {askEmail ? (
+            <label>
+              Email
+              <input data-testid="lead-email" value={email} onChange={(event) => setEmail(event.target.value)} inputMode="email" />
+            </label>
+          ) : null}
           <Consent checked={tcpa} onChange={setTcpa} />
           {error ? <p className="error">{error}</p> : null}
           <button className="btn" type="submit" data-testid="flow-send">Send request</button>
@@ -1257,7 +1376,7 @@ function QualifyFlow({
 }: {
   shareCode: string | null;
   onShare: () => void;
-  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
   mloActive: boolean;
 }) {
   const [step, setStep] = useState(0);
@@ -1275,6 +1394,15 @@ function QualifyFlow({
   const [primaryResidence, setPrimaryResidence] = useState(false);
   const [meaningfulEquity, setMeaningfulEquity] = useState(false);
   const [error, setError] = useState("");
+  const [fromIncentives] = useState(() => {
+    try {
+      const on = sessionStorage.getItem("hf_lead_intent") === "incentives";
+      if (on) sessionStorage.removeItem("hf_lead_intent");
+      return on;
+    } catch {
+      return false;
+    }
+  });
   const fits = fitsFor({ paths, veteran, age62, primaryResidence, meaningfulEquity });
   function toggle(id: LoanPath) {
     setPaths((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
@@ -1339,8 +1467,11 @@ function QualifyFlow({
             testId="eligibility"
             title="Ask for a follow-up"
             promise={shareCode ? `This note stays with your link ${shareCode}.` : "A local agent can follow up."}
-            kind="eligibility"
-            steps={[{ title: "Address", fields: [{ name: "address", label: "Property address" }] }]}
+            kind={fromIncentives ? "incentives" : "eligibility"}
+            askEmail={fromIncentives}
+            steps={fromIncentives
+              ? [{ title: "Where", fields: [{ name: "place", label: "Home address or desired city" }] }]
+              : [{ title: "Address", fields: [{ name: "address", label: "Property address" }] }]}
             shareCode={shareCode}
             onShare={onShare}
             onSubmit={onSubmit}
@@ -1368,11 +1499,16 @@ function WhoWeAre() {
       {featured?.id === "kienan" ? <p className="your-agent" data-testid="your-agent">Your agent</p> : null}
       <h2>Kienan Wubs</h2>
       {leaderTitleLines(SHOW_MLO).map((line) => (
-        <p className="broker-line" key={line}>{line}</p>
+        <span key={line}>
+          <p className="broker-line">{line}</p>
+          {line === LEADER_FOUNDER_LINE ? <p className="lede" data-testid="nationwide-line">{NATIONWIDE_EDUCATION_LINE}</p> : null}
+        </span>
       ))}
       {LEADER_PARAGRAPHS.map((paragraph) => (
         <p className="lede" key={paragraph.slice(0, 32)}>{paragraph}</p>
       ))}
+      <p className="lede" data-testid="realty-home-line">{REALTY_HOME_LINE}</p>
+      <p className="lede">{CALIFORNIA_LINE}</p>
       <p className="lede" data-testid="mortgage-line">{leaderMortgageLine(SHOW_MLO)}</p>
       <p className="license-line" data-testid="kienan-license">{kienanLicense(SHOW_MLO)}</p>
       <AgentContact agentId="kienan" />

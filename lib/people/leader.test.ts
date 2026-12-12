@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { LEADER_PARAGRAPHS, MLO_ACTIVE, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "./leader";
+import { LEADER_PARAGRAPHS, MLO_ACTIVE, NATIONWIDE_EDUCATION_LINE, REALTY_HOME_LINE, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "./leader";
 
 const bio = LEADER_PARAGRAPHS.join(" ");
 assert.equal(LEADER_PARAGRAPHS.length, 1);
@@ -33,5 +33,8 @@ assert.deepEqual(leaderTitleLines(mloActiveForBuild(true)), [
   "Team Lead, HomeFront Realty Group at Stemmerman Realty Group",
 ]);
 assert.equal(leaderTitleLines(true).some((line) => /NMLS|DRE #/i.test(line)), false);
+assert.equal(NATIONWIDE_EDUCATION_LINE, "TheHomeFront.ai is a nationwide home buying and real estate education service.");
+assert.equal(REALTY_HOME_LINE, "HomeFront Realty Group is based in Fallbrook, CA.");
+assert.equal(/NMLS|DRE #|represent clients outside/i.test(NATIONWIDE_EDUCATION_LINE + REALTY_HOME_LINE), false);
 
 console.log("leader profile checks passed");

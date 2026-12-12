@@ -18,10 +18,11 @@ import {
   type DemoPartner,
 } from "../../lib/referrals/demoStore";
 import { BROKER_DISCLOSURE, CALIFORNIA_LINE, CONNECT_LINE, MORTGAGE_LATER_LINE, TCPA_DISCLOSURE } from "@/lib/compliance";
+import { NATIONWIDE_EDUCATION_LINE } from "@/lib/people/leader";
 import { HOUSING_TOPICS } from "@/lib/education/housingTopics";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
-import { AGENT_SHARE_MESSAGE, AGENT_STORAGE_KEY, TEAM_SELF_KEY, agentByCode, agentById, agentShareUrl } from "@/lib/people/team";
+import { AGENT_SHARE_MESSAGE, AGENT_STORAGE_KEY, FRIEND_SHARE_MESSAGE, TEAM_SELF_KEY, agentByCode, agentById, agentShareUrl } from "@/lib/people/team";
 import { refCodeFromUrl } from "../../lib/referrals/model";
 import { copyText, openHomePlan, pickPhoto, shareNative, watchPartnerLinks } from "./native";
 import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, submitLiveLead, type LiveView } from "./live";
@@ -193,7 +194,7 @@ export default function App() {
             Sample data on this phone. Nothing is sent to HomeFront servers until the site update is live.
           </div>
         ) : null}
-        {route === "home" || route === "explore" || route === "tools" || route === "share" || route === "who" || route === "me" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" || route === "qualify" ? (
+        {route === "home" || route === "explore" || route === "tools" || route === "share" || route === "who" || route === "me" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" || route === "qualify" || route === "incentives" ? (
           <ConsumerScreens
             concept={readConcept()}
             screen={route}
@@ -226,7 +227,7 @@ export default function App() {
             onShare={() => {
               if (!shareCode) return;
               const url = buildPartnerShareUrl(shareCode);
-              void shareNative(url, "A local agent can help with your home plan.").then(async (result) => {
+              void shareNative(url, FRIEND_SHARE_MESSAGE).then(async (result) => {
                 if (result === "unavailable") await copyText(url);
               });
             }}
@@ -461,6 +462,7 @@ function About({ onBack }: { onBack: () => void }) {
       <button className="btn secondary" type="button" onClick={onBack}>Back</button>
       <p className="kicker" style={{ marginTop: 18 }}>About</p>
       <h2>HomeFront</h2>
+      <p className="lede" data-testid="nationwide-line">{NATIONWIDE_EDUCATION_LINE}</p>
       <p className="lede">{CALIFORNIA_LINE} {CONNECT_LINE}</p>
       <div className="stack">
         {HOUSING_TOPICS.map((topic) => (

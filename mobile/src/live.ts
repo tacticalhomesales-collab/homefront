@@ -183,6 +183,7 @@ export async function submitLiveLead(input: {
         note: input.note || null,
         share_code: input.shareCode || null,
         agent_code: input.agentCode || null,
+        intent: input.kind === "incentives" ? "incentives" : null,
       },
     }),
   });
