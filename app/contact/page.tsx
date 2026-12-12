@@ -7,6 +7,9 @@ import AppShell from "../../components/AppShell";
 import AdContact from "./AdContact";
 import { trackContactAction } from "@/lib/contactTracking";
 import { buildApiUrl } from "@/lib/publicApp";
+import { readStoredRefCode, rememberReferralCode } from "@/lib/referrals/browser";
+import TcpaConsent from "@/components/TcpaConsent";
+import HoneypotField from "@/components/HoneypotField";
 
 type VerifyStage = "idle" | "verifying" | "verified";
 
@@ -62,6 +65,8 @@ export default function ContactPage() {
   const [email, setEmail] = useState(""); // optional
   const [notes, setNotes] = useState("");
   const [refCode, setRefCode] = useState<string | null>(null);
+  const [tcpaChecked, setTcpaChecked] = useState(false);
+  const honeypot = useRef<HTMLInputElement>(null);
   const [consentAll, setConsentAll] = useState(false);
 
   const baseParams = useMemo(() => {
@@ -70,25 +75,11 @@ export default function ContactPage() {
     return q;
   }, [sp]);
 
-  // Capture partner referral code from query or localStorage for lead attribution
   useEffect(() => {
-    const fromUrl = sp.get("ref");
+    const fromUrl = rememberReferralCode(sp.get("ref")) || readStoredRefCode();
     if (fromUrl) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setRefCode(fromUrl);
-      if (typeof window !== "undefined") {
-        try {
-          window.localStorage.setItem("hf_partner_public_code", fromUrl);
-        } catch {}
-      }
-      return;
-    }
-
-    if (typeof window !== "undefined") {
-      try {
-        const stored = window.localStorage.getItem("hf_partner_public_code");
-        if (stored) setRefCode(stored);
-      } catch {}
     }
   }, [sp]);
 
@@ -111,7 +102,7 @@ export default function ContactPage() {
     return nameOk && phoneOk;
   }, [fullName, phone]);
 
-  const canSubmit = isValid && consentAll;
+  const canSubmit = isValid && consentAll && tcpaChecked;
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,6 +122,9 @@ export default function ContactPage() {
         lead_phone: cleanPhone(phone),
         lead_email: email.trim() || undefined,
         ref_code: refCode ?? undefined,
+        company_website: honeypot.current?.value || "",
+        tcpa_checked: tcpaChecked,
+        page_url: window.location.href,
         journey: {
           ...journey,
           source: "contact",
@@ -290,6 +284,7 @@ export default function ContactPage() {
               placeholder="name@email.com"
             />
           </label>
+          <HoneypotField ref={honeypot} />
           <label className="block mt-[2px]">
             <span className="block text-[10px] font-extrabold tracking-wide text-white/70">NOTES (OPTIONAL)</span>
             <textarea
@@ -313,6 +308,7 @@ export default function ContactPage() {
               </Link>
               .
             </CheckboxRow>
+            <TcpaConsent checked={tcpaChecked} onChange={setTcpaChecked} />
           </div>
           {submitError && <p role="alert" className="mt-2 text-sm text-red-300">{submitError}</p>}
           <button

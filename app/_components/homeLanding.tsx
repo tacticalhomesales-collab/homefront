@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IntentBanner } from "@/components/IntentVisuals";
+import { rememberAttribution, trackReferralClick } from "@/lib/referrals/browser";
 
 const ShareSheetModal = dynamic(() => import("./ShareSheetModal"), { ssr: false });
 
@@ -133,13 +134,10 @@ export function HomeMissionBanner() {
 export function CapturePartnerRef() {
   const searchParams = useSearchParams();
   useEffect(() => {
+    rememberAttribution(searchParams);
     const ref = searchParams.get("ref");
     if (!ref) return;
-    try {
-      window.localStorage.setItem("hf_partner_public_code", ref);
-    } catch {
-      // Private mode can block storage. The visit still works.
-    }
+    trackReferralClick(ref, { productType: searchParams.get("product"), channel: "web" });
   }, [searchParams]);
   return null;
 }

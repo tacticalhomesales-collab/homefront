@@ -7,7 +7,14 @@ export default function PartnerDashboard() {
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
-    fetch("/api/partner/leads").then(r => r.json()).then(setData);
+    const token = window.sessionStorage.getItem("hf_access_token");
+    if (!token) {
+      setData({ leads: [], signedOut: true });
+      return;
+    }
+    fetch("/api/partner/leads", { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then(setData);
   }, []);
 
   return (
@@ -18,20 +25,19 @@ export default function PartnerDashboard() {
 
       <p className="mt-2">“You bring the trust. We bring the expertise.”</p>
 
-      {data?.leads?.map((l: any) => (
+      {data?.signedOut ? <p className="mt-4 text-sm text-white/70">Sign in from the HomeFront app to see people you&apos;ve invited.</p> : null}
+      {data?.leads?.map((l: { id: string; name: string; status?: string }) => (
         <div key={l.id} className="mt-3 rounded-xl border p-3">
           <div>{l.name}</div>
-          <a href={`tel:${l.phone}`} className="text-blue-400">
-            {l.phone}
-          </a>
+          {l.status ? <div className="text-sm text-white/70">{l.status}</div> : null}
         </div>
       ))}
 
       <div className="mt-6">
         <h2 className="text-lg font-bold mb-2">Incentives</h2>
         <ul className="list-disc ml-6 text-white/80">
-          <li>Ambassador: $100 reward for each Qualified Affiliate Signup attributed to your code, up to $3,000/month.</li>
-          <li>Realtor: Marketing rewards for Qualified Affiliate Signups, plus any performance bonuses administered through your brokerage where allowed.</li>
+          <li>This list shows people invited with your partner code. It does not calculate fees.</li>
+          <li>California limits certain fees to licensees. Nothing here is a promise of payment.</li>
         </ul>
       </div>
 
@@ -40,12 +46,12 @@ export default function PartnerDashboard() {
         <ul className="list-disc ml-6 text-white/80">
           <li>A new household joins HomeFront using your link or QR code.</li>
           <li>They complete a quick intake so we can understand their housing goals.</li>
-          <li>They get prequalified by a participating lender.</li>
+          <li>A HomeFront agent follows up about their housing plans.</li>
           <li>They sign a buyer-broker agreement with a participating agent.</li>
           <li>They are not already active in our system under the same phone or email.</li>
         </ul>
         <p className="mt-2 text-xs">
-          This definition is designed to prevent spam and duplicate submissions. Rewards are based on Qualified Affiliate Signups, not on whether anyone buys or sells a home.
+          This definition is designed to prevent spam and duplicate submissions. It is not a payment schedule.
         </p>
       </div>
 

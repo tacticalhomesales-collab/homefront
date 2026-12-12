@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-app-demo.mjs && next build",
     "start": "next start",
     "smoke:routes": "node scripts/route-smoke.mjs",
     "lint": "eslint .",
+    "test:referrals": "tsx lib/referrals/model.test.ts && tsx lib/referrals/demoStore.test.ts && tsx lib/education/housingTopics.test.ts && tsx lib/education/cma.test.ts && tsx lib/people/leader.test.ts && tsx lib/education/eligibility.test.ts",
     "generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",

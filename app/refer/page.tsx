@@ -4,6 +4,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import AppShell from "../../components/AppShell";
 import BulkReferralForm from "./BulkReferralForm";
+import TcpaConsent from "@/components/TcpaConsent";
+import { rememberReferralCode, readStoredRefCode } from "@/lib/referrals/browser";
 
 const MISSIONS = [
   { label: "Buy", value: "buy" },
@@ -24,29 +26,17 @@ export default function ReferPage() {
   const [mission, setMission] = useState("");
   const [refCode, setRefCode] = useState<string | null>(null);
   const [pressed, setPressed] = useState(false);
+  const [tcpaChecked, setTcpaChecked] = useState(false);
 
   // Resolve partner referral code from URL or localStorage for lead attribution
   useEffect(() => {
-    const fromUrl = searchParams.get("ref");
+    const fromUrl = rememberReferralCode(searchParams.get("ref")) || readStoredRefCode();
     if (fromUrl) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setRefCode(fromUrl);
-      if (typeof window !== "undefined") {
-        try {
-          window.localStorage.setItem("hf_partner_public_code", fromUrl);
-        } catch {}
-      }
-      return;
-    }
-
-    if (typeof window !== "undefined") {
-      try {
-        const stored = window.localStorage.getItem("hf_partner_public_code");
-        if (stored) setRefCode(stored);
-      } catch {}
     }
   }, [searchParams]);
-  const canContinue = friendName.trim() && friendPhone.trim() && mission;
+  const canContinue = friendName.trim() && friendPhone.trim() && mission && tcpaChecked;
   const handleContinue = () => {
     if (!canContinue || pressed) return;
     setPressed(true);
@@ -60,9 +50,11 @@ export default function ReferPage() {
         mission,
         friend_location: friendLocation.trim() || undefined,
         source: "refer_single",
-        mode: "referral",
+        mode: "invite",
         consented_at: consentedAt,
       },
+      tcpa_checked: true,
+      page_url: window.location.href,
     };
     fetch("/api/lead", {
       method: "POST",
@@ -107,7 +99,7 @@ export default function ReferPage() {
     <AppShell>
       <div className="w-full max-w-sm relative mx-auto text-left px-3 pt-1 pb-3 flex flex-col gap-2">
         <div className="flex flex-col items-center justify-center pointer-events-none mb-1 text-center">
-          <h1 className="text-[20px] font-extrabold tracking-tight leading-none">Referral</h1>
+          <h1 className="text-[20px] font-extrabold tracking-tight leading-none">Invite</h1>
           <p className="mt-0.5 text-[12px] font-semibold text-white/70">
             Invite others to HomeFront:
           </p>
@@ -119,14 +111,14 @@ export default function ReferPage() {
             onClick={() => setTab('single')}
             type="button"
           >
-            Single Referral
+            One person
           </button>
           <button
             className={`flex-1 py-0.5 rounded-xl font-bold transition text-[10px] ${tab === 'bulk' ? 'bg-[#ff385c] text-white shadow' : 'bg-white/10 text-white/60 hover:bg-white/15'}`}
             onClick={() => setTab('bulk')}
             type="button"
           >
-            Bulk Referrals
+            Several people
           </button>
         </div>
         {/* Tab Content */}
@@ -184,7 +176,7 @@ export default function ReferPage() {
                 ))}
               </div>
             </div>
-            {/* Continue */}
+            <TcpaConsent checked={tcpaChecked} onChange={setTcpaChecked} />
             <button
               type="button"
               disabled={!canContinue || pressed}
