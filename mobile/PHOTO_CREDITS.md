@@ -53,6 +53,8 @@ No military emblems and no people in uniform.
 
 `public/homefront-team-sharp.jpg` is used on the website and is not bundled in the app. It is AI-generated for HomeFront.
 
+`stemmerman-realty.png` is the Stemmerman Realty Group mark, black on a transparent background, shown at the bottom of Home. The brokerage supplied the artwork.
+
 ## Fonts
 
 Source Serif 4, Source Sans 3, Nunito, and Fraunces are under the SIL Open Font License and are bundled in `mobile/public/fonts`. Concept 1 uses Source Sans 3. Concept 2 uses Source Serif 4 for headlines. Concept 3 uses Fraunces for headlines. Concept 4 uses Source Sans 3. Concept 5 uses Nunito.

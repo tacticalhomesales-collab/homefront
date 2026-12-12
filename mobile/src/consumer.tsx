@@ -389,6 +389,11 @@ function HomeFoot({
         <button className="btn secondary" type="button" data-testid="become-partner" onClick={onBecomePartner}>Become a partner</button>
       </div>
       <p className="fine-print">{BROKER_DISCLOSURE}</p>
+      <img
+        className="broker-mark"
+        src={publicAsset("/photos/stemmerman-realty.png")}
+        alt="Stemmerman Realty Group – Building Wealth Through Real Estate"
+      />
     </div>
   );
 }
