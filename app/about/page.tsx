@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
-import ConsultationActions from "@/app/consultation/ConsultationActions";
+import LeadCapture from "@/components/site/LeadCapture";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 
 const description =
@@ -64,14 +64,24 @@ export default function AboutPage() {
       </ul>
       <h2 className="mt-5 text-base font-semibold">What HomeFront does</h2>
       <p className="mt-1.5 text-[15px] leading-snug text-white/85">
-        HomeFront Realty Group serves North San Diego County — Fallbrook, Temecula, Oceanside, and nearby — and military families, including Camp Pendleton.
+        HomeFront Realty Group serves North San Diego County and Southwest Riverside County — Fallbrook, Oceanside, Vista, Bonsall, Escondido, Temecula, and Murrieta — including households moving for Camp Pendleton. The team is licensed in California.
       </p>
-      <p className="mt-2 text-[15px] leading-snug text-white/85">
-        The mission of TheHomeFront.ai is to build a nationwide home buyer network.
+      <p className="mt-4 text-[15px] font-semibold leading-snug">Mortgage services, coming in 2027.</p>
+      <h2 className="mt-8 text-base font-semibold">Sold homes</h2>
+      <p className="mt-1.5 text-sm leading-snug text-white/70">
+        City only. Placeholder photos until cleared listing photos are added. No prices and no client names.
       </p>
-      <p className="mt-4 text-[15px] font-semibold leading-snug">Coming in 2027: mortgage services.</p>
-      <div className="mt-4">
-        <ConsultationActions offer="general" />
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        {["Fallbrook", "Oceanside", "Vista", "Bonsall", "Escondido", "Temecula", "Murrieta"].map((city) => (
+          <li key={city} className="overflow-hidden rounded-xl border border-white/15">
+            <div className="flex aspect-[4/3] items-center justify-center bg-white/5 text-sm text-white/70">Photo placeholder</div>
+            <p className="px-3 pt-3 font-semibold">{city}</p>
+            <p className="px-3 pb-3 text-xs text-white/60">Sold · Placeholder</p>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6">
+        <LeadCapture source="about" />
       </div>
       <p className="mt-4 text-sm">
         <Link href="/consultation" className="font-semibold underline underline-offset-2">

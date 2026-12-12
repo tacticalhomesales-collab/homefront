@@ -1,3 +1,4 @@
+import { isProductionRuntime } from "@/lib/demoMode";
 import { supabaseAdmin } from "@/lib/supabaseServer";
 import { ensureReferrer } from "@/lib/referrers";
 import { createHash } from "crypto";
@@ -45,6 +46,10 @@ function isCaliforniaLocation(raw: string | null | undefined): boolean {
 }
 
 export async function createSupabaseLead(payload: LeadPayload) {
+	if (!isProductionRuntime()) {
+		return { ok: true as const, demo: true as const, lead: null };
+	}
+
 	const { lead_name, lead_phone, lead_email = null, ref_code = null, journey = null, notes = null } = payload;
 
 	// Start from a shallow copy of the journey (if provided) so we can enrich it safely.
