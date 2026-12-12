@@ -3,6 +3,7 @@ import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
 import ConsultationActions from "@/app/consultation/ConsultationActions";
 import AreasWeServe from "@/components/AreasWeServe";
+import CityPageFrame from "@/components/CityPageFrame";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ShowingRequest from "@/components/ShowingRequest";
 import { neighborhoodFromSearchParams } from "@/lib/neighborhoodLabel";
@@ -49,35 +50,40 @@ export default async function TemeculaPage({
   const params = await searchParams;
   const initialNeighborhood = neighborhoodFromSearchParams(params);
   return (
-    <main className="pb-6 text-white" style={{ maxWidth: 760, margin: "0 auto", padding: "1.25rem 1.25rem 1.5rem", fontFamily: "system-ui", lineHeight: 1.45 }}>
+    <CityPageFrame>
       <ContactTrackingReady />
-      <h1 className="text-[1.65rem] font-bold leading-tight">Temecula Real Estate Agent for Buyers and Sellers</h1>
-      <p className="mt-2 text-[15px] leading-snug text-white/85">
+      <h1 className="text-[1.75rem] font-semibold leading-[1.15] tracking-tight md:text-4xl">Temecula Real Estate Agent for Buyers and Sellers</h1>
+      <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#57534e]">
         HomeFront’s veteran-led team helps buyers and sellers with Temecula real estate. The city is wine country, with Old Town at its center and the commute running along I-15. A local agent can talk through buying or selling with you before you decide on a next step.
       </p>
-      <div className="my-4">
-        <ShowingRequest key={initialNeighborhood} pagePath="/real-estate/temecula" initialNeighborhood={initialNeighborhood} />
-        <ConsultationActions offer="general" />
+      <div className="mt-6">
+        <ShowingRequest key={initialNeighborhood} pagePath="/real-estate/temecula" initialNeighborhood={initialNeighborhood} smsOffer="general" />
+        <div className="mt-4 hidden md:block">
+          <ConsultationActions offer="general" tone="light" hideNote />
+        </div>
+        <p id="sms-draft-note" className="mt-3 text-center text-[13px] leading-snug text-[#78716c]">
+          Opens your Messages app with a draft you can edit.
+        </p>
       </div>
-      <h2 className="text-base font-semibold">Buying and selling</h2>
-      <ul className="mt-1.5 grid gap-1 text-[15px] leading-snug text-white/85">
-        <li><span className="font-semibold text-white">Selling.</span> Prepare the home, set a price, and plan the listing.</li>
-        <li><span className="font-semibold text-white">Buying.</span> Compare the home, the location, and the offer terms before you write.</li>
+      <h2 className="mt-8 text-base font-semibold">Buying and selling</h2>
+      <ul className="mt-2 grid gap-1.5 text-[15px] leading-relaxed text-[#57534e]">
+        <li><span className="font-semibold text-[#1c1917]">Selling.</span> Prepare the home, set a price, and plan the listing.</li>
+        <li><span className="font-semibold text-[#1c1917]">Buying.</span> Compare the home, the location, and the offer terms before you write.</li>
       </ul>
       <p className="mt-4 text-sm">
         <Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
       </p>
-      <div className="mt-6 border-t border-white/10">
-        <h2 className="pt-3 text-base font-semibold">Questions</h2>
+      <div className="mt-8 border-t border-[#e7e5e4]">
+        <h2 className="pt-4 text-base font-semibold">Questions</h2>
         {faqs.map((item) => (
-          <details key={item.question} className="border-b border-white/10 py-2">
+          <details key={item.question} className="border-b border-[#e7e5e4] py-3">
             <summary className="cursor-pointer text-[15px] font-semibold leading-snug">{item.question}</summary>
-            <p className="mt-1.5 text-[15px] leading-snug text-white/85">{item.answer}</p>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-[#57534e]">{item.answer}</p>
           </details>
         ))}
       </div>
-      <AreasWeServe />
-      <ComplianceFooter />
-    </main>
+      <AreasWeServe tone="light" />
+      <ComplianceFooter tone="light" />
+    </CityPageFrame>
   );
 }

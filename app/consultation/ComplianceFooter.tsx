@@ -10,9 +10,10 @@ function EqualHousingMark() {
   );
 }
 
-export default function ComplianceFooter() {
+export default function ComplianceFooter({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  const light = tone === "light";
   return (
-    <footer className="mt-10 border-t border-white/10 pt-4 text-center text-xs leading-relaxed text-white/70">
+    <footer className={light ? "mt-10 border-t border-[#e7e5e4] pt-4 text-center text-xs leading-relaxed text-[#78716c]" : "mt-10 border-t border-white/10 pt-4 text-center text-xs leading-relaxed text-white/70"}>
       <p className="text-balance">
         HomeFront Realty Group · Kienan Wubs, REALTOR® · DRE #02044387 · Brokered by Stemmerman Realty Group
       </p>
@@ -21,9 +22,9 @@ export default function ComplianceFooter() {
         <span>Equal Housing Opportunity</span>
       </p>
       <p className="mt-2">
-        <Link href="/privacy-policy" className="underline underline-offset-2 hover:text-white">Privacy</Link>
+        <Link href="/privacy-policy" className={light ? "underline underline-offset-2 hover:text-[#1c1917]" : "underline underline-offset-2 hover:text-white"}>Privacy</Link>
         <span aria-hidden="true"> · </span>
-        <Link href="/terms" className="underline underline-offset-2 hover:text-white">Terms</Link>
+        <Link href="/terms" className={light ? "underline underline-offset-2 hover:text-[#1c1917]" : "underline underline-offset-2 hover:text-white"}>Terms</Link>
       </p>
     </footer>
   );
