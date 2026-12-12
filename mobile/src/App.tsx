@@ -424,7 +424,7 @@ function Onboarding({
           <span key={index} className={index <= step ? "on" : ""} />
         ))}
       </div>
-      {referredBy ? <p className="kicker">Referred by {referredBy.displayName}</p> : <p className="kicker">Partner setup</p>}
+      {referredBy ? <p className="kicker">Invited by {referredBy.displayName}</p> : <p className="kicker">Partner setup</p>}
       {step === 0 ? (
         <>
           <h2>Your name</h2>
@@ -582,7 +582,7 @@ function Shell({
           <div data-testid="dashboard">
             <p className="kicker">Your network</p>
             <h2>People you&apos;ve invited</h2>
-            {referrerName ? <p className="lede">You joined through {referrerName}.</p> : null}
+            {referrerName ? <p className="lede">Invited by {referrerName}.</p> : null}
             <div className="stats">
               <div className="stat">
                 <b data-testid="stat-clicks">{stats.clicks}</b>

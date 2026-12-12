@@ -43,6 +43,27 @@ These take effect when the site is deployed. They do not require the database mi
 - `/api/lead` no longer logs names, phones, emails, or the saved row. It returns `{ ok: true }` only.
 - `/api/lead` and partner signup reject a filled `company_website` honeypot and rate-limit by IP. The limit is per server instance. It is not a global firewall.
 
+## Live schema check (read-only, 12 Dec 2026)
+
+Queried the production Supabase project without writing:
+
+- There is no `public.partners` table and no `role` column.
+- `is_admin()` selects `public.partners` where `role = 'ADMIN'`. That table is not there, so the function cannot succeed.
+- `public."Partners"` and `public."Agents"` views exist. Nothing else depends on them.
+- `public."Leads"` and `public."Referrers"` are ordinary tables.
+
+Migration 1 creates `public.partners` when it is missing, and adds missing columns when a table with that name already exists. Policies still run after that step. Consent rows go in `public.consents`, not in `Referrers.notes`. Until `consents` exists, web partner signup still completes and does not change `notes`.
+
+Migration 2 drops and recreates the two views only when nothing depends on them. If a dependent view shows up later, it sets `security_invoker` instead of dropping them.
+
+`/api/partners/*` allows browser calls only from `capacitor://localhost`, `https://localhost`, `https://thehomefront.ai`, and `https://www.thehomefront.ai`.
+
+`/api/partner/leads` now requires the partner's access token and returns names and status only, for that partner. `/api/leads/bulk` ignores any partner id sent by the browser and uses the signed-in partner.
+
+The lead rate limit is in memory on each server instance. A shared store such as Upstash is the follow-up if one limit has to cover every instance.
+
+Local `supabase start` was not run. This environment has no Docker and no local Postgres, so live mode against a local database could not be executed.
+
 ## Blockers until you apply the migrations
 
 The migrations in `supabase/migrations/` were **not** applied to the Supabase project `gqgsbvztvwrbvgbitdua`. Production is unchanged. Do not run them until you have read them.

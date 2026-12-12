@@ -1,7 +1,15 @@
 import { readCookie, TCPA_DISCLOSURE_VERSION } from "@/lib/compliance";
 import { normalizeRefCode } from "@/lib/referrals/model";
 
-const SOURCES_REQUIRING_TCPA = new Set(["contact", "refer_single", "partner_bulk", "app_partner", "partner_signup"]);
+const SOURCES_REQUIRING_TCPA = new Set([
+  "contact",
+  "refer_single",
+  "refer_consent",
+  "partner_bulk",
+  "app_partner",
+  "partner_signup",
+  "consultation",
+]);
 
 export function applyLeadAttribution(input: {
   journey: Record<string, unknown> | null;

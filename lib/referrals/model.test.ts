@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { isPartnerOrigin } from "./http";
 import { buildContactHash, referralFingerprint } from "./fingerprint";
 import {
   buildHomePlanUrl,
@@ -80,6 +81,13 @@ const userId = "11111111-1111-4111-8111-111111111111";
 assert.equal(isOwnAvatarPath(userId, `${userId}/avatar.jpg`), true);
 assert.equal(isOwnAvatarPath(userId, "https://evil.example/a.jpg"), false);
 assert.equal(isOwnAvatarPath(userId, "22222222-2222-4222-8222-222222222222/avatar.jpg"), false);
+
+assert.equal(isPartnerOrigin("capacitor://localhost"), true);
+assert.equal(isPartnerOrigin("https://localhost"), true);
+assert.equal(isPartnerOrigin("https://www.thehomefront.ai"), true);
+assert.equal(isPartnerOrigin("https://thehomefront.ai"), true);
+assert.equal(isPartnerOrigin("https://evil.example"), false);
+assert.equal(isPartnerOrigin(null), false);
 
 console.log("referral model tests passed");
 console.log(

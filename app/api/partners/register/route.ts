@@ -1,12 +1,12 @@
 import { TCPA_DISCLOSURE_VERSION } from "@/lib/compliance";
 import { allowLeadAttempt, honeypotTripped } from "@/lib/leadGuard";
-import { json, preflight, clientIp } from "@/lib/referrals/http";
+import { partnerJson, partnerPreflight, clientIp } from "@/lib/referrals/http";
 import { registerPartner } from "@/lib/referrals/partners";
 
 export const dynamic = "force-dynamic";
 
-export function OPTIONS() {
-  return preflight();
+export function OPTIONS(req: Request) {
+  return partnerPreflight(req);
 }
 
 export async function POST(req: Request) {
@@ -26,13 +26,13 @@ export async function POST(req: Request) {
   try {
     body = await req.json();
   } catch {
-    return json({ ok: false, error: "Invalid request" }, 400);
+    return partnerJson(req, { ok: false, error: "Invalid request" }, 400);
   }
-  if (honeypotTripped(body.company_website)) return json({ ok: true });
+  if (honeypotTripped(body.company_website)) return partnerJson(req, { ok: true });
   if (!allowLeadAttempt(`partner:${clientIp(req) || "unknown"}`, 5)) {
-    return json({ ok: false, error: "Please wait a moment and try again." }, 429);
+    return partnerJson(req, { ok: false, error: "Please wait a moment and try again." }, 429);
   }
-  if (body.tcpa_checked !== true) return json({ ok: false, error: "Consent is required." }, 400);
+  if (body.tcpa_checked !== true) return partnerJson(req, { ok: false, error: "Consent is required." }, 400);
   const result = await registerPartner({
     displayName: body.displayName || "",
     businessName: body.businessName,
@@ -49,6 +49,6 @@ export async function POST(req: Request) {
       version: TCPA_DISCLOSURE_VERSION,
     },
   });
-  if (!result.ok) return json({ ok: false, error: result.error }, result.status);
-  return json({ ok: true, refCode: result.refCode, email: result.email });
+  if (!result.ok) return partnerJson(req, { ok: false, error: result.error }, result.status);
+  return partnerJson(req, { ok: true, refCode: result.refCode, email: result.email });
 }

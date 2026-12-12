@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { TCPA_DISCLOSURE_VERSION } from "@/lib/compliance";
+import { recordConsent } from "@/lib/consents";
 import { ensureReferrer, ReferrerKind } from "@/lib/referrers";
 import { clientIp } from "@/lib/referrals/http";
-import { supabaseAdmin } from "@/lib/supabaseServer";
 
 export async function POST(req: NextRequest) {
   try {
@@ -54,15 +54,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: result.error }, { status: 500 });
     }
 
-    await supabaseAdmin
-      .from("Referrers")
-      .update({
-        notes: `tcpa ${TCPA_DISCLOSURE_VERSION} ${new Date().toISOString()} ${clientIp(req).slice(0, 80)} ${String(data.page_url || "").slice(0, 180)}`,
-      })
-      .eq("ref_code", result.ref_code);
+    const consent = await recordConsent({
+      subjectType: "partner_signup",
+      subjectRef: result.ref_code,
+      disclosureVersion: TCPA_DISCLOSURE_VERSION,
+      pageUrl: String(data.page_url || "").slice(0, 300) || null,
+      ip: clientIp(req).slice(0, 80) || null,
+    });
+    if (!consent.ok && !consent.pendingMigration) {
+      return NextResponse.json({ error: "Could not store consent." }, { status: 500 });
+    }
 
     return NextResponse.json({ ref_code: result.ref_code });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

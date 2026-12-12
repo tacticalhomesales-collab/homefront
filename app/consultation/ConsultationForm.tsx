@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
+import { TCPA_DISCLOSURE } from "@/lib/compliance";
 import { buildApiUrl } from "@/lib/publicApp";
 
 const field = "mt-1 w-full rounded-lg border border-white/25 bg-[#151b22] px-3 py-3 text-base text-white focus:outline-2 focus:outline-rose-400";
@@ -14,6 +15,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
   const specific = offer !== "general";
   const button = buyer ? "Text me matching homes" : offer === "seller" ? "Send my free home value report" : "Request a free consultation";
   const locked = useRef(false);
+  const honeypot = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<"ready" | "saving" | "saved">("ready");
   const [error, setError] = useState("");
 
@@ -25,6 +27,10 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     const phone = String(form.get("phone") || "").replace(/\D/g, "");
     if (name.length < 2 || phone.length < 10 || phone.length > 15) {
       setError("Enter your name and a phone number including the area code.");
+      return;
+    }
+    if (form.get("tcpa") !== "on") {
+      setError("Consent is required.");
       return;
     }
     const propertyAddress = String(form.get("property_address") || "").trim();
@@ -52,7 +58,15 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
       const response = await fetch(buildApiUrl("/api/lead"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lead_name: name, lead_phone: phone, journey, ref_code: query.get("ref") }),
+        body: JSON.stringify({
+          lead_name: name,
+          lead_phone: phone,
+          journey,
+          ref_code: query.get("ref"),
+          tcpa_checked: true,
+          page_url: window.location.href,
+          company_website: honeypot.current?.value || "",
+        }),
       });
       if (!response.ok || (await response.json()).ok !== true) throw new Error("Save failed");
     } catch {
@@ -83,6 +97,13 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
         </select>
       </label>}
       <label className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />{specific ? "I agree to receive a text from HomeFront about this request." : "I agree to be contacted by HomeFront about this consultation."}</label>
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", height: 0, overflow: "hidden" }}>
+        <label>Company website<input ref={honeypot} name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
+      </div>
+      <label className="flex items-start gap-3 text-sm font-normal">
+        <input className="mt-1" type="checkbox" name="tcpa" value="on" />
+        <span>{TCPA_DISCLOSURE}</span>
+      </label>
       {error && <p role="alert">{error}</p>}
       <button disabled={state === "saving"} className="rounded-lg bg-[#c32948] px-5 py-3.5 text-base font-bold text-white hover:bg-[#ac233e] disabled:opacity-60">
         {state === "saving" ? "Sending request…" : button}

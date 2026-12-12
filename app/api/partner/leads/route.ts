@@ -1,24 +1,27 @@
-// TODO: Implement API route to return partner's leads for dashboard.
-// Defensive: Do not crash if env vars are missing.
-
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-// import { getPartnerFromCookie } from "@/lib/auth";
+import { requireUser } from "@/lib/referrals/partners";
+import { partnerDashboard } from "@/lib/referrals/store";
 
-export async function GET() {
+export const dynamic = "force-dynamic";
+
+export async function GET(req: Request) {
   try {
-    // TODO: Implement authentication for partner API
-    // const partner = await getPartnerFromCookie();
-    // if (!partner) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-    const partner = { id: "1" }; // TEMP: Remove after implementing auth
-
-    const leads = await prisma.lead.findMany({
-      where: { partnerId: partner.id },
-      select: { id: true, name: true, phone: true, status: true },
-      orderBy: { createdAt: "desc" },
+    const user = await requireUser(req);
+    if (!user.ok) {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
+    const result = await partnerDashboard(user.userId);
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+    return NextResponse.json({
+      leads: result.leads.map((lead) => ({
+        id: lead.id,
+        name: lead.display_name,
+        status: lead.status,
+      })),
     });
-    return NextResponse.json({ leads });
-  } catch (e) {
+  } catch {
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

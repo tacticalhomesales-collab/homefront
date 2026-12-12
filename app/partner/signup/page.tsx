@@ -184,7 +184,7 @@ export default function PartnerSignupPage() {
                 />
               </label>
               <label className="block text-left space-y-0.5">
-                <span className="text-[10px] font-bold text-white/70 uppercase tracking-wide">Referred by <span className="text-white/40">(optional)</span></span>
+                <span className="text-[10px] font-bold text-white/70 uppercase tracking-wide">Invited by <span className="text-white/40">(optional)</span></span>
                 <input
                   type="text"
                   name="referredBy"

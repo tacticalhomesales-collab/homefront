@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseLead } from "@/lib/leads";
 import { applyLeadAttribution } from "@/lib/leadStamp";
 import { allowLeadAttempt, honeypotTripped } from "@/lib/leadGuard";
+import { requireUser } from "@/lib/referrals/partners";
 import { clientIp } from "@/lib/referrals/http";
+import { supabaseAdmin } from "@/lib/supabaseServer";
 
 export async function POST(request: NextRequest) {
 	try {
@@ -18,10 +20,18 @@ export async function POST(request: NextRequest) {
 			return NextResponse.json({ error: "Consent is required." }, { status: 400 });
 		}
 
-		const { partner_id, leads, submitted_at } = body;
+		const user = await requireUser(request);
+		if (!user.ok) {
+			return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+		}
+		const { data: partner } = await supabaseAdmin
+			.from("partners")
+			.select("ref_code")
+			.eq("id", user.userId)
+			.maybeSingle();
+		const { leads, submitted_at } = body;
 
-		// Validate required fields
-		if (!partner_id || !Array.isArray(leads) || leads.length === 0) {
+		if (!Array.isArray(leads) || leads.length === 0) {
 			return NextResponse.json(
 				{ error: "Missing required fields or empty leads array" },
 				{ status: 400 }
@@ -64,10 +74,10 @@ export async function POST(request: NextRequest) {
 					location: lead.location || null,
 					notes: lead.notes || null,
 					consented_at: lead.consented_at,
-					partner_id,
+					partner_id: user.userId,
 					submitted_at,
 				},
-				refCode: null,
+				refCode: partner?.ref_code ?? null,
 				cookieHeader: request.headers.get("cookie"),
 				tcpaChecked: true,
 				pageUrl: typeof body.page_url === "string" ? body.page_url : null,
@@ -98,8 +108,8 @@ export async function POST(request: NextRequest) {
 			},
 			{ status: errors.length ? 207 : 200 }
 		);
-	} catch (error) {
-		console.error("❌ Bulk leads submission error:", error);
+	} catch {
+		console.error("Bulk leads submission failed");
 		return NextResponse.json(
 			{ error: "Internal server error" },
 			{ status: 500 }

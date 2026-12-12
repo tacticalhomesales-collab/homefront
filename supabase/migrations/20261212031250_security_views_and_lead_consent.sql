@@ -1,25 +1,47 @@
 -- Review before applying. Do not run this against production until Kienan approves it.
--- Fixes:
--- 1. Partners and Agents views were security definer, so they bypassed RLS and exposed contact info.
--- 2. is_admin() looked for a partners.role value that does not exist. Admins are marked in app_metadata.
--- 3. Leads gain explicit attribution and consent columns. The app keeps writing journey JSON until
---    LEADS_EXTENDED_COLUMNS=1 is set after this migration is applied.
--- No payout or commission columns.
+-- Read-only inspection on 2026-12-12:
+--   public.partners table: absent. No role column.
+--   public."Partners" and public."Agents" views: present, no dependent views.
+--   is_admin() selected from the missing public.partners table.
+-- If a dependent view appears later, this file sets security_invoker instead of dropping the views.
 
-drop view if exists public."Partners";
-drop view if exists public."Agents";
+do $views$
+declare
+  dep_count int;
+begin
+  select count(*) into dep_count
+  from pg_depend d
+  join pg_rewrite rw on rw.oid = d.objid
+  join pg_class c on c.oid = rw.ev_class
+  join pg_class src on src.oid = d.refobjid
+  join pg_namespace sn on sn.oid = src.relnamespace
+  where sn.nspname = 'public'
+    and src.relname in ('Partners', 'Agents')
+    and c.oid <> src.oid
+    and c.relkind in ('v', 'm');
 
-create view public."Partners"
-with (security_invoker = true) as
-select id, ref_code, name, email, phone, kind, referred_by_ref_code, created_at
-from public."Referrers"
-where kind = 'partner';
-
-create view public."Agents"
-with (security_invoker = true) as
-select id, ref_code, name, email, phone, kind, referred_by_ref_code, created_at
-from public."Referrers"
-where kind = 'agent';
+  if dep_count > 0 then
+    raise notice 'Partners/Agents have % dependent views. Setting security_invoker without dropping them.', dep_count;
+    execute 'alter view if exists public."Partners" set (security_invoker = true)';
+    execute 'alter view if exists public."Agents" set (security_invoker = true)';
+  else
+    execute 'drop view if exists public."Partners"';
+    execute 'drop view if exists public."Agents"';
+    execute $v$
+      create view public."Partners" with (security_invoker = true) as
+      select id, ref_code, name, email, phone, kind, referred_by_ref_code, created_at
+      from public."Referrers"
+      where kind = 'partner'
+    $v$;
+    execute $v$
+      create view public."Agents" with (security_invoker = true) as
+      select id, ref_code, name, email, phone, kind, referred_by_ref_code, created_at
+      from public."Referrers"
+      where kind = 'agent'
+    $v$;
+  end if;
+end
+$views$;
 
 revoke all on table public."Partners" from public, anon, authenticated;
 revoke all on table public."Agents" from public, anon, authenticated;

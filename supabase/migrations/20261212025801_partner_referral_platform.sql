@@ -3,33 +3,59 @@
 -- No payout, fee, or commission columns. Attribution only.
 -- product_type may later include another line of business. The app does not use it yet.
 
-create table if not exists public.partners (
-  id uuid primary key references auth.users (id) on delete cascade,
-  ref_code text not null,
-  display_name text not null,
-  business_name text,
-  role text not null,
-  email text,
-  phone text,
-  photo_path text,
-  status text not null default 'active',
-  tcpa_checked boolean not null default false,
-  tcpa_accepted_at timestamptz,
-  tcpa_ip text,
-  tcpa_page_url text,
-  tcpa_disclosure_version text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint partners_ref_code_unique unique (ref_code),
-  constraint partners_ref_code_format check (ref_code ~ '^[A-Z0-9][A-Z0-9-]{3,19}$'),
-  constraint partners_role_check check (role in ('agent', 'referral_partner', 'military_spouse', 'veteran', 'other')),
-  constraint partners_status_check check (status in ('active', 'disabled')),
-  constraint partners_display_name_len check (char_length(display_name) between 2 and 120),
-  constraint partners_photo_path_check check (
-    photo_path is null
-    or photo_path ~ '^[0-9a-f-]{36}/avatar\.(jpg|png|webp)$'
-  )
-);
+-- Live inspection on 2026-12-12 found no public.partners table and no role column.
+-- is_admin() referenced public.partners, but that relation did not exist.
+-- If a partners table appears before this file runs, add the missing columns
+-- instead of skipping the rest of the migration (policies still run below).
+do $partners$
+begin
+  if to_regclass('public.partners') is null then
+    create table public.partners (
+      id uuid primary key references auth.users (id) on delete cascade,
+      ref_code text not null,
+      display_name text not null,
+      business_name text,
+      role text not null,
+      email text,
+      phone text,
+      photo_path text,
+      status text not null default 'active',
+      tcpa_checked boolean not null default false,
+      tcpa_accepted_at timestamptz,
+      tcpa_ip text,
+      tcpa_page_url text,
+      tcpa_disclosure_version text,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now(),
+      constraint partners_ref_code_unique unique (ref_code),
+      constraint partners_ref_code_format check (ref_code ~ '^[A-Z0-9][A-Z0-9-]{3,19}$'),
+      constraint partners_role_check check (role in ('agent', 'referral_partner', 'military_spouse', 'veteran', 'other')),
+      constraint partners_status_check check (status in ('active', 'disabled')),
+      constraint partners_display_name_len check (char_length(display_name) between 2 and 120),
+      constraint partners_photo_path_check check (
+        photo_path is null
+        or photo_path ~ '^[0-9a-f-]{36}/avatar\.(jpg|png|webp)$'
+      )
+    );
+  else
+    alter table public.partners add column if not exists ref_code text;
+    alter table public.partners add column if not exists display_name text;
+    alter table public.partners add column if not exists business_name text;
+    alter table public.partners add column if not exists role text;
+    alter table public.partners add column if not exists email text;
+    alter table public.partners add column if not exists phone text;
+    alter table public.partners add column if not exists photo_path text;
+    alter table public.partners add column if not exists status text default 'active';
+    alter table public.partners add column if not exists tcpa_checked boolean default false;
+    alter table public.partners add column if not exists tcpa_accepted_at timestamptz;
+    alter table public.partners add column if not exists tcpa_ip text;
+    alter table public.partners add column if not exists tcpa_page_url text;
+    alter table public.partners add column if not exists tcpa_disclosure_version text;
+    alter table public.partners add column if not exists created_at timestamptz default now();
+    alter table public.partners add column if not exists updated_at timestamptz default now();
+  end if;
+end
+$partners$;
 
 comment on table public.partners is
   'App accounts for HomeFront partners. id matches auth.users. ref_code is the public share code.';
@@ -363,3 +389,25 @@ create policy partner_avatars_delete_own on storage.objects
     bucket_id = 'partner-avatars'
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
+
+create table if not exists public.consents (
+  id bigint generated always as identity primary key,
+  subject_type text not null,
+  subject_ref text,
+  disclosure_version text not null,
+  checked boolean not null,
+  accepted_at timestamptz not null default now(),
+  ip text,
+  page_url text,
+  created_at timestamptz not null default now(),
+  constraint consents_subject_type_check check (subject_type in ('partner_signup', 'lead')),
+  constraint consents_checked_true check (checked)
+);
+
+comment on table public.consents is
+  'TCPA consent records. Not written into Referrers.notes. Service role only.';
+
+alter table public.consents enable row level security;
+revoke all on table public.consents from public, anon, authenticated;
+grant all privileges on table public.consents to service_role;
+grant usage, select on sequence public.consents_id_seq to service_role;

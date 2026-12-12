@@ -37,16 +37,19 @@ export default function BulkReferralForm() {
     if (!canSubmit || submitting) return;
     setSubmitting(true);
     try {
-      const partnerId =
-        typeof window !== "undefined"
-          ? window.sessionStorage.getItem("partner_id") || "referral_bulk"
-          : "referral_bulk";
+      const accessToken =
+        typeof window !== "undefined" ? window.sessionStorage.getItem("hf_access_token") : null;
+      if (!accessToken) {
+        setSubmitting(false);
+        alert("Sign in from the HomeFront app before sending several people.");
+        return;
+      }
 
       const leads = rows.map((row) => {
         const trimmedName = row.name.trim();
         const [first, ...rest] = trimmedName.split(/\s+/);
         const first_name = first || "Friend";
-        const last_name = rest.join(" ") || "Referral";
+        const last_name = rest.join(" ") || "Guest";
 
         return {
           first_name,
@@ -61,9 +64,8 @@ export default function BulkReferralForm() {
 
       const response = await fetch("/api/leads/bulk", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify({
-          partner_id: partnerId,
           leads,
         submitted_at: new Date().toISOString(),
         tcpa_checked: true,
