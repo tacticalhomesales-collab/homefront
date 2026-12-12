@@ -47,7 +47,7 @@ No military emblems and no people in uniform.
 
 ## Team headshots
 
-`team-kienan.jpg` is a head-and-shoulders crop of the approved Who we are portrait, framed so the Marines, flags, emblem, and office sign are outside the card.
+`team-kienan.jpg` is a head-and-shoulders crop of the approved Who we are portrait, framed like the other home cards so the head, shoulders, and upper suit are visible.
 
 `team-leo.jpg`, `team-levi.jpg`, and `team-michael.jpg` are head-and-shoulders crops for the home strip. `team-leo-full.jpg`, `team-levi-full.jpg`, and `team-michael-full.jpg` are fuller frames of those same portraits on Who we are. All six are AI-generated for HomeFront.
 
