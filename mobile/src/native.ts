@@ -1,3 +1,24 @@
+import { refCodeFromUrl } from "../../lib/referrals/model";
+
+export async function watchPartnerLinks(onCode: (code: string) => void): Promise<void> {
+  const here = refCodeFromUrl(window.location.href).refCode;
+  if (here) onCode(here);
+  try {
+    const { Capacitor } = await import("@capacitor/core");
+    if (!Capacitor.isNativePlatform()) return;
+    const { App } = await import("@capacitor/app");
+    const launch = await App.getLaunchUrl();
+    const launched = launch?.url ? refCodeFromUrl(launch.url).refCode : null;
+    if (launched) onCode(launched);
+    await App.addListener("appUrlOpen", (event) => {
+      const code = refCodeFromUrl(event.url).refCode;
+      if (code) onCode(code);
+    });
+  } catch {
+    // The browser keeps using the page URL handled above.
+  }
+}
+
 export async function copyText(value: string): Promise<void> {
   try {
     const { Capacitor } = await import("@capacitor/core");

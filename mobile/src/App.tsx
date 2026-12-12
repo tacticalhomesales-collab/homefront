@@ -20,7 +20,8 @@ import { BROKER_DISCLOSURE, CALIFORNIA_LINE, CONNECT_LINE, MORTGAGE_LATER_LINE, 
 import { HOUSING_TOPICS } from "@/lib/education/housingTopics";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
-import { copyText, openHomePlan, pickPhoto, shareNative } from "./native";
+import { copyText, openHomePlan, pickPhoto, shareNative, watchPartnerLinks } from "./native";
+import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, type LiveView } from "./live";
 
 const DB_KEY = "hf_demo_db_v1";
 const SESSION_KEY = "hf_demo_session_v1";
@@ -54,25 +55,53 @@ export default function App() {
   const [route, setRoute] = useState<Route>("welcome");
   const [tab, setTab] = useState<Tab>("home");
   const [pendingCode, setPendingCode] = useState<string | null>(null);
+  const [inviteLabel, setInviteLabel] = useState<string | null>(null);
+  const [live, setLive] = useState<LiveView | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
-    const stored = loadDb();
-    setDb(stored);
-    const session = localStorage.getItem(SESSION_KEY);
-    if (session && stored.partners.some((partner) => partner.id === session)) {
-      setSessionId(session);
-      setRoute("shell");
-    }
+    void watchPartnerLinks((code) => {
+      setPendingCode(code);
+      setRoute("code");
+    });
+  }, []);
+
+  useEffect(() => {
     if (DEMO) {
+      const stored = loadDb();
+      setDb(stored);
+      const session = localStorage.getItem(SESSION_KEY);
+      if (session && stored.partners.some((partner) => partner.id === session)) {
+        setSessionId(session);
+        setRoute("shell");
+      }
       try {
         sessionStorage.setItem("hf_test", "1");
       } catch {
         // Sample taps stay marked as tests when storage is available.
       }
+      const timer = window.setTimeout(() => setBooting(false), 700);
+      return () => window.clearTimeout(timer);
     }
-    const timer = window.setTimeout(() => setBooting(false), 700);
-    return () => window.clearTimeout(timer);
+    const token = storedAccessToken();
+    if (!token) {
+      setBooting(false);
+      return;
+    }
+    let cancel = false;
+    void loadLiveAccount(token).then((result) => {
+      if (cancel) return;
+      if (result.ok) {
+        setLive(result.view);
+        setRoute("shell");
+      } else {
+        clearAccessToken();
+      }
+      setBooting(false);
+    });
+    return () => {
+      cancel = true;
+    };
   }, []);
 
   function persist(next: DemoDb, nextSession: string | null = sessionId) {
@@ -83,7 +112,7 @@ export default function App() {
     else localStorage.removeItem(SESSION_KEY);
   }
 
-  const dashboard = sessionId ? demoDashboard(db, sessionId) : null;
+  const dashboard = DEMO ? (sessionId ? demoDashboard(db, sessionId) : null) : live;
 
   if (booting) {
     return (
@@ -111,6 +140,7 @@ export default function App() {
               setPendingCode(null);
               setRoute("onboarding");
             }}
+            showSample={DEMO}
             onSample={() => {
               persist(db, "partner-alex");
               setTab("home");
@@ -124,10 +154,15 @@ export default function App() {
           <CodeEntry
             db={db}
             onBack={() => setRoute("welcome")}
-            onLinked={(code) => {
-              const next = recordDemoClick(db, code) || db;
-              persist(next);
+            initialCode={pendingCode}
+            lookup={DEMO ? undefined : lookupLiveCode}
+            onLinked={(code, name) => {
+              if (DEMO) {
+                const next = recordDemoClick(db, code) || db;
+                persist(next);
+              }
               setPendingCode(code);
+              setInviteLabel(name);
             }}
             onJoin={(code) => {
               setPendingCode(code);
@@ -137,9 +172,17 @@ export default function App() {
         ) : null}
         {route === "onboarding" ? (
           <Onboarding
-            referredBy={pendingCode ? findDemoPartner(db, pendingCode) : null}
+            inviteName={inviteLabel}
             onBack={() => setRoute(pendingCode ? "code" : "welcome")}
-            onCreate={(input) => {
+            onCreate={async (input) => {
+              if (!DEMO) {
+                const result = await registerLivePartner({ ...input, referredByCode: pendingCode });
+                if (!result.ok) return result.error;
+                setLive(result.view);
+                setTab("home");
+                setRoute("shell");
+                return null;
+              }
               const result = registerDemoPartner(db, { ...input, referredByCode: pendingCode });
               if (!result.ok) return result.error;
               persist(result.db, result.partner.id);
@@ -159,12 +202,19 @@ export default function App() {
             referrerName={dashboard.referrer?.displayName || null}
             onShare={() => setShareOpen(true)}
             onOpenReferrer={() => {
-              if (!dashboard.referrer) return;
-              persist(db, dashboard.referrer.id);
+              if (!DEMO || !sessionId) return;
+              const current = demoDashboard(db, sessionId);
+              if (!current?.referrer) return;
+              persist(db, current.referrer.id);
               setTab("referrals");
             }}
             onSignOut={() => {
-              persist(db, null);
+              if (!DEMO) {
+                clearAccessToken();
+                setLive(null);
+              } else {
+                persist(db, null);
+              }
               setRoute("welcome");
             }}
             onReset={() => {
@@ -173,6 +223,16 @@ export default function App() {
               setRoute("welcome");
             }}
             onDelete={() => {
+              if (!DEMO) {
+                const token = storedAccessToken();
+                if (!token) return;
+                void deleteLiveAccount(token).then((result) => {
+                  if (!result.ok) return;
+                  setLive(null);
+                  setRoute("welcome");
+                });
+                return;
+              }
               const next: DemoDb = {
                 ...db,
                 partners: db.partners.filter((partner) => partner.id !== dashboard.partner.id),
@@ -219,11 +279,13 @@ function Welcome({
   onJoin,
   onSample,
   onAbout,
+  showSample,
 }: {
   onCode: () => void;
   onJoin: () => void;
   onSample: () => void;
   onAbout: () => void;
+  showSample: boolean;
 }) {
   return (
     <div>
@@ -240,9 +302,11 @@ function Welcome({
         <button className="btn secondary" data-testid="become-partner" onClick={onJoin}>
           Set up my partner profile
         </button>
-        <button className="btn secondary" data-testid="sample-partner" onClick={onSample}>
-          Open Alex Rivera&apos;s sample network
-        </button>
+        {showSample ? (
+          <button className="btn secondary" data-testid="sample-partner" onClick={onSample}>
+            Open Alex Rivera&apos;s sample network
+          </button>
+        ) : null}
         <button className="btn secondary" type="button" onClick={onAbout}>
           About
         </button>
@@ -277,16 +341,20 @@ function About({ onBack }: { onBack: () => void }) {
 
 function CodeEntry({
   db,
+  initialCode,
+  lookup,
   onBack,
   onLinked,
   onJoin,
 }: {
   db: DemoDb;
+  initialCode: string | null;
+  lookup?: (code: string) => Promise<{ displayName: string; businessName: string | null; refCode: string } | null>;
   onBack: () => void;
-  onLinked: (code: string) => void;
+  onLinked: (code: string, name: string) => void;
   onJoin: (code: string) => void;
 }) {
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initialCode || "");
   const [linked, setLinked] = useState<DemoPartner | null>(null);
   const [error, setError] = useState("");
 
@@ -315,15 +383,39 @@ function CodeEntry({
           data-testid="code-continue"
           type="button"
           onClick={() => {
-            const partner = findDemoPartner(db, value);
-            if (!partner) {
-              setLinked(null);
-              setError("That partner code is not in the sample list.");
-              return;
-            }
-            setError("");
-            setLinked(partner);
-            onLinked(partner.refCode);
+            void (async () => {
+              if (lookup) {
+                const found = await lookup(value);
+                if (!found) {
+                  setLinked(null);
+                  setError("That partner code was not found.");
+                  return;
+                }
+                setError("");
+                setLinked({
+                  id: found.refCode,
+                  displayName: found.displayName,
+                  businessName: found.businessName,
+                  role: "other",
+                  email: "",
+                  phone: "",
+                  refCode: found.refCode,
+                  referredBy: null,
+                  photoDataUrl: null,
+                });
+                onLinked(found.refCode, found.displayName);
+                return;
+              }
+              const partner = findDemoPartner(db, value);
+              if (!partner) {
+                setLinked(null);
+                setError("That partner code is not in the sample list.");
+                return;
+              }
+              setError("");
+              setLinked(partner);
+              onLinked(partner.refCode, partner.displayName);
+            })();
           }}
         >
           Continue
@@ -354,11 +446,11 @@ function CodeEntry({
 }
 
 function Onboarding({
-  referredBy,
+  inviteName,
   onBack,
   onCreate,
 }: {
-  referredBy: DemoPartner | null;
+  inviteName: string | null;
   onBack: () => void;
   onCreate: (input: {
     displayName: string;
@@ -369,7 +461,7 @@ function Onboarding({
     password: string;
     photoDataUrl: string | null;
     tcpaAccepted: boolean;
-  }) => string | null;
+  }) => Promise<string | null>;
 }) {
   const [step, setStep] = useState(0);
   const [displayName, setDisplayName] = useState("");
@@ -382,7 +474,7 @@ function Onboarding({
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
 
-  function next() {
+  async function next() {
     if (step === 0 && displayName.trim().length < 2) {
       setError("Enter your name.");
       return;
@@ -410,7 +502,7 @@ function Onboarding({
       setError("Consent is required.");
       return;
     }
-    const failure = onCreate({ displayName, businessName, role, email, phone, password, photoDataUrl: photo, tcpaAccepted: true });
+    const failure = await onCreate({ displayName, businessName, role, email, phone, password, photoDataUrl: photo, tcpaAccepted: true });
     if (failure) setError(failure);
   }
 
@@ -424,7 +516,7 @@ function Onboarding({
           <span key={index} className={index <= step ? "on" : ""} />
         ))}
       </div>
-      {referredBy ? <p className="kicker">Invited by {referredBy.displayName}</p> : <p className="kicker">Partner setup</p>}
+      {inviteName ? <p className="kicker">Invited by {inviteName}</p> : <p className="kicker">Partner setup</p>}
       {step === 0 ? (
         <>
           <h2>Your name</h2>
@@ -633,11 +725,13 @@ function Shell({
               <button className="btn secondary" type="button" onClick={onSignOut}>
                 Sign out
               </button>
-              <button className="btn secondary" type="button" data-testid="reset-sample" onClick={onReset}>
-                Reset sample data
-              </button>
+              {DEMO ? (
+                <button className="btn secondary" type="button" data-testid="reset-sample" onClick={onReset}>
+                  Reset sample data
+                </button>
+              ) : null}
               <button className="btn secondary" type="button" onClick={onDelete}>
-                Delete this sample account
+                Delete this account
               </button>
             </div>
           </div>

@@ -59,12 +59,13 @@ export async function registerPartner(input: {
   }
 
   const userId = created.user.id;
-  const { data: legacyRows } = await supabaseAdmin.from("Referrers").select("ref_code").eq("email", email).limit(1);
-  let preferred = normalizeRefCode(legacyRows?.[0]?.ref_code);
+  // A matching Referrers email is not proof of ownership. Always mint a new code
+  // and insert a new row. Never update or reuse an existing code.
   let refCode: string | null = null;
+  const referredBy = normalizeRefCode(input.referredByCode);
 
   for (let attempt = 0; attempt < 6; attempt += 1) {
-    const candidate = preferred || generatePartnerCode();
+    const candidate = generatePartnerCode();
     const { error } = await supabaseAdmin.from("partners").insert({
       id: userId,
       ref_code: candidate,
@@ -80,34 +81,38 @@ export async function registerPartner(input: {
       tcpa_page_url: input.tcpa?.pageUrl || null,
       tcpa_disclosure_version: input.tcpa?.version || null,
     });
-    if (!error) {
-      refCode = candidate;
-      break;
+    if (error?.code === "23505" && error.message?.includes("ref_code")) continue;
+    if (error) {
+      await supabaseAdmin.auth.admin.deleteUser(userId);
+      return { ok: false as const, status: 500, error: "Could not finish partner setup." };
     }
-    if (error.code === "23505") {
-      preferred = null;
+    const kind = role === "agent" ? "agent" : "partner";
+    const referrerRow: Record<string, string | null> = {
+      ref_code: candidate,
+      name: displayName,
+      phone,
+      email,
+      kind,
+    };
+    if (referredBy && referredBy !== candidate) referrerRow.referred_by_ref_code = referredBy;
+    const { error: referrerError } = await supabaseAdmin.from("Referrers").insert(referrerRow);
+    if (referrerError?.code === "23505") {
+      await supabaseAdmin.from("partners").delete().eq("id", userId);
       continue;
     }
-    await supabaseAdmin.auth.admin.deleteUser(userId);
-    return { ok: false as const, status: 500, error: "Could not finish partner setup." };
+    if (referrerError) {
+      await supabaseAdmin.from("partners").delete().eq("id", userId);
+      await supabaseAdmin.auth.admin.deleteUser(userId);
+      return { ok: false as const, status: 500, error: "Could not finish partner setup." };
+    }
+    refCode = candidate;
+    break;
   }
 
   if (!refCode) {
     await supabaseAdmin.auth.admin.deleteUser(userId);
     return { ok: false as const, status: 500, error: "Could not finish partner setup." };
   }
-
-  const kind = role === "agent" ? "agent" : "partner";
-  const referredBy = normalizeRefCode(input.referredByCode);
-  const referrerRow: Record<string, string | null> = {
-    ref_code: refCode,
-    name: displayName,
-    phone,
-    email,
-    kind,
-  };
-  if (referredBy && referredBy !== refCode) referrerRow.referred_by_ref_code = referredBy;
-  await supabaseAdmin.from("Referrers").upsert(referrerRow, { onConflict: "ref_code" });
 
   if (referredBy && referredBy !== refCode) {
     await attachReferralLead({

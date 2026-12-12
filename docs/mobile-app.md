@@ -138,7 +138,9 @@ export ANDROID_HOME="$HOME/android-sdk"
 
 The APK is `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 
-A later store build must be produced with `VITE_DEMO=false` in `mobile/.env.production` after the website deploy and the database migration, so the app talks to the live API instead of sample data.
+A later store build must be produced with `VITE_DEMO=false` in `mobile/.env.production` after the website deploy and the database migration. That build registers and signs in through `/api/partners/register` and loads the invite list from `/api/partners/dashboard`. It does not use the sample list. A new account always receives a new partner code. An existing email on the old partner list is not treated as proof that the new account owns that code.
+
+Android opens `https://www.thehomefront.ai/p/<code>` and `/join` in the app. The app reads the code from a cold start and from a link opened while it is already running, then shows the partner-code screen.
 
 ## Disclosure line
 
