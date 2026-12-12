@@ -289,6 +289,11 @@ h2, .section-title { font-size: 26px; margin: 22px 0 12px; letter-spacing: -0.02
 .h-scroll .incentives-card { flex: 0 0 260px; scroll-snap-align: start; align-self: stretch; }
 .incentives-card strong { display: block; font-size: 17px; line-height: 1.25; }
 .incentives-card .lede { margin: 6px 0 10px; }
+.hero-savings-card { margin: 14px 0; }
+.hero-savings-card svg { width: 28px; height: 28px; color: var(--ink); }
+.hero-savings-card strong { display: block; margin-top: 8px; font-size: 18px; line-height: 1.25; }
+.hero-savings-card .lede { margin: 6px 0 10px; }
+.hero-savings-card .license-line { margin-top: 10px; }
 .home-share {
   position: absolute;
   top: 12px;

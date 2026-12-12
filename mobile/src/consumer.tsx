@@ -23,6 +23,8 @@ import {
   type TeamAgentConfig,
 } from "@/lib/people/team";
 import { copyText, shareNative } from "./native";
+import { clearNfcShareUrl, nfcShareEnabled, setNfcShareUrl } from "./nfcShare";
+import { HERO_ROLES, HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE, HERO_SIDES } from "@/lib/people/heroSavings";
 import type { ConceptId } from "./theme";
 import { publicAsset } from "./publicAsset";
 
@@ -57,7 +59,8 @@ export type ConsumerRoute =
   | "ready"
   | "updates"
   | "qualify"
-  | "incentives";
+  | "incentives"
+  | "hero_savings";
 
 export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", "who", "me"];
 
@@ -269,6 +272,7 @@ export function ConsumerScreens({
         try { sessionStorage.setItem("hf_lead_intent", "incentives"); } catch { /* quiz still opens */ }
         onNavigate("qualify");
       }} /> : null}
+      {screen === "hero_savings" ? <HeroSavingsScreen onSubmit={onSubmit} /> : null}
     </div>
     </TeamSessionContext.Provider>
   );
@@ -316,6 +320,7 @@ function Hub({
         <h1>Tools</h1>
         <p className="lede">Each one is a short request. A local agent follows up.</p>
         <IncentivesCard onOpen={() => onNavigate("incentives")} />
+        <HeroSavingsCard onOpen={() => onNavigate("hero_savings")} />
         <div className="job-grid">
           {JOBS.map((job) => (
             <JobCard key={job.route} job={job} onOpen={() => onNavigate(job.route)} />
@@ -608,6 +613,112 @@ const BUY_AREAS = ["Fallbrook", "Temecula", "Oceanside", "Carlsbad", "San Marcos
 const BUY_BEDS = ["1+", "2+", "3+", "4+"];
 const BUY_TIMELINES = ["ASAP", "1-3 months", "3-6 months", "Just looking"];
 
+function IconShield() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 9 4.2-1.8 7-4.8 7-9V6l-7-3Z" />
+    </svg>
+  );
+}
+
+function HeroSavingsCard({ onOpen }: { onOpen: () => void }) {
+  return (
+    <article className="card hero-savings-card" data-testid="hero-savings-card">
+      <IconShield />
+      <strong>{HERO_SAVINGS_TITLE}</strong>
+      <p className="lede">{HERO_SAVINGS_BODY}</p>
+      <button className="btn" type="button" data-testid="hero-savings-open" onClick={onOpen}>See if you qualify</button>
+      <p className="license-line">{HERO_SAVINGS_FINE}</p>
+    </article>
+  );
+}
+
+function HeroSavingsScreen({
+  onSubmit,
+}: {
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
+}) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [place, setPlace] = useState("");
+  const [role, setRole] = useState("");
+  const [side, setSide] = useState("");
+  const [tcpa, setTcpa] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  if (done) {
+    return (
+      <div data-testid="hero-savings-done">
+        <h1>Request received</h1>
+        <p className="lede">A local agent will follow up about this California offer.</p>
+        <p className="license-line">{HERO_SAVINGS_FINE}</p>
+        <p className="lede">{BROKER_DISCLOSURE}</p>
+      </div>
+    );
+  }
+  return (
+    <form
+      className="stack"
+      data-testid="hero-savings-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (name.trim().length < 2) {
+          setError("Enter your name.");
+          return;
+        }
+        if (phone.replace(/\D/g, "").length < 10) {
+          setError("Enter a phone number.");
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+          setError("Enter a valid email.");
+          return;
+        }
+        if (place.trim().length < 2) {
+          setError("Enter a home address or city.");
+          return;
+        }
+        if (!role || !side) {
+          setError("Choose who you are and whether you are buying or selling.");
+          return;
+        }
+        if (!tcpa) {
+          setError("Consent is required.");
+          return;
+        }
+        const roleLabel = HERO_ROLES.find((item) => item.id === role)?.label || role;
+        const sideLabel = HERO_SIDES.find((item) => item.id === side)?.label || side;
+        const note = `${roleLabel} · ${sideLabel} · ${place.trim()}`;
+        void onSubmit("hero_savings", name.trim(), phone, note, email.trim()).then((failure) => {
+          if (failure) setError(failure);
+          else setDone(true);
+        });
+      }}
+    >
+      <h1>{HERO_SAVINGS_TITLE}</h1>
+      <p className="lede">{HERO_SAVINGS_BODY}</p>
+      <label>Name<input data-testid="lead-name" value={name} onChange={(event) => setName(event.target.value)} /></label>
+      <label>Phone<input data-testid="lead-phone" value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" /></label>
+      <label>Email<input data-testid="lead-email" value={email} onChange={(event) => setEmail(event.target.value)} inputMode="email" /></label>
+      <label>Home address or desired city<input data-testid="field-place" value={place} onChange={(event) => setPlace(event.target.value)} /></label>
+      <p className="kicker">I am a</p>
+      {HERO_ROLES.map((item) => (
+        <button key={item.id} type="button" className={role === item.id ? "role selected" : "role"} data-testid={`hero-role-${item.id}`} onClick={() => setRole(item.id)}>{item.label}</button>
+      ))}
+      <p className="kicker">I am</p>
+      {HERO_SIDES.map((item) => (
+        <button key={item.id} type="button" className={side === item.id ? "role selected" : "role"} data-testid={`hero-side-${item.id}`} onClick={() => setSide(item.id)}>{item.label}</button>
+      ))}
+      <Consent checked={tcpa} onChange={setTcpa} />
+      {error ? <p className="error">{error}</p> : null}
+      <button className="btn" type="submit" data-testid="hero-savings-send">See if you qualify</button>
+      <p className="license-line">{HERO_SAVINGS_FINE}</p>
+      <p className="lede">{BROKER_DISCLOSURE}</p>
+    </form>
+  );
+}
+
 function IncentivesCard({ onOpen }: { onOpen: () => void }) {
   return (
     <article className="card incentives-card" data-testid="incentives-card">
@@ -640,6 +751,7 @@ function IncentivesScreen({ onContinue }: { onContinue: () => void }) {
 function ShareQrSheet({ link, onClose }: { link: { url: string; message: string }; onClose: () => void }) {
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
+  const [nfcOn, setNfcOn] = useState(false);
   useEffect(() => {
     let cancel = false;
     let lock: WakeLockSentinel | undefined;
@@ -651,6 +763,11 @@ function ShareQrSheet({ link, onClose }: { link: { url: string; message: string 
     }).then((data) => {
       if (!cancel) setQr(data);
     });
+    void nfcShareEnabled().then((enabled) => {
+      if (cancel || !enabled) return;
+      setNfcOn(true);
+      void setNfcShareUrl(link.url);
+    });
     void navigator.wakeLock?.request("screen").then((sent) => {
       if (cancel) void sent.release();
       else lock = sent;
@@ -658,6 +775,7 @@ function ShareQrSheet({ link, onClose }: { link: { url: string; message: string 
     return () => {
       cancel = true;
       void lock?.release();
+      void clearNfcShareUrl();
     };
   }, [link.url]);
   return (
@@ -666,6 +784,12 @@ function ShareQrSheet({ link, onClose }: { link: { url: string; message: string 
       <h1>Share</h1>
       {qr ? <img className="share-qr" src={qr} alt="" /> : <p className="lede">Preparing the code</p>}
       <p className="lede" data-testid="share-caption">Scan to get the HomeFront app</p>
+      {nfcOn ? (
+        <div data-testid="tap-share">
+          <strong>Tap phones to share</strong>
+          <p className="lede">Hold the other phone to the back of this one.</p>
+        </div>
+      ) : null}
       <p className="lede" data-testid="share-url">{link.url}</p>
       <button
         className="btn"
@@ -886,6 +1010,7 @@ function SearchHome({
           Call
         </a>
       </div>
+      <HeroSavingsCard onOpen={() => onNavigate("hero_savings")} />
       <div data-testid="home-tools">
         <h2 className="section-title">Start here</h2>
         <div className="h-scroll">

@@ -39,7 +39,8 @@ export type ConsumerRequestKind =
   | "buy_readiness"
   | "market_alert"
   | "eligibility"
-  | "incentives";
+  | "incentives"
+  | "hero_savings";
 
 export const CONSUMER_SELF_ID = "consumer-self";
 

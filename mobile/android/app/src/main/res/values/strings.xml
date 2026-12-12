@@ -4,4 +4,5 @@
     <string name="title_activity_main">HomeFront</string>
     <string name="package_name">ai.thehomefront.app</string>
     <string name="custom_url_scheme">ai.thehomefront.app</string>
+    <string name="nfc_share">HomeFront share link</string>
 </resources>
