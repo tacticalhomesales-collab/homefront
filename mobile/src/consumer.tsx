@@ -33,7 +33,7 @@ export const HOME_LAYOUT = "card" as "card" | "fullbleed" | "rotating";
 
 const HOME_HEROES = {
   pier: publicAsset("/photos/coast-pier.jpg"),
-  street: publicAsset("/photos/hero-street.jpg"),
+  street: publicAsset("/photos/hero-village.jpg"),
   home: publicAsset("/photos/hero-home.jpg"),
   palms: publicAsset("/photos/hero-palms.jpg"),
   aerial: publicAsset("/photos/hero-aerial.jpg"),

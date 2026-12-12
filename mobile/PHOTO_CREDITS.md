@@ -11,7 +11,7 @@ Coastal photos lead the home concepts. The tile-roof, street, and hills photos s
 | File | What it shows | Creator | License | Source |
 | --- | --- | --- | --- | --- |
 | coast-pier.jpg | Oceanside pier from the air, palms and beach. Default home hero (`HOME_HERO = "pier"`). | Redideo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside-Pier-San-Diego-Drone-Photography.jpg |
-| hero-street.jpg | Coastal village street with palms and the ocean. Alternate hero (`HOME_HERO = "street"`). | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
+| hero-village.jpg | Coastal village street with palms and the ocean. Alternate hero (`HOME_HERO = "street"`). | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
 | hero-home.jpg | Coastal craftsman home with a porch, pool, and ocean. Alternate hero (`HOME_HERO = "home"`). | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
 | hero-palms.jpg | Palm-lined California residential street with houses. Alternate hero (`HOME_HERO = "palms"`). | mars l | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/houses-beside-the-road-13278726/ |
 | hero-aerial.jpg | Aerial of coastal homes and a pier at sunset, San Diego. Alternate hero (`HOME_HERO = "aerial"`). | Thom Gonzalez | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/drone-shot-of-buildings-near-sea-13975969/ |
