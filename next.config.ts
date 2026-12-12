@@ -3,6 +3,15 @@ import type { NextConfig } from "next";
 const INFO_CONSULTATION =
   "/consultation?offer=intro&utm_source=facebook&utm_medium=organic&utm_campaign=launch_dec26&utm_content=P01";
 
+const HOME_VALUE_CONSULTATION =
+  "/consultation?offer=seller&utm_source=facebook&utm_medium=organic&utm_campaign=launch_dec26&utm_content=home_value";
+
+const BUY_CONSULTATION =
+  "/consultation?offer=buyer&utm_source=facebook&utm_medium=organic&utm_campaign=launch_dec26&utm_content=buyer";
+
+const PCS_CONSULTATION =
+  "/consultation?offer=pcs&utm_source=facebook&utm_medium=organic&utm_campaign=launch_dec26&utm_content=pcs";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Removed invalid keys: swcMinify and experimental.turbopack
@@ -11,6 +20,24 @@ const nextConfig: NextConfig = {
       {
         source: "/info",
         destination: INFO_CONSULTATION,
+        // 307. Incoming params such as fbclid are merged in; these destination params win on a name clash.
+        permanent: false,
+      },
+      {
+        source: "/home-value",
+        destination: HOME_VALUE_CONSULTATION,
+        // 307. Incoming params such as fbclid are merged in; these destination params win on a name clash.
+        permanent: false,
+      },
+      {
+        source: "/buy",
+        destination: BUY_CONSULTATION,
+        // 307. Incoming params such as fbclid are merged in; these destination params win on a name clash.
+        permanent: false,
+      },
+      {
+        source: "/pcs",
+        destination: PCS_CONSULTATION,
         // 307. Incoming params such as fbclid are merged in; these destination params win on a name clash.
         permanent: false,
       },
