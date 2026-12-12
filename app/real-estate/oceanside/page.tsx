@@ -12,18 +12,23 @@ export const metadata: Metadata = {
 
 export default function OceansidePage() {
   return (
-    <main style={{ maxWidth: 760, margin: "0 auto", padding: "3rem 1.25rem", fontFamily: "system-ui", lineHeight: 1.6 }}>
+    <main className="pb-6 text-white" style={{ maxWidth: 760, margin: "0 auto", padding: "1.25rem 1.25rem 1.5rem", fontFamily: "system-ui", lineHeight: 1.45 }}>
       <ContactTrackingReady />
-      <h1>Oceanside Real Estate: Buy or Sell with Local Guidance</h1>
-      <p>HomeFront helps clients navigate Oceanside home purchases, sales and military relocations. Our veteran-led team understands that timing, property condition and financing can change the right strategy.</p>
-      <div className="my-6">
+      <h1 className="text-[1.65rem] font-bold leading-tight">Buy or sell in Oceanside</h1>
+      <p className="mt-2 text-[15px] leading-snug text-white/85">
+        HomeFront helps Oceanside buyers, sellers, and households moving for Camp Pendleton, whether the commute is to the base or toward the coast.
+      </p>
+      <div className="my-4">
         <ConsultationActions offer="general" />
       </div>
-      <h2>Selling in Oceanside</h2>
-      <p>Preparing to list? We can discuss comparable sales, estimated selling costs, repairs, presentation and a practical listing timeline.</p>
-      <h2>Buying near Camp Pendleton</h2>
-      <p>We help buyers assess neighborhoods, commute considerations, HOA costs, inspections and offer terms without treating every property as a fit.</p>
-      <p><Link href="/contact?source=seo_oceanside">Contact HomeFront for a no-obligation consultation</Link></p>
+      <h2 className="text-base font-semibold">Buying and selling</h2>
+      <ul className="mt-1.5 grid gap-1 text-[15px] leading-snug text-white/85">
+        <li><span className="font-semibold text-white">Selling.</span> Comparable sales, repair choices, and a practical listing timeline.</li>
+        <li><span className="font-semibold text-white">Buying.</span> Neighborhood, base commute, HOA costs, and offer terms.</li>
+      </ul>
+      <p className="mt-4 text-sm">
+        <Link href="/contact?source=seo_oceanside" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
+      </p>
       <ComplianceFooter />
     </main>
   );
