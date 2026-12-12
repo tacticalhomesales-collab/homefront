@@ -10,11 +10,23 @@ Coastal photos lead the home concepts. The tile-roof, street, and hills photos s
 
 | File | What it shows | Creator | License | Source |
 | --- | --- | --- | --- | --- |
-| coast-pier.jpg | Oceanside pier from the air, palms and beach. Default home hero (`HOME_HERO = "pier"`). | Redideo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside-Pier-San-Diego-Drone-Photography.jpg |
-| hero-village.jpg | Coastal village street with palms and the ocean. Alternate hero (`HOME_HERO = "street"`). | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
+| coast-pier.jpg | Oceanside pier from the air, palms and beach. Source of the a1 crop. | Redideo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside-Pier-San-Diego-Drone-Photography.jpg |
+| hero-a1.jpg | a1. Same Oceanside pier, cropped so the pier sits lower and sky is behind the logo. Default hero (`HOME_HERO = "a1"`). | Redideo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside-Pier-San-Diego-Drone-Photography.jpg |
+| hero-a2.jpg | a2. Oceanside Pier at sunset, from the air. | Justin Tonnesen | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/pier-on-sea-shore-at-sunset-19194477/ |
+| hero-a3.jpg | a3. Oceanside Pier from the beach, wet sand and the sunset. | Petra Nesti | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/36131361/ |
+| hero-a4.jpg | a4. Oceanside Pier from a drone, with the coastline and surf. | jd garrett | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/14869669/ |
+| hero-d1.jpg | d1. Coastal village street with palms and the ocean. Same image as hero-village.jpg. | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
+| hero-d2.jpg | d2. White coastal cottages in morning light. | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
+| hero-d3.jpg | d3. Sunset at the end of a coastal street. | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
+| hero-d4.jpg | d4. Beach bungalows in sun. | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
+| hero-h1.jpg | h1. Aerial of coastal homes and a pier at sunset, San Diego. Same image as hero-aerial.jpg. | Thom Gonzalez | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/drone-shot-of-buildings-near-sea-13975969/ |
+| hero-h2.jpg | h2. Midday coastal homes and blue water, Dana Point. | Michael Martin | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/19937446/ |
+| hero-h3.jpg | h3. Golden-hour aerial of the Malibu coastline and homes. | Vinicius Maciel | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/3404541/ |
+| hero-h4.jpg | h4. Higher aerial of a beach, the coastline curve, and beachfront homes. | RDNE Stock project | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/8438188/ |
+| hero-village.jpg | Coastal village street with palms and the ocean. Same photo as hero-d1.jpg. | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
 | hero-home.jpg | Coastal craftsman home with a porch, pool, and ocean. Alternate hero (`HOME_HERO = "home"`). | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
 | hero-palms.jpg | Palm-lined California residential street with houses. Alternate hero (`HOME_HERO = "palms"`). | mars l | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/houses-beside-the-road-13278726/ |
-| hero-aerial.jpg | Aerial of coastal homes and a pier at sunset, San Diego. Alternate hero (`HOME_HERO = "aerial"`). | Thom Gonzalez | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/drone-shot-of-buildings-near-sea-13975969/ |
+| hero-aerial.jpg | Aerial of coastal homes and a pier at sunset, San Diego. Same photo as hero-h1.jpg. | Thom Gonzalez | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/drone-shot-of-buildings-near-sea-13975969/ |
 | hero-porch.jpg | Coastal cottage veranda with greenery and the ocean. Alternate hero (`HOME_HERO = "porch"`). | Göksu Göktepe | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/charming-coastal-cottage-with-ocean-view-29430411/ |
 | hero-sunset.jpg | Palm-lined Southern California street at sunset. Alternate hero (`HOME_HERO = "sunset"`). | Soly Moses | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/dramatic-palm-tree-lined-sunset-street-34725686/ |
 | hero-pool.jpg | Coastal house with a wood porch, a pool, and the ocean. Alternate hero (`HOME_HERO = "pool"`). | Pexels | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/white-and-brown-wooden-house-near-swimming-pool-12715498/ |

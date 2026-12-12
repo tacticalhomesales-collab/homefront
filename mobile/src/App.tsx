@@ -33,6 +33,15 @@ const SESSION_KEY = "hf_demo_session_v1";
 const SHARE_KEY = "hf_share_code";
 const DEMO = import.meta.env.VITE_DEMO !== "false";
 
+function hideDemoChrome(): boolean {
+  if (!DEMO) return false;
+  try {
+    return new URLSearchParams(window.location.search).get("capture") === "1";
+  } catch {
+    return false;
+  }
+}
+
 type Route = "home" | ConsumerRoute | "welcome" | "code" | "onboarding" | "about" | "shell";
 type Tab = "home" | "referrals" | "profile";
 
@@ -145,7 +154,7 @@ export default function App() {
     <div className="app">
       <div className="phone">
         <div className="screen">
-        {DEMO ? (
+        {DEMO && !hideDemoChrome() ? (
           <div className="banner" data-testid="sample-banner">
             Sample data on this phone. Nothing is sent to HomeFront servers until the site update is live.
           </div>

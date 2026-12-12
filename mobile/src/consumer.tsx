@@ -16,57 +16,64 @@ import { publicAsset } from "./publicAsset";
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
 const SHOW_MLO = mloActiveForBuild(APP_DEMO);
 
-/** Change this when a hero is chosen. Pier stays until then. */
-export const HOME_HERO = "pier" as
-  | "pier"
-  | "street"
-  | "home"
-  | "palms"
-  | "aerial"
-  | "porch"
-  | "sunset"
-  | "pool"
-  | "beach";
+/** Pier stays the default until a hero is chosen. a1 is the recropped Oceanside pier. */
+export const HOME_HERO = "a1";
 
-/** Card is the live layout. fullbleed and rotating are comparison layouts. */
+/** Store builds keep the inset card. The demo review opens on the full-bleed hero. */
 export const HOME_LAYOUT = "card" as "card" | "fullbleed" | "rotating";
 
 const HOME_HEROES = {
-  pier: publicAsset("/photos/coast-pier.jpg"),
-  street: publicAsset("/photos/hero-village.jpg"),
-  home: publicAsset("/photos/hero-home.jpg"),
-  palms: publicAsset("/photos/hero-palms.jpg"),
-  aerial: publicAsset("/photos/hero-aerial.jpg"),
-  porch: publicAsset("/photos/hero-porch.jpg"),
-  sunset: publicAsset("/photos/hero-sunset.jpg"),
-  pool: publicAsset("/photos/hero-pool.jpg"),
-  beach: publicAsset("/photos/hero-beach.jpg"),
+  a1: publicAsset("/photos/hero-a1.jpg"),
+  a2: publicAsset("/photos/hero-a2.jpg"),
+  a3: publicAsset("/photos/hero-a3.jpg"),
+  a4: publicAsset("/photos/hero-a4.jpg"),
+  d1: publicAsset("/photos/hero-d1.jpg"),
+  d2: publicAsset("/photos/hero-d2.jpg"),
+  d3: publicAsset("/photos/hero-d3.jpg"),
+  d4: publicAsset("/photos/hero-d4.jpg"),
+  h1: publicAsset("/photos/hero-h1.jpg"),
+  h2: publicAsset("/photos/hero-h2.jpg"),
+  h3: publicAsset("/photos/hero-h3.jpg"),
+  h4: publicAsset("/photos/hero-h4.jpg"),
 } as const;
 
 type HomeHeroId = keyof typeof HOME_HEROES;
 
+const HERO_ALIAS: Record<string, HomeHeroId> = { pier: "a1", street: "d1", aerial: "h1" };
+
+/** Bright sky behind the badge. A short top scrim is added only for these. */
+const HERO_SHADE: ReadonlySet<HomeHeroId> = new Set(["a1", "a4", "d2", "h2", "h4"]);
+
 const HERO_FOCUS: Record<HomeHeroId, string> = {
-  pier: "center 45%",
-  street: "center 62%",
-  home: "center 48%",
-  palms: "center 46%",
-  aerial: "center 50%",
-  porch: "center 42%",
-  sunset: "center 72%",
-  pool: "center 50%",
-  beach: "center 36%",
+  a1: "center 42%",
+  a2: "center 58%",
+  a3: "center 62%",
+  a4: "center 48%",
+  d1: "center 55%",
+  d2: "center 48%",
+  d3: "center 46%",
+  d4: "center 52%",
+  h1: "center 48%",
+  h2: "center 42%",
+  h3: "center 28%",
+  h4: "center 46%",
 };
 
-const REAL_ROTATION: HomeHeroId[] = ["aerial", "palms", "porch", "sunset", "pier"];
+const REAL_ROTATION: HomeHeroId[] = ["a1", "d3", "h1", "h4", "d1"];
+
+function demoQuery(key: string): string | null {
+  if (import.meta.env.VITE_DEMO === "false") return null;
+  try {
+    return new URLSearchParams(window.location.search).get(key);
+  } catch {
+    return null;
+  }
+}
 
 function demoPick<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
-  if (import.meta.env.VITE_DEMO === "false") return fallback;
-  try {
-    const value = new URLSearchParams(window.location.search).get(key);
-    if (value && (allowed as readonly string[]).includes(value)) return value as T;
-  } catch {
-    // The default hero and layout stay in place.
-  }
+  const value = demoQuery(key);
+  if (value && (allowed as readonly string[]).includes(value)) return value as T;
+  if (key === "hero" && value && HERO_ALIAS[value]) return HERO_ALIAS[value] as T;
   return fallback;
 }
 
@@ -568,8 +575,11 @@ function SearchHome({
   const [email, setEmail] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
-  const [layout] = useState(() => demoPick("layout", ["card", "fullbleed", "rotating"] as const, HOME_LAYOUT));
-  const [heroPick] = useState(() => demoPick("hero", Object.keys(HOME_HEROES) as HomeHeroId[], HOME_HERO));
+  const [layout] = useState(() =>
+    demoPick("layout", ["card", "fullbleed", "rotating"] as const, APP_DEMO ? "fullbleed" : HOME_LAYOUT),
+  );
+  const [heroPick, setHeroPick] = useState(() => demoPick("hero", Object.keys(HOME_HEROES) as HomeHeroId[], HOME_HERO));
+  const capture = demoQuery("capture") === "1";
   const [rotateIndex, setRotateIndex] = useState(0);
   useEffect(() => {
     if (layout !== "rotating") return;
@@ -577,14 +587,16 @@ function SearchHome({
     return () => window.clearInterval(timer);
   }, [layout]);
   const heroId: HomeHeroId = layout === "rotating" ? REAL_ROTATION[rotateIndex] : heroPick;
+  const fullBleed = layout === "fullbleed";
+  const headline = tab === "sell" ? "What's my home worth?" : tab === "qualify" ? "See what you may qualify for" : "Find your next home";
   return (
     <div data-testid="consumer-home">
-      <section className={layout === "fullbleed" ? "search-hero layout-fullbleed" : "search-hero"}>
-        <img className="hero-photo" data-testid="home-hero" src={HOME_HEROES[heroId]} alt="" style={{ objectPosition: HERO_FOCUS[heroId] }} />
+      <section className={fullBleed ? "search-hero layout-fullbleed" : "search-hero"} data-shade={fullBleed && HERO_SHADE.has(heroId) ? "top" : undefined}>
+        <img className="hero-photo" data-testid="home-hero" data-hero={heroId} src={HOME_HEROES[heroId]} alt="" style={{ objectPosition: HERO_FOCUS[heroId] }} />
+        <div className="hero-overlay">
         <img className="hero-badge" src={publicAsset("/badge.png")} alt="HomeFront" />
-        {layout === "fullbleed" ? <p className="hero-line">North County homes, one team</p> : null}
+        {fullBleed ? <p className="hero-line">{headline}</p> : null}
         <div className="search-panel" data-testid="lead-card">
-          {layout === "rotating" ? <p className="kicker" data-testid="rotate-note">Coastal photos, a few seconds each</p> : null}
           <div className="lead-tabs" role="tablist">
             {(["buy", "sell", "qualify"] as const).map((id) => (
               <button
@@ -679,7 +691,7 @@ function SearchHome({
                 setBuyStep("contact");
               }}
             >
-              <h1>Find your next home</h1>
+              {fullBleed ? null : <h1>Find your next home</h1>}
               <label>
                 City or area
                 <input data-testid="buy-area" value={area} onChange={(event) => setArea(event.target.value)} placeholder="City or neighborhood" />
@@ -700,7 +712,7 @@ function SearchHome({
                 startWorth(address, onAddress, onNavigate);
               }}
             >
-              <h1>What's my home worth?</h1>
+              {fullBleed ? null : <h1>What's my home worth?</h1>}
               <label>
                 Property address
                 <input data-testid="home-address" value={address} onChange={(event) => onAddress(event.target.value)} placeholder="Enter a home address" />
@@ -710,14 +722,24 @@ function SearchHome({
           ) : null}
           {tab === "qualify" ? (
             <div data-testid="home-qualify-tab">
-              <h1>See what you may qualify for</h1>
+              {fullBleed ? null : <h1>See what you may qualify for</h1>}
               <button className="btn" type="button" data-testid="qualify-start" onClick={() => onNavigate("qualify")}>
                 See what you may qualify for
               </button>
             </div>
           ) : null}
         </div>
+        </div>
       </section>
+      {APP_DEMO && !capture ? (
+        <div className="hero-picker" data-testid="hero-picker">
+          {(Object.keys(HOME_HEROES) as HomeHeroId[]).map((id) => (
+            <button key={id} type="button" className={heroId === id ? "on" : ""} onClick={() => setHeroPick(id)}>
+              {id.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="quick-row" data-testid="quick-actions">
         <button type="button" onClick={() => { setTab("buy"); setBuyStep("search"); }}>
           <IconHome />
