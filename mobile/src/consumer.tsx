@@ -390,9 +390,9 @@ function Question({
           ["buyer", SMS_DRAFTS.buyer],
           ["general", SMS_DRAFTS.general],
         ] as const).map(([key, draft]) => (
-          <a key={key} className="btn" href={smsHref(draft)} onClick={() => trackContactAction("sms")}>
-            Text 442-436-8161
-            <span style={{ display: "block", fontWeight: 600, fontSize: 13 }}>{draft}</span>
+          <a key={key} className="btn sms" href={smsHref(draft)} onClick={() => trackContactAction("sms")}>
+            <span className="sms-label">Text 442-436-8161</span>
+            <span className="sms-draft">{draft}</span>
           </a>
         ))}
         <a className="btn secondary" href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call 442-436-8161</a>
