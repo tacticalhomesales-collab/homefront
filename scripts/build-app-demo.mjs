@@ -18,12 +18,13 @@ function run(command, args, cwd, env) {
 }
 
 if (process.env.VERCEL || !existsSync(path.join(mobile, "node_modules", "vite"))) {
-  run("npm", ["ci", "--no-audit", "--no-fund"], mobile);
+  run("npm", ["ci", "--include=dev", "--no-audit", "--no-fund"], mobile, { NODE_ENV: "development" });
 }
 
 run("npm", ["run", "build:preview"], mobile, {
   VITE_BASE: base,
   VITE_DEMO: "true",
+  NODE_ENV: "production",
 });
 
 function rewritePublicPaths(text) {
