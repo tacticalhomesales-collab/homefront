@@ -22,14 +22,24 @@ License: [Unsplash License](https://unsplash.com/license). Unsplash does not req
 
 | File | Place shown | Creator | License | Source |
 | --- | --- | --- | --- | --- |
-| oceanside.jpg | Oceanside Pier | Bill Newman | Public domain | https://commons.wikimedia.org/wiki/File:Oceanside_Pier.jpg |
-| temecula.jpg | Temecula City Hall | Davishan99 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Temecula_City_Hall.jpg |
-| fallbrook.jpg | Fallbrook poppies | cultivar413 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:210328_001_Fallbrook_-_Eschscholzia_californica_California_Poppy.jpg |
-| escondido.jpg | Downtown Escondido | CaliforniaUrbanist | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Historic_Downtown_Escondido_Grand_Avenue_July_2025,_Facing_Northeast.jpg |
-| murrieta.jpg | Murrieta City Hall | Z3lvs | CC0 | https://commons.wikimedia.org/wiki/File:Murrieta,_California_City_Hall.jpg |
+| fallbrook.jpg | Fallbrook Community Airpark and the hills beyond | Perdelsky | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:FallbrookAir_Park1.jpg |
+| temecula.jpg | Temecula vineyard | michael c | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Temecula_California_vineyard.jpg |
+| oceanside.jpg | Oceanside beach | Roc1233 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside,_California_Beach.jpg |
+| vista.jpg | Main Street, Vista | Paulvta | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Downtown_Vista.JPG |
+| escondido.jpg | Old Escondido historic neighborhood | Mark Skovorodko | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mark_Skovorodko_Photography_-_Escondido_Historic_District_Neighborhood_Afternoon.jpg |
+| murrieta.jpg | A Murrieta neighborhood from Warm Springs Park | Z3lvs | CC0 | https://commons.wikimedia.org/wiki/File:Murrieta_Neighborhood_Seen_from_Warm_Springs_Park_and_Preserve.jpg |
 | bonsall.jpg | Old Bonsall Bridge | Matt Howard | CC0 | https://commons.wikimedia.org/wiki/File:Old_Bonsall_Bridge_(Unsplash).jpg |
 | san-marcos.jpg | San Marcos | Taylorj661 | Public domain | https://commons.wikimedia.org/wiki/File:SanMarcos.jpg |
-| vista.jpg | Vista Gateway | Public domain | Public domain | https://commons.wikimedia.org/wiki/File:Vista_Gateway.jpg |
+
+## Lifestyle photos
+
+No military emblems and no people in uniform.
+
+| File | What it shows | Creator | License | Source |
+| --- | --- | --- | --- | --- |
+| keys.jpg | A hand holding house keys at a door | Shixart1985 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Hand_holds_house_keys_near_door_lock,_symbolizing_new_beginnings_and_homeownership_journey_in_a_modern_setting.jpg |
+| plans.jpg | A couple at a kitchen table reviewing papers | Rhoda Baer | Public domain | https://commons.wikimedia.org/wiki/File:Couple_sitting_at_a_kitchen_table.jpg |
+| moving.jpg | People loading a moving truck | Unsplash | Unsplash License | https://unsplash.com/photos/photo-1600518464441-9154a4dea21b |
 
 ## Fonts
 

@@ -8,12 +8,17 @@ import { buildPartnerShareUrl } from "../../lib/referrals/model";
 import type { ConsumerRequestKind } from "../../lib/referrals/demoStore";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
+import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
+import { LEADER_PARAGRAPHS, leaderMortgageLine, mloActiveForBuild } from "@/lib/people/leader";
+
+const SHOW_MLO = mloActiveForBuild(import.meta.env.VITE_DEMO !== "false");
 
 export type ConsumerRoute =
   | "home"
   | "explore"
   | "tools"
   | "share"
+  | "who"
   | "me"
   | "worth"
   | "analysis"
@@ -22,18 +27,19 @@ export type ConsumerRoute =
   | "question"
   | "team"
   | "ready"
-  | "updates";
+  | "updates"
+  | "qualify";
 
-export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", "me"];
+export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", "who", "me"];
 
 const JOBS: { route: ConsumerRoute; title: string; detail: string; photo: string }[] = [
   { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate.", photo: "/photos/worth.jpg" },
   { route: "analysis", title: "Free market analysis report", detail: "In-depth MLS analysis, free from HomeFront.", photo: "/photos/analysis.jpg" },
-  { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL, photo: "/photos/ready.jpg" },
-  { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see.", photo: "/photos/homes.jpg" },
+  { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL, photo: "/photos/keys.jpg" },
+  { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see.", photo: "/photos/moving.jpg" },
   { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages.", photo: "/photos/programs.jpg" },
   { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted.", photo: "/photos/updates.jpg" },
-  { route: "question", title: "Ask a question", detail: "Text, call, or send a note.", photo: "/photos/question.jpg" },
+  { route: "question", title: "Ask a question", detail: "Text, call, or send a note.", photo: "/photos/plans.jpg" },
   { route: "team", title: "Meet the team", detail: "Photos and names are on the way.", photo: "/photos/team.jpg" },
 ];
 
@@ -75,7 +81,7 @@ export function ConsumerScreens({
   onPartnerHome: (() => void) | null;
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
 }) {
-  if (screen === "home" || screen === "explore" || screen === "tools" || screen === "share" || screen === "me") {
+  if (screen === "home" || screen === "explore" || screen === "tools" || screen === "share" || screen === "who" || screen === "me") {
     return (
       <Hub
         screen={screen}
@@ -129,6 +135,9 @@ export function ConsumerScreens({
       ) : null}
       {screen === "question" ? <Question shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
       {screen === "team" ? <Team /> : null}
+      {screen === "qualify" ? (
+        <QualifyFlow shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} mloActive={SHOW_MLO} />
+      ) : null}
     </div>
   );
 }
@@ -183,6 +192,9 @@ function Hub({
       </div>
     );
   }
+  if (screen === "who") {
+    return <WhoWeAre />;
+  }
   if (screen === "me") {
     return (
       <div data-testid="profile-tab">
@@ -209,6 +221,10 @@ function Hub({
           <p className="lede">We'll connect you with a trusted agent where you're headed. Military and veteran buyers are welcome, and so is everyone else.</p>
         </div>
       </section>
+      <button className="qualify-card" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
+        <strong>See what you may qualify for</strong>
+        <span>A few questions about purchase, refinance, VA, FHA, first-time buyers, and reverse mortgages. Educational only.</span>
+      </button>
       <div className="quick">
         <a className="quick-btn" href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
           <IconChat />
@@ -290,6 +306,7 @@ export function TabBar({ route, onNavigate }: { route: ConsumerRoute; onNavigate
     { id: "explore", label: "Explore" },
     { id: "tools", label: "Tools" },
     { id: "share", label: "Share" },
+    { id: "who", label: "Who we are" },
     { id: "me", label: "Profile" },
   ];
   return (
@@ -300,6 +317,7 @@ export function TabBar({ route, onNavigate }: { route: ConsumerRoute; onNavigate
           {tab.id === "explore" ? <IconPin /> : null}
           {tab.id === "tools" ? <IconGrid /> : null}
           {tab.id === "share" ? <IconShare /> : null}
+          {tab.id === "who" ? <IconPeople /> : null}
           {tab.id === "me" ? <IconPerson /> : null}
           {tab.label}
         </button>
@@ -354,6 +372,15 @@ function IconShare() {
       <circle cx="17" cy="6" r="2" />
       <circle cx="17" cy="18" r="2" />
       <path d="m8 11 7-4M8 13l7 4" />
+    </svg>
+  );
+}
+function IconPeople() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="9" cy="9" r="2.2" />
+      <circle cx="16" cy="10" r="1.8" />
+      <path d="M4.5 18c.8-2.2 2.4-3.3 4.5-3.3s3.7 1.1 4.5 3.3M14 18c.4-1.4 1.4-2.2 2.8-2.2 1.2 0 2.1.6 2.7 1.8" />
     </svg>
   );
 }
@@ -654,6 +681,143 @@ function Question({
         onShare={onShare}
         onSubmit={onSubmit}
       />
+    </div>
+  );
+}
+
+const PATH_CHOICES: { id: LoanPath; label: string }[] = [
+  { id: "purchase", label: "Purchase" },
+  { id: "refinance", label: "Refinance" },
+  { id: "va", label: "VA" },
+  { id: "fha", label: "FHA" },
+  { id: "first_time", label: "First-time buyer" },
+  { id: "reverse", label: "Reverse mortgage (HECM), homeowners 62+" },
+];
+
+function QualifyFlow({
+  shareCode,
+  onShare,
+  onSubmit,
+  mloActive,
+}: {
+  shareCode: string | null;
+  onShare: () => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+  mloActive: boolean;
+}) {
+  const [step, setStep] = useState(0);
+  const [paths, setPaths] = useState<LoanPath[]>([]);
+  const [veteran, setVeteran] = useState(false);
+  const [age62, setAge62] = useState(false);
+  const [primaryResidence, setPrimaryResidence] = useState(false);
+  const [meaningfulEquity, setMeaningfulEquity] = useState(false);
+  const [error, setError] = useState("");
+  const fits = fitsFor({ paths, veteran, age62, primaryResidence, meaningfulEquity });
+  function toggle(id: LoanPath) {
+    setPaths((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+  }
+  if (!educationQuizStillShown(mloActive)) {
+    return (
+      <div data-testid="qualify-replaced">
+        <h2>See what you may qualify for</h2>
+        <p className="lede">A lender flow is ready to replace this quiz.</p>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="qualify-flow">
+      <div className="steps">{[0, 1, 2].map((index) => <span key={index} className={index <= step ? "on" : ""} />)}</div>
+      <h2>See what you may qualify for</h2>
+      <p className="lede">Educational only. These questions do not decide eligibility.</p>
+      {step === 0 ? (
+        <div className="stack">
+          {PATH_CHOICES.map((choice) => (
+            <button key={choice.id} type="button" className={paths.includes(choice.id) ? "role selected" : "role"} onClick={() => toggle(choice.id)}>
+              {choice.label}
+            </button>
+          ))}
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="button" data-testid="qualify-next" onClick={() => {
+            if (paths.length === 0) {
+              setError("Choose at least one.");
+              return;
+            }
+            setError("");
+            setStep(1);
+          }}>Continue</button>
+        </div>
+      ) : null}
+      {step === 1 ? (
+        <div className="stack" data-testid="qualify-basics">
+          <Check label="This would be my primary residence." checked={primaryResidence} onChange={setPrimaryResidence} />
+          {paths.includes("va") ? <Check label="I am a service member, veteran, or surviving spouse." checked={veteran} onChange={setVeteran} /> : null}
+          {paths.includes("reverse") ? (
+            <>
+              <Check label="I am 62 or older." checked={age62} onChange={setAge62} />
+              <Check label="I have meaningful equity in the home." checked={meaningfulEquity} onChange={setMeaningfulEquity} />
+            </>
+          ) : null}
+          <button className="btn" type="button" data-testid="qualify-results" onClick={() => setStep(2)}>See results</button>
+        </div>
+      ) : null}
+      {step === 2 ? (
+        <div data-testid="qualify-result">
+          <p className="kicker">You may be a fit for</p>
+          {fits.length === 0 ? <p className="lede">None of the basics matched those answers. A local agent can still talk it through.</p> : null}
+          {fits.map((fit) => (
+            <div className="card" key={fit.id}>
+              <strong>{fit.name}</strong>
+              <p className="lede">{fit.because}</p>
+            </div>
+          ))}
+          <p className="lede">{FIT_FOLLOW_UP}</p>
+          <p className="lede" data-testid="qualify-mortgage-line">{leaderMortgageLine(mloActive)}</p>
+          <Stepper
+            testId="eligibility"
+            title="Ask for a follow-up"
+            promise={shareCode ? `This note stays with your link ${shareCode}.` : "A local agent can follow up."}
+            kind="eligibility"
+            steps={[]}
+            shareCode={shareCode}
+            onShare={onShare}
+            onSubmit={onSubmit}
+          />
+        </div>
+      ) : null}
+      <p className="lede">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function WhoWeAre() {
+  return (
+    <div data-testid="who-tab">
+      <h1>Who we are</h1>
+      <div className="portrait" data-testid="leader-photo">Photo coming soon</div>
+      <h2>Kienan Wubs</h2>
+      <p className="broker-line">Team lead</p>
+      <p className="broker-line">Brokered by Stemmerman Realty Group</p>
+      {LEADER_PARAGRAPHS.map((paragraph) => (
+        <p className="lede" key={paragraph.slice(0, 32)}>{paragraph}</p>
+      ))}
+      <p className="lede" data-testid="mortgage-line">{leaderMortgageLine(SHOW_MLO)}</p>
+      <h2>The team</h2>
+      <p className="broker-line">Brokered by Stemmerman Realty Group</p>
+      <p className="team-name">HomeFront Realty Group</p>
+      <div className="stack">
+        {TEAM.map((member) => (
+          <div className="card" key={member.id} data-testid="team-card">
+            <div className="team-photo">Photo coming soon</div>
+            <strong style={{ display: "block", marginTop: 10 }}>Team member</strong>
+            <span className="lede">{member.title}</span>
+          </div>
+        ))}
+      </div>
+      <div className="stack" style={{ marginTop: 16 }}>
+        <a className="btn" href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>Text 442-436-8161</a>
+        <a className="btn secondary" href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call 442-436-8161</a>
+      </div>
+      <p className="fine-print">{BROKER_DISCLOSURE}</p>
     </div>
   );
 }
