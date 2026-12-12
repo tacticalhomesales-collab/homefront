@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, planContactEvents } from "./contactTracking";
+import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, contactQueryIsSensitive, locationWithoutContactDetails, planContactEvents } from "./contactTracking";
 
 const smsLabel = "AW-18483340182/DcFGCNTeusodEJbHxe1E";
 const callLabel = "AW-18483340182/d9xZCNfeusodEJbHxe1E";
@@ -51,5 +51,39 @@ const blankGa4 = planContactEvents("call", { test: true, ga4Id: "" });
 assert.equal(blankGa4.length, 1);
 assert.equal(blankGa4[0].name, "call_tap");
 assert.equal("send_to" in blankGa4[0].params, false);
+
+assert.equal(contactQueryIsSensitive("?utm_source=google&gclid=abc"), false);
+assert.equal(contactQueryIsSensitive("?name=Ada&gclid=abc"), true);
+assert.equal(contactQueryIsSensitive("phone=555"), true);
+assert.equal(contactQueryIsSensitive("?Email=a@b.com"), true);
+assert.equal(contactQueryIsSensitive("?lead_phone=1555&notes=hi"), true);
+assert.equal(contactQueryIsSensitive("?offer=seller"), false);
+
+const clean = "https://www.thehomefront.ai/contact?gclid=abc&offer=seller";
+assert.equal(locationWithoutContactDetails(clean), clean);
+const scrubbed = locationWithoutContactDetails("https://www.thehomefront.ai/contact?name=Ada+Smith&phone=4425550100&gclid=abc&email=a%40b.com");
+assert.equal(scrubbed, "https://www.thehomefront.ai/contact?gclid=abc");
+assert.equal(scrubbed.includes("Ada"), false);
+assert.equal(scrubbed.includes("442"), false);
+assert.equal(scrubbed.includes("email"), false);
+
+const guarded = planContactEvents("lead", {
+  test: false,
+  ga4Id: "G-TEST",
+  pageLocation: "https://www.thehomefront.ai/contact?gclid=abc",
+});
+assert.equal(guarded[0].name, "conversion");
+assert.equal("page_location" in guarded[0].params, false);
+assert.equal(guarded[1].params.page_location, "https://www.thehomefront.ai/contact?gclid=abc");
+assert.equal(JSON.stringify(guarded).includes("Ada"), false);
+
+const guardedTest = planContactEvents("lead", {
+  test: true,
+  ga4Id: "G-TEST",
+  pageLocation: "https://www.thehomefront.ai/contact",
+});
+assert.equal(guardedTest[0].params.page_location, "https://www.thehomefront.ai/contact");
+assert.equal(guardedTest[0].params.hf_test, "1");
+assert.equal(guardedTest.some(event => event.name === "conversion"), false);
 
 console.log("contactTracking tests passed");
