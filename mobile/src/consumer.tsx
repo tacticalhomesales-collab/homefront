@@ -81,6 +81,7 @@ type RosterMember = {
   title: string;
   note?: string;
   photo?: string;
+  portrait?: string;
   initials?: string;
   license: (active: boolean) => string;
 };
@@ -99,6 +100,7 @@ const LOCAL_TEAM: RosterMember[] = [
     title: "Real Estate Agent",
     note: "Focused on Fallbrook, Bonsall, and surrounding areas. Leo helps clients buy and sell with clarity, careful preparation, and a calm, thoughtful approach.",
     photo: publicAsset("/photos/team-leo.jpg"),
+    portrait: publicAsset("/photos/team-leo-full.jpg"),
     license: () => "DRE #02243229",
   },
   {
@@ -107,6 +109,7 @@ const LOCAL_TEAM: RosterMember[] = [
     title: "Real Estate Agent",
     note: "Calm, patient, and down-to-earth, Levi gives honest, straightforward guidance whether you're buying, selling, moving, or investing.",
     photo: publicAsset("/photos/team-levi.jpg"),
+    portrait: publicAsset("/photos/team-levi-full.jpg"),
     license: () => "DRE #02281985",
   },
   {
@@ -114,7 +117,8 @@ const LOCAL_TEAM: RosterMember[] = [
     name: "Michael Mariande",
     title: "Real Estate Agent",
     note: "Serving North San Diego County.",
-    initials: "MM",
+    photo: publicAsset("/photos/team-michael.jpg"),
+    portrait: publicAsset("/photos/team-michael-full.jpg"),
     license: () => "DRE #02447998",
   },
 ];
@@ -1322,8 +1326,9 @@ function WhoWeAre() {
   );
 }
 
-function TeamFace({ member }: { member: RosterMember }) {
-  if (member.photo) return <img className="team-face" src={member.photo} alt="" />;
+function TeamFace({ member, fuller = false }: { member: RosterMember; fuller?: boolean }) {
+  const src = fuller ? member.portrait ?? member.photo : member.photo;
+  if (src) return <img className="team-face" src={src} alt="" />;
   return <div className="initials-avatar" aria-hidden="true">{member.initials}</div>;
 }
 
@@ -1358,7 +1363,7 @@ function LocalTeamStrip() {
 function TeamProfile({ member }: { member: RosterMember }) {
   return (
     <article className="card team-profile" data-testid="team-card">
-      <TeamFace member={member} />
+      <TeamFace member={member} fuller />
       <strong>{member.name}</strong>
       <p className="team-role">{member.title}</p>
       {member.note ? <p className="team-note">{member.note}</p> : null}

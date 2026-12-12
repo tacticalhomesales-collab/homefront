@@ -47,7 +47,11 @@ No military emblems and no people in uniform.
 
 ## Team headshots
 
-`team-leo.jpg` and `team-levi.jpg` are head-and-shoulders photos from the Stemmerman Realty Group team page, used with permission of the brokerage. The page captions pair the blue plaid shirt with Leo Corda and the long dark hair with Levi Cueto. `team-kienan.jpg` is a head-and-shoulders crop of the approved Who we are portrait, framed so the Marines, flags, emblem, and office sign are outside the card. Michael Mariande has no photo yet. The app shows an initials mark, not a picture.
+`team-kienan.jpg` is a head-and-shoulders crop of the approved Who we are portrait, framed so the Marines, flags, emblem, and office sign are outside the card.
+
+`team-leo.jpg`, `team-levi.jpg`, and `team-michael.jpg` are head-and-shoulders crops for the home strip. `team-leo-full.jpg`, `team-levi-full.jpg`, and `team-michael-full.jpg` are fuller frames of those same portraits on Who we are. All six are AI-generated for HomeFront.
+
+`public/homefront-team-sharp.jpg` is used on the website and is not bundled in the app. It is AI-generated for HomeFront.
 
 ## Fonts
 
