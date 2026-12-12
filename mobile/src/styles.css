@@ -1,55 +1,55 @@
 @font-face {
   font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4-600.woff2") format("woff2");
+  src: url("../public/fonts/source-serif-4-600.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4-700.woff2") format("woff2");
+  src: url("../public/fonts/source-serif-4-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Source Sans 3";
-  src: url("/fonts/source-sans-3-400.woff2") format("woff2");
+  src: url("../public/fonts/source-sans-3-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Source Sans 3";
-  src: url("/fonts/source-sans-3-600.woff2") format("woff2");
+  src: url("../public/fonts/source-sans-3-600.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Source Sans 3";
-  src: url("/fonts/source-sans-3-700.woff2") format("woff2");
+  src: url("../public/fonts/source-sans-3-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Nunito";
-  src: url("/fonts/nunito-400.woff2") format("woff2");
+  src: url("../public/fonts/nunito-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Nunito";
-  src: url("/fonts/nunito-700.woff2") format("woff2");
+  src: url("../public/fonts/nunito-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Fraunces";
-  src: url("/fonts/fraunces-700.woff2") format("woff2");
+  src: url("../public/fonts/fraunces-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -621,23 +621,70 @@ img.portrait {
 .badge-inline { width: 108px; display: block; }
 .home-foot { margin-top: 18px; }
 
-.search-hero { position: relative; margin: 0 -16px 16px; }
-.search-hero .hero-photo { width: 100%; height: 430px; object-fit: cover; display: block; }
-.search-hero .hero-badge { position: absolute; top: 14px; left: 14px; width: 108px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); }
+.search-hero { position: relative; margin: 0 -16px 12px; }
+.search-hero .hero-photo { width: 100%; height: 250px; object-fit: cover; object-position: center 42%; display: block; }
+.search-hero .hero-badge { position: absolute; top: 14px; left: 14px; width: 96px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); }
 .search-panel {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
+  position: relative;
+  z-index: 1;
+  margin: -32px 12px 0;
   background: #ffffff;
   color: #14233a;
   border-radius: 18px;
   padding: 14px;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
 }
-.search-panel h1 { color: #14233a; font-size: 22px; margin-bottom: 8px; }
+.search-panel h1 { color: #14233a; font-size: 24px; margin-bottom: 8px; }
 .search-panel input { border-radius: 999px; background: #f3f6fa; }
 .search-panel .btn { margin-top: 10px; border-radius: 999px; width: 100%; }
+.lead-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.lead-tabs button {
+  border: 0;
+  background: #f3f6fa;
+  color: #14233a;
+  min-height: 40px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.lead-tabs button.on { background: #1f6fa8; color: #ffffff; }
+.chip-line { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip-line button {
+  border: 1px solid rgba(20, 35, 58, 0.16);
+  background: #ffffff;
+  color: #14233a;
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.chip-line button.on { background: #1f6fa8; color: #ffffff; border-color: transparent; }
+.quick-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.quick-row button, .quick-row a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 68px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+.quick-row svg { width: 20px; height: 20px; }
 .value-card .btn, .quiz-home .btn, .bank-header .btn, .feed-hero-copy .btn { width: 100%; }
 
 .h-scroll {
@@ -726,7 +773,7 @@ img.portrait {
   padding: 18px 16px 16px;
   background:
     linear-gradient(160deg, rgba(14, 28, 51, 0.82), rgba(14, 28, 51, 0.9)),
-    url("/photos/coast-harbor.jpg") center 42% / cover no-repeat;
+    url("../public/photos/coast-harbor.jpg") center 42% / cover no-repeat;
   color: #f4efe6;
 }
 .bank-header .badge-inline { width: 96px; margin-bottom: 28px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45)); }

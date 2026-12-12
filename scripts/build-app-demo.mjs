@@ -28,21 +28,7 @@ run("npm", ["run", "build:preview"], mobile, {
 });
 
 function rewritePublicPaths(text) {
-  return text
-    .replaceAll('"/photos/', '"/app-demo/ui/photos/')
-    .replaceAll("'/photos/", "'/app-demo/ui/photos/")
-    .replaceAll('"/fonts/', '"/app-demo/ui/fonts/')
-    .replaceAll("'/fonts/", "'/app-demo/ui/fonts/")
-    .replaceAll('"/badge.png', '"/app-demo/ui/badge.png')
-    .replaceAll("'/badge.png", "'/app-demo/ui/badge.png")
-    .replaceAll('"/icon-512.png', '"/app-demo/ui/icon-512.png')
-    .replaceAll("'/icon-512.png", "'/app-demo/ui/icon-512.png")
-    .replaceAll('url("/photos/', 'url("/app-demo/ui/photos/')
-    .replaceAll("url('/photos/", "url('/app-demo/ui/photos/")
-    .replaceAll('url("/fonts/', 'url("/app-demo/ui/fonts/')
-    .replaceAll("url('/fonts/", "url('/app-demo/ui/fonts/")
-    .replaceAll("url(/photos/", "url(/app-demo/ui/photos/")
-    .replaceAll("url(/fonts/", "url(/app-demo/ui/fonts/");
+  return text;
 }
 
 function walk(dir) {

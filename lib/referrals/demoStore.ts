@@ -48,6 +48,7 @@ export type ConsumerRequest = {
   phone: string;
   partnerCode: string | null;
   note: string | null;
+  email: string | null;
   createdAt: string;
 };
 
@@ -203,6 +204,7 @@ export function submitConsumerRequest(
     phone: string;
     partnerCode?: string | null;
     note?: string | null;
+    email?: string | null;
     tcpaAccepted?: boolean;
   },
   now = new Date()
@@ -212,6 +214,11 @@ export function submitConsumerRequest(
   if (name.length < 2) return { ok: false, error: "Enter your name." };
   if (phone.length < 10) return { ok: false, error: "Enter a phone number." };
   if (input.tcpaAccepted !== true) return { ok: false, error: "Consent is required." };
+  let email: string | null = null;
+  if (input.email?.trim()) {
+    email = input.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Enter a valid email." };
+  }
   const partner = findDemoPartner(db, input.partnerCode);
   const createdAt = now.toISOString();
   const request: ConsumerRequest = {
@@ -221,6 +228,7 @@ export function submitConsumerRequest(
     phone,
     partnerCode: partner ? partner.refCode : null,
     note: input.note?.trim() || null,
+    email,
     createdAt,
   };
   const requests = [...(db.requests || []), request];

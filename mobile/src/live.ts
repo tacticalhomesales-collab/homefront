@@ -162,6 +162,7 @@ export async function submitLiveLead(input: {
   partnerCode: string | null;
   kind: string;
   note?: string;
+  email?: string | null;
   shareCode?: string | null;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const response = await fetch(`${apiBase()}/api/lead`, {
@@ -170,6 +171,7 @@ export async function submitLiveLead(input: {
     body: JSON.stringify({
       lead_name: input.name,
       lead_phone: input.phone.replace(/\D+/g, ""),
+      lead_email: input.email?.trim().toLowerCase() || null,
       ref_code: input.partnerCode,
       tcpa_checked: true,
       page_url: window.location.href,

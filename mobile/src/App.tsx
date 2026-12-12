@@ -25,6 +25,7 @@ import { copyText, openHomePlan, pickPhoto, shareNative, watchPartnerLinks } fro
 import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, submitLiveLead, type LiveView } from "./live";
 import { ConsumerScreens, MAIN_TABS, TabBar, type ConsumerRoute } from "./consumer";
 import { applyConcept, readConcept } from "./theme";
+import { publicAsset } from "./publicAsset";
 import { ensureConsumerShareCode, submitConsumerRequest, type ConsumerRequestKind } from "../../lib/referrals/demoStore";
 
 const DB_KEY = "hf_demo_db_v1";
@@ -133,7 +134,7 @@ export default function App() {
     return (
       <div className="app">
         <div className="phone boot">
-          <img src="/badge.png" alt="HomeFront" />
+          <img src={publicAsset("/badge.png")} alt="HomeFront" />
           <p>HomeFront</p>
         </div>
       </div>
@@ -169,9 +170,9 @@ export default function App() {
               setRoute("onboarding");
             }}
             onPartnerHome={sessionId || live ? () => setRoute("shell") : null}
-            onSubmit={async (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => {
+            onSubmit={async (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => {
               if (!DEMO) {
-                const result = await submitLiveLead({ name, phone, partnerCode: pendingCode, kind, note, shareCode });
+                const result = await submitLiveLead({ name, phone, partnerCode: pendingCode, kind, note, email, shareCode });
                 return result.ok ? null : result.error;
               }
               const result = submitConsumerRequest(db, {
@@ -179,6 +180,7 @@ export default function App() {
                 name,
                 phone,
                 note,
+                email,
                 partnerCode: pendingCode,
                 tcpaAccepted: true,
               });
@@ -348,7 +350,7 @@ function Welcome({
 }) {
   return (
     <div>
-      <img src="/badge.png" alt="HomeFront" style={{ width: 210, display: "block", margin: "8px auto 18px" }} />
+      <img src={publicAsset("/badge.png")} alt="HomeFront" style={{ width: 210, display: "block", margin: "8px auto 18px" }} />
       <p className="kicker">Veteran-led real estate</p>
       <h1>Partners who send people home.</h1>
       <p className="lede">

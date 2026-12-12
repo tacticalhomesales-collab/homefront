@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { BROKER_DISCLOSURE, TCPA_DISCLOSURE } from "@/lib/compliance";
 import { CMA_SAMPLE_PAGES, CMA_SAMPLE_PDF, cmaPitch } from "@/lib/education/cma";
 import { PROGRAMS_LAST_CHECKED, programsYouMayQualifyFor, type ProgramAnswers } from "@/lib/education/programs";
@@ -11,16 +11,17 @@ import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
 import { LEADER_PARAGRAPHS, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "@/lib/people/leader";
 import type { ConceptId } from "./theme";
+import { publicAsset } from "./publicAsset";
 
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
 const SHOW_MLO = mloActiveForBuild(APP_DEMO);
 
 const HERO_BY_CONCEPT: Record<ConceptId, string> = {
-  search: "/photos/coast-pier.jpg",
-  areas: "/photos/oceanside.jpg",
-  quiz: "/photos/coast-pier-classic.jpg",
-  bank: "/photos/coast-harbor.jpg",
-  feed: "/photos/coast-pier.jpg",
+  search: publicAsset("/photos/coast-pier.jpg"),
+  areas: publicAsset("/photos/oceanside.jpg"),
+  quiz: publicAsset("/photos/coast-pier-classic.jpg"),
+  bank: publicAsset("/photos/coast-harbor.jpg"),
+  feed: publicAsset("/photos/coast-pier.jpg"),
 };
 
 export type ConsumerRoute =
@@ -43,25 +44,25 @@ export type ConsumerRoute =
 export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", "who", "me"];
 
 const JOBS: { route: ConsumerRoute; title: string; detail: string; photo: string }[] = [
-  { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate.", photo: "/photos/hero-spanish.jpg" },
-  { route: "analysis", title: "Free market analysis report", detail: "In-depth MLS analysis, free from HomeFront.", photo: "/photos/escondido.jpg" },
-  { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL, photo: "/photos/keys.jpg" },
-  { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see.", photo: "/photos/hero-hills.jpg" },
-  { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages.", photo: "/photos/hero-street.jpg" },
-  { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted.", photo: "/photos/fallbrook.jpg" },
-  { route: "question", title: "Ask a question", detail: "Text, call, or send a note.", photo: "/photos/plans.jpg" },
-  { route: "team", title: "Meet the team", detail: "Photos and names are on the way.", photo: "/photos/vista.jpg" },
+  { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate.", photo: publicAsset("/photos/hero-spanish.jpg") },
+  { route: "analysis", title: "Free market analysis report", detail: "In-depth MLS analysis, free from HomeFront.", photo: publicAsset("/photos/escondido.jpg") },
+  { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL, photo: publicAsset("/photos/keys.jpg") },
+  { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see.", photo: publicAsset("/photos/hero-hills.jpg") },
+  { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages.", photo: publicAsset("/photos/hero-street.jpg") },
+  { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted.", photo: publicAsset("/photos/fallbrook.jpg") },
+  { route: "question", title: "Ask a question", detail: "Text, call, or send a note.", photo: publicAsset("/photos/plans.jpg") },
+  { route: "team", title: "Meet the team", detail: "Photos and names are on the way.", photo: publicAsset("/photos/vista.jpg") },
 ];
 
 const AREAS: { name: string; photo: string }[] = [
-  { name: "Fallbrook", photo: "/photos/fallbrook.jpg" },
-  { name: "Temecula", photo: "/photos/temecula.jpg" },
-  { name: "Oceanside", photo: "/photos/oceanside.jpg" },
-  { name: "Vista", photo: "/photos/vista.jpg" },
-  { name: "Murrieta", photo: "/photos/murrieta.jpg" },
-  { name: "Escondido", photo: "/photos/escondido.jpg" },
-  { name: "Bonsall", photo: "/photos/bonsall.jpg" },
-  { name: "San Marcos", photo: "/photos/san-marcos.jpg" },
+  { name: "Fallbrook", photo: publicAsset("/photos/fallbrook.jpg") },
+  { name: "Temecula", photo: publicAsset("/photos/temecula.jpg") },
+  { name: "Oceanside", photo: publicAsset("/photos/oceanside.jpg") },
+  { name: "Vista", photo: publicAsset("/photos/vista.jpg") },
+  { name: "Murrieta", photo: publicAsset("/photos/murrieta.jpg") },
+  { name: "Escondido", photo: publicAsset("/photos/escondido.jpg") },
+  { name: "Bonsall", photo: publicAsset("/photos/bonsall.jpg") },
+  { name: "San Marcos", photo: publicAsset("/photos/san-marcos.jpg") },
 ];
 
 const TEAM = [
@@ -91,7 +92,7 @@ export function ConsumerScreens({
   onPartnerCode: () => void;
   onBecomePartner: () => void;
   onPartnerHome: (() => void) | null;
-  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
 }) {
   const [draftAddress, setDraftAddress] = useState("");
   if (screen === "home" || screen === "explore" || screen === "tools" || screen === "share" || screen === "who" || screen === "me") {
@@ -108,6 +109,7 @@ export function ConsumerScreens({
         onPartnerHome={onPartnerHome}
         draftAddress={draftAddress}
         onDraftAddress={setDraftAddress}
+        onSubmit={onSubmit}
       />
     );
   }
@@ -170,6 +172,7 @@ function Hub({
   onPartnerHome,
   draftAddress,
   onDraftAddress,
+  onSubmit,
 }: {
   concept: ConceptId;
   screen: ConsumerRoute;
@@ -182,6 +185,7 @@ function Hub({
   onPartnerHome: (() => void) | null;
   draftAddress: string;
   onDraftAddress: (value: string) => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
 }) {
   if (screen === "explore") {
     return (
@@ -244,6 +248,7 @@ function Hub({
       onPartnerCode={onPartnerCode}
       onBecomePartner={onBecomePartner}
       onPartnerHome={onPartnerHome}
+      onSubmit={onSubmit}
     />
   );
 }
@@ -292,6 +297,7 @@ function ConceptHome({
   onPartnerCode,
   onBecomePartner,
   onPartnerHome,
+  onSubmit,
 }: {
   concept: ConceptId;
   address: string;
@@ -302,6 +308,7 @@ function ConceptHome({
   onPartnerCode: () => void;
   onBecomePartner: () => void;
   onPartnerHome: (() => void) | null;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
 }) {
   const foot = (
     <HomeFoot
@@ -315,7 +322,7 @@ function ConceptHome({
   if (concept === "areas") {
     return (
       <div data-testid="consumer-home">
-        <img className="badge-inline" src="/badge.png" alt="HomeFront" />
+        <img className="badge-inline" src={publicAsset("/badge.png")} alt="HomeFront" />
         <form
           className="value-card"
           onSubmit={(event) => {
@@ -359,7 +366,7 @@ function ConceptHome({
     return (
       <div data-testid="consumer-home">
         <section className="quiz-home">
-          <img className="badge-inline" src="/badge.png" alt="HomeFront" />
+          <img className="badge-inline" src={publicAsset("/badge.png")} alt="HomeFront" />
           <p className="kicker">Step 1 of 3</p>
           <div className="steps" aria-hidden="true"><span className="on" /><span /><span /></div>
           <h1>See what you may qualify for</h1>
@@ -389,7 +396,7 @@ function ConceptHome({
     return (
       <div data-testid="consumer-home">
         <header className="bank-header">
-          <img className="badge-inline" src="/badge.png" alt="HomeFront" />
+          <img className="badge-inline" src={publicAsset("/badge.png")} alt="HomeFront" />
           <p className="kicker">{greeting}</p>
           <h1>Your home plan</h1>
           <button className="btn" type="button" data-testid="home-primary" onClick={() => onNavigate("worth")}>What's my home worth</button>
@@ -444,7 +451,7 @@ function ConceptHome({
         <article className="feed-hero">
           <img className="hero-photo" src={HERO_BY_CONCEPT.feed} alt="" />
           <div className="feed-hero-copy">
-            <img className="badge-inline" src="/badge.png" alt="HomeFront" />
+            <img className="badge-inline" src={publicAsset("/badge.png")} alt="HomeFront" />
             <h1>What's my home worth?</h1>
             <p className="lede">A local agent will send you a home value estimate.</p>
             <button className="btn" type="button" data-testid="home-primary" onClick={() => onNavigate("worth")}>Get my home value</button>
@@ -464,39 +471,250 @@ function ConceptHome({
     );
   }
   return (
+    <SearchHome
+      address={address}
+      onAddress={onAddress}
+      shareCode={shareCode}
+      onShare={onShare}
+      onNavigate={onNavigate}
+      onSubmit={onSubmit}
+      foot={foot}
+    />
+  );
+}
+
+const BUY_AREAS = ["Fallbrook", "Temecula", "Oceanside", "Carlsbad", "San Marcos"];
+const BUY_BEDS = ["1+", "2+", "3+", "4+"];
+const BUY_TIMELINES = ["ASAP", "1-3 months", "3-6 months", "Just looking"];
+
+function SearchHome({
+  address,
+  onAddress,
+  shareCode,
+  onShare,
+  onNavigate,
+  onSubmit,
+  foot,
+}: {
+  address: string;
+  onAddress: (value: string) => void;
+  shareCode: string | null;
+  onShare: () => void;
+  onNavigate: (route: ConsumerRoute) => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
+  foot: ReactNode;
+}) {
+  const [tab, setTab] = useState<"buy" | "sell" | "qualify">("buy");
+  const [buyStep, setBuyStep] = useState<"search" | "contact" | "done">("search");
+  const [area, setArea] = useState("");
+  const [beds, setBeds] = useState("");
+  const [timeline, setTimeline] = useState("");
+  const [paths, setPaths] = useState<LoanPath[]>([]);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [tcpa, setTcpa] = useState(false);
+  const [error, setError] = useState("");
+  return (
     <div data-testid="consumer-home">
       <section className="search-hero">
         <img className="hero-photo" src={HERO_BY_CONCEPT.search} alt="" />
-        <img className="hero-badge" src="/badge.png" alt="HomeFront" />
-        <form
-          className="search-panel"
-          onSubmit={(event) => {
-            event.preventDefault();
-            startWorth(address, onAddress, onNavigate);
-          }}
-        >
-          <h1>What's my home worth?</h1>
-          <label>
-            Property address
-            <input data-testid="home-address" value={address} onChange={(event) => onAddress(event.target.value)} placeholder="Enter a home address" />
-          </label>
-          <button className="btn" type="submit" data-testid="home-primary">What's my home worth</button>
-        </form>
+        <img className="hero-badge" src={publicAsset("/badge.png")} alt="HomeFront" />
+        <div className="search-panel" data-testid="lead-card">
+          <div className="lead-tabs" role="tablist">
+            {(["buy", "sell", "qualify"] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                className={tab === id ? "on" : ""}
+                data-testid={`lead-tab-${id}`}
+                onClick={() => {
+                  setTab(id);
+                  setError("");
+                }}
+              >
+                {id === "buy" ? "Buy" : id === "sell" ? "Sell" : "Qualify"}
+              </button>
+            ))}
+          </div>
+          {tab === "buy" && buyStep === "done" ? (
+            <div data-testid="buy-done">
+              <h1>Request received</h1>
+              <p className="lede">A local agent will send homes that fit what you describe. This is not a live listing feed.</p>
+              <ShareWithFriend code={shareCode} onShare={onShare} />
+              <p className="lede">{BROKER_DISCLOSURE}</p>
+            </div>
+          ) : null}
+          {tab === "buy" && buyStep === "contact" ? (
+            <form
+              data-testid="home-buy-contact"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                  setError("Enter a valid email.");
+                  return;
+                }
+                if (!tcpa) {
+                  setError("Consent is required.");
+                  return;
+                }
+                const note = [
+                  area.trim() ? `Area: ${area.trim()}` : "",
+                  beds ? `Bedrooms: ${beds}` : "",
+                  timeline ? `Timeline: ${timeline}` : "",
+                  shareCode ? `Share ${shareCode}` : "",
+                ].filter(Boolean).join(" · ");
+                void onSubmit("homes_for_sale", name, phone, note, email).then((failure) => {
+                  if (failure) setError(failure);
+                  else setBuyStep("done");
+                });
+              }}
+            >
+              <h1>How to reach you</h1>
+              <label>
+                Name
+                <input data-testid="lead-name" value={name} onChange={(event) => setName(event.target.value)} />
+              </label>
+              <label>
+                Phone
+                <input data-testid="lead-phone" value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" />
+              </label>
+              <label>
+                Email
+                <input data-testid="lead-email" value={email} onChange={(event) => setEmail(event.target.value)} inputMode="email" />
+              </label>
+              <Consent checked={tcpa} onChange={setTcpa} />
+              {error ? <p className="error">{error}</p> : null}
+              <button className="btn" type="submit" data-testid="buy-send-contact">Send me homes</button>
+            </form>
+          ) : null}
+          {tab === "buy" && buyStep === "search" ? (
+            <form
+              data-testid="home-buy-tab"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!area.trim()) {
+                  setError("Enter a city or area.");
+                  return;
+                }
+                setError("");
+                setBuyStep("contact");
+              }}
+            >
+              <h1>Find your next home</h1>
+              <label>
+                City or area
+                <input data-testid="buy-area" value={area} onChange={(event) => setArea(event.target.value)} placeholder="City or neighborhood" />
+              </label>
+              <div className="chip-line">
+                {BUY_AREAS.map((city) => (
+                  <button key={city} type="button" className={area === city ? "on" : ""} onClick={() => setArea(city)}>{city}</button>
+                ))}
+              </div>
+              <p className="kicker">Bedrooms</p>
+              <div className="chip-line">
+                {BUY_BEDS.map((choice) => (
+                  <button key={choice} type="button" className={beds === choice ? "on" : ""} onClick={() => setBeds(choice)}>{choice}</button>
+                ))}
+              </div>
+              <p className="kicker">Timeline</p>
+              <div className="chip-line">
+                {BUY_TIMELINES.map((choice) => (
+                  <button key={choice} type="button" className={timeline === choice ? "on" : ""} onClick={() => setTimeline(choice)}>{choice}</button>
+                ))}
+              </div>
+              {error ? <p className="error">{error}</p> : null}
+              <button className="btn" type="submit" data-testid="home-primary">Send me homes</button>
+            </form>
+          ) : null}
+          {tab === "sell" ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                startWorth(address, onAddress, onNavigate);
+              }}
+            >
+              <h1>What's my home worth?</h1>
+              <label>
+                Property address
+                <input data-testid="home-address" value={address} onChange={(event) => onAddress(event.target.value)} placeholder="Enter a home address" />
+              </label>
+              <button className="btn" type="submit" data-testid="sell-primary">What's my home worth</button>
+            </form>
+          ) : null}
+          {tab === "qualify" ? (
+            <div data-testid="home-qualify-tab">
+              <h1>See what you may qualify for</h1>
+              <p className="lede">Educational only. These questions do not decide eligibility.</p>
+              <div className="stack">
+                {PATH_CHOICES.map((choice) => (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    className={paths.includes(choice.id) ? "role selected" : "role"}
+                    onClick={() => setPaths((current) => current.includes(choice.id) ? current.filter((item) => item !== choice.id) : [...current, choice.id])}
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                className="btn"
+                type="button"
+                data-testid="qualify-start"
+                onClick={() => {
+                  try {
+                    sessionStorage.setItem("hf_qualify_start", JSON.stringify(paths));
+                  } catch {
+                    // The quiz still opens without the saved choices.
+                  }
+                  onNavigate("qualify");
+                }}
+              >
+                See what you may qualify for
+              </button>
+            </div>
+          ) : null}
+        </div>
       </section>
-      <div data-testid="home-tools">
-      <h2 className="section-title">Start here</h2>
-      <div className="h-scroll">
-        <button className="job-card" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
-          <img src="/photos/oceanside.jpg" alt="" />
-          <span className="job-copy">
-            <strong>See what you may qualify for</strong>
-            <span>Educational questions, then a follow-up.</span>
-          </span>
+      <div className="quick-row" data-testid="quick-actions">
+        <button type="button" onClick={() => { setTab("buy"); setBuyStep("search"); }}>
+          <IconHome />
+          Homes for sale
         </button>
-        {JOBS.map((job) => (
-          <JobCard key={job.route} job={job} testId={`tile-${job.route}`} onOpen={() => onNavigate(job.route)} />
-        ))}
+        <button type="button" onClick={() => setTab("sell")}>
+          <IconHome />
+          Home value
+        </button>
+        <button type="button" onClick={() => onNavigate("analysis")}>
+          <IconGrid />
+          Free CMA
+        </button>
+        <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
+          <IconChat />
+          Text us
+        </a>
+        <a href="tel:+14424368161" onClick={() => trackContactAction("call")}>
+          <IconPhone />
+          Call
+        </a>
       </div>
+      <div data-testid="home-tools">
+        <h2 className="section-title">Start here</h2>
+        <div className="h-scroll">
+          <button className="job-card" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
+            <img src={publicAsset("/photos/oceanside.jpg")} alt="" />
+            <span className="job-copy">
+              <strong>See what you may qualify for</strong>
+              <span>Educational questions, then a follow-up.</span>
+            </span>
+          </button>
+          {JOBS.map((job) => (
+            <JobCard key={job.route} job={job} testId={`tile-${job.route}`} onOpen={() => onNavigate(job.route)} />
+          ))}
+        </div>
       </div>
       <h2 className="section-title">Areas</h2>
       <AreaCarousel onOpen={() => onNavigate("updates")} />
@@ -956,7 +1174,15 @@ function QualifyFlow({
   mloActive: boolean;
 }) {
   const [step, setStep] = useState(0);
-  const [paths, setPaths] = useState<LoanPath[]>([]);
+  const [paths, setPaths] = useState<LoanPath[]>(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("hf_qualify_start") || "[]") as LoanPath[];
+      sessionStorage.removeItem("hf_qualify_start");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
   const [veteran, setVeteran] = useState(false);
   const [age62, setAge62] = useState(false);
   const [primaryResidence, setPrimaryResidence] = useState(false);
@@ -1043,7 +1269,7 @@ function WhoWeAre() {
   return (
     <div data-testid="who-tab">
       <h1>Who we are</h1>
-      <img className="portrait" data-testid="leader-photo" src="/photos/kienan.jpg" alt="Kienan Wubs" />
+      <img className="portrait" data-testid="leader-photo" src={publicAsset("/photos/kienan.jpg")} alt="Kienan Wubs" />
       <h2>Kienan Wubs</h2>
       {leaderTitleLines(SHOW_MLO).map((line) => (
         <p className="broker-line" key={line}>{line}</p>
