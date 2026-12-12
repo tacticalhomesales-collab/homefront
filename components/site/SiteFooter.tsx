@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrokerLogo from "@/components/site/BrokerLogo";
 import { BROKER_LINE, TEAM_NAME } from "@/lib/siteCopy";
 
 function EqualHousingMark() {
@@ -13,8 +14,8 @@ function EqualHousingMark() {
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-8 border-t border-white/10 px-4 pb-36 pt-8 text-center text-xs leading-relaxed text-white/75">
-      <div className="mx-auto max-w-3xl">
+    <footer className="mt-8 border-t border-white/10 px-4 pb-36 pt-8 text-xs leading-relaxed text-white/75">
+      <div className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-semibold text-white/90">{TEAM_NAME}</p>
         <p className="mt-2 text-xs text-white/80">
           <span className="inline-flex items-center justify-center gap-1.5">
@@ -33,6 +34,7 @@ export default function SiteFooter() {
           <span aria-hidden="true"> · </span>
           <Link href="/do-not-sell" className="underline underline-offset-2">Do Not Sell or Share</Link>
         </p>
+        <BrokerLogo />
       </div>
     </footer>
   );
