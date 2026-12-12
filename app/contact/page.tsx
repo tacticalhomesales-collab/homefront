@@ -5,21 +5,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import AppShell from "../../components/AppShell";
 import AdContact from "./AdContact";
+import { trackContactAction } from "@/lib/contactTracking";
 import { buildApiUrl } from "@/lib/publicApp";
-
-declare global {
-  interface Window {
-    gtag?: (
-      command: "event",
-      eventName: "conversion",
-      params: {
-        send_to: string;
-        value: number;
-        currency: string;
-      }
-    ) => void;
-  }
-}
 
 type VerifyStage = "idle" | "verifying" | "verified";
 
@@ -172,15 +159,8 @@ export default function ContactPage() {
     }
 
     // A successful lead save is the conversion, not a button click.
-    try {
-      window.gtag?.("event", "conversion", {
-        send_to: "AW-18483340182/zyRmCNbUuJMdEJbHxe1E",
-        value: 1.0,
-        currency: "USD",
-      });
-    } catch {
-      // Analytics failures must not block confirmation.
-    }
+    // Shared tracker skips the Ads label when ?hf_test=1.
+    trackContactAction("lead");
 
     const q = new URLSearchParams();
     for (const key of ["mission", "intent", "source", "ref", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "gad_source", "gad_campaignid"]) {
