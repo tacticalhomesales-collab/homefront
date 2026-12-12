@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import AreasWeServe from "@/components/AreasWeServe";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import { pageMeta } from "@/lib/pageMeta";
 import ComplianceFooter from "./ComplianceFooter";
 import ConsultationActions from "./ConsultationActions";
 import ConsultationForm from "./ConsultationForm";
 
+const title = "Free real estate consultation | HomeFront Realty Group";
+const description = "Request a free, no-obligation consultation with HomeFront's veteran-led team about buying or selling a home in North San Diego County.";
+
 export const metadata: Metadata = {
-  title: "Free real estate consultation | HomeFront Realty Group",
+  ...pageMeta({ title, description, path: "/consultation" }),
   robots: { index: false, follow: false },
 };
 
@@ -43,6 +48,7 @@ export default async function ConsultationPage({ searchParams }: {
             </div>
           </div>
         </div>
+        <AreasWeServe />
         <ComplianceFooter />
       </div>
     </main>

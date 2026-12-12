@@ -51,14 +51,20 @@ const homeFrontOrganization = {
   name: "HomeFront Realty Group",
   url: "https://www.thehomefront.ai",
   description: "Veteran-led real estate team assisting buyers and sellers throughout North County San Diego, including buyers exploring VA financing.",
+  telephone: "+1-442-436-8161",
+  parentOrganization: {
+    "@type": "Organization",
+    name: "Stemmerman Realty Group",
+  },
   areaServed: [
     "Fallbrook, California",
     "Oceanside, California",
+    "Temecula, California",
     "Bonsall, California",
     "Vista, California",
     "San Marcos, California",
-    "Valley Center, California"
-  ]
+    "Camp Pendleton, California",
+  ],
 };
 
 export const viewport: Viewport = {
