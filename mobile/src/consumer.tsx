@@ -844,7 +844,7 @@ function SearchHome({
   const [error, setError] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
   const { teamSelf } = useTeamSession();
-  const headline = tab === "sell" ? "What's my home worth?" : tab === "qualify" ? "See what you may qualify for" : "Find your next home";
+  const headline = "Find your next home";
   return (
     <div data-testid="consumer-home">
       <section className="search-hero layout-fullbleed">
@@ -855,7 +855,7 @@ function SearchHome({
           <IconShare />
           Share
         </button>
-        <p className={headline.length > 22 ? "hero-line compact" : "hero-line"}>{headline}</p>
+        <p className="hero-line">{headline}</p>
         <div className="search-panel" data-testid="lead-card">
           <div className="lead-tabs" role="tablist">
             {(["buy", "sell", "qualify"] as const).map((id) => (
