@@ -24,7 +24,7 @@ import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { copyText, openHomePlan, pickPhoto, shareNative, watchPartnerLinks } from "./native";
 import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, submitLiveLead, type LiveView } from "./live";
 import { ConsumerScreens, MAIN_TABS, TabBar, type ConsumerRoute } from "./consumer";
-import { applyTheme, readTheme, type AppTheme } from "./theme";
+import { applyConcept, readConcept, CONCEPTS, type ConceptId } from "./theme";
 import { ensureConsumerShareCode, submitConsumerRequest, type ConsumerRequestKind } from "../../lib/referrals/demoStore";
 
 const DB_KEY = "hf_demo_db_v1";
@@ -64,10 +64,10 @@ export default function App() {
   const [live, setLive] = useState<LiveView | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareCode, setShareCode] = useState<string | null>(null);
-  const [theme, setTheme] = useState<AppTheme>(() => readTheme());
+  const [concept, setConcept] = useState<ConceptId>(() => readConcept(DEMO));
 
   useEffect(() => {
-    applyTheme(readTheme());
+    applyConcept(readConcept(DEMO), false);
   }, []);
 
   useEffect(() => {
@@ -147,29 +147,21 @@ export default function App() {
       <div className="phone">
         <div className="screen">
         {DEMO ? (
-          <div className="theme-switch" data-testid="theme-switch">
-            <button
-              type="button"
-              className={theme === "navy" ? "on" : ""}
-              data-testid="theme-navy"
-              onClick={() => {
-                applyTheme("navy");
-                setTheme("navy");
-              }}
-            >
-              Navy & Brick
-            </button>
-            <button
-              type="button"
-              className={theme === "fresh" ? "on" : ""}
-              data-testid="theme-fresh"
-              onClick={() => {
-                applyTheme("fresh");
-                setTheme("fresh");
-              }}
-            >
-              Blue & Green
-            </button>
+          <div className="concept-switch" data-testid="concept-switch">
+            {CONCEPTS.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                className={concept === item.id ? "on" : ""}
+                data-testid={`concept-${index + 1}`}
+                onClick={() => {
+                  applyConcept(item.id, true);
+                  setConcept(item.id);
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
         ) : null}
         {DEMO ? (
@@ -179,6 +171,7 @@ export default function App() {
         ) : null}
         {route === "home" || route === "explore" || route === "tools" || route === "share" || route === "who" || route === "me" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" || route === "qualify" ? (
           <ConsumerScreens
+            concept={concept}
             screen={route}
             partnerCode={pendingCode}
             shareCode={shareCode}

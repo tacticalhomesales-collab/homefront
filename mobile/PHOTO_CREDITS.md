@@ -6,10 +6,13 @@ These files are bundled in the app at `mobile/public/photos`. They are not loade
 
 License: [Unsplash License](https://unsplash.com/license). Unsplash does not require attribution. Photographer names were not returned without an API key, so each photo is identified by its Unsplash id.
 
-The home screen can show one of three bundled photos. The demo build has a switch. A store build uses the tile-roof photo.
+Coastal photos lead the home concepts. The tile-roof, street, and hills photos stay on tool cards.
 
 | File | What it shows | Creator | License | Source |
 | --- | --- | --- | --- | --- |
+| coast-pier.jpg | Oceanside pier from the air, palms and beach | Redideo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside-Pier-San-Diego-Drone-Photography.jpg |
+| coast-pier-classic.jpg | Oceanside Pier from the beach | Bill Newman | Public domain | https://commons.wikimedia.org/wiki/File:Oceanside_Pier.jpg |
+| coast-harbor.jpg | Oceanside Harbor Village, lighthouse, boats, and palms | Ccarll | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside_Harbor_Village.jpg |
 | hero-spanish.jpg | Spanish Colonial Revival house with a tile roof, Olive, California | Amin Eshaker | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Spanish_Colonial_Revival_in_Olive,_CA.jpg |
 | hero-street.jpg | Stucco houses with red tile roofs at golden hour, Miracle Mile, Los Angeles | Downtowngal | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Miracle_Mile_area_houses.jpg |
 | hero-hills.jpg | Wolf Creek neighborhood and the mountains, Temecula | Z3lvs | CC0 | https://commons.wikimedia.org/wiki/File:Temecula,_CA_-_Santa_Ana_Mountains_%26_Palomar_Mountain_Connection.jpg |
@@ -43,4 +46,4 @@ No military emblems and no people in uniform.
 
 ## Fonts
 
-Headlines use Source Serif 4. Body text uses Source Sans 3. Both are under the SIL Open Font License and are bundled in `mobile/public/fonts`.
+Source Serif 4, Source Sans 3, Nunito, and Fraunces are under the SIL Open Font License and are bundled in `mobile/public/fonts`. Concept 1 uses Source Sans 3. Concept 2 uses Source Serif 4 for headlines. Concept 3 uses Fraunces for headlines. Concept 4 uses Source Sans 3. Concept 5 uses Nunito.

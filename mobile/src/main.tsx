@@ -1,10 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import { applyTheme, readTheme } from "./theme";
+import { applyConcept, readConcept } from "./theme";
 import "./styles.css";
 
-applyTheme(readTheme());
+applyConcept(readConcept(import.meta.env.VITE_DEMO !== "false"), false);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

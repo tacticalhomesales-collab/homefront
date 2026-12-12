@@ -10,15 +10,18 @@ import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
 import { LEADER_PARAGRAPHS, leaderFooter, leaderMortgageLine, mloActiveForBuild } from "@/lib/people/leader";
+import type { ConceptId } from "./theme";
 
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
 const SHOW_MLO = mloActiveForBuild(APP_DEMO);
 
-const HEROES = [
-  { id: "spanish", label: "Tile roof", src: "/photos/hero-spanish.jpg" },
-  { id: "street", label: "Golden hour", src: "/photos/hero-street.jpg" },
-  { id: "hills", label: "Local hills", src: "/photos/hero-hills.jpg" },
-] as const;
+const HERO_BY_CONCEPT: Record<ConceptId, string> = {
+  search: "/photos/coast-pier.jpg",
+  areas: "/photos/oceanside.jpg",
+  quiz: "/photos/coast-pier-classic.jpg",
+  bank: "/photos/coast-harbor.jpg",
+  feed: "/photos/coast-pier.jpg",
+};
 
 export type ConsumerRoute =
   | "home"
@@ -68,6 +71,7 @@ const TEAM = [
 ];
 
 export function ConsumerScreens({
+  concept,
   screen,
   partnerCode,
   shareCode,
@@ -78,6 +82,7 @@ export function ConsumerScreens({
   onPartnerHome,
   onSubmit,
 }: {
+  concept: ConceptId;
   screen: ConsumerRoute;
   partnerCode: string | null;
   shareCode: string | null;
@@ -88,9 +93,11 @@ export function ConsumerScreens({
   onPartnerHome: (() => void) | null;
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
 }) {
+  const [draftAddress, setDraftAddress] = useState("");
   if (screen === "home" || screen === "explore" || screen === "tools" || screen === "share" || screen === "who" || screen === "me") {
     return (
       <Hub
+        concept={concept}
         screen={screen}
         partnerCode={partnerCode}
         shareCode={shareCode}
@@ -99,6 +106,8 @@ export function ConsumerScreens({
         onPartnerCode={onPartnerCode}
         onBecomePartner={onBecomePartner}
         onPartnerHome={onPartnerHome}
+        draftAddress={draftAddress}
+        onDraftAddress={setDraftAddress}
       />
     );
   }
@@ -112,6 +121,7 @@ export function ConsumerScreens({
           title="What's my home worth?"
           promise="A local agent will send you a home value estimate."
           kind="home_value"
+          initialValues={draftAddress ? { address: draftAddress } : undefined}
           steps={[
             { title: "Address", fields: [{ name: "address", label: "Property address" }] },
             { title: "The home", fields: [{ name: "type", label: "Home type" }, { name: "timing", label: "When you might sell" }] },
@@ -149,40 +159,8 @@ export function ConsumerScreens({
   );
 }
 
-function HomeHero({ demo }: { demo: boolean }) {
-  const [id, setId] = useState<(typeof HEROES)[number]["id"]>("spanish");
-  const hero = HEROES.find((item) => item.id === id) || HEROES[0];
-  return (
-    <>
-      {demo ? (
-        <div className="hero-switch" data-testid="hero-switch">
-          {HEROES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={item.id === id ? "on" : ""}
-              data-testid={`hero-${item.id}`}
-              onClick={() => setId(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <section className="hero-card">
-        <img className="hero-photo" src={hero.src} alt="" />
-        <img className="hero-badge" src="/badge.png" alt="HomeFront" />
-        <div className="hero-copy">
-          <p className="kicker">Buyers and sellers</p>
-          <h1>Your home plan starts here.</h1>
-          <p className="lede">We'll connect you with a trusted agent where you're headed. Military and veteran buyers are welcome, and so is everyone else.</p>
-        </div>
-      </section>
-    </>
-  );
-}
-
 function Hub({
+  concept,
   screen,
   shareCode,
   onShare,
@@ -190,7 +168,10 @@ function Hub({
   onPartnerCode,
   onBecomePartner,
   onPartnerHome,
+  draftAddress,
+  onDraftAddress,
 }: {
+  concept: ConceptId;
   screen: ConsumerRoute;
   partnerCode: string | null;
   shareCode: string | null;
@@ -199,6 +180,8 @@ function Hub({
   onPartnerCode: () => void;
   onBecomePartner: () => void;
   onPartnerHome: (() => void) | null;
+  draftAddress: string;
+  onDraftAddress: (value: string) => void;
 }) {
   if (screen === "explore") {
     return (
@@ -251,41 +234,41 @@ function Hub({
     );
   }
   return (
-    <div data-testid="consumer-home">
-      <HomeHero demo={APP_DEMO} />
-      <button className="qualify-card" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
-        <strong>See what you may qualify for</strong>
-        <span>A few questions about purchase, refinance, VA, FHA, first-time buyers, and reverse mortgages. Educational only.</span>
-      </button>
-      <div className="quick">
-        <a className="quick-btn" href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
-          <IconChat />
-          Text
-        </a>
-        <a className="quick-btn" href="tel:+14424368161" onClick={() => trackContactAction("call")}>
-          <IconPhone />
-          Call
-        </a>
-        <button className="quick-btn" type="button" onClick={() => onNavigate("worth")}>
-          <IconHome />
-          Value
-        </button>
-        <button className="quick-btn" type="button" onClick={() => onNavigate("question")}>
-          <IconChat />
-          Ask
-        </button>
-      </div>
-      <h2 className="section-title">Tools</h2>
-      <div className="job-grid">
-        {JOBS.map((job) => (
-          <JobCard key={job.route} job={job} testId={`tile-${job.route}`} onOpen={() => onNavigate(job.route)} />
-        ))}
-      </div>
-      <h2 className="section-title">Explore areas</h2>
-      <AreaCarousel onOpen={() => onNavigate("updates")} />
-      <div style={{ marginTop: 16 }}>
-        <ShareWithFriend code={shareCode} onShare={onShare} />
-      </div>
+    <ConceptHome
+      concept={concept}
+      address={draftAddress}
+      onAddress={onDraftAddress}
+      shareCode={shareCode}
+      onShare={onShare}
+      onNavigate={onNavigate}
+      onPartnerCode={onPartnerCode}
+      onBecomePartner={onBecomePartner}
+      onPartnerHome={onPartnerHome}
+    />
+  );
+}
+
+function startWorth(address: string, onAddress: (value: string) => void, onNavigate: (route: ConsumerRoute) => void) {
+  onAddress(address);
+  onNavigate("worth");
+}
+
+function HomeFoot({
+  shareCode,
+  onShare,
+  onPartnerCode,
+  onBecomePartner,
+  onPartnerHome,
+}: {
+  shareCode: string | null;
+  onShare: () => void;
+  onPartnerCode: () => void;
+  onBecomePartner: () => void;
+  onPartnerHome: (() => void) | null;
+}) {
+  return (
+    <div className="home-foot">
+      <ShareWithFriend code={shareCode} onShare={onShare} />
       <div className="stack" style={{ marginTop: 12 }}>
         <p className="kicker">Partners</p>
         {onPartnerHome ? (
@@ -295,6 +278,229 @@ function Hub({
         <button className="btn secondary" type="button" data-testid="become-partner" onClick={onBecomePartner}>Become a partner</button>
       </div>
       <p className="fine-print">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function ConceptHome({
+  concept,
+  address,
+  onAddress,
+  shareCode,
+  onShare,
+  onNavigate,
+  onPartnerCode,
+  onBecomePartner,
+  onPartnerHome,
+}: {
+  concept: ConceptId;
+  address: string;
+  onAddress: (value: string) => void;
+  shareCode: string | null;
+  onShare: () => void;
+  onNavigate: (route: ConsumerRoute) => void;
+  onPartnerCode: () => void;
+  onBecomePartner: () => void;
+  onPartnerHome: (() => void) | null;
+}) {
+  const foot = (
+    <HomeFoot
+      shareCode={shareCode}
+      onShare={onShare}
+      onPartnerCode={onPartnerCode}
+      onBecomePartner={onBecomePartner}
+      onPartnerHome={onPartnerHome}
+    />
+  );
+  if (concept === "areas") {
+    return (
+      <div data-testid="consumer-home">
+        <img className="badge-inline" src="/badge.png" alt="HomeFront" />
+        <form
+          className="value-card"
+          onSubmit={(event) => {
+            event.preventDefault();
+            startWorth(address, onAddress, onNavigate);
+          }}
+        >
+          <p className="kicker">Home value</p>
+          <h1>What's my home worth?</h1>
+          <label>
+            Property address
+            <input data-testid="home-address" value={address} onChange={(event) => onAddress(event.target.value)} placeholder="Street, city" />
+          </label>
+          <button className="btn" type="submit" data-testid="home-primary" style={{ marginTop: 10 }}>Get my home value</button>
+        </form>
+        <div className="map-band">
+          <img src={HERO_BY_CONCEPT.areas} alt="" />
+          <div className="area-chips">
+            {AREAS.map((area) => (
+              <button key={area.name} type="button" onClick={() => onNavigate("updates")}>{area.name}</button>
+            ))}
+          </div>
+        </div>
+        <button className="btn secondary" type="button" onClick={() => onNavigate("updates")}>Market updates by area</button>
+        <div data-testid="home-tools">
+        <h2 className="section-title">Quick actions</h2>
+        <div className="chip-row">
+          <button type="button" data-testid="tile-worth" onClick={() => startWorth(address, onAddress, onNavigate)}>Home value</button>
+          <button type="button" data-testid="tile-analysis" onClick={() => onNavigate("analysis")}>Free CMA</button>
+          <button type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>You may qualify</button>
+          <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>Text</a>
+          <a href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call</a>
+          <button type="button" onClick={onShare}>Share</button>
+        </div>
+        </div>
+        {foot}
+      </div>
+    );
+  }
+  if (concept === "quiz") {
+    return (
+      <div data-testid="consumer-home">
+        <section className="quiz-home">
+          <img className="badge-inline" src="/badge.png" alt="HomeFront" />
+          <p className="kicker">Step 1 of 3</p>
+          <div className="steps" aria-hidden="true"><span className="on" /><span /><span /></div>
+          <h1>See what you may qualify for</h1>
+          <p className="lede">A few questions, then the property address and a way to reach you. Educational only. This is not an application.</p>
+          <button className="btn" type="button" data-testid="home-primary" onClick={() => onNavigate("qualify")}>See what you may qualify for</button>
+        </section>
+        <ul className="trust-row">
+          <li>Equal Housing Opportunity</li>
+          <li>Licensed California agent</li>
+          <li>A local agent follows up</li>
+        </ul>
+        <h2 className="section-title">Other tools</h2>
+        <div data-testid="home-tools">
+          <button className="text-row" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>See what you may qualify for</button>
+          <button className="text-row" type="button" data-testid="tile-worth" onClick={() => onNavigate("worth")}>What's my home worth?</button>
+          {JOBS.filter((job) => job.route !== "worth").map((job) => (
+            <button key={job.route} className="text-row" type="button" data-testid={`tile-${job.route}`} onClick={() => onNavigate(job.route)}>{job.title}</button>
+          ))}
+        </div>
+        {foot}
+      </div>
+    );
+  }
+  if (concept === "bank") {
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    return (
+      <div data-testid="consumer-home">
+        <header className="bank-header">
+          <img className="badge-inline" src="/badge.png" alt="HomeFront" />
+          <p className="kicker">{greeting}</p>
+          <h1>Your home plan</h1>
+          <button className="btn" type="button" data-testid="home-primary" onClick={() => onNavigate("worth")}>What's my home worth</button>
+        </header>
+        <div className="icon-grid" data-testid="home-tools">
+          <button type="button" data-testid="tile-worth" onClick={() => onNavigate("worth")}>
+            <IconHome />
+            Home value
+          </button>
+          <button type="button" data-testid="tile-analysis" onClick={() => onNavigate("analysis")}>
+            <IconGrid />
+            Free CMA
+          </button>
+          <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
+            <IconChat />
+            Text
+          </a>
+          <a href="tel:+14424368161" onClick={() => trackContactAction("call")}>
+            <IconPhone />
+            Call
+          </a>
+          <button type="button" onClick={onShare}>
+            <IconShare />
+            Share
+          </button>
+        </div>
+        <div className="stack">
+          <button className="stack-card" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
+            <strong>See what you may qualify for</strong>
+            <span>Educational questions. A licensed loan officer follows up.</span>
+          </button>
+          <button className="stack-card" type="button" onClick={() => onNavigate("updates")}>
+            <strong>Market updates by area</strong>
+            <span>Sample notes until a real update is posted.</span>
+          </button>
+          <button className="stack-card" type="button" data-testid="tile-homes" onClick={() => onNavigate("homes")}>
+            <strong>Homes for sale in my area</strong>
+            <span>Tell us the area and what you want to see.</span>
+          </button>
+          <button className="stack-card" type="button" data-testid="tile-question" onClick={() => onNavigate("question")}>
+            <strong>Ask a question</strong>
+            <span>Text, call, or send a note.</span>
+          </button>
+        </div>
+        {foot}
+      </div>
+    );
+  }
+  if (concept === "feed") {
+    return (
+      <div data-testid="consumer-home">
+        <article className="feed-hero">
+          <img className="hero-photo" src={HERO_BY_CONCEPT.feed} alt="" />
+          <div className="feed-hero-copy">
+            <img className="badge-inline" src="/badge.png" alt="HomeFront" />
+            <h1>What's my home worth?</h1>
+            <p className="lede">A local agent will send you a home value estimate.</p>
+            <button className="btn" type="button" data-testid="home-primary" onClick={() => onNavigate("worth")}>Get my home value</button>
+          </div>
+        </article>
+        <div className="feed-list" data-testid="home-tools">
+          <button className="qualify-card" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
+            <strong>See what you may qualify for</strong>
+            <span>Educational only. Then your address and a way to reach you.</span>
+          </button>
+          {JOBS.map((job) => (
+            <JobCard key={job.route} job={job} testId={`tile-${job.route}`} onOpen={() => onNavigate(job.route)} />
+          ))}
+        </div>
+        {foot}
+      </div>
+    );
+  }
+  return (
+    <div data-testid="consumer-home">
+      <section className="search-hero">
+        <img className="hero-photo" src={HERO_BY_CONCEPT.search} alt="" />
+        <img className="hero-badge" src="/badge.png" alt="HomeFront" />
+        <form
+          className="search-panel"
+          onSubmit={(event) => {
+            event.preventDefault();
+            startWorth(address, onAddress, onNavigate);
+          }}
+        >
+          <h1>What's my home worth?</h1>
+          <label>
+            Property address
+            <input data-testid="home-address" value={address} onChange={(event) => onAddress(event.target.value)} placeholder="Enter a home address" />
+          </label>
+          <button className="btn" type="submit" data-testid="home-primary">What's my home worth</button>
+        </form>
+      </section>
+      <div data-testid="home-tools">
+      <h2 className="section-title">Start here</h2>
+      <div className="h-scroll">
+        <button className="job-card" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
+          <img src="/photos/oceanside.jpg" alt="" />
+          <span className="job-copy">
+            <strong>See what you may qualify for</strong>
+            <span>Educational questions, then a follow-up.</span>
+          </span>
+        </button>
+        {JOBS.map((job) => (
+          <JobCard key={job.route} job={job} testId={`tile-${job.route}`} onOpen={() => onNavigate(job.route)} />
+        ))}
+      </div>
+      </div>
+      <h2 className="section-title">Areas</h2>
+      <AreaCarousel onOpen={() => onNavigate("updates")} />
+      {foot}
     </div>
   );
 }
@@ -434,6 +640,7 @@ function Stepper({
   shareCode,
   onShare,
   onSubmit,
+  initialValues,
 }: {
   testId: string;
   title: string;
@@ -443,6 +650,7 @@ function Stepper({
   shareCode: string | null;
   onShare: () => void;
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+  initialValues?: Record<string, string>;
 }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
@@ -450,6 +658,7 @@ function Stepper({
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [values, setValues] = useState<Record<string, string>>(initialValues || {});
   const last = steps.length;
 
   if (done) {
@@ -478,7 +687,11 @@ function Stepper({
           {steps[step].fields.map((field) => (
             <label key={field.name}>
               {field.label}
-              <input data-testid={`field-${field.name}`} />
+              <input
+                data-testid={`field-${field.name}`}
+                value={values[field.name] || ""}
+                onChange={(event) => setValues((current) => ({ ...current, [field.name]: event.target.value }))}
+              />
             </label>
           ))}
           <button className="btn" type="button" data-testid="flow-next" onClick={() => setStep(step + 1)}>Continue</button>
@@ -492,7 +705,12 @@ function Stepper({
               setError("Consent is required.");
               return;
             }
-            void onSubmit(kind, name, phone).then((failure) => {
+            const note = steps
+              .flatMap((item) => item.fields)
+              .map((field) => values[field.name]?.trim())
+              .filter(Boolean)
+              .join(" · ");
+            void onSubmit(kind, name, phone, note || undefined).then((failure) => {
               if (failure) setError(failure);
               else setDone(true);
             });
@@ -809,7 +1027,7 @@ function QualifyFlow({
             title="Ask for a follow-up"
             promise={shareCode ? `This note stays with your link ${shareCode}.` : "A local agent can follow up."}
             kind="eligibility"
-            steps={[]}
+            steps={[{ title: "Address", fields: [{ name: "address", label: "Property address" }] }]}
             shareCode={shareCode}
             onShare={onShare}
             onSubmit={onSubmit}
