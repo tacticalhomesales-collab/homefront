@@ -1,4 +1,5 @@
 import { readCookie, TCPA_DISCLOSURE_VERSION } from "@/lib/compliance";
+import { agentByCode } from "@/lib/people/team";
 import { normalizeRefCode } from "@/lib/referrals/model";
 
 const SOURCES_REQUIRING_TCPA = new Set([
@@ -34,6 +35,10 @@ export function applyLeadAttribution(input: {
   const code =
     normalizeRefCode(input.refCode) || normalizeRefCode(readCookie(input.cookieHeader, "hf_partner_code"));
   if (code) journey.partner_code = code;
+  const explicitAgent = typeof journey.agent_code === "string" ? journey.agent_code : null;
+  const agent = agentByCode(explicitAgent) || agentByCode(readCookie(input.cookieHeader, "hf_agent_code"));
+  if (agent) journey.agent_code = agent.code;
+  else delete journey.agent_code;
   if (input.tcpaChecked) {
     journey.tcpa = {
       checked: true,

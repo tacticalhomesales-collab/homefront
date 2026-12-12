@@ -1,3 +1,4 @@
+import { agentByCode } from "../people/team";
 import { generatePartnerCode, normalizePartnerRole, normalizeRefCode, type PartnerRole } from "./model";
 
 export type DemoLeadStatus = "signed_up" | "in_progress" | "qualified" | "closed" | "lost";
@@ -47,6 +48,7 @@ export type ConsumerRequest = {
   name: string;
   phone: string;
   partnerCode: string | null;
+  agentCode?: string | null;
   note: string | null;
   email: string | null;
   createdAt: string;
@@ -203,6 +205,7 @@ export function submitConsumerRequest(
     name: string;
     phone: string;
     partnerCode?: string | null;
+    agentCode?: string | null;
     note?: string | null;
     email?: string | null;
     tcpaAccepted?: boolean;
@@ -220,6 +223,7 @@ export function submitConsumerRequest(
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Enter a valid email." };
   }
   const partner = findDemoPartner(db, input.partnerCode);
+  const agent = agentByCode(input.agentCode);
   const createdAt = now.toISOString();
   const request: ConsumerRequest = {
     id: `request-${now.getTime()}`,
@@ -227,6 +231,7 @@ export function submitConsumerRequest(
     name,
     phone,
     partnerCode: partner ? partner.refCode : null,
+    agentCode: agent ? agent.code : null,
     note: input.note?.trim() || null,
     email,
     createdAt,

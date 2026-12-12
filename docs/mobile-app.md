@@ -86,6 +86,8 @@ Until `20261212031250_security_views_and_lead_consent.sql` is applied:
 
 Until `20261212025801_partner_referral_platform.sql` is applied, the new partner tables do not exist. The debug APK does not need them. The live partner API will fail until you apply it.
 
+`20261212181500_lead_agent_code.sql` is also **not applied**. It adds `Leads.agent_code` for the team share codes `HF-KIENAN`, `HF-LEO`, `HF-LEVI`, and `HF-MICHAEL`. Do not run it until you approve it. Until then the app stores that code inside `Leads.journey` as `agent_code`, next to the existing partner code. Leave `LEADS_AGENT_CODE_COLUMN` unset. The team passcode for Profile is `HF-TEAM` in `lib/people/team.ts`. Leo, Levi, and Michael still text and call 442-436-8161 until their own numbers are added in that file.
+
 `/consultation` still posts leads without the new consent checkbox, because that page was left as-is. Add the checkbox there in a follow-up.
 
 Older pages such as `/terms` and `/confirmation` still use the word "referral" in places this pull request did not rewrite.

@@ -21,6 +21,8 @@ import { BROKER_DISCLOSURE, CALIFORNIA_LINE, CONNECT_LINE, MORTGAGE_LATER_LINE, 
 import { HOUSING_TOPICS } from "@/lib/education/housingTopics";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
+import { AGENT_SHARE_MESSAGE, AGENT_STORAGE_KEY, TEAM_SELF_KEY, agentByCode, agentById, agentShareUrl } from "@/lib/people/team";
+import { refCodeFromUrl } from "../../lib/referrals/model";
 import { copyText, openHomePlan, pickPhoto, shareNative, watchPartnerLinks } from "./native";
 import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, submitLiveLead, type LiveView } from "./live";
 import { ConsumerScreens, MAIN_TABS, TabBar, type ConsumerRoute } from "./consumer";
@@ -32,6 +34,26 @@ const DB_KEY = "hf_demo_db_v1";
 const SESSION_KEY = "hf_demo_session_v1";
 const SHARE_KEY = "hf_share_code";
 const DEMO = import.meta.env.VITE_DEMO !== "false";
+
+function readStoredAgent(): string | null {
+  try {
+    const fromUrl = agentByCode(refCodeFromUrl(window.location.href).refCode);
+    const stored = agentByCode(localStorage.getItem(AGENT_STORAGE_KEY));
+    const agent = fromUrl || stored;
+    if (agent) localStorage.setItem(AGENT_STORAGE_KEY, agent.code);
+    return agent?.code ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readStoredTeamSelf(): string | null {
+  try {
+    return agentById(localStorage.getItem(TEAM_SELF_KEY))?.id ?? null;
+  } catch {
+    return null;
+  }
+}
 
 function hideDemoChrome(): boolean {
   if (!DEMO) return false;
@@ -74,12 +96,24 @@ export default function App() {
   const [live, setLive] = useState<LiveView | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareCode, setShareCode] = useState<string | null>(null);
+  const [agentCode, setAgentCode] = useState<string | null>(() => readStoredAgent());
+  const [teamSelfId, setTeamSelfId] = useState<string | null>(() => readStoredTeamSelf());
   useEffect(() => {
     applyConcept(readConcept(), false);
   }, []);
 
   useEffect(() => {
     void watchPartnerLinks((code) => {
+      const agent = agentByCode(code);
+      if (agent) {
+        setAgentCode(agent.code);
+        try {
+          localStorage.setItem(AGENT_STORAGE_KEY, agent.code);
+        } catch {
+          // The session still keeps the agent for this visit.
+        }
+        return;
+      }
       setPendingCode(code);
       setRoute("code");
     });
@@ -165,6 +199,30 @@ export default function App() {
             screen={route}
             partnerCode={pendingCode}
             shareCode={shareCode}
+            featuredAgentId={agentByCode(agentCode)?.id ?? null}
+            teamSelfId={teamSelfId}
+            onTeamUnlock={(id) => {
+              setTeamSelfId(id);
+              try {
+                localStorage.setItem(TEAM_SELF_KEY, id);
+              } catch {
+                // Team mode still lasts for this visit.
+              }
+            }}
+            onTeamLeave={() => {
+              setTeamSelfId(null);
+              try {
+                localStorage.removeItem(TEAM_SELF_KEY);
+              } catch {
+                // Ignore a blocked store.
+              }
+            }}
+            onShareAgent={(agent) => {
+              const url = agentShareUrl(agent);
+              void shareNative(url, AGENT_SHARE_MESSAGE).then(async (result) => {
+                if (result === "unavailable") await copyText(url);
+              });
+            }}
             onShare={() => {
               if (!shareCode) return;
               const url = buildPartnerShareUrl(shareCode);
@@ -181,7 +239,7 @@ export default function App() {
             onPartnerHome={sessionId || live ? () => setRoute("shell") : null}
             onSubmit={async (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => {
               if (!DEMO) {
-                const result = await submitLiveLead({ name, phone, partnerCode: pendingCode, kind, note, email, shareCode });
+                const result = await submitLiveLead({ name, phone, partnerCode: pendingCode, kind, note, email, shareCode, agentCode });
                 return result.ok ? null : result.error;
               }
               const result = submitConsumerRequest(db, {
@@ -191,6 +249,7 @@ export default function App() {
                 note,
                 email,
                 partnerCode: pendingCode,
+                agentCode,
                 tcpaAccepted: true,
               });
               if (!result.ok) return result.error;
@@ -222,6 +281,15 @@ export default function App() {
             onBack={() => setRoute("welcome")}
             initialCode={pendingCode}
             lookup={DEMO ? undefined : lookupLiveCode}
+            onAgent={(code) => {
+              setAgentCode(code);
+              try {
+                localStorage.setItem(AGENT_STORAGE_KEY, code);
+              } catch {
+                // The session still keeps the agent for this visit.
+              }
+              setRoute("who");
+            }}
             onLinked={(code, name) => {
               if (DEMO) {
                 const next = recordDemoClick(db, code) || db;
@@ -416,6 +484,7 @@ function CodeEntry({
   onBack,
   onLinked,
   onJoin,
+  onAgent,
 }: {
   db: DemoDb;
   initialCode: string | null;
@@ -423,6 +492,7 @@ function CodeEntry({
   onBack: () => void;
   onLinked: (code: string, name: string) => void;
   onJoin: (code: string) => void;
+  onAgent: (code: string) => void;
 }) {
   const [value, setValue] = useState(initialCode || "");
   const [linked, setLinked] = useState<DemoPartner | null>(null);
@@ -454,6 +524,12 @@ function CodeEntry({
           type="button"
           onClick={() => {
             void (async () => {
+              const teamAgent = agentByCode(value);
+              if (teamAgent) {
+                setError("");
+                onAgent(teamAgent.code);
+                return;
+              }
               if (lookup) {
                 const found = await lookup(value);
                 if (!found) {

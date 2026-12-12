@@ -164,6 +164,7 @@ export async function submitLiveLead(input: {
   note?: string;
   email?: string | null;
   shareCode?: string | null;
+  agentCode?: string | null;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const response = await fetch(`${apiBase()}/api/lead`, {
     method: "POST",
@@ -176,7 +177,13 @@ export async function submitLiveLead(input: {
       tcpa_checked: true,
       page_url: window.location.href,
       company_website: "",
-      journey: { source: "contact", request: input.kind, note: input.note || null, share_code: input.shareCode || null },
+      journey: {
+        source: "contact",
+        request: input.kind,
+        note: input.note || null,
+        share_code: input.shareCode || null,
+        agent_code: input.agentCode || null,
+      },
     }),
   });
   const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;

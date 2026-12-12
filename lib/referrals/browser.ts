@@ -1,4 +1,5 @@
 import { partnerCodeCookie, readAttribution } from "@/lib/compliance";
+import { AGENT_STORAGE_KEY, agentByCode } from "@/lib/people/team";
 import { buildApiUrl } from "@/lib/publicApp";
 import { normalizeProductType, normalizeRefCode } from "@/lib/referrals/model";
 
@@ -31,6 +32,10 @@ export function readStoredRefCode(): string | null {
 export function rememberReferralCode(raw: string | null | undefined): string | null {
   const code = normalizeRefCode(raw);
   if (!code) return null;
+  if (agentByCode(code)) {
+    rememberAgentCode(code);
+    return null;
+  }
   try {
     window.localStorage.setItem(REF_KEY, code);
     document.cookie = partnerCodeCookie(code, window.location.protocol === "https:");
@@ -38,6 +43,19 @@ export function rememberReferralCode(raw: string | null | undefined): string | n
     // Private mode can block storage. The visit still works.
   }
   return code;
+}
+
+export function rememberAgentCode(raw: string | null | undefined): string | null {
+  const agent = agentByCode(raw);
+  if (!agent || typeof window === "undefined") return agent?.code || null;
+  try {
+    window.localStorage.setItem(AGENT_STORAGE_KEY, agent.code);
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `hf_agent_code=${encodeURIComponent(agent.code)}; Path=/; Max-Age=7776000; SameSite=Lax${secure}`;
+  } catch {
+    // Private mode can block storage. The visit still works.
+  }
+  return agent.code;
 }
 
 export function rememberAttribution(params: { get(name: string): string | null }) {

@@ -155,6 +155,11 @@ export async function createSupabaseLead(payload: LeadPayload) {
 		leadRowInput.tcpa_disclosure_version =
 			typeof tcpa?.disclosure_version === "string" ? tcpa.disclosure_version : null;
 	}
+	// Off until 20261212181500_lead_agent_code.sql is approved and applied.
+	// Until then the code lives only in journey.agent_code.
+	if (process.env.LEADS_AGENT_CODE_COLUMN === "1" && finalJourney && typeof finalJourney.agent_code === "string") {
+		leadRowInput.agent_code = finalJourney.agent_code;
+	}
 
 	const { data, error } = await supabaseAdmin
 		.from("Leads")

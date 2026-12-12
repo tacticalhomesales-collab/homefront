@@ -661,13 +661,31 @@ img.portrait {
   height: 144px;
   aspect-ratio: auto;
   grid-column: 1;
-  grid-row: 1 / span 4;
+  grid-row: 1 / span 6;
   align-self: start;
 }
+.team-profile .your-agent,
 .team-profile strong,
 .team-profile .team-role,
 .team-profile .team-note,
 .team-profile .license-line { grid-column: 2; }
+.team-share,
+.agent-share { grid-column: 1 / -1; }
+.your-agent {
+  margin: 0 0 4px;
+  color: #1f6fa8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.team-featured { box-shadow: inset 0 0 0 2px #1f6fa8; }
+.agent-share {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
 .team-profile strong { font-size: 17px; line-height: 1.25; }
 
 .tabbar {

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { BROKER_DISCLOSURE, TCPA_DISCLOSURE } from "@/lib/compliance";
 import { CMA_SAMPLE_PAGES, CMA_SAMPLE_PDF, cmaPitch } from "@/lib/education/cma";
 import { PROGRAMS_LAST_CHECKED, programsYouMayQualifyFor, type ProgramAnswers } from "@/lib/education/programs";
@@ -10,6 +10,16 @@ import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
 import { LEADER_PARAGRAPHS, MLO_NMLS, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "@/lib/people/leader";
+import {
+  AGENT_SHARE_MESSAGE,
+  TEAM_AGENTS,
+  agentById,
+  agentShareUrl,
+  contactFor,
+  orderWithFeatured,
+  teamPasscodeMatches,
+  type TeamAgentConfig,
+} from "@/lib/people/team";
 import type { ConceptId } from "./theme";
 import { publicAsset } from "./publicAsset";
 
@@ -125,11 +135,36 @@ const LOCAL_TEAM: RosterMember[] = [
 
 const BROKERAGE_LICENSE = "DRE #02160224";
 
+type TeamSessionValue = {
+  featured: TeamAgentConfig | null;
+  teamSelf: TeamAgentConfig | null;
+  unlockTeam: (id: string) => void;
+  leaveTeam: () => void;
+  shareAgent: (agent: TeamAgentConfig) => void;
+};
+
+const TeamSessionContext = createContext<TeamSessionValue>({
+  featured: null,
+  teamSelf: null,
+  unlockTeam: () => undefined,
+  leaveTeam: () => undefined,
+  shareAgent: () => undefined,
+});
+
+function useTeamSession(): TeamSessionValue {
+  return useContext(TeamSessionContext);
+}
+
 export function ConsumerScreens({
   concept,
   screen,
   partnerCode,
   shareCode,
+  featuredAgentId,
+  teamSelfId,
+  onTeamUnlock,
+  onTeamLeave,
+  onShareAgent,
   onShare,
   onNavigate,
   onPartnerCode,
@@ -141,6 +176,11 @@ export function ConsumerScreens({
   screen: ConsumerRoute;
   partnerCode: string | null;
   shareCode: string | null;
+  featuredAgentId: string | null;
+  teamSelfId: string | null;
+  onTeamUnlock: (id: string) => void;
+  onTeamLeave: () => void;
+  onShareAgent: (agent: TeamAgentConfig) => void;
   onShare: () => void;
   onNavigate: (route: ConsumerRoute) => void;
   onPartnerCode: () => void;
@@ -149,8 +189,16 @@ export function ConsumerScreens({
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
 }) {
   const [draftAddress, setDraftAddress] = useState("");
+  const session: TeamSessionValue = {
+    featured: agentById(featuredAgentId),
+    teamSelf: agentById(teamSelfId),
+    unlockTeam: onTeamUnlock,
+    leaveTeam: onTeamLeave,
+    shareAgent: onShareAgent,
+  };
   if (screen === "home" || screen === "explore" || screen === "tools" || screen === "share" || screen === "who" || screen === "me") {
     return (
+      <TeamSessionContext.Provider value={session}>
       <Hub
         concept={concept}
         screen={screen}
@@ -165,10 +213,12 @@ export function ConsumerScreens({
         onDraftAddress={setDraftAddress}
         onSubmit={onSubmit}
       />
+      </TeamSessionContext.Provider>
     );
   }
 
   return (
+    <TeamSessionContext.Provider value={session}>
     <div>
       <button className="btn secondary" type="button" data-testid="back-home" onClick={() => onNavigate("home")}>Back</button>
       {screen === "worth" ? (
@@ -212,6 +262,7 @@ export function ConsumerScreens({
         <QualifyFlow shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} mloActive={SHOW_MLO} />
       ) : null}
     </div>
+    </TeamSessionContext.Provider>
   );
 }
 
@@ -281,6 +332,7 @@ function Hub({
       <div data-testid="profile-tab">
         <h1>Profile</h1>
         <Team />
+        <TeamModeEntry />
         <div className="stack" style={{ marginTop: 16 }}>
           {onPartnerHome ? (
             <button className="btn" type="button" onClick={onPartnerHome}>Your partner home</button>
@@ -568,6 +620,7 @@ function SearchHome({
   const [email, setEmail] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
+  const featuredContact = contactFor(useTeamSession().featured);
   const headline = tab === "sell" ? "What's my home worth?" : tab === "qualify" ? "See what you may qualify for" : "Find your next home";
   return (
     <div data-testid="consumer-home">
@@ -721,11 +774,11 @@ function SearchHome({
           <IconGrid />
           Market report
         </button>
-        <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
+        <a href={smsHref(SMS_DRAFTS.general, "ios", featuredContact.smsPhone)} onClick={() => trackContactAction("sms")}>
           <IconChat />
           Text us
         </a>
-        <a href="tel:+14424368161" onClick={() => trackContactAction("call")}>
+        <a href={featuredContact.tel} onClick={() => trackContactAction("call")}>
           <IconPhone />
           Call
         </a>
@@ -1296,10 +1349,20 @@ function QualifyFlow({
 }
 
 function WhoWeAre() {
+  const session = useTeamSession();
+  const { featured, teamSelf } = session;
+  const [kienanShare, setKienanShare] = useState(false);
+  const contact = contactFor(featured);
+  const team = orderWithFeatured(LOCAL_TEAM.filter((member) => member.id !== "kienan"), featured?.id);
+  const kienan = agentById("kienan");
   return (
     <div data-testid="who-tab">
       <h1>Who we are</h1>
+      {featured && featured.id !== "kienan" ? (
+        <p className="your-agent" data-testid="your-agent">Your agent, {featured.name}</p>
+      ) : null}
       <img className="portrait" data-testid="leader-photo" src={publicAsset("/photos/kienan.jpg")} alt="Kienan Wubs" />
+      {featured?.id === "kienan" ? <p className="your-agent" data-testid="your-agent">Your agent</p> : null}
       <h2>Kienan Wubs</h2>
       {leaderTitleLines(SHOW_MLO).map((line) => (
         <p className="broker-line" key={line}>{line}</p>
@@ -1309,17 +1372,21 @@ function WhoWeAre() {
       ))}
       <p className="lede" data-testid="mortgage-line">{leaderMortgageLine(SHOW_MLO)}</p>
       <p className="license-line" data-testid="kienan-license">{kienanLicense(SHOW_MLO)}</p>
+      {teamSelf?.id === "kienan" && kienan ? (
+        <button className="btn secondary" type="button" data-testid="share-agent-link" onClick={() => setKienanShare(true)}>Share my app link</button>
+      ) : null}
+      {kienanShare && kienan ? <AgentSharePanel agent={kienan} onClose={() => setKienanShare(false)} /> : null}
       <h2>The team</h2>
       <p className="broker-line">Brokered by Stemmerman Realty Group</p>
       <p className="team-name">HomeFront Realty Group</p>
       <div className="stack">
-        {LOCAL_TEAM.filter((member) => member.id !== "kienan").map((member) => (
+        {team.map((member) => (
           <TeamProfile key={member.id} member={member} />
         ))}
       </div>
       <div className="stack" style={{ marginTop: 16 }}>
-        <a className="btn" href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>Text 442-436-8161</a>
-        <a className="btn secondary" href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call 442-436-8161</a>
+        <a className="btn" href={smsHref(SMS_DRAFTS.general, "ios", contact.smsPhone)} onClick={() => trackContactAction("sms")}>Text {contact.display}</a>
+        <a className="btn secondary" href={contact.tel} onClick={() => trackContactAction("call")}>Call {contact.display}</a>
       </div>
       <p className="fine-print" data-testid="who-footer">{leaderFooter(SHOW_MLO)}</p>
     </div>
@@ -1333,53 +1400,147 @@ function TeamFace({ member, fuller = false }: { member: RosterMember; fuller?: b
 }
 
 function LocalTeamStrip() {
+  const { featured } = useTeamSession();
+  const team = orderWithFeatured(LOCAL_TEAM, featured?.id);
   return (
     <section data-testid="local-team">
       <h2 className="section-title">Meet your local team</h2>
       <p className="team-brand">HomeFront Realty Group at Stemmerman Realty Group</p>
       <p className="license-line">{BROKERAGE_LICENSE}</p>
       <div className="h-scroll team-scroll">
-        {LOCAL_TEAM.map((member) => (
-          <article className="card team-mini" key={member.id} data-testid="home-team-card">
-            <TeamFace member={member} />
-            <strong>{member.name}</strong>
-            <p className="team-role">{member.title}</p>
-            <p className="license-line">{member.license(SHOW_MLO)}</p>
-            <a
-              className="btn team-text"
-              href={smsHref(SMS_DRAFTS.general)}
-              aria-label="Text 442-436-8161"
-              onClick={() => trackContactAction("sms")}
-            >
-              Text
-            </a>
-          </article>
-        ))}
+        {team.map((member) => {
+          const contact = contactFor(agentById(member.id));
+          const yours = featured?.id === member.id;
+          return (
+            <article className={yours ? "card team-mini team-featured" : "card team-mini"} key={member.id} data-testid="home-team-card">
+              {yours ? <p className="your-agent">Your agent</p> : null}
+              <TeamFace member={member} />
+              <strong>{member.name}</strong>
+              <p className="team-role">{member.title}</p>
+              <p className="license-line">{member.license(SHOW_MLO)}</p>
+              <a
+                className="btn team-text"
+                href={smsHref(SMS_DRAFTS.general, "ios", contact.smsPhone)}
+                aria-label={`Text ${contact.display}`}
+                onClick={() => trackContactAction("sms")}
+              >
+                Text
+              </a>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
 }
 
 function TeamProfile({ member }: { member: RosterMember }) {
+  const { featured, teamSelf } = useTeamSession();
+  const [shareOpen, setShareOpen] = useState(false);
+  const yours = featured?.id === member.id;
+  const canShare = teamSelf?.id === member.id;
+  const agent = agentById(member.id);
   return (
-    <article className="card team-profile" data-testid="team-card">
+    <article className={yours ? "card team-profile team-featured" : "card team-profile"} data-testid="team-card">
       <TeamFace member={member} fuller />
+      {yours ? <p className="your-agent" data-testid="your-agent-card">Your agent</p> : null}
       <strong>{member.name}</strong>
       <p className="team-role">{member.title}</p>
       {member.note ? <p className="team-note">{member.note}</p> : null}
       <p className="license-line">{member.license(SHOW_MLO)}</p>
+      {canShare && agent ? (
+        <button className="btn secondary team-share" type="button" data-testid="share-agent-link" onClick={() => setShareOpen(true)}>
+          Share my app link
+        </button>
+      ) : null}
+      {shareOpen && agent ? <AgentSharePanel agent={agent} onClose={() => setShareOpen(false)} /> : null}
     </article>
   );
 }
 
+function AgentSharePanel({ agent, onClose }: { agent: TeamAgentConfig; onClose: () => void }) {
+  const { shareAgent } = useTeamSession();
+  const url = agentShareUrl(agent);
+  return (
+    <div className="agent-share" data-testid="agent-share-panel">
+      <p className="kicker">Your app link</p>
+      <p className="lede" data-testid="agent-share-message">{AGENT_SHARE_MESSAGE}</p>
+      <p className="lede" data-testid="agent-share-url">{url}</p>
+      <button className="btn" type="button" data-testid="agent-share-send" onClick={() => shareAgent(agent)}>Share</button>
+      <button className="btn secondary" type="button" onClick={onClose}>Close</button>
+    </div>
+  );
+}
+
+function TeamModeEntry() {
+  const { teamSelf, unlockTeam, leaveTeam } = useTeamSession();
+  const [open, setOpen] = useState(false);
+  const [passcode, setPasscode] = useState("");
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
+  if (teamSelf) {
+    return (
+      <div className="card" data-testid="team-mode" style={{ marginTop: 16 }}>
+        <p className="kicker">On the team</p>
+        <p className="lede">You're on the team as {teamSelf.name}. Your card can share your app link.</p>
+        <button className="btn secondary" type="button" onClick={leaveTeam}>Leave team mode</button>
+      </div>
+    );
+  }
+  return (
+    <div className="stack" style={{ marginTop: 16 }} data-testid="team-mode">
+      <button className="btn secondary" type="button" data-testid="team-mode-entry" onClick={() => setOpen(true)}>I'm on the team</button>
+      {open ? (
+        <div className="card">
+          {ready ? (
+            <>
+              <p className="kicker">Choose your name</p>
+              {TEAM_AGENTS.map((agent) => (
+                <button key={agent.id} className="btn secondary" type="button" data-testid={`team-pick-${agent.id}`} onClick={() => unlockTeam(agent.id)}>
+                  {agent.name}
+                </button>
+              ))}
+            </>
+          ) : (
+            <>
+              <label>
+                Team passcode
+                <input data-testid="team-passcode" value={passcode} onChange={(event) => setPasscode(event.target.value)} autoCapitalize="characters" />
+              </label>
+              {error ? <p className="error">{error}</p> : null}
+              <button
+                className="btn"
+                type="button"
+                data-testid="team-passcode-continue"
+                onClick={() => {
+                  if (!teamPasscodeMatches(passcode)) {
+                    setError("That passcode was not recognized.");
+                    return;
+                  }
+                  setError("");
+                  setReady(true);
+                }}
+              >
+                Continue
+              </button>
+            </>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function Team() {
+  const { featured } = useTeamSession();
+  const team = orderWithFeatured(LOCAL_TEAM, featured?.id);
   return (
     <div data-testid="team-screen">
       <h2>Meet the team</h2>
       <p className="team-brand">HomeFront Realty Group at Stemmerman Realty Group</p>
       <p className="license-line">{BROKERAGE_LICENSE}</p>
       <div className="stack">
-        {LOCAL_TEAM.map((member) => (
+        {team.map((member) => (
           <TeamProfile key={member.id} member={member} />
         ))}
       </div>
