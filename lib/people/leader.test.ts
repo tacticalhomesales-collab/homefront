@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { LEADER_PARAGRAPHS, MLO_ACTIVE, leaderFooter, leaderMortgageLine, mloActiveForBuild } from "./leader";
+import { LEADER_PARAGRAPHS, MLO_ACTIVE, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "./leader";
 
 const bio = LEADER_PARAGRAPHS.join(" ");
 assert.equal(LEADER_PARAGRAPHS.length, 1);
@@ -23,5 +23,15 @@ assert.equal(leaderFooter(false).includes("DRE #02044387"), true);
 assert.equal(leaderFooter(false).includes("NMLS"), false);
 assert.equal(leaderFooter(true).includes("DRE #02044387"), true);
 assert.equal(leaderFooter(true).includes("NMLS #2903501"), true);
+assert.deepEqual(leaderTitleLines(mloActiveForBuild(false)), [
+  "Founder & CEO, TheHomeFront.ai",
+  "Team Lead, HomeFront Realty Group at Stemmerman Realty Group",
+]);
+assert.deepEqual(leaderTitleLines(mloActiveForBuild(true)), [
+  "Founder & CEO, TheHomeFront.ai",
+  "Licensed Mortgage Loan Originator",
+  "Team Lead, HomeFront Realty Group at Stemmerman Realty Group",
+]);
+assert.equal(leaderTitleLines(true).some((line) => /NMLS|DRE #/i.test(line)), false);
 
 console.log("leader profile checks passed");

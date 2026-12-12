@@ -9,7 +9,7 @@ import type { ConsumerRequestKind } from "../../lib/referrals/demoStore";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
-import { LEADER_PARAGRAPHS, leaderFooter, leaderMortgageLine, mloActiveForBuild } from "@/lib/people/leader";
+import { LEADER_PARAGRAPHS, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "@/lib/people/leader";
 import type { ConceptId } from "./theme";
 
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
@@ -1045,9 +1045,9 @@ function WhoWeAre() {
       <h1>Who we are</h1>
       <img className="portrait" data-testid="leader-photo" src="/photos/kienan.jpg" alt="Kienan Wubs" />
       <h2>Kienan Wubs</h2>
-      <p className="broker-line">Founder & CEO, TheHomeFront.ai</p>
-      <p className="broker-line">Team Lead, HomeFront Realty Group</p>
-      <p className="broker-line">Brokered by Stemmerman Realty Group</p>
+      {leaderTitleLines(SHOW_MLO).map((line) => (
+        <p className="broker-line" key={line}>{line}</p>
+      ))}
       {LEADER_PARAGRAPHS.map((paragraph) => (
         <p className="lede" key={paragraph.slice(0, 32)}>{paragraph}</p>
       ))}

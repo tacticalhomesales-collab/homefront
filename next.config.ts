@@ -14,6 +14,9 @@ const PCS_CONSULTATION =
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  outputFileTracingIncludes: {
+    "/app-demo/[[...path]]": ["./mobile/dist-preview/**/*"],
+  },
   // Removed invalid keys: swcMinify and experimental.turbopack
   async redirects() {
     return [

@@ -30,7 +30,11 @@ export async function copyText(value: string): Promise<void> {
   } catch {
     // Fall through to the browser clipboard.
   }
-  await navigator.clipboard.writeText(value);
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    // The link stays on screen when the browser blocks the clipboard.
+  }
 }
 
 export async function shareNative(url: string, text: string): Promise<"shared" | "unavailable"> {

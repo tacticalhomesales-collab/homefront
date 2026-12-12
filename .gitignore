@@ -47,6 +47,7 @@ next-env.d.ts
 # mobile shells
 mobile/node_modules
 mobile/dist
+mobile/dist-preview
 mobile/android/.gradle
 mobile/android/build
 mobile/android/app/build
