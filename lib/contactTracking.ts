@@ -1,3 +1,5 @@
+import { siteEventFromLocation, type SiteEventType } from "@/lib/siteEvent";
+
 export const GOOGLE_ADS_ID = "AW-18483340182";
 
 export const CONVERSION_SEND_TO = {
@@ -155,5 +157,31 @@ export function trackContactAction(action: ContactAction) {
     }
   } catch {
     // A call, text, or saved lead must not depend on analytics.
+  }
+  if (action === "sms") logSiteEvent("text_tap");
+  if (action === "call") logSiteEvent("call_tap");
+}
+
+/** Page views and taps. sendBeacon so a tap that leaves the page still logs. hf_test=1 is skipped. */
+export function logSiteEvent(eventType: SiteEventType) {
+  if (typeof window === "undefined") return;
+  try {
+    if (readTestMode()) return;
+    const row = siteEventFromLocation(eventType, window.location.href, document.referrer || null);
+    if (!row) return;
+    const body = JSON.stringify(row);
+    const url = "/api/event";
+    if (typeof navigator.sendBeacon === "function") {
+      const blob = new Blob([body], { type: "application/json" });
+      if (navigator.sendBeacon(url, blob)) return;
+    }
+    void fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // A tap or page view must not depend on the visit log.
   }
 }

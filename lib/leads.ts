@@ -50,6 +50,8 @@ export async function createSupabaseLead(payload: LeadPayload) {
 	// Start from a shallow copy of the journey (if provided) so we can enrich it safely.
 	const baseJourney: Record<string, any> =
 		journey && typeof journey === "object" ? { ...journey } : {};
+	// Boolean on the existing journey jsonb. Absent or non-true values are false.
+	baseJourney.sms_consent = baseJourney.sms_consent === true;
 
 	// Ensure notes are preserved on the journey JSON if provided either at the top level
 	// or already present on the journey object.

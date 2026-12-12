@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Script from "next/script";
 import "./globals.css";
 import PWARegister from "./pwa-register";
+import SiteEventTracker from "@/components/SiteEventTracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.thehomefront.ai"),
@@ -106,6 +107,9 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFrontOrganization) }}
         />
         <PWARegister />
+        <Suspense fallback={null}>
+          <SiteEventTracker />
+        </Suspense>
         <Suspense fallback={<div className="min-h-[100dvh] bg-[#0b0f14]" />}>
           {children}
         </Suspense>

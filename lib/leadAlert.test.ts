@@ -1,0 +1,109 @@
+import { strict as assert } from "node:assert";
+import { LEAD_ALERT_TO, buildLeadAlertMessage, leadAlertSendBody, planLeadAlert } from "./leadAlert";
+
+const gclid = "GCLID-SECRET-99";
+const showing = {
+	lead_name: "Jordan Blake",
+	lead_phone: "5550100199",
+	journey: {
+		lead_type: "showing request",
+		offer: "showing request",
+		area: "Citro Fallbrook",
+		neighborhood: "Citro Fallbrook",
+		timing: "This week",
+		page_path: "/real-estate/fallbrook",
+		utm_source: "google",
+		utm_medium: "cpc",
+		utm_campaign: "fallbrook",
+		utm_content: "ad",
+		utm_term: "citro fallbrook homes for sale",
+		gclid,
+		budget: "",
+	},
+};
+
+const message = buildLeadAlertMessage(showing);
+assert.equal(message.to, LEAD_ALERT_TO);
+assert.equal(message.subject, "New showing request: Jordan Blake, Citro Fallbrook");
+assert.equal(message.text.startsWith("Goal: text back within 5 minutes."), true);
+assert.equal(message.text.includes("sms:+15550100199"), true);
+assert.equal(message.text.includes("tel:+15550100199"), true);
+assert.equal(message.html.includes('href="sms:+15550100199"'), true);
+assert.equal(message.html.includes('href="tel:+15550100199"'), true);
+assert.equal(message.html.includes(">Text</a>"), true);
+assert.equal(message.html.includes(">Call</a>"), true);
+assert.equal(message.text.includes("Text consent: no"), true);
+assert.deepEqual(leadAlertSendBody(message).to, [LEAD_ALERT_TO]);
+assert.equal(message.text.includes("Lead type: Showing request"), true);
+assert.equal(message.text.includes("Name: Jordan Blake"), true);
+assert.equal(message.text.includes("Phone: 5550100199"), true);
+assert.equal(message.text.includes("Area: Citro Fallbrook"), true);
+assert.equal(message.text.includes("Budget:"), true);
+assert.equal(message.text.includes("Page: /real-estate/fallbrook"), true);
+assert.equal(message.text.includes("Offer: Showing request"), true);
+assert.equal(message.text.includes("UTM source: google"), true);
+assert.equal(message.text.includes("UTM medium: cpc"), true);
+assert.equal(message.text.includes("UTM campaign: fallbrook"), true);
+assert.equal(message.text.includes("UTM content: ad"), true);
+assert.equal(message.text.includes("UTM term: citro fallbrook homes for sale"), true);
+assert.equal(message.text.includes("gclid: yes"), true);
+assert.equal(message.text.includes(gclid), false);
+assert.equal(message.html.includes(gclid), false);
+assert.equal(message.text.includes("Timing: This week"), true);
+
+const skipped = planLeadAlert(showing, {});
+assert.equal(skipped.status, "skipped");
+assert.equal(skipped.message?.subject, "New showing request: Jordan Blake, Citro Fallbrook");
+
+const queued = planLeadAlert(showing, { RESEND_API_KEY: "re_example" });
+assert.equal(queued.status, "queued");
+
+for (const name of ["TEST", "Test Lead (Admin)", "contest entry"]) {
+	assert.equal(planLeadAlert({ ...showing, lead_name: name }, { RESEND_API_KEY: "re_example" }).status, "suppressed", name);
+}
+
+assert.equal(
+	planLeadAlert({ ...showing, journey: { ...showing.journey, hf_test: "1" } }, { RESEND_API_KEY: "re_example" }).status,
+	"suppressed",
+);
+assert.equal(
+	planLeadAlert(
+		{ lead_name: "Ada", lead_phone: "5550100100", requestUrl: "https://preview.example/api/lead?hf_test=1" },
+		{ RESEND_API_KEY: "re_example" },
+	).status,
+	"suppressed",
+);
+assert.equal(
+	planLeadAlert(
+		{ lead_name: "Ada", lead_phone: "5550100100", page_url: "https://www.thehomefront.ai/consultation?hf_test=1" },
+		{ RESEND_API_KEY: "re_example" },
+	).status,
+	"suppressed",
+);
+
+const buyer = buildLeadAlertMessage({
+	lead_name: "Ada",
+	lead_phone: "4425550100",
+	journey: {
+		source: "consultation",
+		offer: "home_shortlist",
+		page_path: "/consultation",
+		notes: "Preferred area: Fallbrook; budget: $650,000–$750,000",
+		utm_source: "google",
+	},
+});
+assert.equal(buyer.subject, "New website lead: Ada");
+assert.equal(buyer.text.includes("Text consent: no"), true);
+
+const consented = buildLeadAlertMessage({
+	...showing,
+	journey: { ...showing.journey, sms_consent: true },
+});
+assert.equal(consented.text.includes("Text consent: yes"), true);
+assert.equal(consented.subject, "New showing request: Jordan Blake, Citro Fallbrook");
+assert.equal(buyer.text.includes("Area: Fallbrook"), true);
+assert.equal(buyer.text.includes("Budget: $650,000–$750,000"), true);
+assert.equal(buyer.text.includes("gclid: no"), true);
+assert.equal(buyer.text.includes("Offer: home_shortlist"), true);
+
+console.log("leadAlert tests passed");
