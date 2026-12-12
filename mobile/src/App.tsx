@@ -194,7 +194,7 @@ export default function App() {
             Sample data on this phone. Nothing is sent to HomeFront servers until the site update is live.
           </div>
         ) : null}
-        {route === "home" || route === "explore" || route === "tools" || route === "share" || route === "who" || route === "me" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" || route === "qualify" || route === "incentives" ? (
+        {route === "home" || route === "explore" || route === "tools" || route === "share" || route === "who" || route === "me" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" || route === "qualify" || route === "incentives" || route === "hero_savings" ? (
           <ConsumerScreens
             concept={readConcept()}
             screen={route}
