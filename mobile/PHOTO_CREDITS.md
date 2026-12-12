@@ -10,7 +10,9 @@ Coastal photos lead the home concepts. The tile-roof, street, and hills photos s
 
 | File | What it shows | Creator | License | Source |
 | --- | --- | --- | --- | --- |
-| coast-pier.jpg | Oceanside pier from the air, palms and beach | Redideo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside-Pier-San-Diego-Drone-Photography.jpg |
+| coast-pier.jpg | Oceanside pier from the air, palms and beach. Default home hero (`HOME_HERO = "pier"`). | Redideo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside-Pier-San-Diego-Drone-Photography.jpg |
+| hero-pool.jpg | Coastal house with a wood porch, a pool, and the ocean. Alternate hero (`HOME_HERO = "pool"`). | Pexels | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/white-and-brown-wooden-house-near-swimming-pool-12715498/ |
+| hero-beach.jpg | San Diego beach houses and palms above the shore. Alternate hero (`HOME_HERO = "beach"`). | RITESH SINGH | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/scenic-oceanfront-view-in-san-diego-33621657/ |
 | coast-pier-classic.jpg | Oceanside Pier from the beach | Bill Newman | Public domain | https://commons.wikimedia.org/wiki/File:Oceanside_Pier.jpg |
 | coast-harbor.jpg | Oceanside Harbor Village, lighthouse, boats, and palms | Ccarll | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside_Harbor_Village.jpg |
 | hero-spanish.jpg | Spanish Colonial Revival house with a tile roof, Olive, California | Amin Eshaker | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Spanish_Colonial_Revival_in_Olive,_CA.jpg |

@@ -648,7 +648,17 @@ img.portrait {
   font-size: 14px;
 }
 .lead-tabs button.on { background: #1f6fa8; color: #ffffff; }
+.chip-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 8px 0 12px;
+  padding-bottom: 2px;
+}
+.chip-scroll button { flex: 0 0 auto; }
 .chip-line { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip-scroll button,
 .chip-line button {
   border: 1px solid rgba(20, 35, 58, 0.16);
   background: #ffffff;
@@ -659,6 +669,7 @@ img.portrait {
   font-size: 13px;
   font-weight: 700;
 }
+.chip-scroll button.on,
 .chip-line button.on { background: #1f6fa8; color: #ffffff; border-color: transparent; }
 .quick-row {
   display: grid;

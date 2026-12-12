@@ -16,8 +16,17 @@ import { publicAsset } from "./publicAsset";
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
 const SHOW_MLO = mloActiveForBuild(APP_DEMO);
 
+/** Change this to "pool" or "beach" when a hero is chosen. */
+export const HOME_HERO = "pier" as "pier" | "pool" | "beach";
+
+const HOME_HEROES = {
+  pier: publicAsset("/photos/coast-pier.jpg"),
+  pool: publicAsset("/photos/hero-pool.jpg"),
+  beach: publicAsset("/photos/hero-beach.jpg"),
+} as const;
+
 const HERO_BY_CONCEPT: Record<ConceptId, string> = {
-  search: publicAsset("/photos/coast-pier.jpg"),
+  search: HOME_HEROES[HOME_HERO],
   areas: publicAsset("/photos/oceanside.jpg"),
   quiz: publicAsset("/photos/coast-pier-classic.jpg"),
   bank: publicAsset("/photos/coast-harbor.jpg"),
@@ -509,7 +518,6 @@ function SearchHome({
   const [area, setArea] = useState("");
   const [beds, setBeds] = useState("");
   const [timeline, setTimeline] = useState("");
-  const [paths, setPaths] = useState<LoanPath[]>([]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -518,7 +526,7 @@ function SearchHome({
   return (
     <div data-testid="consumer-home">
       <section className="search-hero">
-        <img className="hero-photo" src={HERO_BY_CONCEPT.search} alt="" />
+        <img className="hero-photo" data-testid="home-hero" src={HERO_BY_CONCEPT.search} alt="" style={{ objectPosition: HOME_HERO === "beach" ? "center 36%" : "center 45%" }} />
         <img className="hero-badge" src={publicAsset("/badge.png")} alt="HomeFront" />
         <div className="search-panel" data-testid="lead-card">
           <div className="lead-tabs" role="tablist">
@@ -585,6 +593,18 @@ function SearchHome({
                 Email
                 <input data-testid="lead-email" value={email} onChange={(event) => setEmail(event.target.value)} inputMode="email" />
               </label>
+              <p className="kicker">Bedrooms, optional</p>
+              <div className="chip-line">
+                {BUY_BEDS.map((choice) => (
+                  <button key={choice} type="button" className={beds === choice ? "on" : ""} onClick={() => setBeds(choice)}>{choice}</button>
+                ))}
+              </div>
+              <p className="kicker">Timeline, optional</p>
+              <div className="chip-line">
+                {BUY_TIMELINES.map((choice) => (
+                  <button key={choice} type="button" className={timeline === choice ? "on" : ""} onClick={() => setTimeline(choice)}>{choice}</button>
+                ))}
+              </div>
               <Consent checked={tcpa} onChange={setTcpa} />
               {error ? <p className="error">{error}</p> : null}
               <button className="btn" type="submit" data-testid="buy-send-contact">Send me homes</button>
@@ -608,21 +628,9 @@ function SearchHome({
                 City or area
                 <input data-testid="buy-area" value={area} onChange={(event) => setArea(event.target.value)} placeholder="City or neighborhood" />
               </label>
-              <div className="chip-line">
+              <div className="chip-scroll">
                 {BUY_AREAS.map((city) => (
                   <button key={city} type="button" className={area === city ? "on" : ""} onClick={() => setArea(city)}>{city}</button>
-                ))}
-              </div>
-              <p className="kicker">Bedrooms</p>
-              <div className="chip-line">
-                {BUY_BEDS.map((choice) => (
-                  <button key={choice} type="button" className={beds === choice ? "on" : ""} onClick={() => setBeds(choice)}>{choice}</button>
-                ))}
-              </div>
-              <p className="kicker">Timeline</p>
-              <div className="chip-line">
-                {BUY_TIMELINES.map((choice) => (
-                  <button key={choice} type="button" className={timeline === choice ? "on" : ""} onClick={() => setTimeline(choice)}>{choice}</button>
                 ))}
               </div>
               {error ? <p className="error">{error}</p> : null}
@@ -647,32 +655,7 @@ function SearchHome({
           {tab === "qualify" ? (
             <div data-testid="home-qualify-tab">
               <h1>See what you may qualify for</h1>
-              <p className="lede">Educational only. These questions do not decide eligibility.</p>
-              <div className="stack">
-                {PATH_CHOICES.map((choice) => (
-                  <button
-                    key={choice.id}
-                    type="button"
-                    className={paths.includes(choice.id) ? "role selected" : "role"}
-                    onClick={() => setPaths((current) => current.includes(choice.id) ? current.filter((item) => item !== choice.id) : [...current, choice.id])}
-                  >
-                    {choice.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                className="btn"
-                type="button"
-                data-testid="qualify-start"
-                onClick={() => {
-                  try {
-                    sessionStorage.setItem("hf_qualify_start", JSON.stringify(paths));
-                  } catch {
-                    // The quiz still opens without the saved choices.
-                  }
-                  onNavigate("qualify");
-                }}
-              >
+              <button className="btn" type="button" data-testid="qualify-start" onClick={() => onNavigate("qualify")}>
                 See what you may qualify for
               </button>
             </div>
