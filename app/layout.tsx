@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import Script from "next/script";
+import SiteChrome from "@/components/site/SiteChrome";
 import "./globals.css";
 import PWARegister from "./pwa-register";
 
@@ -62,10 +63,14 @@ const homeFrontOrganization = {
     "Temecula, California",
     "Bonsall, California",
     "Vista, California",
+    "Escondido, California",
+    "Murrieta, California",
     "San Marcos, California",
     "Camp Pendleton, California",
   ],
 };
+
+const demoMode = process.env.VERCEL_ENV !== "production";
 
 export const viewport: Viewport = {
   themeColor: "#0b0f14",
@@ -80,8 +85,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
+    <html lang="en" className="h-full" data-hf-demo={demoMode ? "1" : "0"}>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(document.documentElement.getAttribute("data-hf-demo")==="1"){sessionStorage.setItem("hf_test","1");}}catch(e){}',
+          }}
+        />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=AW-18483340182"
           strategy="afterInteractive"
@@ -106,9 +117,11 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFrontOrganization) }}
         />
         <PWARegister />
-        <Suspense fallback={<div className="min-h-[100dvh] bg-[#0b0f14]" />}>
-          {children}
-        </Suspense>
+        <SiteChrome demo={demoMode}>
+          <Suspense fallback={<div className="min-h-[100dvh] bg-[#0b0f14]" />}>
+            {children}
+          </Suspense>
+        </SiteChrome>
       </body>
     </html>
   );

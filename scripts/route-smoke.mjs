@@ -201,7 +201,8 @@ async function checkPage(route) {
   const scenario = routeScenarios.get(route) || route;
   const res = await fetch(`${baseUrl}${scenario}`, { redirect: "manual" });
   const text = await res.text();
-  const ok = res.status >= 200 && res.status < 400 && !bodyLooksBroken(text);
+  const locked = route === "/admin" || route.startsWith("/admin/");
+  const ok = locked ? res.status === 401 : res.status >= 200 && res.status < 400 && !bodyLooksBroken(text);
   return {
     kind: "page",
     route,
@@ -235,7 +236,6 @@ async function checkApi(api) {
       const name = String(program.name || "").toLowerCase();
       return geography.includes("united states") && !name.includes("fha");
     });
-    const firstProgramId = programs[0]?.program_id || "";
     const hasUsdaDirect = programs.some((program) => program.program_id === "usda_direct_loan_path");
 
     if (api.name === "match-ca") {
@@ -251,7 +251,8 @@ async function checkApi(api) {
     }
 
     if (api.name === "match-ca-wells-priority") {
-      ok = firstProgramId.startsWith("wells_");
+      const blob = JSON.stringify(programs);
+      ok = programs.length > 0 && !programs.some((program) => String(program.program_id || "").startsWith("wells_")) && !/wells fargo|nmlsr/i.test(blob);
     }
 
     if (api.name === "match-non-ca-usda-direct") {

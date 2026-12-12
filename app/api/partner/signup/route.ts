@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { demoWriteResponse } from "@/lib/demoMode";
 import { ensureReferrer, ReferrerKind } from "@/lib/referrers";
 
 export async function POST(req: NextRequest) {
+  const demo = demoWriteResponse();
+  if (demo) return demo;
   try {
     const data = await req.json();
     const {

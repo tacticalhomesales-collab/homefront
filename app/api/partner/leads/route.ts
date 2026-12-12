@@ -1,16 +1,18 @@
-// TODO: Implement API route to return partner's leads for dashboard.
-// Defensive: Do not crash if env vars are missing.
-
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { hashToken } from "@/lib/auth";
+import { demoWriteResponse } from "@/lib/demoMode";
 import { prisma } from "@/lib/prisma";
-// import { getPartnerFromCookie } from "@/lib/auth";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const demo = demoWriteResponse();
+  if (demo) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+
+  const token = req.cookies.get("hf_partner")?.value;
+  if (!token) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+
   try {
-    // TODO: Implement authentication for partner API
-    // const partner = await getPartnerFromCookie();
-    // if (!partner) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-    const partner = { id: "1" }; // TEMP: Remove after implementing auth
+    const partner = await prisma.partner.findUnique({ where: { tokenHash: hashToken(token) } });
+    if (!partner) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
     const leads = await prisma.lead.findMany({
       where: { partnerId: partner.id },
@@ -18,7 +20,7 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
     });
     return NextResponse.json({ leads });
-  } catch (e) {
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 }

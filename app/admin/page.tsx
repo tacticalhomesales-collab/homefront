@@ -1,6 +1,11 @@
+import { headers } from "next/headers";
+import { adminAuthorized } from "@/lib/adminAuth";
 import { supabaseAdmin } from "@/lib/supabaseServer";
 
 export default async function AdminPage() {
+  const headerList = await headers();
+  if (!adminAuthorized(headerList.get("authorization"))) return null;
+
   // Partners are now stored in the Referrers/Partners view instead of partner_leads.
   const { data: partners, error: partnerError } = await supabaseAdmin
     .from("Partners")

@@ -1,10 +1,9 @@
 import Link from "next/link";
+import { AREAS } from "@/lib/areas";
 
 /** Live area and about links. Only pages that exist are rendered. */
 export const AREAS_WE_SERVE = [
-  { href: "/real-estate/fallbrook", label: "Fallbrook" },
-  { href: "/real-estate/oceanside", label: "Oceanside" },
-  { href: "/real-estate/temecula", label: "Temecula" },
+  ...AREAS.map((area) => ({ href: area.path, label: area.name })),
   { href: "/about", label: "About" },
 ] as const;
 

@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { demoWriteResponse } from '@/lib/demoMode';
 import { prisma } from '@/lib/prisma';
 
 export async function POST(req: NextRequest) {
+  const demo = demoWriteResponse();
+  if (demo) return demo;
   const data = await req.json();
   const { refCode, name, phone } = data;
   if (!refCode || !name || !phone) {
