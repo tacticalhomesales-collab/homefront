@@ -42,7 +42,7 @@ No military emblems and no people in uniform.
 
 ## Portrait
 
-`kienan.jpg` (461×615) is a headshot of Kienan Wubs provided by Kienan Wubs. It is not a stock image. The file already excludes uniforms, flags, and the Marine Corps emblem.
+`kienan.jpg` (730×986) is a portrait of Kienan Wubs provided by Kienan Wubs. He approved this photo for Who we are, including the Marines and flags in the background. That approval is only for this image. Stock photos still have no people in uniform and no military emblems.
 
 ## Fonts
 
