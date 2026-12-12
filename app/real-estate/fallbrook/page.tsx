@@ -1,20 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ComplianceFooter from "@/app/consultation/ComplianceFooter";
+import ConsultationActions from "@/app/consultation/ConsultationActions";
+import ContactTrackingReady from "@/components/ContactTrackingReady";
+
 export const metadata: Metadata = {
   title: "Fallbrook Real Estate Agent | Buy or Sell With HomeFront",
   description: "Buying or preparing to sell a home in Fallbrook, CA? Work with HomeFront's veteran-led North County real estate team for local guidance and a no-obligation consultation.",
   alternates: { canonical: "/real-estate/fallbrook" },
 };
+
 export default function FallbrookPage() {
- return <main style={{maxWidth:760,margin:"0 auto",padding:"3rem 1.25rem",fontFamily:"system-ui",lineHeight:1.6}}>
-  <h1>Buying or Selling a Home in Fallbrook?</h1>
-  <p>HomeFront is a veteran-led real estate team working with Fallbrook buyers and sellers. We help you think through pricing, preparation, showings, offers, inspection findings and closing decisions.</p>
-  <h2>Preparing to sell your Fallbrook home</h2>
-  <p>If you are planning to list, start with a local market review and a realistic plan for repairs, presentation, timing and negotiation. We can discuss whether targeted improvements are likely to matter before you spend money.</p>
-  <h2>Buying a home in Fallbrook</h2>
-  <p>We help buyers compare locations, property condition, financing considerations, contingencies and the total cost of ownership. Ask us about next steps before making an offer.</p>
-  <p>Considering VA financing? Read our <Link href="/va-homebuying-north-county">North County VA homebuying guide</Link>.</p>
-  <h2>Talk with HomeFront</h2><p>Request a no-obligation conversation about your timeline and goals.</p>
-  <p><Link href="/contact?source=seo_fallbrook">Contact the HomeFront team</Link></p>
- </main>;
+  return (
+    <main className="pb-6 text-white" style={{ maxWidth: 760, margin: "0 auto", padding: "1.25rem 1.25rem 1.5rem", fontFamily: "system-ui", lineHeight: 1.45 }}>
+      <ContactTrackingReady />
+      <h1 className="text-[1.65rem] font-bold leading-tight">Buying or selling a home in Fallbrook?</h1>
+      <p className="mt-2 text-[15px] leading-snug text-white/85">
+        HomeFront’s veteran-led team works with Fallbrook buyers and sellers, from in-town homes to larger lots toward De Luz and Bonsall.
+      </p>
+      <div className="my-4">
+        <ConsultationActions offer="general" />
+      </div>
+      <h2 className="text-base font-semibold">Buying and selling</h2>
+      <ul className="mt-1.5 grid gap-1 text-[15px] leading-snug text-white/85">
+        <li><span className="font-semibold text-white">Selling.</span> A local price, which repairs are worth doing, and a listing plan.</li>
+        <li><span className="font-semibold text-white">Buying.</span> Compare location, condition, and offer terms before you write.</li>
+      </ul>
+      <p className="mt-4 text-sm">
+        <Link href="/contact?source=seo_fallbrook" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
+      </p>
+      <ComplianceFooter />
+    </main>
+  );
 }
