@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { BROKER_DISCLOSURE, TCPA_DISCLOSURE } from "@/lib/compliance";
 import { CMA_SAMPLE_PAGES, CMA_SAMPLE_PDF, cmaPitch } from "@/lib/education/cma";
 import { PROGRAMS_LAST_CHECKED, programsYouMayQualifyFor, type ProgramAnswers } from "@/lib/education/programs";
@@ -16,69 +16,13 @@ import { publicAsset } from "./publicAsset";
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
 const SHOW_MLO = mloActiveForBuild(APP_DEMO);
 
-/** Pier stays the default until a hero is chosen. a1 is the recropped Oceanside pier. */
-export const HOME_HERO = "a1";
-
-/** Store builds keep the inset card. The demo review opens on the full-bleed hero. */
-export const HOME_LAYOUT = "card" as "card" | "fullbleed" | "rotating";
-
-const HOME_HEROES = {
-  a1: publicAsset("/photos/hero-a1.jpg"),
-  a2: publicAsset("/photos/hero-a2.jpg"),
-  a3: publicAsset("/photos/hero-a3.jpg"),
-  a4: publicAsset("/photos/hero-a4.jpg"),
-  d1: publicAsset("/photos/hero-d1.jpg"),
-  d2: publicAsset("/photos/hero-d2.jpg"),
-  d3: publicAsset("/photos/hero-d3.jpg"),
-  d4: publicAsset("/photos/hero-d4.jpg"),
-  h1: publicAsset("/photos/hero-h1.jpg"),
-  h2: publicAsset("/photos/hero-h2.jpg"),
-  h3: publicAsset("/photos/hero-h3.jpg"),
-  h4: publicAsset("/photos/hero-h4.jpg"),
-} as const;
-
-type HomeHeroId = keyof typeof HOME_HEROES;
-
-const HERO_ALIAS: Record<string, HomeHeroId> = { pier: "a1", street: "d1", aerial: "h1" };
-
-/** Bright sky behind the badge. A short top scrim is added only for these. */
-const HERO_SHADE: ReadonlySet<HomeHeroId> = new Set(["a1", "a4", "d2", "h2", "h4"]);
-
-const HERO_FOCUS: Record<HomeHeroId, string> = {
-  a1: "center 42%",
-  a2: "center 58%",
-  a3: "center 62%",
-  a4: "center 48%",
-  d1: "center 55%",
-  d2: "center 48%",
-  d3: "center 46%",
-  d4: "center 52%",
-  h1: "center 48%",
-  h2: "center 42%",
-  h3: "center 28%",
-  h4: "center 46%",
-};
-
-const REAL_ROTATION: HomeHeroId[] = ["a1", "d3", "h1", "h4", "d1"];
-
-function demoQuery(key: string): string | null {
-  if (import.meta.env.VITE_DEMO === "false") return null;
-  try {
-    return new URLSearchParams(window.location.search).get(key);
-  } catch {
-    return null;
-  }
-}
-
-function demoPick<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
-  const value = demoQuery(key);
-  if (value && (allowed as readonly string[]).includes(value)) return value as T;
-  if (key === "hero" && value && HERO_ALIAS[value]) return HERO_ALIAS[value] as T;
-  return fallback;
-}
+/** Golden sunset street. Crop matches the full-d3 comparison screen. */
+export const HOME_HERO = "d3";
+const HOME_HERO_SRC = publicAsset("/photos/hero-d3.jpg");
+const HOME_HERO_FOCUS = "center 46%";
 
 const HERO_BY_CONCEPT: Record<ConceptId, string> = {
-  search: HOME_HEROES[HOME_HERO],
+  search: HOME_HERO_SRC,
   areas: publicAsset("/photos/oceanside.jpg"),
   quiz: publicAsset("/photos/coast-pier-classic.jpg"),
   bank: publicAsset("/photos/coast-harbor.jpg"),
@@ -575,27 +519,14 @@ function SearchHome({
   const [email, setEmail] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
-  const [layout] = useState(() =>
-    demoPick("layout", ["card", "fullbleed", "rotating"] as const, APP_DEMO ? "fullbleed" : HOME_LAYOUT),
-  );
-  const [heroPick, setHeroPick] = useState(() => demoPick("hero", Object.keys(HOME_HEROES) as HomeHeroId[], HOME_HERO));
-  const capture = demoQuery("capture") === "1";
-  const [rotateIndex, setRotateIndex] = useState(0);
-  useEffect(() => {
-    if (layout !== "rotating") return;
-    const timer = window.setInterval(() => setRotateIndex((index) => (index + 1) % REAL_ROTATION.length), 4000);
-    return () => window.clearInterval(timer);
-  }, [layout]);
-  const heroId: HomeHeroId = layout === "rotating" ? REAL_ROTATION[rotateIndex] : heroPick;
-  const fullBleed = layout === "fullbleed";
   const headline = tab === "sell" ? "What's my home worth?" : tab === "qualify" ? "See what you may qualify for" : "Find your next home";
   return (
     <div data-testid="consumer-home">
-      <section className={fullBleed ? "search-hero layout-fullbleed" : "search-hero"} data-shade={fullBleed && HERO_SHADE.has(heroId) ? "top" : undefined}>
-        <img className="hero-photo" data-testid="home-hero" data-hero={heroId} src={HOME_HEROES[heroId]} alt="" style={{ objectPosition: HERO_FOCUS[heroId] }} />
+      <section className="search-hero layout-fullbleed">
+        <img className="hero-photo" data-testid="home-hero" data-hero={HOME_HERO} src={HOME_HERO_SRC} alt="" style={{ objectPosition: HOME_HERO_FOCUS }} />
         <div className="hero-overlay">
         <img className="hero-badge" src={publicAsset("/badge.png")} alt="HomeFront" />
-        {fullBleed ? <p className="hero-line">{headline}</p> : null}
+        <p className="hero-line">{headline}</p>
         <div className="search-panel" data-testid="lead-card">
           <div className="lead-tabs" role="tablist">
             {(["buy", "sell", "qualify"] as const).map((id) => (
@@ -691,7 +622,6 @@ function SearchHome({
                 setBuyStep("contact");
               }}
             >
-              {fullBleed ? null : <h1>Find your next home</h1>}
               <label>
                 City or area
                 <input data-testid="buy-area" value={area} onChange={(event) => setArea(event.target.value)} placeholder="City or neighborhood" />
@@ -712,7 +642,6 @@ function SearchHome({
                 startWorth(address, onAddress, onNavigate);
               }}
             >
-              {fullBleed ? null : <h1>What's my home worth?</h1>}
               <label>
                 Property address
                 <input data-testid="home-address" value={address} onChange={(event) => onAddress(event.target.value)} placeholder="Enter a home address" />
@@ -722,7 +651,6 @@ function SearchHome({
           ) : null}
           {tab === "qualify" ? (
             <div data-testid="home-qualify-tab">
-              {fullBleed ? null : <h1>See what you may qualify for</h1>}
               <button className="btn" type="button" data-testid="qualify-start" onClick={() => onNavigate("qualify")}>
                 See what you may qualify for
               </button>
@@ -731,15 +659,6 @@ function SearchHome({
         </div>
         </div>
       </section>
-      {APP_DEMO && !capture ? (
-        <div className="hero-picker" data-testid="hero-picker">
-          {(Object.keys(HOME_HEROES) as HomeHeroId[]).map((id) => (
-            <button key={id} type="button" className={heroId === id ? "on" : ""} onClick={() => setHeroPick(id)}>
-              {id.toUpperCase()}
-            </button>
-          ))}
-        </div>
-      ) : null}
       <div className="quick-row" data-testid="quick-actions">
         <button type="button" onClick={() => { setTab("buy"); setBuyStep("search"); }}>
           <IconHome />

@@ -675,25 +675,6 @@ img.portrait {
   z-index: 1;
   pointer-events: none;
 }
-.hero-picker {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  margin: 0 0 12px;
-  padding-bottom: 2px;
-}
-.hero-picker button {
-  flex: 0 0 auto;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid #d5deea;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #14233a;
-  font-size: 12px;
-  font-weight: 700;
-}
-.hero-picker button.on { background: #14233a; color: #ffffff; border-color: #14233a; }
 .search-panel {
   position: relative;
   z-index: 1;
