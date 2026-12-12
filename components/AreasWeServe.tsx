@@ -13,11 +13,11 @@ export default function AreasWeServe({ tone = "dark" }: { tone?: "dark" | "light
   return (
     <nav aria-label="Areas we serve" className="mt-4 text-center text-[13px] leading-snug">
       <p>
-        <span className={light ? "font-semibold text-[#1c1917]" : "font-semibold text-white"}>Areas we serve</span>
+        <span className={light ? "font-semibold text-[#14233a]" : "font-semibold text-white"}>Areas we serve</span>
         {AREAS_WE_SERVE.map((area) => (
           <span key={area.href}>
             <span aria-hidden="true"> · </span>
-            <Link href={area.href} className={light ? "text-[#57534e] underline underline-offset-2" : "text-white/85 underline underline-offset-2"}>
+            <Link href={area.href} className={light ? "text-[#3e5166] underline underline-offset-2" : "text-white/85 underline underline-offset-2"}>
               {area.label}
             </Link>
           </span>
