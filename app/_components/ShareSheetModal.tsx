@@ -134,7 +134,7 @@ export default function ShareSheetModal({ isOpen, onClose }: ShareSheetModalProp
               <div className="bg-white p-4 rounded-2xl shadow-lg">
                 <img
                   src={qrDataUrl}
-                  alt="Referral QR Code"
+                  alt="HomeFront share code"
                   className="w-64 h-64"
                 />
               </div>

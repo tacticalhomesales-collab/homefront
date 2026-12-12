@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
-import ConsultationActions from "@/app/consultation/ConsultationActions";
+import LeadCapture from "@/components/site/LeadCapture";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 
 export const metadata: Metadata = {
@@ -21,12 +21,20 @@ export default function VAPage() {
       <p className="mt-3 text-[15px] font-semibold leading-snug">
         HomeFront Realty Group helps you find and buy the home. VA financing is provided by a preferred lender, not by HomeFront or Kienan Wubs.
       </p>
+      <p className="mt-3 text-sm font-semibold">Mortgage services, coming in 2027.</p>
+      <p className="mt-3 text-sm">
+        <Link href="/military-va" className="font-semibold underline underline-offset-2">PCS to Camp Pendleton</Link>
+        <span aria-hidden="true"> · </span>
+        <Link href="/incentives/va" className="font-semibold underline underline-offset-2">VA basics</Link>
+        <span aria-hidden="true"> · </span>
+        <Link href="/find-programs" className="font-semibold underline underline-offset-2">Find programs you may qualify for</Link>
+      </p>
       <div className="my-4">
-        <ConsultationActions offer="general" />
+        <LeadCapture source="va-homebuying" />
       </div>
       <h2 className="text-base font-semibold">Can I use my VA loan to buy a home?</h2>
       <p className="mt-1.5 text-[15px] leading-snug text-white/85">
-        Eligibility depends on your service history and the VA&apos;s requirements. A participating lender can verify your Certificate of Eligibility, credit, income and financing options. VA loans may allow no down payment for eligible buyers. A VA funding fee may apply, and some buyers are exempt. Closing costs and other requirements can still apply. VA loan eligibility and approval are determined by the VA and participating lenders.
+        Eligibility depends on your service history and the VA&apos;s requirements. A participating lender can verify your Certificate of Eligibility, credit, and income. The VA publishes the rules. HomeFront does not decide who qualifies.
       </p>
       <h2 className="mt-4 text-base font-semibold">What should I check before making an offer?</h2>
       <p className="mt-1.5 text-[15px] leading-snug text-white/85">

@@ -7,7 +7,6 @@ export type ProgramRecord = {
   category: string;
   geography: string;
   assistance_max_text: string;
-  contact_text?: string;
   official_urls: string[];
   last_verified: string; // ISO date string
   status: "open" | "closed" | "unknown";
@@ -179,79 +178,6 @@ export const CA_PROGRAMS_STATEWIDE_V0: ProgramRecord[] = [
         test: () => true,
         fail_reason:
           "FHA eligibility depends on full underwriting; this is shown as a potential loan path only.",
-      },
-    ],
-  },
-  {
-    program_id: "wells_homebuyer_access",
-    name: "Wells Fargo Homebuyer Access (CA)",
-    mvp_tier: "tier_1",
-    category: "lender_down_payment_assistance",
-    geography: "California (select markets, Wells Fargo)",
-    assistance_max_text:
-      "Wells Fargo lender-paid assistance toward down payment/closing costs; amounts and availability vary by income, location, and lender rules.",
-    contact_text: "Michael Lyle Spencer II, NMLSR ID 459621, 909-800-4373",
-    official_urls: ["https://www.wellsfargo.com/mortgage"],
-    last_verified: "2026-02-14T00:00:00.000Z",
-    status: "open",
-    required_fields: [
-      "occupancy",
-      "first_time_buyer",
-      "income_ami_band",
-      "loan_type_intent",
-    ],
-    checks: [
-      {
-        label: "Primary residence occupancy",
-        test: (e) => e.occupancy === "primary",
-        fail_reason: "Program is generally for owner-occupied primary residences.",
-      },
-      {
-        label: "First-time or similar homebuyer",
-        test: (e) => e.first_time_buyer !== "no",
-        fail_reason: "Program is typically limited to first-time (or similar) homebuyers.",
-      },
-      {
-        label: "Low- or moderate-income (AMI-based)",
-        test: (e) => e.income_ami_band === "<=80" || e.income_ami_band === "81-120",
-        fail_reason:
-          "Program is generally targeted to low- and moderate-income buyers (typically up to ~120% area median income).",
-      },
-      {
-        label: "Using a compatible loan type",
-        test: (e) =>
-          e.loan_type_intent === "conventional_fixed" ||
-          e.loan_type_intent === "conv" ||
-          e.loan_type_intent === "fha",
-        fail_reason:
-          "Program is usually paired with certain fixed-rate conventional or FHA-style loans.",
-      },
-    ],
-  },
-  {
-    program_id: "wells_dream_plan_home",
-    name: "Wells Fargo Dream Plan Home (CA)",
-    mvp_tier: "tier_2",
-    category: "lender_special_program",
-    geography: "California (select markets, Wells Fargo)",
-    assistance_max_text:
-      "Specialized Wells Fargo homeownership support; benefits and eligibility depend on full lender review.",
-    contact_text: "Michael Lyle Spencer II, NMLSR ID 459621, 909-800-4373",
-    official_urls: ["https://www.wellsfargo.com/mortgage"],
-    last_verified: "2026-02-14T00:00:00.000Z",
-    status: "open",
-    required_fields: ["occupancy", "first_time_buyer"],
-    checks: [
-      {
-        label: "Primary residence occupancy",
-        test: (e) => e.occupancy === "primary",
-        fail_reason: "Program appears focused on homes you plan to live in.",
-      },
-      {
-        label: "Buying your first (or similar) home",
-        test: (e) => e.first_time_buyer !== "no",
-        fail_reason:
-          "Program is typically positioned for first-time buyers or similar first-home situations.",
       },
     ],
   },
