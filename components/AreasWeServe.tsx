@@ -5,13 +5,6 @@ export const AREAS_WE_SERVE = [
   { href: "/real-estate/fallbrook", label: "Fallbrook" },
   { href: "/real-estate/oceanside", label: "Oceanside" },
   { href: "/real-estate/temecula", label: "Temecula" },
-] as const;
-
-/**
- * Not linked yet. /about is not on main and would 404.
- * Move an entry into AREAS_WE_SERVE when that page exists.
- */
-export const AREAS_WE_SERVE_WHEN_LIVE = [
   { href: "/about", label: "About" },
 ] as const;
 
