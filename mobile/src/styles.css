@@ -590,6 +590,7 @@ img.portrait {
   font-size: 12px;
   font-weight: 500;
   line-height: 1.35;
+  white-space: pre-line;
 }
 .team-scroll { align-items: stretch; }
 .team-mini {

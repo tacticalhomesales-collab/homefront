@@ -70,8 +70,9 @@ const AREAS: { name: string; photo: string }[] = [
 ];
 
 function kienanLicense(active: boolean): string {
-  const base = "DRE #02044387 · CSLB #1105949";
-  return active ? `${base} · NMLS #${MLO_NMLS}` : base;
+  const lines = ["DRE #02044387", "CSLB #1105949"];
+  if (active) lines.push(`NMLS #${MLO_NMLS}`);
+  return lines.join("\n");
 }
 
 type RosterMember = {
