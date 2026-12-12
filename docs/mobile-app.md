@@ -8,6 +8,8 @@ The home screen is for buyers and sellers. Each tool is a short set of steps tha
 
 The market analysis opens with “In-depth MLS competitive market analysis, the kind some services charge for, free from HomeFront.” `CMA_VALUE_TEXT` in `lib/education/cma.ts` stays empty until a sourced price is added. See a sample report is ready for page images or a PDF; both lists are empty until those files are uploaded. Share with a friend uses a personal code stored like a partner code, so people who open that link stay connected to the person who shared it. Market update lists Fallbrook, Temecula, Oceanside, Vista, Murrieta, Escondido, and nearby areas. The rows on screen are labeled samples. `POST /api/market-updates` accepts a job only when `MARKET_UPDATE_TOKEN` is set, and it does not write to the database until the `market_updates` migration is approved.
 
+The demo build has two looks. Steady Navy & Warm Brick is the default: navy `#14284B`, brick `#C8472D` for buttons, cream `#F6F1E9` for the page. Fresh Blue & Home Green uses blue `#1F5FAE`, green `#2E7D5B`, sunrise `#F2A03D` for buttons, and warm white `#FAF7F2`. Headlines are Source Serif 4. Body text is Source Sans 3. Photo sources are in `mobile/PHOTO_CREDITS.md`. The public website is unchanged.
+
 ## What you can install now
 
 `homefront-debug.apk` is signed with the Android debug key. It is for sideloading only. It is not the Play Store upload.

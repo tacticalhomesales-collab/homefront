@@ -1,7 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { applyTheme, readTheme } from "./theme";
 import "./styles.css";
+
+applyTheme(readTheme());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -15,8 +18,8 @@ void (async () => {
     if (!Capacitor.isNativePlatform()) return;
     const { StatusBar, Style } = await import("@capacitor/status-bar");
     const { SplashScreen } = await import("@capacitor/splash-screen");
-    await StatusBar.setStyle({ style: Style.Dark });
-    await StatusBar.setBackgroundColor({ color: "#070b10" });
+    await StatusBar.setStyle({ style: Style.Light });
+    await StatusBar.setBackgroundColor({ color: "#F6F1E9" });
     await SplashScreen.hide();
   } catch {
     // Browser preview has no native status bar.

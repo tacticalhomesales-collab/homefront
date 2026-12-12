@@ -23,7 +23,8 @@ import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { copyText, openHomePlan, pickPhoto, shareNative, watchPartnerLinks } from "./native";
 import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, submitLiveLead, type LiveView } from "./live";
-import { ConsumerScreens, type ConsumerRoute } from "./consumer";
+import { ConsumerScreens, MAIN_TABS, TabBar, type ConsumerRoute } from "./consumer";
+import { applyTheme, readTheme, type AppTheme } from "./theme";
 import { ensureConsumerShareCode, submitConsumerRequest, type ConsumerRequestKind } from "../../lib/referrals/demoStore";
 
 const DB_KEY = "hf_demo_db_v1";
@@ -63,6 +64,11 @@ export default function App() {
   const [live, setLive] = useState<LiveView | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareCode, setShareCode] = useState<string | null>(null);
+  const [theme, setTheme] = useState<AppTheme>(() => readTheme());
+
+  useEffect(() => {
+    applyTheme(readTheme());
+  }, []);
 
   useEffect(() => {
     void watchPartnerLinks((code) => {
@@ -139,12 +145,39 @@ export default function App() {
   return (
     <div className="app">
       <div className="phone">
+        <div className="screen">
+        {DEMO ? (
+          <div className="theme-switch" data-testid="theme-switch">
+            <button
+              type="button"
+              className={theme === "navy" ? "on" : ""}
+              data-testid="theme-navy"
+              onClick={() => {
+                applyTheme("navy");
+                setTheme("navy");
+              }}
+            >
+              Navy & Brick
+            </button>
+            <button
+              type="button"
+              className={theme === "fresh" ? "on" : ""}
+              data-testid="theme-fresh"
+              onClick={() => {
+                applyTheme("fresh");
+                setTheme("fresh");
+              }}
+            >
+              Blue & Green
+            </button>
+          </div>
+        ) : null}
         {DEMO ? (
           <div className="banner" data-testid="sample-banner">
             Sample data on this phone. Nothing is sent to HomeFront servers until the site update is live.
           </div>
         ) : null}
-        {route === "home" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" ? (
+        {route === "home" || route === "explore" || route === "tools" || route === "share" || route === "me" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" ? (
           <ConsumerScreens
             screen={route}
             partnerCode={pendingCode}
@@ -301,6 +334,10 @@ export default function App() {
               persist(next);
             }}
           />
+        ) : null}
+        </div>
+        {(MAIN_TABS as readonly string[]).includes(route) ? (
+          <TabBar route={route as ConsumerRoute} onNavigate={(next) => setRoute(next)} />
         ) : null}
       </div>
       {shareOpen && dashboard ? (

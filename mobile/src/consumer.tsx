@@ -9,17 +9,43 @@ import type { ConsumerRequestKind } from "../../lib/referrals/demoStore";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 
-export type ConsumerRoute = "home" | "worth" | "analysis" | "programs" | "homes" | "question" | "team" | "ready" | "updates";
+export type ConsumerRoute =
+  | "home"
+  | "explore"
+  | "tools"
+  | "share"
+  | "me"
+  | "worth"
+  | "analysis"
+  | "programs"
+  | "homes"
+  | "question"
+  | "team"
+  | "ready"
+  | "updates";
 
-const TILES: { route: ConsumerRoute; title: string; detail: string }[] = [
-  { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate." },
-  { route: "analysis", title: "Free market analysis report", detail: "In-depth MLS analysis, free from HomeFront." },
-  { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted." },
-  { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL },
-  { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages." },
-  { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see." },
-  { route: "question", title: "Ask a question", detail: "Text, call, or send a note." },
-  { route: "team", title: "Meet the team", detail: "Photos and names are on the way." },
+export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", "me"];
+
+const JOBS: { route: ConsumerRoute; title: string; detail: string; photo: string }[] = [
+  { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate.", photo: "/photos/worth.jpg" },
+  { route: "analysis", title: "Free market analysis report", detail: "In-depth MLS analysis, free from HomeFront.", photo: "/photos/analysis.jpg" },
+  { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL, photo: "/photos/ready.jpg" },
+  { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see.", photo: "/photos/homes.jpg" },
+  { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages.", photo: "/photos/programs.jpg" },
+  { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted.", photo: "/photos/updates.jpg" },
+  { route: "question", title: "Ask a question", detail: "Text, call, or send a note.", photo: "/photos/question.jpg" },
+  { route: "team", title: "Meet the team", detail: "Photos and names are on the way.", photo: "/photos/team.jpg" },
+];
+
+const AREAS: { name: string; photo: string }[] = [
+  { name: "Fallbrook", photo: "/photos/fallbrook.jpg" },
+  { name: "Temecula", photo: "/photos/temecula.jpg" },
+  { name: "Oceanside", photo: "/photos/oceanside.jpg" },
+  { name: "Vista", photo: "/photos/vista.jpg" },
+  { name: "Murrieta", photo: "/photos/murrieta.jpg" },
+  { name: "Escondido", photo: "/photos/escondido.jpg" },
+  { name: "Bonsall", photo: "/photos/bonsall.jpg" },
+  { name: "San Marcos", photo: "/photos/san-marcos.jpg" },
 ];
 
 const TEAM = [
@@ -49,30 +75,18 @@ export function ConsumerScreens({
   onPartnerHome: (() => void) | null;
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
 }) {
-  if (screen === "home") {
+  if (screen === "home" || screen === "explore" || screen === "tools" || screen === "share" || screen === "me") {
     return (
-      <div data-testid="consumer-home">
-        <img src="/badge.png" alt="HomeFront" style={{ width: 220, display: "block", margin: "4px auto 12px" }} />
-        <p className="kicker">Buyers and sellers</p>
-        <h1 style={{ fontSize: 32 }}>Your home plan starts here.</h1>
-        <p className="lede">We'll connect you with a trusted agent where you're headed. Military and veteran buyers are welcome, and so is everyone else.</p>
-        <div className="stack">
-          {TILES.map((tile) => (
-            <button key={tile.route} className="tile" type="button" data-testid={`tile-${tile.route}`} onClick={() => onNavigate(tile.route)}>
-              <strong>{tile.title}</strong>
-              <span>{tile.detail}</span>
-            </button>
-          ))}
-          <ShareWithFriend code={shareCode} onShare={onShare} />
-          <p className="kicker">Partners</p>
-          {onPartnerHome ? (
-            <button className="btn secondary" type="button" onClick={onPartnerHome}>Your partner home</button>
-          ) : null}
-          <button className="btn secondary" type="button" data-testid="have-code" onClick={onPartnerCode}>I have a partner code</button>
-          <button className="btn secondary" type="button" data-testid="become-partner" onClick={onBecomePartner}>Become a partner</button>
-        </div>
-        <p className="lede" style={{ marginTop: 16 }}>{BROKER_DISCLOSURE}</p>
-      </div>
+      <Hub
+        screen={screen}
+        partnerCode={partnerCode}
+        shareCode={shareCode}
+        onShare={onShare}
+        onNavigate={onNavigate}
+        onPartnerCode={onPartnerCode}
+        onBecomePartner={onBecomePartner}
+        onPartnerHome={onPartnerHome}
+      />
     );
   }
 
@@ -116,6 +130,239 @@ export function ConsumerScreens({
       {screen === "question" ? <Question shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
       {screen === "team" ? <Team /> : null}
     </div>
+  );
+}
+
+function Hub({
+  screen,
+  shareCode,
+  onShare,
+  onNavigate,
+  onPartnerCode,
+  onBecomePartner,
+  onPartnerHome,
+}: {
+  screen: ConsumerRoute;
+  partnerCode: string | null;
+  shareCode: string | null;
+  onShare: () => void;
+  onNavigate: (route: ConsumerRoute) => void;
+  onPartnerCode: () => void;
+  onBecomePartner: () => void;
+  onPartnerHome: (() => void) | null;
+}) {
+  if (screen === "explore") {
+    return (
+      <div data-testid="explore-tab">
+        <h1>Explore areas</h1>
+        <p className="lede">Photos of the places we work. Market notes stay labeled as samples until a real update is posted.</p>
+        <AreaCarousel onOpen={() => onNavigate("updates")} />
+        <button className="btn" type="button" onClick={() => onNavigate("updates")}>Open market update</button>
+      </div>
+    );
+  }
+  if (screen === "tools") {
+    return (
+      <div data-testid="tools-tab">
+        <h1>Tools</h1>
+        <p className="lede">Each one is a short request. A local agent follows up.</p>
+        <div className="job-grid">
+          {JOBS.map((job) => (
+            <JobCard key={job.route} job={job} onOpen={() => onNavigate(job.route)} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (screen === "share") {
+    return (
+      <div data-testid="share-tab">
+        <h1>Share</h1>
+        <p className="lede">Your personal link. People who open it stay connected to you.</p>
+        <ShareWithFriend code={shareCode} onShare={onShare} />
+      </div>
+    );
+  }
+  if (screen === "me") {
+    return (
+      <div data-testid="profile-tab">
+        <h1>Profile</h1>
+        <Team />
+        <div className="stack" style={{ marginTop: 16 }}>
+          {onPartnerHome ? (
+            <button className="btn" type="button" onClick={onPartnerHome}>Your partner home</button>
+          ) : null}
+          <button className="btn secondary" type="button" onClick={onPartnerCode}>I have a partner code</button>
+          <button className="btn secondary" type="button" onClick={onBecomePartner}>Become a partner</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="consumer-home">
+      <section className="hero-card">
+        <img className="hero-photo" src="/photos/hero.jpg" alt="" />
+        <img className="hero-badge" src="/badge.png" alt="HomeFront" />
+        <div className="hero-copy">
+          <p className="kicker">Buyers and sellers</p>
+          <h1>Your home plan starts here.</h1>
+          <p className="lede">We'll connect you with a trusted agent where you're headed. Military and veteran buyers are welcome, and so is everyone else.</p>
+        </div>
+      </section>
+      <div className="quick">
+        <a className="quick-btn" href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
+          <IconChat />
+          Text
+        </a>
+        <a className="quick-btn" href="tel:+14424368161" onClick={() => trackContactAction("call")}>
+          <IconPhone />
+          Call
+        </a>
+        <button className="quick-btn" type="button" onClick={() => onNavigate("worth")}>
+          <IconHome />
+          Value
+        </button>
+        <button className="quick-btn" type="button" onClick={() => onNavigate("question")}>
+          <IconChat />
+          Ask
+        </button>
+      </div>
+      <h2 className="section-title">Tools</h2>
+      <div className="job-grid">
+        {JOBS.map((job) => (
+          <JobCard key={job.route} job={job} testId={`tile-${job.route}`} onOpen={() => onNavigate(job.route)} />
+        ))}
+      </div>
+      <h2 className="section-title">Explore areas</h2>
+      <AreaCarousel onOpen={() => onNavigate("updates")} />
+      <div style={{ marginTop: 16 }}>
+        <ShareWithFriend code={shareCode} onShare={onShare} />
+      </div>
+      <div className="stack" style={{ marginTop: 12 }}>
+        <p className="kicker">Partners</p>
+        {onPartnerHome ? (
+          <button className="btn secondary" type="button" onClick={onPartnerHome}>Your partner home</button>
+        ) : null}
+        <button className="btn secondary" type="button" data-testid="have-code" onClick={onPartnerCode}>I have a partner code</button>
+        <button className="btn secondary" type="button" data-testid="become-partner" onClick={onBecomePartner}>Become a partner</button>
+      </div>
+      <p className="fine-print">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function JobCard({
+  job,
+  testId,
+  onOpen,
+}: {
+  job: (typeof JOBS)[number];
+  testId?: string;
+  onOpen: () => void;
+}) {
+  return (
+    <button className="job-card" type="button" data-testid={testId} onClick={onOpen}>
+      <img src={job.photo} alt="" />
+      <span className="job-copy">
+        <strong>{job.title}</strong>
+        <span>{job.detail}</span>
+      </span>
+    </button>
+  );
+}
+
+function AreaCarousel({ onOpen }: { onOpen: () => void }) {
+  return (
+    <div className="carousel" data-testid="area-carousel">
+      {AREAS.map((area) => (
+        <button key={area.name} className="area-card" type="button" onClick={onOpen}>
+          <img src={area.photo} alt="" />
+          <span>{area.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function TabBar({ route, onNavigate }: { route: ConsumerRoute; onNavigate: (route: ConsumerRoute) => void }) {
+  const tabs: { id: ConsumerRoute; label: string }[] = [
+    { id: "home", label: "Home" },
+    { id: "explore", label: "Explore" },
+    { id: "tools", label: "Tools" },
+    { id: "share", label: "Share" },
+    { id: "me", label: "Profile" },
+  ];
+  return (
+    <nav className="tabbar" data-testid="tabbar">
+      {tabs.map((tab) => (
+        <button key={tab.id} type="button" className={route === tab.id ? "on" : ""} data-testid={`tab-${tab.id}`} onClick={() => onNavigate(tab.id)}>
+          {tab.id === "home" ? <IconHome /> : null}
+          {tab.id === "explore" ? <IconPin /> : null}
+          {tab.id === "tools" ? <IconGrid /> : null}
+          {tab.id === "share" ? <IconShare /> : null}
+          {tab.id === "me" ? <IconPerson /> : null}
+          {tab.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function IconHome() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z" />
+    </svg>
+  );
+}
+function IconPhone() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M7 3h3l1.5 4-2 1.5a12 12 0 0 0 6 6L17 13l4 1.5V18a2 2 0 0 1-2 2A15 15 0 0 1 4 5a2 2 0 0 1 2-2Z" />
+    </svg>
+  );
+}
+function IconChat() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M5 6h14v9H8l-3 3V6Z" />
+    </svg>
+  );
+}
+function IconPin() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" />
+      <circle cx="12" cy="11" r="2" />
+    </svg>
+  );
+}
+function IconGrid() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="4" y="4" width="6" height="6" rx="1" />
+      <rect x="14" y="4" width="6" height="6" rx="1" />
+      <rect x="4" y="14" width="6" height="6" rx="1" />
+      <rect x="14" y="14" width="6" height="6" rx="1" />
+    </svg>
+  );
+}
+function IconShare() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="6" cy="12" r="2" />
+      <circle cx="17" cy="6" r="2" />
+      <circle cx="17" cy="18" r="2" />
+      <path d="m8 11 7-4M8 13l7 4" />
+    </svg>
+  );
+}
+function IconPerson() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="8" r="3" />
+      <path d="M5 19c1.5-3 3.8-4.5 7-4.5S17.5 16 19 19" />
+    </svg>
   );
 }
 
