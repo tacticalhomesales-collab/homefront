@@ -116,7 +116,7 @@ const LOCAL_TEAM: RosterMember[] = [
     id: "michael",
     name: "Michael Mariande",
     title: "Real Estate Agent",
-    note: "Serving North San Diego County.",
+    note: "A Navy veteran with an MBA, Michael is proud to help buyers and sellers across North San Diego County. He brings clear thinking and a steady, thoughtful approach to every step of the process.",
     photo: publicAsset("/photos/team-michael.jpg"),
     portrait: publicAsset("/photos/team-michael-full.jpg"),
     license: () => "DRE #02447998",
