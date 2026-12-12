@@ -2,19 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
 import ConsultationActions from "@/app/consultation/ConsultationActions";
+import AreasWeServe from "@/components/AreasWeServe";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
-  title: "Fallbrook Real Estate Agent | Buy or Sell With HomeFront",
-  description: "Buying or preparing to sell a home in Fallbrook, CA? Work with HomeFront's veteran-led North County real estate team for local guidance and a no-obligation consultation.",
-  alternates: { canonical: "/real-estate/fallbrook" },
-};
+const title = "Fallbrook Realtor & Real Estate Agent | HomeFront";
+const description = "Buying or preparing to sell a home in Fallbrook, CA? Work with HomeFront's veteran-led North County real estate team for local guidance and a no-obligation consultation.";
+
+export const metadata: Metadata = pageMeta({
+  title,
+  description,
+  path: "/real-estate/fallbrook",
+});
 
 export default function FallbrookPage() {
   return (
     <main className="pb-6 text-white" style={{ maxWidth: 760, margin: "0 auto", padding: "1.25rem 1.25rem 1.5rem", fontFamily: "system-ui", lineHeight: 1.45 }}>
       <ContactTrackingReady />
-      <h1 className="text-[1.65rem] font-bold leading-tight">Buying or selling a home in Fallbrook?</h1>
+      <h1 className="text-[1.65rem] font-bold leading-tight">Fallbrook Realtor: Buy or Sell a Home in Fallbrook</h1>
       <p className="mt-2 text-[15px] leading-snug text-white/85">
         HomeFront’s veteran-led team works with Fallbrook buyers and sellers, from in-town homes to larger lots toward De Luz and Bonsall.
       </p>
@@ -27,8 +32,9 @@ export default function FallbrookPage() {
         <li><span className="font-semibold text-white">Buying.</span> Compare location, condition, and offer terms before you write.</li>
       </ul>
       <p className="mt-4 text-sm">
-        <Link href="/contact?source=seo_fallbrook" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
+        <Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
       </p>
+      <AreasWeServe />
       <ComplianceFooter />
     </main>
   );

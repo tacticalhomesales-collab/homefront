@@ -2,19 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
 import ConsultationActions from "@/app/consultation/ConsultationActions";
+import AreasWeServe from "@/components/AreasWeServe";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
-  title: "Oceanside Real Estate Agent | HomeFront Buyer & Seller Guidance",
-  description: "HomeFront's veteran-led real estate team helps buyers and sellers in Oceanside, CA, including military households planning a move near Camp Pendleton.",
-  alternates: { canonical: "/real-estate/oceanside" },
-};
+const title = "Oceanside Realtor & Real Estate Agent | HomeFront";
+const description = "HomeFront's veteran-led real estate team helps buyers and sellers in Oceanside, CA, including military households planning a move near Camp Pendleton.";
+
+export const metadata: Metadata = pageMeta({
+  title,
+  description,
+  path: "/real-estate/oceanside",
+});
 
 export default function OceansidePage() {
   return (
     <main className="pb-6 text-white" style={{ maxWidth: 760, margin: "0 auto", padding: "1.25rem 1.25rem 1.5rem", fontFamily: "system-ui", lineHeight: 1.45 }}>
       <ContactTrackingReady />
-      <h1 className="text-[1.65rem] font-bold leading-tight">Buy or sell in Oceanside</h1>
+      <h1 className="text-[1.65rem] font-bold leading-tight">Oceanside Realtor: Buy or Sell in Oceanside, CA</h1>
       <p className="mt-2 text-[15px] leading-snug text-white/85">
         HomeFront helps Oceanside buyers, sellers, and households moving for Camp Pendleton, whether the commute is to the base or toward the coast.
       </p>
@@ -27,8 +32,9 @@ export default function OceansidePage() {
         <li><span className="font-semibold text-white">Buying.</span> Neighborhood, base commute, HOA costs, and offer terms.</li>
       </ul>
       <p className="mt-4 text-sm">
-        <Link href="/contact?source=seo_oceanside" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
+        <Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
       </p>
+      <AreasWeServe />
       <ComplianceFooter />
     </main>
   );

@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/react";
 import Image from "next/image";
 import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
+import AreasWeServe from "@/components/AreasWeServe";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import { IntentBanner } from "@/components/IntentVisuals";
 import { trackContactAction } from "@/lib/contactTracking";
@@ -46,10 +47,12 @@ export default function AdContactView({
   query,
   fixedIntent,
   priorityImage = false,
+  showServiceAreas = false,
 }: {
   query: ContactQuery;
   fixedIntent?: ContactIntent;
   priorityImage?: boolean;
+  showServiceAreas?: boolean;
 }) {
   const requested = query.intent || query.utm_content;
   const offerVariant = query.offer === "buyer" || query.offer === "seller" ? query.offer : undefined;
@@ -117,6 +120,7 @@ export default function AdContactView({
             <p className="mt-3 max-w-[450px] text-[10px] leading-relaxed text-white/40">
               Free, no-obligation consultation. VA loan eligibility and approval are determined by the VA and participating lenders.
             </p>
+            {showServiceAreas ? <AreasWeServe /> : null}
             <ComplianceFooter />
           </section>
           <Analytics />
