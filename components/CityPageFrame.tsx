@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 
 /** City guide shell matched to the HomeFront app home screen. */
 export default function CityPageFrame({
@@ -12,11 +13,14 @@ export default function CityPageFrame({
 }) {
 	return (
 		<div className="min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
-			<section className="relative">
-				<img
+			<section className="relative h-[300px] md:h-[380px]">
+				<Image
 					src="/photos/hero-d3.jpg"
 					alt=""
-					className="h-[300px] w-full object-cover object-[center_68%] md:h-[380px]"
+					fill
+					priority
+					sizes="100vw"
+					className="object-cover object-[center_68%]"
 				/>
 				<div className="pointer-events-none absolute inset-x-0 top-0 h-[88px] bg-gradient-to-b from-[rgba(14,28,51,0.38)] to-transparent" />
 				<div className="absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent via-[rgba(8,12,20,0.35)] to-[rgba(8,12,20,0.84)] px-4 pb-16 pt-20 md:px-8">
