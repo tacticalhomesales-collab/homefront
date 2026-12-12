@@ -40,6 +40,9 @@ export const metadata: Metadata = {
     description: "Buy or sell in Fallbrook, Oceanside and North County San Diego with HomeFront. VA homebuying guidance and local expertise.",
     images: ["/homefront-badge.png"],
   },
+  other: {
+    "facebook-domain-verification": "w3xnaphoni6ir54xvnbsitlxomw5le",
+  },
 };
 
 const homeFrontOrganization = {
