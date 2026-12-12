@@ -45,6 +45,10 @@ No military emblems and no people in uniform.
 
 `kienan.jpg` (730×986) is a portrait of Kienan Wubs provided by Kienan Wubs. He approved this photo for Who we are, including the Marines and flags in the background. That approval is only for this image. Stock photos still have no people in uniform and no military emblems.
 
+## Team headshots
+
+`team-kienan.png`, `team-leo.png`, and `team-michael.png` are circular crops from HomeFront's own team photo (`public/homefront-team-sharp.jpg`). Left is Leo Corda, middle is Kienan Wubs, and right is Michael Mariande. Each crop is tight on the face so the frame does not include Marines in uniform, flags, the Marine emblem, or the HomeFront Realty Group sign. Krista Stemmerman has no photo. The app shows an initials mark, not a picture.
+
 ## Fonts
 
 Source Serif 4, Source Sans 3, Nunito, and Fraunces are under the SIL Open Font License and are bundled in `mobile/public/fonts`. Concept 1 uses Source Sans 3. Concept 2 uses Source Serif 4 for headlines. Concept 3 uses Fraunces for headlines. Concept 4 uses Source Sans 3. Concept 5 uses Nunito.

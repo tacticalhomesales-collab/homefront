@@ -9,7 +9,7 @@ import type { ConsumerRequestKind } from "../../lib/referrals/demoStore";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
-import { LEADER_PARAGRAPHS, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "@/lib/people/leader";
+import { LEADER_PARAGRAPHS, MLO_NMLS, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "@/lib/people/leader";
 import type { ConceptId } from "./theme";
 import { publicAsset } from "./publicAsset";
 
@@ -55,7 +55,7 @@ const JOBS: { route: ConsumerRoute; title: string; detail: string; photo: string
   { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages.", photo: publicAsset("/photos/hero-street.jpg") },
   { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted.", photo: publicAsset("/photos/fallbrook.jpg") },
   { route: "question", title: "Ask a question", detail: "Text, call, or send a note.", photo: publicAsset("/photos/plans.jpg") },
-  { route: "team", title: "Meet the team", detail: "Photos and names are on the way.", photo: publicAsset("/photos/vista.jpg") },
+  { route: "team", title: "Meet the team", detail: "HomeFront Realty Group at Stemmerman Realty Group.", photo: publicAsset("/photos/vista.jpg") },
 ];
 
 const AREAS: { name: string; photo: string }[] = [
@@ -69,11 +69,63 @@ const AREAS: { name: string; photo: string }[] = [
   { name: "San Marcos", photo: publicAsset("/photos/san-marcos.jpg") },
 ];
 
-const TEAM = [
-  { id: "1", title: "REALTOR®" },
-  { id: "2", title: "REALTOR®" },
-  { id: "3", title: "REALTOR®" },
+function kienanLicense(active: boolean): string {
+  const base = "DRE #02044387 · CSLB #1105949";
+  return active ? `${base} · NMLS #${MLO_NMLS}` : base;
+}
+
+type RosterMember = {
+  id: string;
+  name: string;
+  title: string;
+  note?: string;
+  photo?: string;
+  initials?: string;
+  license: (active: boolean) => string;
+};
+
+const LOCAL_TEAM: RosterMember[] = [
+  {
+    id: "kienan",
+    name: "Kienan Wubs",
+    title: "Team Lead",
+    photo: publicAsset("/photos/team-kienan.png"),
+    license: kienanLicense,
+  },
+  {
+    id: "leo",
+    name: "Leo Corda",
+    title: "Real Estate Agent",
+    note: "Serving North San Diego County",
+    photo: publicAsset("/photos/team-leo.png"),
+    license: () => "DRE #02243229",
+  },
+  {
+    id: "michael",
+    name: "Michael Mariande",
+    title: "Real Estate Agent",
+    note: "Serving North San Diego County",
+    photo: publicAsset("/photos/team-michael.png"),
+    license: () => "DRE #02447998",
+  },
+  {
+    id: "krista",
+    name: "Krista Stemmerman",
+    title: "Broker",
+    note: "Stemmerman Realty Group",
+    initials: "KS",
+    license: () => "DRE #01928647",
+  },
 ];
+
+const BROKERAGE_LICENSE = "DRE #02160224";
+
+function teamLicenseFooter(active: boolean): string {
+  return [
+    ...LOCAL_TEAM.map((member) => `${member.name} · ${member.license(active)}`),
+    `Stemmerman Realty Group · ${BROKERAGE_LICENSE}`,
+  ].join(" · ");
+}
 
 export function ConsumerScreens({
   concept,
@@ -287,6 +339,7 @@ function HomeFoot({
         <button className="btn secondary" type="button" data-testid="become-partner" onClick={onBecomePartner}>Become a partner</button>
       </div>
       <p className="fine-print">{BROKER_DISCLOSURE}</p>
+      <p className="fine-print">{teamLicenseFooter(SHOW_MLO)}</p>
     </div>
   );
 }
@@ -697,6 +750,7 @@ function SearchHome({
       </div>
       <h2 className="section-title">Areas</h2>
       <AreaCarousel onOpen={() => onNavigate("updates")} />
+      <LocalTeamStrip />
       {foot}
     </div>
   );
@@ -1257,16 +1311,13 @@ function WhoWeAre() {
         <p className="lede" key={paragraph.slice(0, 32)}>{paragraph}</p>
       ))}
       <p className="lede" data-testid="mortgage-line">{leaderMortgageLine(SHOW_MLO)}</p>
+      <p className="license-line" data-testid="kienan-license">{kienanLicense(SHOW_MLO)}</p>
       <h2>The team</h2>
       <p className="broker-line">Brokered by Stemmerman Realty Group</p>
       <p className="team-name">HomeFront Realty Group</p>
       <div className="stack">
-        {TEAM.map((member) => (
-          <div className="card" key={member.id} data-testid="team-card">
-            <div className="team-photo">Photo coming soon</div>
-            <strong style={{ display: "block", marginTop: 10 }}>Team member</strong>
-            <span className="lede">{member.title}</span>
-          </div>
+        {LOCAL_TEAM.filter((member) => member.id !== "kienan").map((member) => (
+          <TeamProfile key={member.id} member={member} />
         ))}
       </div>
       <div className="stack" style={{ marginTop: 16 }}>
@@ -1274,7 +1325,53 @@ function WhoWeAre() {
         <a className="btn secondary" href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call 442-436-8161</a>
       </div>
       <p className="fine-print" data-testid="who-footer">{leaderFooter(SHOW_MLO)}</p>
+      <p className="fine-print">{teamLicenseFooter(SHOW_MLO)}</p>
     </div>
+  );
+}
+
+function TeamFace({ member }: { member: RosterMember }) {
+  if (member.photo) return <img className="team-face" src={member.photo} alt="" />;
+  return <div className="initials-avatar" aria-hidden="true">{member.initials}</div>;
+}
+
+function LocalTeamStrip() {
+  return (
+    <section data-testid="local-team">
+      <h2 className="section-title">Meet your local team</h2>
+      <p className="team-brand">HomeFront Realty Group at Stemmerman Realty Group</p>
+      <p className="license-line">{BROKERAGE_LICENSE}</p>
+      <div className="h-scroll team-scroll">
+        {LOCAL_TEAM.map((member) => (
+          <article className="card team-mini" key={member.id} data-testid="home-team-card">
+            <TeamFace member={member} />
+            <strong>{member.name}</strong>
+            <p className="team-role">{member.title}</p>
+            <p className="license-line">{member.license(SHOW_MLO)}</p>
+            <a
+              className="btn team-text"
+              href={smsHref(SMS_DRAFTS.general)}
+              aria-label="Text 442-436-8161"
+              onClick={() => trackContactAction("sms")}
+            >
+              Text
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TeamProfile({ member }: { member: RosterMember }) {
+  return (
+    <article className="card team-profile" data-testid="team-card">
+      <TeamFace member={member} />
+      <strong>{member.name}</strong>
+      <p className="team-role">{member.title}</p>
+      {member.note ? <p className="team-note">{member.note}</p> : null}
+      <p className="license-line">{member.license(SHOW_MLO)}</p>
+    </article>
   );
 }
 
@@ -1282,17 +1379,15 @@ function Team() {
   return (
     <div data-testid="team-screen">
       <h2>Meet the team</h2>
-      <p className="lede">Names and photos will be added here. Placeholders stay until then.</p>
+      <p className="team-brand">HomeFront Realty Group at Stemmerman Realty Group</p>
+      <p className="license-line">{BROKERAGE_LICENSE}</p>
       <div className="stack">
-        {TEAM.map((member) => (
-          <div className="card" key={member.id} data-testid="team-card">
-            <div className="avatar" style={{ display: "grid", placeItems: "center", fontSize: 11, textAlign: "center", padding: 8 }}>Photo coming soon</div>
-            <strong style={{ display: "block", marginTop: 8 }}>Team member</strong>
-            <span className="lede">{member.title}</span>
-          </div>
+        {LOCAL_TEAM.map((member) => (
+          <TeamProfile key={member.id} member={member} />
         ))}
       </div>
-      <p className="lede" style={{ fontSize: 14 }}>{BROKER_DISCLOSURE}</p>
+      <p className="fine-print">{leaderFooter(SHOW_MLO)}</p>
+      <p className="fine-print">{teamLicenseFooter(SHOW_MLO)}</p>
     </div>
   );
 }
