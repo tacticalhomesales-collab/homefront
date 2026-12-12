@@ -593,20 +593,22 @@ img.portrait {
 }
 .team-scroll { align-items: stretch; }
 .team-mini {
-  flex: 0 0 176px;
+  flex: 0 0 148px;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  padding: 14px 12px 12px;
+  padding: 12px 10px 12px;
 }
 .team-face,
 .initials-avatar {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  border-radius: 16px;
   object-fit: cover;
+  object-position: center 22%;
   display: block;
   background: #e7e1d8;
 }
@@ -647,18 +649,24 @@ img.portrait {
 }
 .team-profile {
   display: grid;
-  grid-template-columns: 96px 1fr;
+  grid-template-columns: 108px 1fr;
   column-gap: 14px;
   row-gap: 2px;
-  align-items: center;
+  align-items: start;
 }
 .team-profile .team-face,
 .team-profile .initials-avatar {
-  width: 96px;
-  height: 96px;
+  width: 108px;
+  height: 144px;
+  aspect-ratio: auto;
+  grid-column: 1;
   grid-row: 1 / span 4;
-  align-self: center;
+  align-self: start;
 }
+.team-profile strong,
+.team-profile .team-role,
+.team-profile .team-note,
+.team-profile .license-line { grid-column: 2; }
 .team-profile strong { font-size: 17px; line-height: 1.25; }
 
 .tabbar {

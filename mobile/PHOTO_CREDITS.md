@@ -47,7 +47,7 @@ No military emblems and no people in uniform.
 
 ## Team headshots
 
-`team-kienan.png`, `team-leo.png`, and `team-michael.png` are circular crops from HomeFront's own team photo (`public/homefront-team-sharp.jpg`). Left is Leo Corda, middle is Kienan Wubs, and right is Michael Mariande. Each crop is tight on the face so the frame does not include Marines in uniform, flags, the Marine emblem, or the HomeFront Realty Group sign. Krista Stemmerman has no photo. The app shows an initials mark, not a picture.
+`team-leo.jpg` and `team-levi.jpg` are head-and-shoulders photos from the Stemmerman Realty Group team page, used with permission of the brokerage. The page captions pair the blue plaid shirt with Leo Corda and the long dark hair with Levi Cueto. `team-kienan.jpg` is a head-and-shoulders crop of the approved Who we are portrait, framed so the Marines, flags, emblem, and office sign are outside the card. Michael Mariande has no photo yet. The app shows an initials mark, not a picture.
 
 ## Fonts
 

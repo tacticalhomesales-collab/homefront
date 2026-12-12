@@ -89,43 +89,36 @@ const LOCAL_TEAM: RosterMember[] = [
     id: "kienan",
     name: "Kienan Wubs",
     title: "Team Lead",
-    photo: publicAsset("/photos/team-kienan.png"),
+    photo: publicAsset("/photos/team-kienan.jpg"),
     license: kienanLicense,
   },
   {
     id: "leo",
     name: "Leo Corda",
     title: "Real Estate Agent",
-    note: "Serving North San Diego County",
-    photo: publicAsset("/photos/team-leo.png"),
+    note: "Focused on Fallbrook, Bonsall, and surrounding areas. Leo helps clients buy and sell with clarity, careful preparation, and a calm, thoughtful approach.",
+    photo: publicAsset("/photos/team-leo.jpg"),
     license: () => "DRE #02243229",
+  },
+  {
+    id: "levi",
+    name: "Levi Cueto",
+    title: "Real Estate Agent",
+    note: "Calm, patient, and down-to-earth, Levi gives honest, straightforward guidance whether you're buying, selling, moving, or investing.",
+    photo: publicAsset("/photos/team-levi.jpg"),
+    license: () => "DRE #02281985",
   },
   {
     id: "michael",
     name: "Michael Mariande",
     title: "Real Estate Agent",
-    note: "Serving North San Diego County",
-    photo: publicAsset("/photos/team-michael.png"),
+    note: "Serving North San Diego County.",
+    initials: "MM",
     license: () => "DRE #02447998",
-  },
-  {
-    id: "krista",
-    name: "Krista Stemmerman",
-    title: "Broker",
-    note: "Stemmerman Realty Group",
-    initials: "KS",
-    license: () => "DRE #01928647",
   },
 ];
 
 const BROKERAGE_LICENSE = "DRE #02160224";
-
-function teamLicenseFooter(active: boolean): string {
-  return [
-    ...LOCAL_TEAM.map((member) => `${member.name} · ${member.license(active)}`),
-    `Stemmerman Realty Group · ${BROKERAGE_LICENSE}`,
-  ].join(" · ");
-}
 
 export function ConsumerScreens({
   concept,
@@ -339,7 +332,6 @@ function HomeFoot({
         <button className="btn secondary" type="button" data-testid="become-partner" onClick={onBecomePartner}>Become a partner</button>
       </div>
       <p className="fine-print">{BROKER_DISCLOSURE}</p>
-      <p className="fine-print">{teamLicenseFooter(SHOW_MLO)}</p>
     </div>
   );
 }
@@ -1325,7 +1317,6 @@ function WhoWeAre() {
         <a className="btn secondary" href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call 442-436-8161</a>
       </div>
       <p className="fine-print" data-testid="who-footer">{leaderFooter(SHOW_MLO)}</p>
-      <p className="fine-print">{teamLicenseFooter(SHOW_MLO)}</p>
     </div>
   );
 }
@@ -1387,7 +1378,6 @@ function Team() {
         ))}
       </div>
       <p className="fine-print">{leaderFooter(SHOW_MLO)}</p>
-      <p className="fine-print">{teamLicenseFooter(SHOW_MLO)}</p>
     </div>
   );
 }
