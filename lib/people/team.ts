@@ -1,6 +1,6 @@
 import { buildPartnerShareUrl, normalizeRefCode } from "@/lib/referrals/model";
 
-/** Team text and call line until an agent's own number is confirmed. */
+/** Home quick actions and Kienan's own line. */
 export const TEAM_LINE_DIGITS = "4424368161";
 
 /** Shared passcode for the Profile "I'm on the team" entry. Not a client password. */
@@ -16,15 +16,15 @@ export type TeamAgentConfig = {
   name: string;
   title: string;
   code: string;
-  /** Confirmed digits, or null until Kienan sends the number. Null uses the team line. */
+  /** Digits for this agent's card. Null uses the team line. */
   phone: string | null;
 };
 
 export const TEAM_AGENTS: readonly TeamAgentConfig[] = [
   { id: "kienan", name: "Kienan Wubs", title: "Team Lead", code: "HF-KIENAN", phone: TEAM_LINE_DIGITS },
-  { id: "leo", name: "Leo Corda", title: "Real Estate Agent", code: "HF-LEO", phone: null },
-  { id: "levi", name: "Levi Cueto", title: "Real Estate Agent", code: "HF-LEVI", phone: null },
-  { id: "michael", name: "Michael Mariande", title: "Real Estate Agent", code: "HF-MICHAEL", phone: null },
+  { id: "leo", name: "Leo Corda", title: "Real Estate Agent", code: "HF-LEO", phone: "7605768447" },
+  { id: "levi", name: "Levi Cueto", title: "Real Estate Agent", code: "HF-LEVI", phone: "9515141058" },
+  { id: "michael", name: "Michael Mariande", title: "Real Estate Agent", code: "HF-MICHAEL", phone: "7135012342" },
 ];
 
 export function agentById(id: string | null | undefined): TeamAgentConfig | null {

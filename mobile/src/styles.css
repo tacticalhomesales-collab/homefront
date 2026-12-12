@@ -670,7 +670,10 @@ img.portrait {
 .team-profile .team-note,
 .team-profile .license-line { grid-column: 2; }
 .team-share,
-.agent-share { grid-column: 1 / -1; }
+.agent-share,
+.team-profile .team-contact { grid-column: 1 / -1; }
+.team-contact { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.team-mini .team-contact { margin-top: 0; }
 .your-agent {
   margin: 0 0 4px;
   color: #1f6fa8;

@@ -620,7 +620,6 @@ function SearchHome({
   const [email, setEmail] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
-  const featuredContact = contactFor(useTeamSession().featured);
   const headline = tab === "sell" ? "What's my home worth?" : tab === "qualify" ? "See what you may qualify for" : "Find your next home";
   return (
     <div data-testid="consumer-home">
@@ -774,11 +773,11 @@ function SearchHome({
           <IconGrid />
           Market report
         </button>
-        <a href={smsHref(SMS_DRAFTS.general, "ios", featuredContact.smsPhone)} onClick={() => trackContactAction("sms")}>
+        <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
           <IconChat />
           Text us
         </a>
-        <a href={featuredContact.tel} onClick={() => trackContactAction("call")}>
+        <a href="tel:+14424368161" onClick={() => trackContactAction("call")}>
           <IconPhone />
           Call
         </a>
@@ -1352,7 +1351,6 @@ function WhoWeAre() {
   const session = useTeamSession();
   const { featured, teamSelf } = session;
   const [kienanShare, setKienanShare] = useState(false);
-  const contact = contactFor(featured);
   const team = orderWithFeatured(LOCAL_TEAM.filter((member) => member.id !== "kienan"), featured?.id);
   const kienan = agentById("kienan");
   return (
@@ -1372,6 +1370,7 @@ function WhoWeAre() {
       ))}
       <p className="lede" data-testid="mortgage-line">{leaderMortgageLine(SHOW_MLO)}</p>
       <p className="license-line" data-testid="kienan-license">{kienanLicense(SHOW_MLO)}</p>
+      <AgentContact agentId="kienan" />
       {teamSelf?.id === "kienan" && kienan ? (
         <button className="btn secondary" type="button" data-testid="share-agent-link" onClick={() => setKienanShare(true)}>Share my app link</button>
       ) : null}
@@ -1385,8 +1384,8 @@ function WhoWeAre() {
         ))}
       </div>
       <div className="stack" style={{ marginTop: 16 }}>
-        <a className="btn" href={smsHref(SMS_DRAFTS.general, "ios", contact.smsPhone)} onClick={() => trackContactAction("sms")}>Text {contact.display}</a>
-        <a className="btn secondary" href={contact.tel} onClick={() => trackContactAction("call")}>Call {contact.display}</a>
+        <a className="btn" href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>Text {contactFor(null).display}</a>
+        <a className="btn secondary" href={contactFor(null).tel} onClick={() => trackContactAction("call")}>Call {contactFor(null).display}</a>
       </div>
       <p className="fine-print" data-testid="who-footer">{leaderFooter(SHOW_MLO)}</p>
     </div>
@@ -1418,6 +1417,7 @@ function LocalTeamStrip() {
               <strong>{member.name}</strong>
               <p className="team-role">{member.title}</p>
               <p className="license-line">{member.license(SHOW_MLO)}</p>
+              <p className="license-line" data-testid="agent-phone">{contact.display}</p>
               <a
                 className="btn team-text"
                 href={smsHref(SMS_DRAFTS.general, "ios", contact.smsPhone)}
@@ -1425,6 +1425,14 @@ function LocalTeamStrip() {
                 onClick={() => trackContactAction("sms")}
               >
                 Text
+              </a>
+              <a
+                className="btn secondary team-text"
+                href={contact.tel}
+                aria-label={`Call ${contact.display}`}
+                onClick={() => trackContactAction("call")}
+              >
+                Call
               </a>
             </article>
           );
@@ -1448,6 +1456,7 @@ function TeamProfile({ member }: { member: RosterMember }) {
       <p className="team-role">{member.title}</p>
       {member.note ? <p className="team-note">{member.note}</p> : null}
       <p className="license-line">{member.license(SHOW_MLO)}</p>
+      <AgentContact agentId={member.id} />
       {canShare && agent ? (
         <button className="btn secondary team-share" type="button" data-testid="share-agent-link" onClick={() => setShareOpen(true)}>
           Share my app link
@@ -1455,6 +1464,17 @@ function TeamProfile({ member }: { member: RosterMember }) {
       ) : null}
       {shareOpen && agent ? <AgentSharePanel agent={agent} onClose={() => setShareOpen(false)} /> : null}
     </article>
+  );
+}
+
+function AgentContact({ agentId }: { agentId: string }) {
+  const contact = contactFor(agentById(agentId));
+  return (
+    <div className="team-contact" data-testid="agent-contact">
+      <p className="license-line" data-testid="agent-phone">{contact.display}</p>
+      <a className="btn team-text" href={smsHref(SMS_DRAFTS.general, "ios", contact.smsPhone)} aria-label={`Text ${contact.display}`} onClick={() => trackContactAction("sms")}>Text {contact.display}</a>
+      <a className="btn secondary team-text" href={contact.tel} aria-label={`Call ${contact.display}`} onClick={() => trackContactAction("call")}>Call {contact.display}</a>
+    </div>
   );
 }
 

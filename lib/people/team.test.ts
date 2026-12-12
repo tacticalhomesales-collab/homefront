@@ -20,9 +20,13 @@ for (const agent of TEAM_AGENTS) {
 }
 assert.equal(agentByCode("HF-DEMO42"), null);
 assert.equal(contactFor(agentByCode("HF-KIENAN")).display, "442-436-8161");
-assert.equal(contactFor(agentByCode("HF-LEO")).smsPhone, `+1${TEAM_LINE_DIGITS}`);
-assert.equal(contactFor(agentByCode("HF-LEVI")).tel, "tel:+14424368161");
-assert.equal(contactFor(agentByCode("HF-MICHAEL")).display, "442-436-8161");
+assert.equal(contactFor(agentByCode("HF-KIENAN")).smsPhone, `+1${TEAM_LINE_DIGITS}`);
+assert.equal(contactFor(agentByCode("HF-LEO")).display, "760-576-8447");
+assert.equal(contactFor(agentByCode("HF-LEO")).tel, "tel:+17605768447");
+assert.equal(contactFor(agentByCode("HF-LEVI")).display, "951-514-1058");
+assert.equal(contactFor(agentByCode("HF-LEVI")).smsPhone, "+19515141058");
+assert.equal(contactFor(agentByCode("HF-MICHAEL")).display, "713-501-2342");
+assert.equal(contactFor(null).display, "442-436-8161");
 assert.equal(teamPasscodeMatches(" hf-team "), true);
 assert.equal(teamPasscodeMatches("nope"), false);
 assert.equal(agentShareUrl(TEAM_AGENTS[1]), "https://www.thehomefront.ai/p/HF-LEO");
