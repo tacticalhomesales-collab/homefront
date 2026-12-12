@@ -1,15 +1,19 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import AppShell from "../../components/AppShell";
+import TcpaConsent from "@/components/TcpaConsent";
+import HoneypotField from "@/components/HoneypotField";
 
 export default function ReferConsentPage() {
   const router = useRouter();
   const sp = useSearchParams();
+  const honeypot = useRef<HTMLInputElement>(null);
 
   const [submitting, setSubmitting] = useState(false);
-  const canSubmit = !submitting;
+  const [tcpaChecked, setTcpaChecked] = useState(false);
+  const canSubmit = !submitting && tcpaChecked;
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
@@ -33,7 +37,9 @@ export default function ReferConsentPage() {
           friend_timeline: referralData.timeline,
           friend_mission: mission,
           ref_code: referralData.ref_code,
-          consented_at: new Date().toISOString(),
+          tcpa_checked: true,
+          page_url: window.location.href,
+          company_website: honeypot.current?.value || "",
         }),
       });
       if (!response.ok) {
@@ -45,10 +51,10 @@ export default function ReferConsentPage() {
       }
       // Navigate to confirmation
       setTimeout(() => router.push("/completion"), 120);
-    } catch (error) {
-      console.error("Referral submission error:", error);
+    } catch {
+      console.error("Consent submission failed");
       setSubmitting(false);
-      alert("Failed to submit referral. Please try again.");
+      alert("Failed to submit. Please try again.");
     }
   };
 
@@ -67,6 +73,8 @@ export default function ReferConsentPage() {
             and
             <a href="/privacy-policy" target="_blank" className="text-[#ff385c] underline hover:no-underline mx-1">Privacy Policy</a>.
           </div>
+          <HoneypotField ref={honeypot} />
+          <TcpaConsent checked={tcpaChecked} onChange={setTcpaChecked} />
           <button
             type="button"
             disabled={!canSubmit}
@@ -80,7 +88,7 @@ export default function ReferConsentPage() {
                 : "bg-white/5 border border-white/10 text-white/40 cursor-not-allowed",
             ].join(" ")}
           >
-            {submitting ? "Submitting..." : "Submit Referral"}
+            {submitting ? "Submitting..." : "Submit"}
           </button>
         </div>
       </div>

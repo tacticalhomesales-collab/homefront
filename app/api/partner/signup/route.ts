@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { TCPA_DISCLOSURE_VERSION } from "@/lib/compliance";
+import { recordConsent } from "@/lib/consents";
 import { ensureReferrer, ReferrerKind } from "@/lib/referrers";
+import { clientIp } from "@/lib/referrals/http";
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,7 +18,12 @@ export async function POST(req: NextRequest) {
       brokerageName,
       confirmLicensed,
       refCode,
+      tcpa_checked,
     } = data;
+
+    if (tcpa_checked !== true) {
+      return NextResponse.json({ error: "Consent is required." }, { status: 400 });
+    }
 
     // Basic required fields for all partner types
     if (!type || !firstName || !phone) {
@@ -46,8 +54,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: result.error }, { status: 500 });
     }
 
-    return NextResponse.json({ referrer: result.referrer, ref_code: result.ref_code });
-  } catch (error) {
+    const consent = await recordConsent({
+      subjectType: "partner_signup",
+      subjectRef: result.ref_code,
+      disclosureVersion: TCPA_DISCLOSURE_VERSION,
+      pageUrl: String(data.page_url || "").slice(0, 300) || null,
+      ip: clientIp(req).slice(0, 80) || null,
+    });
+    if (!consent.ok && !consent.pendingMigration) {
+      return NextResponse.json({ error: "Could not store consent." }, { status: 500 });
+    }
+
+    return NextResponse.json({ ref_code: result.ref_code });
+  } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -35,9 +35,10 @@ export default function ConfirmationPage() {
   const [hasPartner, setHasPartner] = useState(false);
   const [showAmbassadorPrompt, setShowAmbassadorPrompt] = useState(false);
   const [ambassadorLoading, setAmbassadorLoading] = useState(false);
+  const [ambassadorTcpa, setAmbassadorTcpa] = useState(false);
   const [ambassadorError, setAmbassadorError] = useState<string | null>(null);
 
-  // Generate or load referral code
+  // Generate or load partner code
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -81,7 +82,7 @@ export default function ConfirmationPage() {
     return () => clearTimeout(timer);
   }, [hasPartner, searchParams]);
 
-  // Build referral link
+  // Build partner link
   useEffect(() => {
     if (!refCode) return;
     const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -171,7 +172,7 @@ export default function ConfirmationPage() {
   };
 
   const handleAmbassadorAccept = async () => {
-    if (ambassadorLoading) return;
+    if (ambassadorLoading || !ambassadorTcpa) return;
 
     const details = readContactDetails(searchParams);
     const rawName = details.name.trim();
@@ -207,6 +208,8 @@ export default function ConfirmationPage() {
         phone: rawPhone,
         email: rawEmail || undefined,
         refCode: existingUserCode || undefined,
+        tcpa_checked: true,
+        page_url: window.location.href,
       };
 
       const response = await fetch("/api/partner/signup", {
@@ -307,8 +310,12 @@ export default function ConfirmationPage() {
               </button>
             </div>
             <p className="text-[11px] text-white/80 mb-3">
-              Yes, enroll me as a <span className="font-semibold">Community Marketing Ambassador</span> and create my QR code using my contact info so I can earn rewards when friends use HomeFront.
+              Yes, enroll me as a <span className="font-semibold">Community Marketing Ambassador</span> and create my QR code using my contact info so friends can use HomeFront.
             </p>
+            <label className="flex items-start gap-2 text-[11px] text-white/80 mb-2">
+              <input type="checkbox" checked={ambassadorTcpa} onChange={(event) => setAmbassadorTcpa(event.target.checked)} />
+              <span>I agree HomeFront Realty Group / Kienan Wubs may contact me by call or text, including automated means, at the number provided. Consent isn&apos;t a condition of any purchase. Msg/data rates may apply. Reply STOP to opt out.</span>
+            </label>
             {ambassadorError && (
               <p className="text-[11px] text-[#ff8a8a] mb-2">{ambassadorError}</p>
             )}
@@ -316,11 +323,11 @@ export default function ConfirmationPage() {
               <button
                 type="button"
                 onClick={handleAmbassadorAccept}
-                disabled={ambassadorLoading}
+                disabled={ambassadorLoading || !ambassadorTcpa}
                 className={[
                   "w-full py-3 rounded-xl text-[14px] font-extrabold transition active:scale-[0.99]",
                   "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/60",
-                  ambassadorLoading
+                  ambassadorLoading || !ambassadorTcpa
                     ? "bg-[#ff385c]/70 text-white cursor-wait"
                     : "bg-[#ff385c] text-white shadow-[0_1px_2px_rgba(255,56,92,0.18)]",
                 ].join(" ")}

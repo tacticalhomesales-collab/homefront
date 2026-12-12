@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useRef } from "react";
 import AddToHomeScreen from "../../_components/AddToHomeScreen";
+import TcpaConsent from "@/components/TcpaConsent";
 
 const VERIFIED_SIGNUP_BULLETS = [
   "A new household joins HomeFront using your link or QR code",
@@ -30,6 +31,7 @@ export default function PartnerSignupPage() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [tcpaChecked, setTcpaChecked] = useState(false);
   const [showA2HS, setShowA2HS] = useState(false);
   const hasRedirectedRef = useRef(false);
 
@@ -52,6 +54,11 @@ export default function PartnerSignupPage() {
     e.preventDefault();
     setLoading(true);
     setError("");
+    if (!tcpaChecked) {
+      setError("Consent is required.");
+      setLoading(false);
+      return;
+    }
     try {
       // If this browser already has a personal user code from the
       // main funnel, promote that code to the permanent partner code
@@ -69,6 +76,8 @@ export default function PartnerSignupPage() {
         ...form,
         type,
         refCode: existingUserCode || undefined,
+        tcpa_checked: true,
+        page_url: window.location.href,
       };
       const response = await fetch("/api/partner/signup", {
         method: "POST",
@@ -113,7 +122,7 @@ export default function PartnerSignupPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-center mb-3">Realtor Partner Signup</h1>
           <div className="mb-5 text-center text-white/80">
             <div className="font-bold text-lg mb-1">
-              Earn up to 30% referral commission from our nationwide team
+              We'll connect the people you invite with a trusted agent where they're headed
             </div>
             <div className="text-base mt-2">
               HomeFront tracks and works leads on your behalf.
@@ -175,7 +184,7 @@ export default function PartnerSignupPage() {
                 />
               </label>
               <label className="block text-left space-y-0.5">
-                <span className="text-[10px] font-bold text-white/70 uppercase tracking-wide">Referred by <span className="text-white/40">(optional)</span></span>
+                <span className="text-[10px] font-bold text-white/70 uppercase tracking-wide">Invited by <span className="text-white/40">(optional)</span></span>
                 <input
                   type="text"
                   name="referredBy"
@@ -231,13 +240,14 @@ export default function PartnerSignupPage() {
                 <span className="text-xs text-white/80">I confirm I am a licensed real estate agent.</span>
               </label>
             </div>
+            <TcpaConsent checked={tcpaChecked} onChange={setTcpaChecked} />
             {error && <div className="text-red-400 text-sm mt-2 text-center">{error}</div>}
             <button
               type="submit"
-              disabled={loading || !form.firstName || !form.lastName || !form.phone || !form.email || !form.licenseState || !form.licenseNumber || !form.brokerageName || !form.confirmLicensed}
+              disabled={loading || !tcpaChecked || !form.firstName || !form.lastName || !form.phone || !form.email || !form.licenseState || !form.licenseNumber || !form.brokerageName || !form.confirmLicensed}
               className={[
                 "w-full mt-4 py-2.5 rounded-2xl font-extrabold text-[15px] shadow transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30",
-                loading || !form.firstName || !form.lastName || !form.phone || !form.email || !form.licenseState || !form.licenseNumber || !form.brokerageName || !form.confirmLicensed
+                loading || !tcpaChecked || !form.firstName || !form.lastName || !form.phone || !form.email || !form.licenseState || !form.licenseNumber || !form.brokerageName || !form.confirmLicensed
                   ? "bg-[#a81c3a] text-white/70 opacity-60 cursor-not-allowed"
                   : "bg-[#ff385c] text-white hover:bg-[#ff385c]/90",
               ].join(" ")}
@@ -337,7 +347,7 @@ export default function PartnerSignupPage() {
                 value={form.email}
                 onChange={handleChange}
                 className="w-full px-2 py-1 rounded-lg bg-white/10 border border-white/15 text-[11px] text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#ff385c]/50"
-                placeholder="Email for updates about your rewards"
+                placeholder="Email"
                 required
               />
             </label>
@@ -364,13 +374,14 @@ export default function PartnerSignupPage() {
               <span className="text-xs text-white/80">I am entering my own contact information (not someone else’s).</span>
             </label>
           </div>
+          <TcpaConsent checked={tcpaChecked} onChange={setTcpaChecked} />
           {error && <div className="text-red-400 text-sm mt-2 text-center">{error}</div>}
           <button
             type="submit"
-            disabled={loading || !form.firstName || !form.lastName || !form.phone || !form.email || !form.confirmOwnInfo}
+            disabled={loading || !tcpaChecked || !form.firstName || !form.lastName || !form.phone || !form.email || !form.confirmOwnInfo}
             className={[
               "w-full mt-4 py-2.5 rounded-2xl font-extrabold text-[15px] shadow transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30",
-              loading || !form.firstName || !form.lastName || !form.phone || !form.email || !form.confirmOwnInfo
+              loading || !tcpaChecked || !form.firstName || !form.lastName || !form.phone || !form.email || !form.confirmOwnInfo
                 ? "bg-[#a81c3a] text-white/70 opacity-60 cursor-not-allowed"
                 : "bg-[#ff385c] text-white hover:bg-[#ff385c]/90",
             ].join(" ")}

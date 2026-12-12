@@ -55,8 +55,9 @@ export default function TermsPage() {
           <section className="mb-8">
             <h2 className="text-2xl font-bold mb-4">2. Services Provided</h2>
             <p className="text-white/80 leading-relaxed mb-4">
-              HomeFront provides real estate matching and referral services to connect military service members,
+              HomeFront provides real estate matching to connect military service members,
               veterans, first responders, and their families with qualified real estate professionals.
+              We'll connect you with a trusted agent where you're headed.
             </p>
           </section>
 
@@ -88,7 +89,7 @@ export default function TermsPage() {
           <section className="mb-8">
             <h2 className="text-2xl font-bold mb-4">6. Limitation of Liability</h2>
             <p className="text-white/80 leading-relaxed mb-4">
-              HomeFront provides referral services only. We are not responsible for the actions or services
+              HomeFront introduces you to real estate professionals. We are not responsible for the actions or services
               provided by third-party real estate professionals. All real estate transactions are between
               you and the real estate professional.
             </p>
