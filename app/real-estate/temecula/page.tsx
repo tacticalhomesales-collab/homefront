@@ -4,6 +4,8 @@ import ComplianceFooter from "@/app/consultation/ComplianceFooter";
 import ConsultationActions from "@/app/consultation/ConsultationActions";
 import AreasWeServe from "@/components/AreasWeServe";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import ShowingRequest from "@/components/ShowingRequest";
+import { neighborhoodFromSearchParams } from "@/lib/neighborhoodLabel";
 import { pageMeta } from "@/lib/pageMeta";
 
 const title = "Temecula Real Estate Agent & Realtor | HomeFront";
@@ -39,7 +41,13 @@ const faqs = [
   },
 ];
 
-export default function TemeculaPage() {
+export default async function TemeculaPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const initialNeighborhood = neighborhoodFromSearchParams(params);
   return (
     <main className="pb-6 text-white" style={{ maxWidth: 760, margin: "0 auto", padding: "1.25rem 1.25rem 1.5rem", fontFamily: "system-ui", lineHeight: 1.45 }}>
       <ContactTrackingReady />
@@ -48,6 +56,7 @@ export default function TemeculaPage() {
         HomeFront’s veteran-led team helps buyers and sellers with Temecula real estate. The city is wine country, with Old Town at its center and the commute running along I-15. A local agent can talk through buying or selling with you before you decide on a next step.
       </p>
       <div className="my-4">
+        <ShowingRequest key={initialNeighborhood} pagePath="/real-estate/temecula" initialNeighborhood={initialNeighborhood} />
         <ConsultationActions offer="general" />
       </div>
       <h2 className="text-base font-semibold">Buying and selling</h2>

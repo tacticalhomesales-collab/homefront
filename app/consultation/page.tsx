@@ -6,6 +6,8 @@ import ContactTrackingReady from "@/components/ContactTrackingReady";
 import { pageMeta } from "@/lib/pageMeta";
 import ComplianceFooter from "./ComplianceFooter";
 import ConsultationActions from "./ConsultationActions";
+import ShowingRequest from "@/components/ShowingRequest";
+import { neighborhoodFromSearchParams } from "@/lib/neighborhoodLabel";
 import ConsultationForm from "./ConsultationForm";
 
 const title = "Free real estate consultation | HomeFront Realty Group";
@@ -19,8 +21,10 @@ export const metadata: Metadata = {
 export default async function ConsultationPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { offer: requested } = await searchParams;
+  const params = await searchParams;
+  const requested = params.offer;
   const offer = requested === "buyer" || requested === "seller" ? requested : "general";
+  const initialNeighborhood = neighborhoodFromSearchParams(params);
   const copy = {
     buyer: ["Which North County homes fit your budget?", "Tell us your area and price range. A local agent will text you up to three available homes and why each fits. If matches are scarce, we’ll let you know."],
     seller: ["Get a free report on your North County home’s value", "HomeFront will text you a comparative market analysis with recent nearby sales and an estimated selling range for your home."],
@@ -42,6 +46,9 @@ export default async function ConsultationPage({ searchParams }: {
             {offer === "seller" && <p className="mt-3 text-sm text-white/75">Your report is free. Some agents charge $100–$200 for a CMA.</p>}
           </section>
           <div>
+            {offer === "buyer" && (
+              <ShowingRequest key={initialNeighborhood} pagePath="/consultation" initialNeighborhood={initialNeighborhood} />
+            )}
             <ConsultationActions offer={offer} />
             <div className="mt-5 border-t border-white/15 pt-5">
               <ConsultationForm offer={offer} />

@@ -131,9 +131,11 @@ export default function ContactPage() {
         lead_phone: cleanPhone(phone),
         lead_email: email.trim() || undefined,
         ref_code: refCode ?? undefined,
+        sms_consent: true,
         journey: {
           ...journey,
           source: "contact",
+          page_path: window.location.pathname,
           notes: notes.trim() || undefined,
           consent_contact: "1",
           consent_terms: "1",

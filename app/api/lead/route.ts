@@ -1,42 +1,82 @@
+import { after } from "next/server";
 import { createSupabaseLead, LeadPayload } from "@/lib/leads";
+import { deliverLeadAlert, planLeadAlert } from "@/lib/leadAlert";
+
+type LeadBody = LeadPayload & {
+	company?: unknown;
+	hf_test?: unknown;
+	page_url?: unknown;
+	sms_consent?: unknown;
+};
+
+function journeyWithConsent(journey: LeadPayload["journey"], smsConsent: boolean): Record<string, unknown> {
+	const base = journey && typeof journey === "object" ? { ...journey } : {};
+	return { ...base, sms_consent: smsConsent };
+}
+
+function json(status: number, payload: unknown) {
+	return new Response(JSON.stringify(payload), {
+		status,
+		headers: { "Content-Type": "application/json" },
+	});
+}
 
 export async function POST(req: Request) {
-	let response: Response;
 	try {
 		console.log("[Lead API] Incoming POST request");
-		const body = (await req.json()) as LeadPayload;
+		const body = (await req.json()) as LeadBody;
 		console.log("[Lead API] Payload:", body);
 
+		if (typeof body.company === "string" && body.company.trim()) {
+			console.error("[Lead API] ignored reason=spam_field");
+			return json(200, { ok: true });
+		}
+
+		const smsConsent = body.sms_consent === true;
+		const journey = journeyWithConsent(body.journey, smsConsent);
 		const result = await createSupabaseLead({
 			lead_name: body.lead_name,
 			lead_phone: body.lead_phone,
 			lead_email: body.lead_email ?? null,
 			ref_code: body.ref_code ?? null,
-			journey: body.journey ?? null,
-			notes: (body as any).notes ?? null,
+			journey,
+			notes: body.notes ?? null,
 		});
 
 		console.log("[Lead API] Supabase response:", result);
 
 		if (!result.ok) {
 			console.error("[Lead API] Supabase error:", result.error);
-			response = new Response(
-				JSON.stringify({ ok: false, error: result.error }),
-				{ status: 500, headers: { "Content-Type": "application/json" } }
-			);
-		} else {
-			console.log("[Lead API] Success, lead:", result.lead);
-			response = new Response(
-				JSON.stringify({ ok: true, lead: result.lead }),
-				{ status: 200, headers: { "Content-Type": "application/json" } }
-			);
+			return json(500, { ok: false, error: result.error });
 		}
-	} catch (err: any) {
+
+		const plan = planLeadAlert({
+			lead_name: body.lead_name,
+			lead_phone: body.lead_phone,
+			journey,
+			hf_test: body.hf_test,
+			page_url: typeof body.page_url === "string" ? body.page_url : null,
+			requestUrl: req.url,
+		});
+
+		if (plan.status === "queued" && plan.message) {
+			const message = plan.message;
+			after(() => {
+				deliverLeadAlert(message).catch((error: unknown) => {
+					console.error("[lead-alert] failed", error instanceof Error ? error.name : "Error");
+				});
+			});
+		} else if (plan.status === "skipped") {
+			console.error("[lead-alert] not sent reason=missing_RESEND_API_KEY");
+		} else {
+			console.error("[lead-alert] suppressed");
+		}
+
+		console.log("[Lead API] Success, lead:", result.lead);
+		return json(200, { ok: true, lead: result.lead, alert: plan.status });
+	} catch (err: unknown) {
 		console.error("[Lead API] Exception:", err);
-		response = new Response(
-			JSON.stringify({ ok: false, error: err?.message || "Unknown error" }),
-			{ status: 500, headers: { "Content-Type": "application/json" } }
-		);
+		const message = err instanceof Error ? err.message : "Unknown error";
+		return json(500, { ok: false, error: message });
 	}
-	return response;
 }

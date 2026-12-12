@@ -2,10 +2,10 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
+import { attributionFromSearch } from "@/lib/leadAttribution";
 import { buildApiUrl } from "@/lib/publicApp";
 
 const field = "mt-1 w-full rounded-lg border border-white/25 bg-[#151b22] px-3 py-3 text-base text-white focus:outline-2 focus:outline-rose-400";
-const attributionKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "gad_campaignid", "gad_source"];
 
 type Offer = "buyer" | "seller" | "general";
 
@@ -36,23 +36,31 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     setState("saving");
     setError("");
     const query = new URLSearchParams(window.location.search);
-    const journey: Record<string, string> = { source: "consultation", intent: specific ? offer : String(form.get("interest")), consent_contact: "1" };
+    const journey: Record<string, string> = {
+      ...attributionFromSearch(window.location.search),
+      source: "consultation",
+      intent: specific ? offer : String(form.get("interest")),
+      consent_contact: "1",
+      page_path: window.location.pathname,
+    };
     if (specific) {
       journey.offer = buyer ? "home_shortlist" : "seller_cma";
       journey.notes = buyer
         ? `Preferred area: ${form.get("area")}; budget: ${form.get("budget")}`
         : `Property for market analysis: ${propertyAddress}`;
     }
-    if (offer === "seller") journey.property_address = propertyAddress;
-    for (const key of attributionKeys) {
-      const value = query.get(key);
-      if (value) journey[key] = value;
+    if (buyer) {
+      const area = String(form.get("area") || "").trim();
+      const budget = String(form.get("budget") || "").trim();
+      if (area) journey.area = area;
+      if (budget) journey.budget = budget;
     }
+    if (offer === "seller") journey.property_address = propertyAddress;
     try {
       const response = await fetch(buildApiUrl("/api/lead"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lead_name: name, lead_phone: phone, journey, ref_code: query.get("ref") }),
+        body: JSON.stringify({ lead_name: name, lead_phone: phone, sms_consent: true, journey, ref_code: query.get("ref") }),
       });
       if (!response.ok || (await response.json()).ok !== true) throw new Error("Save failed");
     } catch {

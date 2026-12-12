@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import AppShell from "../../components/AppShell";
+import { attributionFromSearch } from "@/lib/leadAttribution";
 import BulkReferralForm from "./BulkReferralForm";
 
 const MISSIONS = [
@@ -57,11 +58,13 @@ export default function ReferPage() {
       lead_email: friendEmail.trim(),
       ref_code: refCode ?? undefined,
       journey: {
+        ...attributionFromSearch(window.location.search),
         mission,
         friend_location: friendLocation.trim() || undefined,
         source: "refer_single",
         mode: "referral",
         consented_at: consentedAt,
+        page_path: window.location.pathname,
       },
     };
     fetch("/api/lead", {
