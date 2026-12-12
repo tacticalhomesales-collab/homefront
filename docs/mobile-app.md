@@ -10,6 +10,8 @@ The market analysis opens with “In-depth MLS competitive market analysis, the 
 
 Who we are is a tab with Kienan Wubs, three teammate placeholders, text and call buttons, and the compliance footer. His solo photo is marked “Photo coming soon” until a headshot is added. The demo build previews “Mortgage Loan Originator” and NMLS #2903501. A store build leaves `MLO_ACTIVE` false and shows “Mortgage services, coming in 2027” instead. See what you may qualify for is an educational quiz, not an application. A lender flow can replace it when that flag is on and a lender is chosen.
 
+The demo build can switch the home photo among a tile-roof house, a golden-hour street, and Temecula hills. A store build uses the tile-roof photo.
+
 The demo build has two looks. Steady Navy & Warm Brick is the default: navy `#14284B`, brick `#C8472D` for buttons, cream `#F6F1E9` for the page. Fresh Blue & Home Green uses blue `#1F5FAE`, green `#2E7D5B`, sunrise `#F2A03D` for buttons, and warm white `#FAF7F2`. Headlines are Source Serif 4. Body text is Source Sans 3. Photo sources are in `mobile/PHOTO_CREDITS.md`. The public website is unchanged.
 
 ## What you can install now

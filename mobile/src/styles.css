@@ -200,6 +200,27 @@ a.btn.sms .sms-draft { font-weight: 600; font-size: 14px; line-height: 1.35; col
 .btn:disabled { opacity: 0.45; }
 .btn:active { transform: scale(0.99); }
 
+.hero-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.hero-switch button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  min-height: 36px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.hero-switch button.on {
+  background: var(--headline);
+  color: #f6f1e9;
+  border-color: transparent;
+}
+
 .hero-card {
   position: relative;
   border-radius: 24px;

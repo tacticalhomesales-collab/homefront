@@ -7,9 +7,7 @@ export const MLO_NMLS = "2903501";
 export const LEADER_MORTGAGE_LINE = "Mortgage services, coming in 2027";
 
 export const LEADER_PARAGRAPHS = [
-  "Kienan Wubs is team lead at HomeFront Realty Group, brokered by Stemmerman Realty Group. He is a California Realtor, DRE #02044387. He lives in Fallbrook and works with buyers and sellers in North San Diego County and Southwest Riverside County.",
-  "He served in the U.S. Marine Corps from 2008 to 2024 and retired as a Gunnery Sergeant. Those 16 years were as a combat and operational engineer, including two deployments. He also worked as a recruiter and as a sales instructor.",
-  "He has worked in real estate since 2016 and is a licensed California general contractor. He earned an MBA and a B.A. in Business Administration, with a focus on marketing, from California State University San Marcos.",
+  "Kienan Wubs is a retired Marine Corps engineer with 16 years of leadership in operations, process improvement, and high-pressure environments, including two combat deployments. He brings that same discipline to real estate, where he's helped clients since 2016. Kienan holds a B.A. in Business Administration (Marketing) and an MBA from Cal State San Marcos, and is a licensed California general contractor, so he knows homes from the frame up. He leads HomeFront Realty Group in Fallbrook, serving North San Diego County and Southwest Riverside County.",
 ];
 
 /** Store builds stay off. The demo build turns the preview on. */

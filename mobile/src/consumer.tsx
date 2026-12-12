@@ -11,7 +11,14 @@ import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
 import { LEADER_PARAGRAPHS, leaderMortgageLine, mloActiveForBuild } from "@/lib/people/leader";
 
-const SHOW_MLO = mloActiveForBuild(import.meta.env.VITE_DEMO !== "false");
+const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
+const SHOW_MLO = mloActiveForBuild(APP_DEMO);
+
+const HEROES = [
+  { id: "spanish", label: "Tile roof", src: "/photos/hero-spanish.jpg" },
+  { id: "street", label: "Golden hour", src: "/photos/hero-street.jpg" },
+  { id: "hills", label: "Local hills", src: "/photos/hero-hills.jpg" },
+] as const;
 
 export type ConsumerRoute =
   | "home"
@@ -33,14 +40,14 @@ export type ConsumerRoute =
 export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", "who", "me"];
 
 const JOBS: { route: ConsumerRoute; title: string; detail: string; photo: string }[] = [
-  { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate.", photo: "/photos/worth.jpg" },
-  { route: "analysis", title: "Free market analysis report", detail: "In-depth MLS analysis, free from HomeFront.", photo: "/photos/analysis.jpg" },
+  { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate.", photo: "/photos/hero-spanish.jpg" },
+  { route: "analysis", title: "Free market analysis report", detail: "In-depth MLS analysis, free from HomeFront.", photo: "/photos/escondido.jpg" },
   { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL, photo: "/photos/keys.jpg" },
-  { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see.", photo: "/photos/moving.jpg" },
-  { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages.", photo: "/photos/programs.jpg" },
-  { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted.", photo: "/photos/updates.jpg" },
+  { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see.", photo: "/photos/hero-hills.jpg" },
+  { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages.", photo: "/photos/hero-street.jpg" },
+  { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted.", photo: "/photos/fallbrook.jpg" },
   { route: "question", title: "Ask a question", detail: "Text, call, or send a note.", photo: "/photos/plans.jpg" },
-  { route: "team", title: "Meet the team", detail: "Photos and names are on the way.", photo: "/photos/team.jpg" },
+  { route: "team", title: "Meet the team", detail: "Photos and names are on the way.", photo: "/photos/vista.jpg" },
 ];
 
 const AREAS: { name: string; photo: string }[] = [
@@ -142,6 +149,39 @@ export function ConsumerScreens({
   );
 }
 
+function HomeHero({ demo }: { demo: boolean }) {
+  const [id, setId] = useState<(typeof HEROES)[number]["id"]>("spanish");
+  const hero = HEROES.find((item) => item.id === id) || HEROES[0];
+  return (
+    <>
+      {demo ? (
+        <div className="hero-switch" data-testid="hero-switch">
+          {HEROES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={item.id === id ? "on" : ""}
+              data-testid={`hero-${item.id}`}
+              onClick={() => setId(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <section className="hero-card">
+        <img className="hero-photo" src={hero.src} alt="" />
+        <img className="hero-badge" src="/badge.png" alt="HomeFront" />
+        <div className="hero-copy">
+          <p className="kicker">Buyers and sellers</p>
+          <h1>Your home plan starts here.</h1>
+          <p className="lede">We'll connect you with a trusted agent where you're headed. Military and veteran buyers are welcome, and so is everyone else.</p>
+        </div>
+      </section>
+    </>
+  );
+}
+
 function Hub({
   screen,
   shareCode,
@@ -212,15 +252,7 @@ function Hub({
   }
   return (
     <div data-testid="consumer-home">
-      <section className="hero-card">
-        <img className="hero-photo" src="/photos/hero.jpg" alt="" />
-        <img className="hero-badge" src="/badge.png" alt="HomeFront" />
-        <div className="hero-copy">
-          <p className="kicker">Buyers and sellers</p>
-          <h1>Your home plan starts here.</h1>
-          <p className="lede">We'll connect you with a trusted agent where you're headed. Military and veteran buyers are welcome, and so is everyone else.</p>
-        </div>
-      </section>
+      <HomeHero demo={APP_DEMO} />
       <button className="qualify-card" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>
         <strong>See what you may qualify for</strong>
         <span>A few questions about purchase, refinance, VA, FHA, first-time buyers, and reverse mortgages. Educational only.</span>
