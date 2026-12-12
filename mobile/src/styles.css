@@ -448,18 +448,15 @@ input {
 }
 .tabs button.on { background: var(--headline); color: #f6f1e9; }
 
-.portrait {
-  width: min(100%, 320px);
+img.portrait {
+  width: min(100%, 280px);
   aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
   margin: 8px auto 16px;
   border-radius: 24px;
   background: #e4d9cc;
-  color: var(--ink);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 16px;
-  font-weight: 700;
   box-shadow: var(--shadow);
 }
 .broker-line { margin: 0 0 8px; font-size: 17px; font-weight: 700; color: var(--ink); }

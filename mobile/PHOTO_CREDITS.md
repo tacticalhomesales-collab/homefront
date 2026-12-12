@@ -37,6 +37,10 @@ No military emblems and no people in uniform.
 | plans.jpg | A couple at a kitchen table reviewing papers | Rhoda Baer | Public domain | https://commons.wikimedia.org/wiki/File:Couple_sitting_at_a_kitchen_table.jpg |
 | moving.jpg | People loading a moving truck | Unsplash | Unsplash License | https://unsplash.com/photos/photo-1600518464441-9154a4dea21b |
 
+## Portrait
+
+`kienan.jpg` is a 270×640 crop of Kienan Wubs from `public/homefront-team-sharp.jpg` (1122×720), the team photo used on thehomefront.ai. It is a HomeFront photograph, not a stock image. The crop is only 270 pixels wide, so it will look soft on a phone screen.
+
 ## Fonts
 
 Headlines use Source Serif 4. Body text uses Source Sans 3. Both are under the SIL Open Font License and are bundled in `mobile/public/fonts`.

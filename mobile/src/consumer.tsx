@@ -9,7 +9,7 @@ import type { ConsumerRequestKind } from "../../lib/referrals/demoStore";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
-import { LEADER_PARAGRAPHS, leaderMortgageLine, mloActiveForBuild } from "@/lib/people/leader";
+import { LEADER_PARAGRAPHS, leaderFooter, leaderMortgageLine, mloActiveForBuild } from "@/lib/people/leader";
 
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
 const SHOW_MLO = mloActiveForBuild(APP_DEMO);
@@ -825,7 +825,7 @@ function WhoWeAre() {
   return (
     <div data-testid="who-tab">
       <h1>Who we are</h1>
-      <div className="portrait" data-testid="leader-photo">Photo coming soon</div>
+      <img className="portrait" data-testid="leader-photo" src="/photos/kienan.jpg" alt="Kienan Wubs" />
       <h2>Kienan Wubs</h2>
       <p className="broker-line">Team lead</p>
       <p className="broker-line">Brokered by Stemmerman Realty Group</p>
@@ -849,7 +849,7 @@ function WhoWeAre() {
         <a className="btn" href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>Text 442-436-8161</a>
         <a className="btn secondary" href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call 442-436-8161</a>
       </div>
-      <p className="fine-print">{BROKER_DISCLOSURE}</p>
+      <p className="fine-print" data-testid="who-footer">{leaderFooter(SHOW_MLO)}</p>
     </div>
   );
 }
