@@ -94,8 +94,8 @@ export default function HomeScreen() {
 				</div>
 			</section>
 			<div className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 md:px-8">
-				<div className="grid items-start gap-6 md:grid-cols-[minmax(0,440px)_1fr]">
-					<section className="rounded-[18px] bg-white p-4 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+				<div>
+					<section className="max-w-[440px] rounded-[18px] bg-white p-4 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
 						<div className="grid grid-cols-3 gap-1.5" role="tablist">
 							{(["buy", "sell", "qualify"] as const).map((id) => (
 								<button
@@ -188,9 +188,6 @@ export default function HomeScreen() {
 							</form>
 						) : null}
 					</section>
-					<div className="hidden md:block">
-						<p className="max-w-md text-lg leading-relaxed text-[#3e5166]">Veteran-led real estate in North San Diego County and Southwest Riverside County. Tell us the area. A local agent follows up.</p>
-					</div>
 				</div>
 				<div className="mt-4 grid grid-cols-5 gap-1.5">
 					<Tile href="/buying" label="Homes for sale" />
