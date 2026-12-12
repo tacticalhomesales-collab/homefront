@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { BROKER_DISCLOSURE, TCPA_DISCLOSURE } from "@/lib/compliance";
 import { CMA_SAMPLE_PAGES, CMA_SAMPLE_PDF, cmaPitch } from "@/lib/education/cma";
 import { PROGRAMS_LAST_CHECKED, programsYouMayQualifyFor, type ProgramAnswers } from "@/lib/education/programs";
@@ -16,14 +16,59 @@ import { publicAsset } from "./publicAsset";
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
 const SHOW_MLO = mloActiveForBuild(APP_DEMO);
 
-/** Change this to "pool" or "beach" when a hero is chosen. */
-export const HOME_HERO = "pier" as "pier" | "pool" | "beach";
+/** Change this when a hero is chosen. Pier stays until then. */
+export const HOME_HERO = "pier" as
+  | "pier"
+  | "street"
+  | "home"
+  | "palms"
+  | "aerial"
+  | "porch"
+  | "sunset"
+  | "pool"
+  | "beach";
+
+/** Card is the live layout. fullbleed and rotating are comparison layouts. */
+export const HOME_LAYOUT = "card" as "card" | "fullbleed" | "rotating";
 
 const HOME_HEROES = {
   pier: publicAsset("/photos/coast-pier.jpg"),
+  street: publicAsset("/photos/hero-street.jpg"),
+  home: publicAsset("/photos/hero-home.jpg"),
+  palms: publicAsset("/photos/hero-palms.jpg"),
+  aerial: publicAsset("/photos/hero-aerial.jpg"),
+  porch: publicAsset("/photos/hero-porch.jpg"),
+  sunset: publicAsset("/photos/hero-sunset.jpg"),
   pool: publicAsset("/photos/hero-pool.jpg"),
   beach: publicAsset("/photos/hero-beach.jpg"),
 } as const;
+
+type HomeHeroId = keyof typeof HOME_HEROES;
+
+const HERO_FOCUS: Record<HomeHeroId, string> = {
+  pier: "center 45%",
+  street: "center 62%",
+  home: "center 48%",
+  palms: "center 46%",
+  aerial: "center 50%",
+  porch: "center 42%",
+  sunset: "center 72%",
+  pool: "center 50%",
+  beach: "center 36%",
+};
+
+const REAL_ROTATION: HomeHeroId[] = ["aerial", "palms", "porch", "sunset", "pier"];
+
+function demoPick<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  if (import.meta.env.VITE_DEMO === "false") return fallback;
+  try {
+    const value = new URLSearchParams(window.location.search).get(key);
+    if (value && (allowed as readonly string[]).includes(value)) return value as T;
+  } catch {
+    // The default hero and layout stay in place.
+  }
+  return fallback;
+}
 
 const HERO_BY_CONCEPT: Record<ConceptId, string> = {
   search: HOME_HEROES[HOME_HERO],
@@ -523,12 +568,23 @@ function SearchHome({
   const [email, setEmail] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
+  const [layout] = useState(() => demoPick("layout", ["card", "fullbleed", "rotating"] as const, HOME_LAYOUT));
+  const [heroPick] = useState(() => demoPick("hero", Object.keys(HOME_HEROES) as HomeHeroId[], HOME_HERO));
+  const [rotateIndex, setRotateIndex] = useState(0);
+  useEffect(() => {
+    if (layout !== "rotating") return;
+    const timer = window.setInterval(() => setRotateIndex((index) => (index + 1) % REAL_ROTATION.length), 4000);
+    return () => window.clearInterval(timer);
+  }, [layout]);
+  const heroId: HomeHeroId = layout === "rotating" ? REAL_ROTATION[rotateIndex] : heroPick;
   return (
     <div data-testid="consumer-home">
-      <section className="search-hero">
-        <img className="hero-photo" data-testid="home-hero" src={HERO_BY_CONCEPT.search} alt="" style={{ objectPosition: HOME_HERO === "beach" ? "center 36%" : "center 45%" }} />
+      <section className={layout === "fullbleed" ? "search-hero layout-fullbleed" : "search-hero"}>
+        <img className="hero-photo" data-testid="home-hero" src={HOME_HEROES[heroId]} alt="" style={{ objectPosition: HERO_FOCUS[heroId] }} />
         <img className="hero-badge" src={publicAsset("/badge.png")} alt="HomeFront" />
+        {layout === "fullbleed" ? <p className="hero-line">North County homes, one team</p> : null}
         <div className="search-panel" data-testid="lead-card">
+          {layout === "rotating" ? <p className="kicker" data-testid="rotate-note">Coastal photos, a few seconds each</p> : null}
           <div className="lead-tabs" role="tablist">
             {(["buy", "sell", "qualify"] as const).map((id) => (
               <button

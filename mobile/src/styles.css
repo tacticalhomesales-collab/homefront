@@ -623,7 +623,26 @@ img.portrait {
 
 .search-hero { position: relative; margin: 0 -16px 12px; }
 .search-hero .hero-photo { width: 100%; height: 250px; object-fit: cover; object-position: center 42%; display: block; }
-.search-hero .hero-badge { position: absolute; top: 14px; left: 14px; width: 96px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); }
+.search-hero .hero-badge { position: absolute; top: 14px; left: 14px; width: 96px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); z-index: 2; }
+.hero-line {
+  position: absolute;
+  left: 16px;
+  top: 210px;
+  margin: 0;
+  max-width: calc(100% - 32px);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(14, 28, 51, 0.82);
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  z-index: 2;
+}
+.search-hero.layout-fullbleed .hero-photo { height: 420px; }
+.search-hero.layout-fullbleed .search-panel { margin-top: -16px; }
+.search-hero.layout-fullbleed .hero-line { top: 250px; }
 .search-panel {
   position: relative;
   z-index: 1;

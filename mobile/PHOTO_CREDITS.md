@@ -11,6 +11,12 @@ Coastal photos lead the home concepts. The tile-roof, street, and hills photos s
 | File | What it shows | Creator | License | Source |
 | --- | --- | --- | --- | --- |
 | coast-pier.jpg | Oceanside pier from the air, palms and beach. Default home hero (`HOME_HERO = "pier"`). | Redideo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Oceanside-Pier-San-Diego-Drone-Photography.jpg |
+| hero-street.jpg | Coastal village street with palms and the ocean. Alternate hero (`HOME_HERO = "street"`). | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
+| hero-home.jpg | Coastal craftsman home with a porch, pool, and ocean. Alternate hero (`HOME_HERO = "home"`). | Generated for HomeFront | Owned by HomeFront | Generated for HomeFront |
+| hero-palms.jpg | Palm-lined California residential street with houses. Alternate hero (`HOME_HERO = "palms"`). | mars l | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/houses-beside-the-road-13278726/ |
+| hero-aerial.jpg | Aerial of coastal homes and a pier at sunset, San Diego. Alternate hero (`HOME_HERO = "aerial"`). | Thom Gonzalez | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/drone-shot-of-buildings-near-sea-13975969/ |
+| hero-porch.jpg | Coastal cottage veranda with greenery and the ocean. Alternate hero (`HOME_HERO = "porch"`). | Göksu Göktepe | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/charming-coastal-cottage-with-ocean-view-29430411/ |
+| hero-sunset.jpg | Palm-lined Southern California street at sunset. Alternate hero (`HOME_HERO = "sunset"`). | Soly Moses | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/dramatic-palm-tree-lined-sunset-street-34725686/ |
 | hero-pool.jpg | Coastal house with a wood porch, a pool, and the ocean. Alternate hero (`HOME_HERO = "pool"`). | Pexels | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/white-and-brown-wooden-house-near-swimming-pool-12715498/ |
 | hero-beach.jpg | San Diego beach houses and palms above the shore. Alternate hero (`HOME_HERO = "beach"`). | RITESH SINGH | [Pexels License](https://www.pexels.com/license/) | https://www.pexels.com/photo/scenic-oceanfront-view-in-san-diego-33621657/ |
 | coast-pier-classic.jpg | Oceanside Pier from the beach | Bill Newman | Public domain | https://commons.wikimedia.org/wiki/File:Oceanside_Pier.jpg |
