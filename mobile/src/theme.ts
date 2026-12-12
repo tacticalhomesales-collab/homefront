@@ -12,14 +12,7 @@ export const DEFAULT_CONCEPT: ConceptId = "search";
 
 const KEY = "hf_concept";
 
-export function readConcept(demo: boolean): ConceptId {
-  if (!demo) return DEFAULT_CONCEPT;
-  try {
-    const saved = localStorage.getItem(KEY);
-    if (CONCEPTS.some((item) => item.id === saved)) return saved as ConceptId;
-  } catch {
-    // Use the default concept when storage is blocked.
-  }
+export function readConcept(): ConceptId {
   return DEFAULT_CONCEPT;
 }
 

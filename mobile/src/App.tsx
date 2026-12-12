@@ -24,7 +24,7 @@ import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { copyText, openHomePlan, pickPhoto, shareNative, watchPartnerLinks } from "./native";
 import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, submitLiveLead, type LiveView } from "./live";
 import { ConsumerScreens, MAIN_TABS, TabBar, type ConsumerRoute } from "./consumer";
-import { applyConcept, readConcept, CONCEPTS, type ConceptId } from "./theme";
+import { applyConcept, readConcept } from "./theme";
 import { ensureConsumerShareCode, submitConsumerRequest, type ConsumerRequestKind } from "../../lib/referrals/demoStore";
 
 const DB_KEY = "hf_demo_db_v1";
@@ -64,10 +64,8 @@ export default function App() {
   const [live, setLive] = useState<LiveView | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareCode, setShareCode] = useState<string | null>(null);
-  const [concept, setConcept] = useState<ConceptId>(() => readConcept(DEMO));
-
   useEffect(() => {
-    applyConcept(readConcept(DEMO), false);
+    applyConcept(readConcept(), false);
   }, []);
 
   useEffect(() => {
@@ -147,31 +145,13 @@ export default function App() {
       <div className="phone">
         <div className="screen">
         {DEMO ? (
-          <div className="concept-switch" data-testid="concept-switch">
-            {CONCEPTS.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                className={concept === item.id ? "on" : ""}
-                data-testid={`concept-${index + 1}`}
-                onClick={() => {
-                  applyConcept(item.id, true);
-                  setConcept(item.id);
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        {DEMO ? (
           <div className="banner" data-testid="sample-banner">
             Sample data on this phone. Nothing is sent to HomeFront servers until the site update is live.
           </div>
         ) : null}
         {route === "home" || route === "explore" || route === "tools" || route === "share" || route === "who" || route === "me" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" || route === "qualify" ? (
           <ConsumerScreens
-            concept={concept}
+            concept={readConcept()}
             screen={route}
             partnerCode={pendingCode}
             shareCode={shareCode}

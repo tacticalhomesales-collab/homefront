@@ -4,7 +4,7 @@ import App from "./App";
 import { applyConcept, readConcept } from "./theme";
 import "./styles.css";
 
-applyConcept(readConcept(import.meta.env.VITE_DEMO !== "false"), false);
+applyConcept(readConcept(), false);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

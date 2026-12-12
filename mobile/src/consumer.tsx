@@ -1045,7 +1045,8 @@ function WhoWeAre() {
       <h1>Who we are</h1>
       <img className="portrait" data-testid="leader-photo" src="/photos/kienan.jpg" alt="Kienan Wubs" />
       <h2>Kienan Wubs</h2>
-      <p className="broker-line">Team lead</p>
+      <p className="broker-line">Founder & CEO, TheHomeFront.ai</p>
+      <p className="broker-line">Team Lead, HomeFront Realty Group</p>
       <p className="broker-line">Brokered by Stemmerman Realty Group</p>
       {LEADER_PARAGRAPHS.map((paragraph) => (
         <p className="lede" key={paragraph.slice(0, 32)}>{paragraph}</p>

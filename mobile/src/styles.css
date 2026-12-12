@@ -548,7 +548,7 @@ img.portrait {
   width: min(100%, 280px);
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  object-position: center 18%;
+  object-position: center center;
   display: block;
   margin: 8px auto 16px;
   border-radius: 24px;

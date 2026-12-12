@@ -42,7 +42,7 @@ No military emblems and no people in uniform.
 
 ## Portrait
 
-`kienan.jpg` is a 270×640 crop of Kienan Wubs from `public/homefront-team-sharp.jpg` (1122×720), the team photo used on thehomefront.ai. It is a HomeFront photograph, not a stock image. The crop is only 270 pixels wide, so it will look soft on a phone screen.
+`kienan.jpg` (461×615) is a headshot of Kienan Wubs provided by Kienan Wubs. It is not a stock image. The file already excludes uniforms, flags, and the Marine Corps emblem.
 
 ## Fonts
 
