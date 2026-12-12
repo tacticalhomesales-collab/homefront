@@ -16,26 +16,9 @@ import { publicAsset } from "./publicAsset";
 const APP_DEMO = import.meta.env.VITE_DEMO !== "false";
 const SHOW_MLO = mloActiveForBuild(APP_DEMO);
 
-/** Golden sunset street. Option 1 keeps the houses just above the search card. */
+/** Golden sunset street, framed so the houses sit above the search card. */
 export const HOME_HERO = "d3";
 const HOME_HERO_SRC = publicAsset("/photos/hero-d3.jpg");
-const D3_FITS = ["1", "2", "3", "4"] as const;
-type D3Fit = (typeof D3_FITS)[number];
-
-function previewFrame(): boolean {
-  return String(import.meta.env.BASE_URL || "").includes("app-demo");
-}
-
-function readD3Fit(): D3Fit {
-  if (import.meta.env.VITE_DEMO === "false") return "1";
-  try {
-    const value = new URLSearchParams(window.location.search).get("d3");
-    if (value && (D3_FITS as readonly string[]).includes(value)) return value as D3Fit;
-  } catch {
-    // Option 1 stays in place.
-  }
-  return "1";
-}
 
 const HERO_BY_CONCEPT: Record<ConceptId, string> = {
   search: HOME_HERO_SRC,
@@ -66,7 +49,7 @@ export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", 
 
 const JOBS: { route: ConsumerRoute; title: string; detail: string; photo: string }[] = [
   { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate.", photo: publicAsset("/photos/hero-spanish.jpg") },
-  { route: "analysis", title: "Free market analysis report", detail: "In-depth MLS analysis, free from HomeFront.", photo: publicAsset("/photos/escondido.jpg") },
+  { route: "analysis", title: "Free market report", detail: "See what homes like yours recently sold for nearby.", photo: publicAsset("/photos/escondido.jpg") },
   { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL, photo: publicAsset("/photos/keys.jpg") },
   { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see.", photo: publicAsset("/photos/hero-hills.jpg") },
   { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages.", photo: publicAsset("/photos/hero-street.jpg") },
@@ -372,7 +355,7 @@ function ConceptHome({
         <h2 className="section-title">Quick actions</h2>
         <div className="chip-row">
           <button type="button" data-testid="tile-worth" onClick={() => startWorth(address, onAddress, onNavigate)}>Home value</button>
-          <button type="button" data-testid="tile-analysis" onClick={() => onNavigate("analysis")}>Free CMA</button>
+          <button type="button" data-testid="tile-analysis" onClick={() => onNavigate("analysis")}>Market report</button>
           <button type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>You may qualify</button>
           <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>Text</a>
           <a href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call</a>
@@ -429,7 +412,7 @@ function ConceptHome({
           </button>
           <button type="button" data-testid="tile-analysis" onClick={() => onNavigate("analysis")}>
             <IconGrid />
-            Free CMA
+            Market report
           </button>
           <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
             <IconChat />
@@ -535,19 +518,11 @@ function SearchHome({
   const [email, setEmail] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
-  const [fit, setFit] = useState<D3Fit>(readD3Fit);
-  const capture = (() => {
-    try {
-      return new URLSearchParams(window.location.search).get("capture") === "1";
-    } catch {
-      return false;
-    }
-  })();
   const headline = tab === "sell" ? "What's my home worth?" : tab === "qualify" ? "See what you may qualify for" : "Find your next home";
   return (
     <div data-testid="consumer-home">
-      <section className="search-hero layout-fullbleed" data-fit={fit}>
-        <img className="hero-photo" data-testid="home-hero" data-hero={HOME_HERO} data-fit={fit} src={HOME_HERO_SRC} alt="" />
+      <section className="search-hero layout-fullbleed">
+        <img className="hero-photo" data-testid="home-hero" data-hero={HOME_HERO} src={HOME_HERO_SRC} alt="" />
         <div className="hero-overlay">
         <img className="hero-badge" src={publicAsset("/badge.png")} alt="HomeFront" />
         <p className="hero-line">{headline}</p>
@@ -683,15 +658,6 @@ function SearchHome({
         </div>
         </div>
       </section>
-      {previewFrame() && !capture ? (
-        <div className="hero-picker" data-testid="hero-picker">
-          {D3_FITS.map((id) => (
-            <button key={id} type="button" className={fit === id ? "on" : ""} onClick={() => setFit(id)}>
-              {id}
-            </button>
-          ))}
-        </div>
-      ) : null}
       <div className="quick-row" data-testid="quick-actions">
         <button type="button" onClick={() => { setTab("buy"); setBuyStep("search"); }}>
           <IconHome />
@@ -703,7 +669,7 @@ function SearchHome({
         </button>
         <button type="button" onClick={() => onNavigate("analysis")}>
           <IconGrid />
-          Free CMA
+          Market report
         </button>
         <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
           <IconChat />
@@ -1386,7 +1352,8 @@ function CmaFlow({
   }
   return (
     <div data-testid="market_analysis-form">
-      <h2>Free market analysis report</h2>
+      <h2>Free market report</h2>
+      <p className="lede">See what homes like yours recently sold for nearby, prepared by a local agent from MLS data.</p>
       <p className="lede" data-testid="cma-pitch">{pitch}</p>
       {view === "pitch" ? (
         <div className="stack">
