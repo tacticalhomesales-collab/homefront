@@ -18,7 +18,7 @@ const contactCopy = {
 	},
 	buyer: {
 		heading: "Talk or text a local buyer's agent",
-		intro: "Tell us the area and what you want to see. A local agent follows up with homes that fit. This is not a live listing feed.",
+		intro: "Tell us the area and what you want to see. A local agent follows up with homes that fit.",
 	},
 	seller: {
 		heading: "What's my home worth?",

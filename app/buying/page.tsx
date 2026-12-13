@@ -20,7 +20,7 @@ export default function BuyingPage() {
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">Homes for sale</h1>
 				<p className="mt-3 text-base leading-relaxed text-[#3e5166]">
-					A custom list of homes, texted to you by a local agent. This is not a live listing feed.
+					A custom list of homes, texted to you by a local agent.
 				</p>
 				<ContactTiles offer="buyer" />
 				<TrustStrip />

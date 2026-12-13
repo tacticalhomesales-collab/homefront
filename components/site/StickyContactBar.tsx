@@ -30,24 +30,29 @@ export default function StickyContactBar() {
 		let frame = 0;
 		let focusTimer = 0;
 		let alive = true;
-		let observed: Element | null = null;
+		let observed = new Set<Element>();
 		const observer = new IntersectionObserver(() => schedule(), { threshold: [0, 1] });
 
 		const read = () => {
 			if (!alive) return;
-			const sentinel = document.querySelector<HTMLElement>(SENTINEL);
-			if (sentinel !== observed) {
+			const textButtons = [...document.querySelectorAll<HTMLElement>("[data-hf-text-us]")];
+			const nextObserved = new Set<Element>(textButtons);
+			const sameTargets = nextObserved.size === observed.size && [...nextObserved].every((node) => observed.has(node));
+			if (!sameTargets) {
 				observer.disconnect();
-				observed = sentinel;
-				if (sentinel) observer.observe(sentinel);
+				observed = nextObserved;
+				for (const button of textButtons) observer.observe(button);
 			}
-			const rect = sentinel?.getBoundingClientRect();
+			const sentinel = document.querySelector<HTMLElement>(SENTINEL);
 			const menuOpen = document.querySelector("header button[aria-expanded='true']") !== null;
 			const nextVisible =
 				!menuOpen &&
 				stickyContactVisible({
-					targetTop: rect ? rect.top : null,
-					targetBottom: rect ? rect.bottom : null,
+					buttons: textButtons.map((button) => {
+						const rect = button.getBoundingClientRect();
+						return { top: rect.top, bottom: rect.bottom };
+					}),
+					viewportHeight: window.innerHeight,
 					inputFocused: readFocusedControl(),
 					viewportWidth: window.innerWidth,
 				});
@@ -99,6 +104,14 @@ export default function StickyContactBar() {
 			document.body.classList.remove("hf-sticky-contact");
 		};
 	}, []);
+
+	useEffect(() => {
+		if (!visible) return;
+		const bar = document.querySelector<HTMLElement>(".hf-sticky-contact-bar");
+		if (!bar) return;
+		const height = Math.ceil(bar.getBoundingClientRect().height);
+		if (height > 0) document.documentElement.style.setProperty("--hf-sticky-bar", `${height}px`);
+	}, [visible]);
 
 	if (!armed) return null;
 

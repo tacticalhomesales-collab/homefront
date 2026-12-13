@@ -11,6 +11,7 @@ export default function AgentContact({ phone }: { phone: string }) {
 		<div className="mt-6" data-hf-contact-cta="" data-sms-offer="general" data-sms-phone={destination} data-tel={telHref(phone)}>
 			<a
 				href={smsHref(draft, "ios", destination)}
+				data-hf-text-us=""
 				onClick={(event) => {
 					event.currentTarget.href = smsHref(draft, detectSmsPlatform(), destination);
 					trackContactAction("sms");

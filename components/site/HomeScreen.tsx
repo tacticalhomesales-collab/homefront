@@ -86,13 +86,13 @@ export default function HomeScreen() {
 
 	return (
 		<>
-			<div className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 md:px-8">
+			<div className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 md:-mt-12 md:px-8">
 				<div>
-					<section className="max-w-[440px] rounded-[18px] bg-white p-4 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+					<section className="max-w-[440px] rounded-[18px] bg-white p-3 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)] md:p-4">
 						{tab !== "qualify" && step !== "done" ? (
 							<p className="text-xs font-bold uppercase tracking-wide text-[#3e5166]">{step === "search" ? "Step 1 of 2" : "Step 2 of 2"}</p>
 						) : null}
-						<div className={`grid grid-cols-3 gap-1.5 ${tab !== "qualify" && step !== "done" ? "mt-3" : ""}`} role="tablist">
+						<div className={`grid grid-cols-3 gap-1.5 ${tab !== "qualify" && step !== "done" ? "mt-2" : ""}`} role="tablist">
 							{(["buy", "sell", "qualify"] as const).map((id) => (
 								<button
 									key={id}
@@ -116,7 +116,7 @@ export default function HomeScreen() {
 						) : null}
 						{step === "search" && tab === "buy" ? (
 							<form
-								className="mt-4"
+								className="mt-3"
 								onSubmit={(event) => {
 									event.preventDefault();
 									if (area.trim().length < 2) {
@@ -127,12 +127,12 @@ export default function HomeScreen() {
 									setStep("contact");
 								}}
 							>
-								<p className="text-sm leading-relaxed text-[#3e5166]">A local agent texts you a list of homes for sale in that area. This is not a live listing feed.</p>
+								<p className="text-sm leading-relaxed text-[#3e5166]">A local agent texts you a list of homes for sale in that area.</p>
 								<label className="mt-3 block text-sm font-bold">
 									City or area
 									<input value={area} onChange={(event) => setArea(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" placeholder="City or neighborhood" />
 								</label>
-								<div className="mt-3 flex flex-wrap gap-2">
+								<div className="mt-2 flex flex-wrap gap-2">
 									{QUALIFY_AREAS.map((city) => (
 										<button key={city.id} type="button" aria-pressed={area === city.name} onClick={() => setArea(city.name)} className={area === city.name ? "shrink-0 rounded-full bg-[#1f6fa8] px-3 py-2 text-[13px] font-bold text-white" : "shrink-0 rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 py-2 text-[13px] font-bold"}>
 											{city.name}
@@ -200,12 +200,12 @@ export default function HomeScreen() {
 						) : null}
 					</section>
 				</div>
-				<div className="mt-4 grid grid-cols-3 gap-2">
+				<ContactTiles offer={smsOffer} className="mt-3" />
+				<div className="mt-3 grid grid-cols-3 gap-2">
 					<Tile href="/buying" label="Homes for sale" />
 					<Tile href="/sell" label="Home value" />
 					<Tile href="/market-report" label="Market report" />
 				</div>
-				<ContactTiles offer={smsOffer} className="mt-3" />
 				<TrustStrip />
 				<article className="mt-6 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
 					<h2 className="text-lg font-bold">{HERO_SAVINGS_TITLE}</h2>
