@@ -44,6 +44,11 @@ const nextConfig: NextConfig = {
         // 307. Incoming params such as fbclid are merged in; these destination params win on a name clash.
         permanent: false,
       },
+      {
+        source: "/privacy",
+        destination: "/privacy-policy",
+        permanent: true,
+      },
     ];
   },
 };

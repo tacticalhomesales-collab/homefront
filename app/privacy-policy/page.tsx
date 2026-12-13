@@ -106,8 +106,8 @@ export default function PrivacyPolicyPage() {
 						<h2 className="mb-4 text-2xl font-bold text-[#14233a]">9. Contact Us</h2>
 						<p className="mb-4 leading-relaxed text-[#3e5166]">
 							If you have questions about this Privacy Policy, please contact us at{" "}
-							<a href="mailto:privacy@homefront.com" className="font-semibold text-[#1f6fa8] underline">
-								privacy@homefront.com
+							<a href="mailto:kienan@thehomefront.ai" className="font-semibold text-[#1f6fa8] underline">
+								kienan@thehomefront.ai
 							</a>
 							.
 						</p>

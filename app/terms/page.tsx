@@ -75,8 +75,8 @@ export default function TermsPage() {
 						<h2 className="mb-4 text-2xl font-bold text-[#14233a]">8. Contact Information</h2>
 						<p className="mb-4 leading-relaxed text-[#3e5166]">
 							For questions about these Terms of Service, please contact us at{" "}
-							<a href="mailto:support@homefront.com" className="font-semibold text-[#1f6fa8] underline">
-								support@homefront.com
+							<a href="mailto:kienan@thehomefront.ai" className="font-semibold text-[#1f6fa8] underline">
+								kienan@thehomefront.ai
 							</a>
 							.
 						</p>
