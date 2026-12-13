@@ -59,4 +59,12 @@ const phoneUtm = parseSiteEvent({
 assert.equal(phoneUtm.ok && !phoneUtm.skipped && phoneUtm.row.utm_term, null);
 assert.equal(phoneUtm.ok && !phoneUtm.skipped && phoneUtm.row.gclid, "click-id");
 
+const numericClick = siteEventFromLocation(
+	"page_view",
+	"https://www.thehomefront.ai/consultation?offer=buyer&gclid=1234567890123&utm_source=google",
+	null,
+);
+assert.equal(numericClick?.gclid, "1234567890123");
+assert.equal(numericClick?.utm_source, "google");
+
 console.log("siteEvent tests passed");

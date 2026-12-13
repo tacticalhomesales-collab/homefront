@@ -23,6 +23,7 @@ export default function StickyContactBar() {
 	const [offer, setOffer] = useState<SmsOffer>("general");
 	const [phone, setPhone] = useState(SMS_PHONE);
 	const [tel, setTel] = useState("tel:+14424368161");
+	const [customDraft, setCustomDraft] = useState<string | null>(null);
 	const [visible, setVisible] = useState(false);
 	const [armed, setArmed] = useState(false);
 
@@ -59,11 +60,13 @@ export default function StickyContactBar() {
 			const nextOffer = resolveStickyOffer(sentinel?.getAttribute("data-sms-offer"));
 			const nextPhone = sentinel?.getAttribute("data-sms-phone") || SMS_PHONE;
 			const nextTel = sentinel?.getAttribute("data-tel") || "tel:+14424368161";
+			const nextDraft = sentinel?.getAttribute("data-sms-body")?.trim() || null;
 			setArmed((current) => current || sentinel != null);
 			setVisible((current) => (current === nextVisible ? current : nextVisible));
 			setOffer((current) => (current === nextOffer ? current : nextOffer));
 			setPhone((current) => (current === nextPhone ? current : nextPhone));
 			setTel((current) => (current === nextTel ? current : nextTel));
+			setCustomDraft((current) => (current === nextDraft ? current : nextDraft));
 			document.body.classList.toggle("hf-sticky-contact", nextVisible);
 		};
 
@@ -84,7 +87,7 @@ export default function StickyContactBar() {
 			childList: true,
 			subtree: true,
 			attributes: true,
-			attributeFilter: ["data-sms-offer", "aria-expanded"],
+			attributeFilter: ["data-sms-offer", "data-sms-body", "aria-expanded"],
 		});
 		window.addEventListener("scroll", schedule, { passive: true });
 		window.addEventListener("resize", schedule);
@@ -115,7 +118,7 @@ export default function StickyContactBar() {
 
 	if (!armed) return null;
 
-	const draft = SMS_DRAFTS[offer];
+	const draft = customDraft && !/\b(homefront|kienan|wubs)\b/i.test(customDraft) ? customDraft : SMS_DRAFTS[offer];
 	return (
 		<div
 			className="hf-sticky-contact-bar fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(20,35,58,0.14)] bg-white px-3 shadow-[0_-8px_24px_rgba(20,35,58,0.12)] md:hidden"
