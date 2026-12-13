@@ -14,9 +14,11 @@ export const metadata: Metadata = pageMeta({
 export default function HomePage() {
 	return (
 		<MarketingPage overlay>
-			<ContactTrackingReady />
-			<HomeHero />
-			<HomeScreen />
+			<main>
+				<ContactTrackingReady />
+				<HomeHero />
+				<HomeScreen />
+			</main>
 		</MarketingPage>
 	);
 }
