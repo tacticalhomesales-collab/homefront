@@ -3,11 +3,13 @@ import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
 	title: "Market report | HomeFront",
 	description: "Ask a local HomeFront agent to walk through recent nearby sales.",
-};
+	path: "/market-report",
+});
 
 export default function MarketReportPage() {
 	return (

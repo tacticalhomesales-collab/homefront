@@ -15,7 +15,7 @@ export default function TeamSection() {
 				{ROSTER.map((member) => (
 					<article key={member.id} className="rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
 						<div className="flex gap-3">
-							<Image src={member.photo} alt="" width={72} height={72} className="h-[72px] w-[72px] rounded-full object-cover" />
+							<Image src={member.photo} alt={`Portrait of ${member.name}`} width={72} height={72} className="h-[72px] w-[72px] rounded-full object-cover" />
 							<div>
 								<h3 className="text-lg font-bold text-[#14233a]">{member.name}</h3>
 								<p className="text-sm font-semibold text-[#3e5166]">{member.title}</p>

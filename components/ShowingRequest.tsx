@@ -13,8 +13,8 @@ const field =
 
 function dayChipClass(selected: boolean) {
 	return selected
-		? "shrink-0 rounded-full border border-transparent bg-[#1f6fa8] px-3 py-2 text-[13px] font-bold text-white"
-		: "shrink-0 rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 py-2 text-[13px] font-bold text-[#14233a]";
+		? "min-h-11 shrink-0 rounded-full border border-transparent bg-[#1f6fa8] px-3 text-[13px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
+		: "min-h-11 shrink-0 rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 text-[13px] font-bold text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8]";
 }
 
 function toggleChipClass(selected: boolean) {

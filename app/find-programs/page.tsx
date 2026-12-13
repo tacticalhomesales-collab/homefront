@@ -3,11 +3,13 @@ import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import QualifyFinder from "@/components/site/QualifyFinder";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
 	title: "See what you may qualify for | HomeFront",
 	description: "A short set of questions about service, a first home, area, and timing. An agent confirms what may fit.",
-};
+	path: "/find-programs",
+});
 
 export default function FindProgramsPage() {
 	return (

@@ -3,11 +3,13 @@ import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
 	title: "Buying a home | HomeFront",
 	description: "Talk with a local HomeFront agent about homes for sale in North County and nearby.",
-};
+	path: "/buying",
+});
 
 export default function BuyingPage() {
 	return (

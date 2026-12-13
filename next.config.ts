@@ -14,6 +14,9 @@ const PCS_CONSULTATION =
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  images: {
+    formats: ["image/webp", "image/avif"],
+  },
   // Removed invalid keys: swcMinify and experimental.turbopack
   async redirects() {
     return [

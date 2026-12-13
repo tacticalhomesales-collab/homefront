@@ -81,18 +81,6 @@ export default function HomeScreen() {
 
 	return (
 		<>
-			<section className="relative h-[340px] md:h-[420px]">
-				{/* eslint-disable-next-line @next/next/no-img-element */}
-				<img src="/photos/hero-d3.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-[center_68%]" />
-				<div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[rgba(14,28,51,0.38)] to-transparent" />
-				<div className="absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent to-[rgba(8,12,20,0.84)] px-4 pb-20 pt-16 md:px-8">
-					<div className="mx-auto max-w-6xl">
-						<h1 className="max-w-xl text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-white md:text-5xl" style={{ textShadow: "0 1px 2px rgba(0,0,0,0.9)" }}>
-							Find your next home
-						</h1>
-					</div>
-				</div>
-			</section>
 			<div className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 md:px-8">
 				<div>
 					<section className="max-w-[440px] rounded-[18px] bg-white p-4 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
@@ -104,7 +92,7 @@ export default function HomeScreen() {
 									role="tab"
 									aria-selected={tab === id}
 									onClick={() => switchTab(id)}
-									className={tab === id ? "min-h-10 rounded-full bg-[#1f6fa8] text-sm font-bold text-white" : "min-h-10 rounded-full bg-[#f3f6fa] text-sm font-bold text-[#14233a]"}
+									className={tab === id ? "min-h-11 rounded-full bg-[#1f6fa8] px-2 text-sm font-bold text-white" : "min-h-11 rounded-full bg-[#f3f6fa] px-2 text-sm font-bold text-[#14233a]"}
 								>
 									{id === "buy" ? "Buy" : id === "sell" ? "Sell" : "Qualify"}
 								</button>
@@ -217,7 +205,7 @@ export default function HomeScreen() {
 					<h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[#14233a]">Areas we serve</h2>
 					<div className="mt-3 flex flex-wrap gap-2">
 						{QUALIFY_AREAS.map((city) => (
-							<Link key={city.id} href={city.path} className="rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 py-2 text-[13px] font-bold">
+							<Link key={city.id} href={city.path} className="inline-flex min-h-11 items-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 text-[13px] font-bold">
 								{city.name}
 							</Link>
 						))}

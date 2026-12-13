@@ -4,15 +4,16 @@ import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import MarketingPage from "@/components/site/MarketingPage";
 import TeamSection from "@/components/site/TeamSection";
+import { pageMeta } from "@/lib/pageMeta";
 
 const description =
 	"Kienan Wubs, founder of HomeFront Realty Group and TheHomeFront.ai, is a retired U.S. Marine Corps Gunnery Sergeant with an MBA. He is a licensed California general contractor and a California REALTOR® serving North San Diego County.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
 	title: "About the founder | HomeFront Realty Group",
 	description,
-	alternates: { canonical: "/about" },
-};
+	path: "/about",
+});
 
 export default function AboutPage() {
 	return (

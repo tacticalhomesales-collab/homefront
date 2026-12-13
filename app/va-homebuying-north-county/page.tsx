@@ -3,12 +3,12 @@ import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
-  title: "VA Homebuying in North County San Diego | HomeFront",
-  description: "Explore using a VA home loan to buy in Fallbrook, Oceanside or near Camp Pendleton. Veteran-led HomeFront Realtors help you navigate the homebuying process.",
-  alternates: { canonical: "/va-homebuying-north-county" },
-};
+const title = "VA Homebuying in North County San Diego | HomeFront";
+const description = "Explore using a VA home loan to buy in Fallbrook, Oceanside or near Camp Pendleton. Veteran-led HomeFront Realtors help you navigate the homebuying process.";
+
+export const metadata: Metadata = pageMeta({ title, description, path: "/va-homebuying-north-county" });
 
 export default function VAPage() {
   return (

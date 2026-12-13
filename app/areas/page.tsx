@@ -4,11 +4,13 @@ import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
 	title: "Areas we serve | HomeFront",
 	description: "Fallbrook, Oceanside, Temecula, and nearby cities served by HomeFront Realty Group.",
-};
+	path: "/areas",
+});
 
 export default function AreasPage() {
 	return (

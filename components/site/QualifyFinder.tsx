@@ -182,7 +182,7 @@ export default function QualifyFinder() {
 
 function Choice({ label, onClick }: { label: string; onClick: () => void }) {
 	return (
-		<button type="button" onClick={onClick} className="rounded-full bg-[#f3f6fa] px-4 py-2 text-sm font-bold text-[#14233a]">
+		<button type="button" onClick={onClick} className="inline-flex min-h-11 items-center rounded-full bg-[#f3f6fa] px-4 text-sm font-bold text-[#14233a]">
 			{label}
 		</button>
 	);

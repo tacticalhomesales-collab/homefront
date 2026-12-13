@@ -3,11 +3,13 @@ import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
 	title: "Military and VA homebuying | HomeFront",
 	description: "Educational notes for service members and veterans buying a home in North County. Financing is through a preferred lender.",
-};
+	path: "/military-va",
+});
 
 export default function MilitaryPage() {
 	return (

@@ -31,7 +31,7 @@ export default function ContactTiles({ offer }: { offer: SmsOffer }) {
 						event.currentTarget.href = smsHref(draft, detectSmsPlatform());
 						trackContactAction("sms");
 					}}
-					className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white text-[11px] font-bold text-[#14233a]"
+					className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white px-2 text-[11px] font-bold text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8]"
 				>
 					<TextIcon />
 					Text us
@@ -39,7 +39,7 @@ export default function ContactTiles({ offer }: { offer: SmsOffer }) {
 				<a
 					href="tel:+14424368161"
 					onClick={() => trackContactAction("call")}
-					className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white text-[11px] font-bold text-[#14233a]"
+					className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white px-2 text-[11px] font-bold text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8]"
 				>
 					<PhoneIcon />
 					Call
