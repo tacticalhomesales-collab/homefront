@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function MilitaryPage() {
 						See what you may qualify for
 					</Link>
 				</div>
+				<ContactTiles offer="general" />
 			</main>
 		</MarketingPage>
 	);

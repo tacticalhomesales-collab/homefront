@@ -50,7 +50,7 @@ export default function PartnerEntryPage() {
             type="button"
           >
             <span className="block text-[15px] font-extrabold mb-0.5">Partner Agent <span className="ml-2 text-[9px] font-bold text-[#ff385c] align-middle bg-white/10 px-1.5 py-0.5 rounded">Licensed agents only</span></span>
-            <span className="block text-[11px] font-medium text-white/90">Earn up to 30% referral commission from our nationwide team on qualified closings; marketing rewards and performance bonuses are paid via your brokerage where required.</span>
+            <span className="block text-[11px] font-medium text-white/90">Earn up to 30% of the commission from our nationwide team on qualified closings; marketing rewards and performance bonuses are paid via your brokerage where required.</span>
           </button>
         </div>
         <div className="text-xs text-white/50 text-center mt-1">Not affiliated with any government agency.</div>

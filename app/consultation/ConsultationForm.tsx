@@ -5,7 +5,7 @@ import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { buildApiUrl } from "@/lib/publicApp";
 
-const field = "mt-1 w-full rounded-lg border border-white/25 bg-[#151b22] px-3 py-3 text-base text-white focus:outline-2 focus:outline-rose-400";
+const field = "mt-1 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 
 type Offer = "buyer" | "seller" | "general";
 
@@ -73,7 +73,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     trackContactAction("lead");
   }
 
-  if (state === "saved") return <p role="status" className="rounded-xl border border-white/20 p-5">{buyer ? "Request received. HomeFront will text you about homes that fit your search." : offer === "seller" ? "Request received. HomeFront will text you your free home value report after reviewing comparable sales." : "Request received. A HomeFront agent will follow up at the number you provided."}</p>;
+  if (state === "saved") return <p role="status" className="rounded-[18px] border border-[rgba(20,35,58,0.14)] bg-white p-5 text-[#14233a]">{buyer ? "Request received. HomeFront will text you about homes that fit your search." : offer === "seller" ? "Request received. HomeFront will text you your free home value report after reviewing comparable sales." : "Request received. A HomeFront agent will follow up at the number you provided."}</p>;
   return (
     <div>
       <h2 className="text-base font-bold leading-snug">Prefer a callback? Leave your info</h2>
@@ -92,7 +92,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
       </label>}
       <label className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />{specific ? "I agree to receive a text from HomeFront about this request." : "I agree to be contacted by HomeFront about this consultation."}</label>
       {error && <p role="alert">{error}</p>}
-      <button disabled={state === "saving"} className="rounded-lg bg-[#c32948] px-5 py-3.5 text-base font-bold text-white hover:bg-[#ac233e] disabled:opacity-60">
+      <button disabled={state === "saving"} className="rounded-full bg-[#1f6fa8] px-5 py-3.5 text-base font-bold text-white hover:bg-[#1a6296] disabled:opacity-60">
         {state === "saving" ? "Sending request…" : button}
       </button>
     </form>

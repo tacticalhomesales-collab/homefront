@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ export default function BuyingPage() {
 				<p className="mt-4 text-sm">
 					<Link href="/find-programs" className="font-bold text-[#1f6fa8] underline">See what you may qualify for</Link>
 				</p>
+				<ContactTiles offer="buyer" />
 			</main>
 		</MarketingPage>
 	);

@@ -113,7 +113,7 @@ export default function PartnerSignupPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-center mb-3">Realtor Partner Signup</h1>
           <div className="mb-5 text-center text-white/80">
             <div className="font-bold text-lg mb-1">
-              Earn up to 30% referral commission from our nationwide team
+              Earn up to 30% of the commission from our nationwide team
             </div>
             <div className="text-base mt-2">
               HomeFront tracks and works leads on your behalf.

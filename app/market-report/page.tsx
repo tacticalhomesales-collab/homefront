@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default function MarketReportPage() {
 				<Link href="/sell" className="mt-6 flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] font-bold text-white">
 					Talk through recent sales
 				</Link>
+				<ContactTiles offer="general" />
 			</main>
 		</MarketingPage>
 	);

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
 
@@ -28,6 +29,7 @@ export default function AreasPage() {
 						</li>
 					))}
 				</ul>
+				<ContactTiles offer="general" />
 			</main>
 		</MarketingPage>
 	);

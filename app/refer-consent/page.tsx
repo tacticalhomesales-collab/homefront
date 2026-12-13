@@ -48,7 +48,7 @@ export default function ReferConsentPage() {
     } catch (error) {
       console.error("Referral submission error:", error);
       setSubmitting(false);
-      alert("Failed to submit referral. Please try again.");
+      alert("Failed to submit. Please try again.");
     }
   };
 

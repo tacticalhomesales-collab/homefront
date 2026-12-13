@@ -130,7 +130,7 @@ export default function HomeScreen() {
 									City or area
 									<input value={area} onChange={(event) => setArea(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" placeholder="City or neighborhood" />
 								</label>
-								<div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+								<div className="mt-3 flex flex-wrap gap-2">
 									{QUALIFY_AREAS.map((city) => (
 										<button key={city.id} type="button" aria-pressed={area === city.name} onClick={() => setArea(city.name)} className={area === city.name ? "shrink-0 rounded-full bg-[#1f6fa8] px-3 py-2 text-[13px] font-bold text-white" : "shrink-0 rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 py-2 text-[13px] font-bold"}>
 											{city.name}
@@ -213,8 +213,8 @@ export default function HomeScreen() {
 					<Link href="/find-programs" className="mt-3 flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">See if you qualify</Link>
 					<p className="mt-3 text-xs leading-relaxed text-[#3e5166]">{HERO_SAVINGS_FINE}</p>
 				</article>
-				<section className="mt-8">
-					<h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]">Areas we serve</h2>
+				<section className="mt-8 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
+					<h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[#14233a]">Areas we serve</h2>
 					<div className="mt-3 flex flex-wrap gap-2">
 						{QUALIFY_AREAS.map((city) => (
 							<Link key={city.id} href={city.path} className="rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 py-2 text-[13px] font-bold">

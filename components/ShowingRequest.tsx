@@ -235,7 +235,7 @@ export default function ShowingRequest({
 						</label>
 						<fieldset className="min-w-0">
 							<legend className="font-semibold">When would you like to see it?</legend>
-							<div className="mt-2 flex min-w-0 gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+							<div className="mt-2 flex min-w-0 flex-wrap gap-2">
 								{days.map((item) => (
 									<button
 										key={item.key}

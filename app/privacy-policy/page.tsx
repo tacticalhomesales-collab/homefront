@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import AppShell from "../../components/AppShell";
+import SiteFooter from "@/components/site/SiteFooter";
 
 export default function PrivacyPolicyPage() {
   const sp = useSearchParams();
@@ -14,6 +15,7 @@ export default function PrivacyPolicyPage() {
   };
 
   return (
+    <>
     <AppShell>
       <div className="max-w-3xl mx-auto px-6 py-10">
         <div className="mb-8">
@@ -151,5 +153,7 @@ export default function PrivacyPolicyPage() {
         </div>
       </div>
     </AppShell>
+    <SiteFooter />
+    </>
   );
 }

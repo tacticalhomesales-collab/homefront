@@ -76,7 +76,7 @@ export default function BulkReferralForm() {
       router.push("/refer-confirmation");
     } catch (error) {
       console.error("Bulk referral submission error:", error);
-      alert("Failed to submit referrals. Please try again.");
+      alert("Failed to submit. Please try again.");
       setSubmitting(false);
     }
   };
