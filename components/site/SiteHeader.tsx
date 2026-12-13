@@ -11,7 +11,7 @@ const LINKS = [
 	{ href: "/about", label: "About" },
 ];
 
-export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+export default function SiteHeader({ overlay = false, locked = false }: { overlay?: boolean; locked?: boolean }) {
 	const [open, setOpen] = useState(false);
 	const bar = overlay
 		? "absolute inset-x-0 top-0 z-30 text-white"
@@ -20,27 +20,35 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 	return (
 		<header className={bar}>
 			<div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 md:px-8">
-				<button
-					type="button"
-					className={overlay ? "inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/40 md:hidden" : "inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(20,35,58,0.14)] md:hidden"}
-					aria-expanded={open}
-					aria-label={open ? "Close menu" : "Open menu"}
-					onClick={() => setOpen((value) => !value)}
-				>
-					<span aria-hidden="true">{open ? "×" : "☰"}</span>
-				</button>
-				<Link href="/" className="text-sm font-bold tracking-wide">
-					HomeFront
-				</Link>
-				<nav aria-label="Primary" className="ml-auto hidden items-center gap-5 md:flex">
-					{LINKS.map((item) => (
-						<Link key={item.href} href={item.href} className={`text-sm font-bold ${link}`}>
-							{item.label}
-						</Link>
-					))}
-				</nav>
+				{locked ? null : (
+					<button
+						type="button"
+						className={overlay ? "inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/40 md:hidden" : "inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(20,35,58,0.14)] md:hidden"}
+						aria-expanded={open}
+						aria-label={open ? "Close menu" : "Open menu"}
+						onClick={() => setOpen((value) => !value)}
+					>
+						<span aria-hidden="true">{open ? "×" : "☰"}</span>
+					</button>
+				)}
+				{locked ? (
+					<span className="text-sm font-bold tracking-wide">HomeFront</span>
+				) : (
+					<Link href="/" className="text-sm font-bold tracking-wide">
+						HomeFront
+					</Link>
+				)}
+				{locked ? null : (
+					<nav aria-label="Primary" className="ml-auto hidden items-center gap-5 md:flex">
+						{LINKS.map((item) => (
+							<Link key={item.href} href={item.href} className={`text-sm font-bold ${link}`}>
+								{item.label}
+							</Link>
+						))}
+					</nav>
+				)}
 			</div>
-			{open ? (
+			{!locked && open ? (
 				<nav aria-label="Mobile" className={overlay ? "border-t border-white/20 bg-[rgba(8,12,20,0.88)] px-4 py-2 md:hidden" : "border-t border-[rgba(20,35,58,0.14)] bg-white px-4 py-2 md:hidden"}>
 					{LINKS.map((item) => (
 						<Link key={item.href} href={item.href} className="block py-3 text-base font-bold" onClick={() => setOpen(false)}>

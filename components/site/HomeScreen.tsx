@@ -8,8 +8,8 @@ import { normalizeMobilePhone } from "@/lib/phone";
 import { buildApiUrl } from "@/lib/publicApp";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
 import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
-import { detectSmsPlatform, smsHref, SMS_DRAFTS } from "@/lib/smsLink";
 import TeamSection from "./TeamSection";
+import ContactTiles from "./ContactTiles";
 
 const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
 
@@ -177,24 +177,12 @@ export default function HomeScreen() {
 						) : null}
 					</section>
 				</div>
-				<div className="mt-4 grid grid-cols-5 gap-1.5">
+				<div className="mt-4 grid grid-cols-3 gap-2">
 					<Tile href="/buying" label="Homes for sale" />
 					<Tile href="/sell" label="Home value" />
 					<Tile href="/market-report" label="Market report" />
-					<a
-						href={smsHref(SMS_DRAFTS.general)}
-						onClick={(event) => {
-							event.currentTarget.href = smsHref(SMS_DRAFTS.general, detectSmsPlatform());
-							trackContactAction("sms");
-						}}
-						className="flex min-h-[68px] flex-col items-center justify-center rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white text-center text-[11px] font-bold"
-					>
-						Text us
-					</a>
-					<a href="tel:+14424368161" onClick={() => trackContactAction("call")} className="flex min-h-[68px] flex-col items-center justify-center rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white text-center text-[11px] font-bold">
-						Call
-					</a>
 				</div>
+				<ContactTiles offer="general" className="mt-3" />
 				<article className="mt-6 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
 					<h2 className="text-lg font-bold">{HERO_SAVINGS_TITLE}</h2>
 					<p className="mt-2 text-sm leading-relaxed text-[#3e5166]">{HERO_SAVINGS_BODY}</p>

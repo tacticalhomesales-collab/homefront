@@ -14,7 +14,7 @@ export default function CityPageFrame({
 }) {
 	return (
 		<div className="relative min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
-			<SiteHeader overlay />
+			<SiteHeader overlay locked />
 			<section className="relative h-[300px] md:h-[380px]">
 				<Image
 					src="/photos/hero-d3.jpg"

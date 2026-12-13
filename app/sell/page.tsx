@@ -20,10 +20,10 @@ export default function SellPage() {
 				<p className="mt-3 text-base leading-relaxed text-[#3e5166]">
 					A local agent can talk through recent nearby sales, the condition of the home, and a practical next step. HomeFront does not quote a result on this page.
 				</p>
-				<Link href="/consultation?offer=seller" className="mt-6 flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] font-bold text-white">
+				<ContactTiles offer="seller" />
+				<Link href="/consultation?offer=seller" className="mt-3 flex min-h-[52px] items-center justify-center rounded-full border border-[rgba(20,35,58,0.16)] font-bold text-[#14233a]">
 					Request a home value
 				</Link>
-				<ContactTiles offer="seller" />
 			</main>
 		</MarketingPage>
 	);

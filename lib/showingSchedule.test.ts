@@ -11,9 +11,12 @@ assert.equal(days[1].label, "Sun Dec 13");
 assert.equal(days[6].label, "Fri Dec 18");
 assert.equal(new Set(days.map((day) => day.key)).size, 7);
 
-assert.equal(showingTiming(null, null, true), "Just looking");
-assert.equal(showingTiming("Sat Dec 12", "Morning", false), "Sat Dec 12, Morning");
-assert.equal(showingTiming("Sat Dec 12", null, false), "");
-assert.equal(showingTiming(null, "Evening", false), "");
+assert.equal(showingTiming({ choice: "Just looking", day: null, time: null }), "Just looking");
+assert.equal(showingTiming({ choice: "This week", day: null, time: null }), "This week");
+assert.equal(showingTiming({ choice: "This weekend", day: null, time: null }), "This weekend");
+assert.equal(showingTiming({ choice: null, day: null, time: null }), "");
+assert.equal(showingTiming({ choice: "This week", day: "Sat Dec 12", time: "Morning" }), "Sat Dec 12, Morning");
+assert.equal(showingTiming({ choice: null, day: "Sat Dec 12", time: null }), "Sat Dec 12");
+assert.equal(showingTiming({ choice: null, day: null, time: "Evening" }), "Evening");
 
 console.log("showingSchedule tests passed");

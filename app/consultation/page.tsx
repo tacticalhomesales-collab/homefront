@@ -30,21 +30,32 @@ export default async function ConsultationPage({ searchParams }: {
     general: ["Buying or selling in North County?", "Request a free consultation with our local real estate team. Tell us how we can help, and a HomeFront agent will follow up."],
   }[offer];
   return (
-    <MarketingPage>
+    <MarketingPage locked>
       <ContactTrackingReady />
       <main className="mx-auto max-w-6xl px-4 py-8 md:px-8">
+        {offer === "seller" ? (
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold leading-tight tracking-tight text-[#1f6fa8] md:text-4xl">{copy[0]}</h1>
+            <p className="mt-3 text-base leading-relaxed text-[#3e5166]">{copy[1]}</p>
+            <p className="mt-3 text-sm text-[#3e5166]">Your report is free. Some agents charge $100–$200 for a CMA.</p>
+            <ContactTiles offer="seller" />
+          </div>
+        ) : null}
         <div className="grid gap-7 md:grid-cols-2 md:gap-12">
           <section>
             <Image src="/homefront-team-sharp.jpg" width={1000} height={700} sizes="(min-width: 768px) 420px, 100vw" alt="The three members of the HomeFront real estate team" priority className="mb-5 h-auto w-full rounded-[18px]" />
-            <h1 className="text-3xl font-bold leading-tight tracking-tight text-[#1f6fa8] md:text-4xl">{copy[0]}</h1>
-            <p className="mt-3 text-base leading-relaxed text-[#3e5166]">{copy[1]}</p>
-            {offer === "seller" && <p className="mt-3 text-sm text-[#3e5166]">Your report is free. Some agents charge $100–$200 for a CMA.</p>}
+            {offer === "seller" ? null : (
+              <>
+                <h1 className="text-3xl font-bold leading-tight tracking-tight text-[#1f6fa8] md:text-4xl">{copy[0]}</h1>
+                <p className="mt-3 text-base leading-relaxed text-[#3e5166]">{copy[1]}</p>
+              </>
+            )}
           </section>
           <div>
             {offer === "buyer" && (
               <ShowingRequest key={initialNeighborhood} pagePath="/consultation" initialNeighborhood={initialNeighborhood} />
             )}
-            <ContactTiles offer={offer === "buyer" || offer === "seller" ? offer : "general"} />
+            {offer === "seller" ? null : <ContactTiles offer={offer === "buyer" ? "buyer" : "general"} />}
             <div className="mt-5 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
               <ConsultationForm offer={offer} />
             </div>

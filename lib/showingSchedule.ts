@@ -38,9 +38,23 @@ export function upcomingShowingDays(now = new Date(), count = 7): ShowingDay[] {
 	});
 }
 
-/** Value stored on the lead as journey.timing. */
-export function showingTiming(day: string | null, time: string | null, justLooking: boolean): string {
-	if (justLooking) return "Just looking";
-	if (day && time) return `${day}, ${time}`;
+export const SHOWING_CHOICES = ["This week", "This weekend", "Just looking"] as const;
+export type ShowingChoice = (typeof SHOWING_CHOICES)[number];
+
+/**
+ * Value stored on the lead as journey.timing.
+ * A specific day wins when one is chosen. A simple choice is enough on its own.
+ * An empty string means the visitor did not pick a day or a window.
+ */
+export function showingTiming(input: {
+	choice: ShowingChoice | null;
+	day: string | null;
+	time: string | null;
+}): string {
+	if (input.choice === "Just looking" && !input.day) return "Just looking";
+	if (input.day && input.time) return `${input.day}, ${input.time}`;
+	if (input.day) return input.day;
+	if (input.choice) return input.choice;
+	if (input.time) return input.time;
 	return "";
 }
