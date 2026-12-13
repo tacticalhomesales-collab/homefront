@@ -8,6 +8,8 @@ export type RosterMember = {
 	photo: string;
 	note: string;
 	license: string;
+	/** Short bio. Facts already published on the site, not new claims. */
+	bio: readonly string[];
 };
 
 export const ROSTER: readonly RosterMember[] = [
@@ -19,6 +21,10 @@ export const ROSTER: readonly RosterMember[] = [
 		photo: "/photos/team-kienan.jpg",
 		note: "Retired Marine Corps engineer. He has helped clients since 2016 and leads HomeFront Realty Group in Fallbrook.",
 		license: "DRE #02044387",
+		bio: [
+			"Kienan Wubs is the team lead and the founder of HomeFront Realty Group and TheHomeFront.ai. He is a retired U.S. Marine Corps Gunnery Sergeant and a retired Marine Corps engineer, and he holds an MBA.",
+			"He is a licensed California general contractor and a California REALTOR®. He has helped clients since 2016 and leads HomeFront Realty Group in Fallbrook.",
+		],
 	},
 	{
 		id: "leo",
@@ -28,6 +34,10 @@ export const ROSTER: readonly RosterMember[] = [
 		photo: "/photos/team-leo.jpg",
 		note: "Focused on Fallbrook, Bonsall, and surrounding areas. Leo helps clients buy and sell with clarity, careful preparation, and a calm, thoughtful approach.",
 		license: "DRE #02243229",
+		bio: [
+			"Leo Corda is a real estate agent with HomeFront Realty Group. He is focused on Fallbrook, Bonsall, and surrounding areas.",
+			"He helps clients buy and sell with clarity, careful preparation, and a calm, thoughtful approach.",
+		],
 	},
 	{
 		id: "levi",
@@ -37,6 +47,10 @@ export const ROSTER: readonly RosterMember[] = [
 		photo: "/photos/team-levi.jpg",
 		note: "Calm, patient, and down-to-earth, Levi gives honest, straightforward guidance whether you're buying, selling, or moving.",
 		license: "DRE #02281985",
+		bio: [
+			"Levi Cueto is a real estate agent with HomeFront Realty Group.",
+			"He is calm, patient, and down-to-earth, and he gives honest, straightforward guidance whether you are buying, selling, or moving.",
+		],
 	},
 	{
 		id: "michael",
@@ -46,6 +60,10 @@ export const ROSTER: readonly RosterMember[] = [
 		photo: "/photos/team-michael.jpg",
 		note: "A Navy veteran with an MBA, Michael helps buyers and sellers across North San Diego County with clear thinking and a steady approach.",
 		license: "DRE #02447998",
+		bio: [
+			"Michael Mariande is a real estate agent with HomeFront Realty Group. He is a Navy veteran with an MBA.",
+			"He helps buyers and sellers across North San Diego County with clear thinking and a steady approach.",
+		],
 	},
 ];
 

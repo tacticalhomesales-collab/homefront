@@ -84,7 +84,8 @@ export default function TermsPage() {
 				</div>
 
 				<div className="mt-12 border-t border-[rgba(20,35,58,0.14)] pt-8">
-					<p className="text-center text-xs text-[#3e5166]">
+					<ContactTiles offer="general" />
+					<p className="mt-6 text-center text-xs text-[#3e5166]">
 						© 2025 HomeFront. All rights reserved. Not affiliated with any government agency.
 					</p>
 				</div>

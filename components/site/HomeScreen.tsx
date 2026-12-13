@@ -10,6 +10,7 @@ import { QUALIFY_AREAS } from "@/lib/qualify/match";
 import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
 import TeamSection from "./TeamSection";
 import ContactTiles from "./ContactTiles";
+import SuccessNext from "./SuccessNext";
 
 const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
 
@@ -99,7 +100,12 @@ export default function HomeScreen() {
 							))}
 						</div>
 						{step === "done" ? (
-							<p role="status" className="mt-4 text-base leading-relaxed">Request received. A local agent will follow up.</p>
+							<div className="mt-4">
+								<SuccessNext
+									message="Request received. A local agent will follow up."
+									offer={tab === "sell" ? "seller" : "buyer"}
+								/>
+							</div>
 						) : null}
 						{step === "search" && tab === "buy" ? (
 							<form

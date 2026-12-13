@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { trackContactAction, logSiteEvent } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
@@ -137,16 +138,21 @@ export default function ShowingRequest({
 						<p role="status" className="text-sm leading-snug">Got it.</p>
 						<a
 							href="tel:+14424368161"
+							onClick={() => trackContactAction("call")}
 							className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full border border-[rgba(20,35,58,0.14)] text-base font-bold text-[#14233a]"
 						>
 							Call (442) 436-8161
 						</a>
+						<SavedLinks />
 					</div>
 				) : null}
 				{saved && savedConsent ? (
-					<p role="status" className="mt-4 text-base leading-snug text-[#3e5166]">
-						Got it. An agent will text you shortly to set up a showing.
-					</p>
+					<div className="mt-4">
+						<p role="status" className="text-base leading-snug text-[#3e5166]">
+							Got it. An agent will text you shortly to set up a showing.
+						</p>
+						<SavedLinks />
+					</div>
 				) : null}
 				{!saved ? (
 					<form data-site-form-start="logged" noValidate onFocus={noteStart} onSubmit={submit} className="mt-4 grid min-w-0 gap-4 text-sm font-medium">
@@ -270,6 +276,19 @@ export default function ShowingRequest({
 					</form>
 				) : null}
 			</section>
+		</div>
+	);
+}
+
+function SavedLinks() {
+	return (
+		<div className="mt-3 grid gap-2">
+			<Link href="/areas" className="flex min-h-11 items-center justify-center rounded-full border border-[rgba(20,35,58,0.14)] text-sm font-bold text-[#14233a]">
+				Browse areas
+			</Link>
+			<Link href="/" className="flex min-h-11 items-center justify-center rounded-full border border-[rgba(20,35,58,0.14)] text-sm font-bold text-[#14233a]">
+				Back to home
+			</Link>
 		</div>
 	);
 }

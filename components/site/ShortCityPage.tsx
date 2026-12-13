@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CityPageFrame from "@/components/CityPageFrame";
+import CityGuide from "@/components/site/CityGuide";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ShowingRequest from "@/components/ShowingRequest";
 import AreasWeServe from "@/components/AreasWeServe";
@@ -30,6 +31,7 @@ export default function ShortCityPage({
 			<p className="mt-4 text-sm">
 				<Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
 			</p>
+			<CityGuide slug={path.split("/").pop() || ""} />
 			<AreasWeServe tone="light" />
 			<ComplianceFooter tone="light" />
 		</CityPageFrame>

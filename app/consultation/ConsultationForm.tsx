@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import SuccessNext from "@/components/site/SuccessNext";
 import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { buildApiUrl } from "@/lib/publicApp";
@@ -73,7 +74,18 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     trackContactAction("lead");
   }
 
-  if (state === "saved") return <p role="status" className="rounded-[18px] border border-[rgba(20,35,58,0.14)] bg-white p-5 text-[#14233a]">{buyer ? "Request received. HomeFront will text you about homes that fit your search." : offer === "seller" ? "Request received. HomeFront will text you your free home value report after reviewing comparable sales." : "Request received. A HomeFront agent will follow up at the number you provided."}</p>;
+  if (state === "saved") {
+    const message = buyer
+      ? "Request received. HomeFront will text you about homes that fit your search."
+      : offer === "seller"
+        ? "Request received. HomeFront will text you your free home value report after reviewing comparable sales."
+        : "Request received. A HomeFront agent will follow up at the number you provided.";
+    return (
+      <div className="rounded-[18px] border border-[rgba(20,35,58,0.14)] bg-white p-5">
+        <SuccessNext message={message} offer={buyer ? "buyer" : offer === "seller" ? "seller" : "general"} />
+      </div>
+    );
+  }
   return (
     <div>
       <h2 className="text-base font-bold leading-snug">Prefer a callback? Leave your info</h2>

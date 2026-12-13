@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
+import CityGuide from "@/components/site/CityGuide";
 import AreasWeServe from "@/components/AreasWeServe";
 import CityPageFrame from "@/components/CityPageFrame";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
@@ -39,6 +40,7 @@ export default async function FallbrookPage({
       <p className="mt-4 text-sm">
         <Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
       </p>
+      <CityGuide slug="fallbrook" />
       <AreasWeServe tone="light" />
       <ComplianceFooter tone="light" />
     </CityPageFrame>

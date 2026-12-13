@@ -6,7 +6,7 @@ import ContactTrackingReady from "@/components/ContactTrackingReady";
 import { pageMeta } from "@/lib/pageMeta";
 
 export const metadata: Metadata = pageMeta({
-	title: "HomeFront | Veteran-Led Real Estate in North County San Diego",
+	title: "North County San Diego Realtor | Veteran-Led HomeFront",
 	description: "Find your next home with HomeFront's veteran-led team in Fallbrook, Oceanside, Temecula, and nearby.",
 	path: "/",
 });

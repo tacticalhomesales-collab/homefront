@@ -1,15 +1,17 @@
 "use client";
 
+import { useId } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
 import { detectSmsPlatform, smsHref, SMS_DRAFTS, type SmsOffer } from "@/lib/smsLink";
 
 export default function ContactTiles({ offer, className = "mt-6" }: { offer: SmsOffer; className?: string }) {
 	const draft = SMS_DRAFTS[offer];
+	const noteId = useId();
 	return (
 		<div className={className}>
 			<a
 				href={smsHref(draft)}
-				aria-describedby="sms-draft-note"
+				aria-describedby={noteId}
 				onClick={(event) => {
 					event.currentTarget.href = smsHref(draft, detectSmsPlatform());
 					trackContactAction("sms");
@@ -18,7 +20,7 @@ export default function ContactTiles({ offer, className = "mt-6" }: { offer: Sms
 			>
 				Text us
 			</a>
-			<p id="sms-draft-note" className="mt-2 text-center text-[13px] leading-snug text-[#3e5166]">
+			<p id={noteId} className="mt-2 text-center text-[13px] leading-snug text-[#3e5166]">
 				Opens your Messages app with a draft you can edit.
 			</p>
 			<a

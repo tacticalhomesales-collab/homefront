@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SuccessNext from "./SuccessNext";
 import { useState } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
@@ -153,7 +154,9 @@ export default function QualifyFinder() {
 						))}
 					</div>
 					{sent ? (
-						<p role="status" className="mt-4 text-base">Request received. A local agent will follow up.</p>
+						<div className="mt-4">
+							<SuccessNext message="Request received. A local agent will follow up." offer="general" />
+						</div>
 					) : (
 						<form
 							className="mt-6 grid gap-3"

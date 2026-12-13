@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import AppShell from "../../components/AppShell";
 
 export default function CompletionPage() {
@@ -17,7 +18,7 @@ export default function CompletionPage() {
           Return to Home
         </button>
         <p className="text-white/60 text-sm">
-          Share your personal QR code anytime to help friends, family members, or anyone in the community that could benefit from HomeFront—just visit the <b>Share</b> tab on the homepage, or tap the HomeFront logo at the top of the homepage to start inviting friends!
+          You can open the <Link href="/share" className="font-bold text-white underline">share page</Link>, browse <Link href="/areas" className="font-bold text-white underline">areas</Link>, or head home.
         </p>
       </div>
     </AppShell>

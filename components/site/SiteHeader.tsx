@@ -8,6 +8,7 @@ const LINKS = [
 	{ href: "/sell", label: "Sell" },
 	{ href: "/military-va", label: "Military & VA" },
 	{ href: "/areas", label: "Areas" },
+	{ href: "/team", label: "Team" },
 	{ href: "/about", label: "About" },
 ];
 

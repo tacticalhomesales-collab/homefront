@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
+import CityGuide from "@/components/site/CityGuide";
 import AreasWeServe from "@/components/AreasWeServe";
 import CityPageFrame from "@/components/CityPageFrame";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
@@ -17,29 +18,6 @@ export const metadata: Metadata = pageMeta({
   description,
   path: "/real-estate/temecula",
 });
-
-const faqs = [
-  {
-    question: "How do I start working with a local agent in Temecula?",
-    answer:
-      "Text or call for a no-obligation conversation. Tell the agent whether you are buying or selling, and they will explain what working together looks like before you sign anything.",
-  },
-  {
-    question: "What happens when I buy a home?",
-    answer:
-      "You look at homes, including Temecula new homes and homes someone already owns, and decide whether to write an offer. If an offer is accepted, inspections and escrow come next, and you close when the contract terms are met. Your agent walks you through each step.",
-  },
-  {
-    question: "What happens when I sell a home?",
-    answer:
-      "A listing agent helps you prepare the home, set a price from comparable sales, and market the listing. You review the offers that come in and choose whether to accept one.",
-  },
-  {
-    question: "Do I have to decide on the first call?",
-    answer:
-      "No. A consultation is a conversation about buying or selling. You can ask questions and take time before you decide whether to work with an agent.",
-  },
-];
 
 export default async function TemeculaPage({
   searchParams,
@@ -63,15 +41,7 @@ export default async function TemeculaPage({
       <p className="mt-4 text-sm">
         <Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
       </p>
-      <div className="mt-8 border-t border-[rgba(20,35,58,0.14)]">
-        <h2 className="pt-4 text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]">Questions</h2>
-        {faqs.map((item) => (
-          <details key={item.question} className="border-b border-[rgba(20,35,58,0.14)] py-3">
-            <summary className="cursor-pointer text-[15px] font-semibold leading-snug">{item.question}</summary>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-[#3e5166]">{item.answer}</p>
-          </details>
-        ))}
-      </div>
+      <CityGuide slug="temecula" />
       <AreasWeServe tone="light" />
       <ComplianceFooter tone="light" />
     </CityPageFrame>
