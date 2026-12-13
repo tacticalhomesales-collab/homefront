@@ -127,7 +127,7 @@ export default function HomeScreen() {
 									setStep("contact");
 								}}
 							>
-								<p className="text-sm leading-relaxed text-[#3e5166]">A local agent texts you a list of homes for sale in that area. This is not a live listing feed.</p>
+								<p className="text-sm leading-relaxed text-[#3e5166]">A local agent texts you a list of homes for sale in that area.</p>
 								<label className="mt-3 block text-sm font-bold">
 									City or area
 									<input value={area} onChange={(event) => setArea(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" placeholder="City or neighborhood" />

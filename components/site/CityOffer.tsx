@@ -10,7 +10,7 @@ export default function CityOffer({ city }: { city: string }) {
 				A next step in {city}
 			</h2>
 			<p className="mt-3 text-[15px] leading-relaxed text-[#3e5166]">
-				Text us for a list of homes for sale in {city}. Selling there? Ask for a free home value report and a local agent will follow up after reviewing nearby sales. This page does not show a live listing feed.
+				Text us for a list of homes for sale in {city}. Selling there? Ask for a free home value report and a local agent will follow up after reviewing nearby sales.
 			</p>
 			<ContactTiles offer="buyer" />
 			<Link
