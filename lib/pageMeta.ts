@@ -25,10 +25,10 @@ export function pageMeta({
       type: "website",
       images: [
         {
-          url: "/homefront-badge.png",
-          width: 1200,
-          height: 630,
-          alt: "HomeFront veteran-led North County San Diego real estate team",
+          url: "/photos/hero-d3.jpg",
+          width: 1152,
+          height: 864,
+          alt: "Palm-lined street at sunset leading to the ocean",
         },
       ],
     },
@@ -36,7 +36,7 @@ export function pageMeta({
       card: "summary_large_image",
       title,
       description,
-      images: ["/homefront-badge.png"],
+      images: ["/photos/hero-d3.jpg"],
     },
   };
 }

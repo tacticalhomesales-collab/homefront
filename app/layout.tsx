@@ -4,6 +4,10 @@ import Script from "next/script";
 import "./globals.css";
 import PWARegister from "./pwa-register";
 import SiteEventTracker from "@/components/SiteEventTracker";
+import GetTheAppBar from "@/components/GetTheAppBar";
+import { resolveIosAppStoreId } from "@/lib/appBar";
+
+const iosAppStoreId = resolveIosAppStoreId(process.env.NEXT_PUBLIC_IOS_APP_STORE_ID);
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.thehomefront.ai"),
@@ -27,10 +31,10 @@ export const metadata: Metadata = {
     siteName: "HomeFront",
     images: [
       {
-        url: "/homefront-badge.png",
-        width: 1200,
-        height: 630,
-        alt: "HomeFront veteran-led North County San Diego real estate team",
+        url: "/photos/hero-d3.jpg",
+        width: 1152,
+        height: 864,
+        alt: "Palm-lined street at sunset leading to the ocean",
       },
     ],
     type: "website",
@@ -39,19 +43,21 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "HomeFront | Veteran-Led North County Real Estate",
     description: "Buy or sell in Fallbrook, Oceanside and North County San Diego with HomeFront. VA homebuying guidance and local expertise.",
-    images: ["/homefront-badge.png"],
+    images: ["/photos/hero-d3.jpg"],
   },
   other: {
     "facebook-domain-verification": "w3xnaphoni6ir54xvnbsitlxomw5le",
+    ...(iosAppStoreId ? { "apple-itunes-app": `app-id=${iosAppStoreId}` } : {}),
   },
 };
 
 const homeFrontOrganization = {
   "@context": "https://schema.org",
-  "@type": "RealEstateAgent",
+  "@type": ["RealEstateAgent", "LocalBusiness"],
   name: "HomeFront Realty Group",
   url: "https://www.thehomefront.ai",
-  description: "Veteran-led real estate team assisting buyers and sellers throughout North County San Diego, including buyers exploring VA financing.",
+  image: "https://www.thehomefront.ai/photos/hero-d3.jpg",
+  description: "Veteran-led real estate team assisting buyers and sellers throughout North County San Diego, including buyers exploring VA financing. Brokered by Stemmerman Realty Group.",
   telephone: "+1-442-436-8161",
   parentOrganization: {
     "@type": "Organization",
@@ -65,6 +71,8 @@ const homeFrontOrganization = {
     "Vista, California",
     "San Marcos, California",
     "Camp Pendleton, California",
+    "Murrieta, California",
+    "Escondido, California",
   ],
 };
 
@@ -101,11 +109,14 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
           href="/icons/homefront_homefront_logo_transparent.png"
         />
       </head>
-      <body className="h-full">
+      <body className="h-full overflow-x-hidden">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFrontOrganization) }}
         />
+        <Suspense fallback={null}>
+          <GetTheAppBar />
+        </Suspense>
         <PWARegister />
         <Suspense fallback={null}>
           <SiteEventTracker />

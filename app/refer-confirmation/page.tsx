@@ -14,7 +14,7 @@ export default function ReferConfirmationPage() {
             Thank You!
           </h1>
           <p className="mt-3 text-sm font-semibold text-white/70">
-            Your referral has been submitted successfully.
+            Your request has been submitted successfully.
           </p>
         </div>
         <div className="relative z-50 flex flex-col gap-6">

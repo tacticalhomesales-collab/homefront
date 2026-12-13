@@ -8,7 +8,7 @@ export default function CompletionPage() {
       <div className="w-full max-w-md mx-auto text-center pt-12 pb-16 px-4">
         <h1 className="text-4xl font-extrabold mb-4">Thank You!</h1>
         <p className="text-lg text-white/80 mb-8">
-          Your referral has been submitted successfully.
+          Your request has been submitted successfully.
         </p>
         <button
           onClick={() => window.location.href = "/"}

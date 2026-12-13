@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import ContactTrackingReady from "@/components/ContactTrackingReady";
+import ContactTiles from "@/components/site/ContactTiles";
+import MarketingPage from "@/components/site/MarketingPage";
+import { pageMeta } from "@/lib/pageMeta";
+
+export const metadata: Metadata = pageMeta({
+	title: "Military and VA homebuying | HomeFront",
+	description: "Educational notes for service members and veterans buying a home in North County. Financing is through a preferred lender.",
+	path: "/military-va",
+});
+
+export default function MilitaryPage() {
+	return (
+		<MarketingPage>
+			<ContactTrackingReady />
+			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
+				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">Military & VA</h1>
+				<p className="mt-3 text-base leading-relaxed text-[#3e5166]">
+					HomeFront helps military households and veterans think through buying or selling a home near Camp Pendleton and across North County. This page is education. When financing comes up, it is through a preferred lender. HomeFront does not make that decision.
+				</p>
+				<p className="mt-3 text-base font-semibold">Coming in 2027: mortgage services.</p>
+				<div className="mt-6 grid gap-3">
+					<Link href="/va-homebuying-north-county" className="rounded-[18px] border border-[rgba(20,35,58,0.14)] p-4 font-bold">
+						VA homebuying in North County
+					</Link>
+					<Link href="/find-programs" className="rounded-[18px] border border-[rgba(20,35,58,0.14)] p-4 font-bold">
+						See what you may qualify for
+					</Link>
+				</div>
+				<ContactTiles offer="general" />
+			</main>
+		</MarketingPage>
+	);
+}

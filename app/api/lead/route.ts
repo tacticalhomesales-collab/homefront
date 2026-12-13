@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { demoWriteResponse } from "@/lib/demoMode";
 import { createSupabaseLead, LeadPayload } from "@/lib/leads";
 import { deliverLeadAlert, planLeadAlert } from "@/lib/leadAlert";
 
@@ -22,10 +23,10 @@ function json(status: number, payload: unknown) {
 }
 
 export async function POST(req: Request) {
+	const demo = demoWriteResponse();
+	if (demo) return demo;
 	try {
-		console.log("[Lead API] Incoming POST request");
 		const body = (await req.json()) as LeadBody;
-		console.log("[Lead API] Payload:", body);
 
 		if (typeof body.company === "string" && body.company.trim()) {
 			console.error("[Lead API] ignored reason=spam_field");

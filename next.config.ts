@@ -14,6 +14,9 @@ const PCS_CONSULTATION =
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  images: {
+    formats: ["image/webp", "image/avif"],
+  },
   // Removed invalid keys: swcMinify and experimental.turbopack
   async redirects() {
     return [
@@ -40,6 +43,11 @@ const nextConfig: NextConfig = {
         destination: PCS_CONSULTATION,
         // 307. Incoming params such as fbclid are merged in; these destination params win on a name clash.
         permanent: false,
+      },
+      {
+        source: "/privacy",
+        destination: "/privacy-policy",
+        permanent: true,
       },
     ];
   },

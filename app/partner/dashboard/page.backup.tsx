@@ -34,7 +34,7 @@ export default function PartnerDashboard() {
         <h2 className="text-lg font-bold mb-2">Incentives</h2>
         <ul className="list-disc ml-6 text-white/80">
           <li>Ambassador: $100 per qualified lead + $500 per closed transaction.</li>
-          <li>Realtor: $100 per qualified lead + up to $5,000 per closed referral.</li>
+          <li>Realtor: $100 per qualified lead + up to $5,000 per closed transaction.</li>
         </ul>
       </div>
 
