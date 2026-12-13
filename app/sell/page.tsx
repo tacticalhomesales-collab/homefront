@@ -20,7 +20,7 @@ export default function SellPage() {
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">What&apos;s my home worth?</h1>
 				<p className="mt-3 text-base leading-relaxed text-[#3e5166]">
-					Free home value report. A local agent reviews recent nearby sales and texts you the report. This page does not show a price.
+					Free home value report. A local agent reviews recent nearby sales and texts you the report.
 				</p>
 				<ContactTiles offer="seller" />
 				<TrustStrip />

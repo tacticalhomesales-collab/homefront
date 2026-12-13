@@ -156,7 +156,7 @@ export default function HomeScreen() {
 									setStep("contact");
 								}}
 							>
-								<p className="text-sm leading-relaxed text-[#3e5166]">Free home value report, texted after a local agent reviews nearby sales. No price is shown on this page.</p>
+								<p className="text-sm leading-relaxed text-[#3e5166]">Free home value report, texted after a local agent reviews nearby sales.</p>
 								<label className="mt-3 block text-sm font-bold">
 									Property address
 									<input value={address} onChange={(event) => setAddress(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" placeholder="Street, city" />
