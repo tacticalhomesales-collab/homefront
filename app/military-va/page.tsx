@@ -3,6 +3,7 @@ import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
+import TrustStrip from "@/components/site/TrustStrip";
 import { pageMeta } from "@/lib/pageMeta";
 
 export const metadata: Metadata = pageMeta({
@@ -21,6 +22,10 @@ export default function MilitaryPage() {
 					HomeFront helps military households and veterans think through buying or selling a home near Camp Pendleton and across North County. This page is education. When financing comes up, it is through a preferred lender. HomeFront does not make that decision.
 				</p>
 				<p className="mt-3 text-base font-semibold">Coming in 2027: mortgage services.</p>
+				<h2 className="mt-6 text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]">A PCS move plan</h2>
+				<p className="mt-2 text-base leading-relaxed text-[#3e5166]">
+					If you are PCSing or retiring near Camp Pendleton, a local agent can walk through timing and which areas to look at, and what to ask a preferred lender. HomeFront does not make loans.
+				</p>
 				<div className="mt-6 grid gap-3">
 					<Link href="/va-homebuying-north-county" className="rounded-[18px] border border-[rgba(20,35,58,0.14)] p-4 font-bold">
 						VA homebuying in North County
@@ -30,6 +35,7 @@ export default function MilitaryPage() {
 					</Link>
 				</div>
 				<ContactTiles offer="general" />
+				<TrustStrip />
 			</main>
 		</MarketingPage>
 	);

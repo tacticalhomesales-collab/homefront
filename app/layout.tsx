@@ -5,6 +5,7 @@ import "./globals.css";
 import PWARegister from "./pwa-register";
 import SiteEventTracker from "@/components/SiteEventTracker";
 import GetTheAppBar from "@/components/GetTheAppBar";
+import StickyContactBar from "@/components/site/StickyContactBar";
 import { resolveIosAppStoreId } from "@/lib/appBar";
 
 const iosAppStoreId = resolveIosAppStoreId(process.env.NEXT_PUBLIC_IOS_APP_STORE_ID);
@@ -117,6 +118,7 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
         <Suspense fallback={null}>
           <GetTheAppBar />
         </Suspense>
+        <StickyContactBar />
         <PWARegister />
         <Suspense fallback={null}>
           <SiteEventTracker />

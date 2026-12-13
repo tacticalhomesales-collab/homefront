@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
 import CityGuide from "@/components/site/CityGuide";
+import CityOffer from "@/components/site/CityOffer";
 import AreasWeServe from "@/components/AreasWeServe";
 import CityPageFrame from "@/components/CityPageFrame";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
@@ -43,6 +44,7 @@ export default async function TemeculaPage({
       </p>
       <CityGuide slug="temecula" />
       <AreasWeServe tone="light" />
+      <CityOffer city="Temecula" />
       <ComplianceFooter tone="light" />
     </CityPageFrame>
   );

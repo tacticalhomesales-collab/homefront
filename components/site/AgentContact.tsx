@@ -8,7 +8,7 @@ export default function AgentContact({ phone }: { phone: string }) {
 	const draft = SMS_DRAFTS.general;
 	const destination = `+1${phone.replace(/\D/g, "")}`;
 	return (
-		<div className="mt-6">
+		<div className="mt-6" data-hf-contact-cta="" data-sms-offer="general" data-sms-phone={destination} data-tel={telHref(phone)}>
 			<a
 				href={smsHref(draft, "ios", destination)}
 				onClick={(event) => {

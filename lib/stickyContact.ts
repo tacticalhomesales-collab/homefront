@@ -1,0 +1,34 @@
+import type { SmsOffer } from "@/lib/smsLink";
+
+/** Phones only. Matches the Tailwind `md` breakpoint. */
+export const STICKY_CONTACT_MAX_WIDTH = 767;
+
+export function resolveStickyOffer(value: string | null | undefined): SmsOffer {
+	if (value === "seller" || value === "buyer" || value === "general") return value;
+	return "general";
+}
+
+/**
+ * Show the bar only after the first Text/Call block has moved fully above the viewport.
+ * A block still below the fold, or partly on screen, stays hidden.
+ */
+export function stickyContactVisible(input: {
+	targetTop: number | null;
+	targetBottom: number | null;
+	inputFocused: boolean;
+	viewportWidth: number;
+}): boolean {
+	if (input.viewportWidth > STICKY_CONTACT_MAX_WIDTH) return false;
+	if (input.inputFocused) return false;
+	if (input.targetTop == null || input.targetBottom == null) return false;
+	return input.targetBottom <= 0;
+}
+
+/** Hide the bar while someone is filling a form, including the consent checkbox. */
+export function formControlIsFocused(tagName: string, inputType: string | null): boolean {
+	const tag = tagName.toUpperCase();
+	if (tag === "TEXTAREA" || tag === "SELECT") return true;
+	if (tag !== "INPUT") return false;
+	const type = (inputType || "text").toLowerCase();
+	return type !== "button" && type !== "submit" && type !== "reset" && type !== "hidden" && type !== "file";
+}

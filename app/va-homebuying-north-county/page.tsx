@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
+import TrustStrip from "@/components/site/TrustStrip";
 import MarketingPage from "@/components/site/MarketingPage";
 import { pageMeta } from "@/lib/pageMeta";
 
@@ -23,6 +24,7 @@ export default function VAPage() {
         HomeFront Realty Group helps you find and buy the home. VA financing is provided by a preferred lender, not by HomeFront or Kienan Wubs.
       </p>
       <ContactTiles offer="general" />
+      <TrustStrip />
       <h2 className="text-base font-semibold">Can I use my VA loan to buy a home?</h2>
       <p className="mt-1.5 text-[15px] leading-snug text-[#3e5166]">
         Eligibility depends on your service history and the VA&apos;s requirements. A participating lender can verify your Certificate of Eligibility, credit, income and financing options. VA loans may allow no down payment for eligible buyers. A VA funding fee may apply, and some buyers are exempt. Closing costs and other requirements can still apply. VA loan eligibility and approval are determined by the VA and participating lenders.

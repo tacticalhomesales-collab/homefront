@@ -3,11 +3,13 @@ import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
+import QuickLeadForm from "@/components/site/QuickLeadForm";
+import TrustStrip from "@/components/site/TrustStrip";
 import { pageMeta } from "@/lib/pageMeta";
 
 export const metadata: Metadata = pageMeta({
 	title: "Buying a home | HomeFront",
-	description: "Talk with a local HomeFront agent about homes for sale in North County and nearby.",
+	description: "Ask a local HomeFront agent to text you a list of homes for sale in North County and nearby.",
 	path: "/buying",
 });
 
@@ -18,15 +20,16 @@ export default function BuyingPage() {
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">Homes for sale</h1>
 				<p className="mt-3 text-base leading-relaxed text-[#3e5166]">
-					Tell us the city and what you want to see. A local agent follows up with homes that fit. This is not a live listing feed.
+					A custom list of homes, texted to you by a local agent. This is not a live listing feed.
 				</p>
-				<Link href="/?start=buy" className="mt-6 flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] font-bold text-white">
-					Send me homes
-				</Link>
+				<ContactTiles offer="buyer" />
+				<TrustStrip />
+				<h2 className="mt-8 text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]">Tell us the area</h2>
+				<p className="mt-2 text-sm leading-relaxed text-[#3e5166]">Two short steps. Name and mobile come after the city.</p>
+				<QuickLeadForm kind="buyer" source="buying_page" pagePath="/buying" />
 				<p className="mt-4 text-sm">
 					<Link href="/find-programs" className="font-bold text-[#1f6fa8] underline">See what you may qualify for</Link>
 				</p>
-				<ContactTiles offer="buyer" />
 			</main>
 		</MarketingPage>
 	);

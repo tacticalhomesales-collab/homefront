@@ -11,9 +11,37 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
+:root {
+  --hf-sticky-bar: calc(4rem + env(safe-area-inset-bottom));
+}
+
 :focus-visible {
   outline: 2px solid #1f6fa8;
   outline-offset: 2px;
+}
+
+/* Phone sticky Text/Call bar. Desktop never gets the offset. */
+@media (max-width: 767px) {
+  body.hf-sticky-contact {
+    padding-bottom: var(--hf-sticky-bar);
+    overflow-anchor: none;
+  }
+
+  html:has(body.hf-sticky-contact) {
+    scroll-padding-bottom: var(--hf-sticky-bar);
+  }
+}
+
+.hf-sticky-contact-bar {
+  box-sizing: border-box;
+  min-height: var(--hf-sticky-bar);
+  padding-top: 0.5rem;
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  overflow-anchor: none;
+}
+
+.hf-sticky-contact-bar[hidden] {
+  display: none;
 }
 
 img {
