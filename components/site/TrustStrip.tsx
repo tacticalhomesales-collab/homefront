@@ -1,5 +1,5 @@
 const FACTS = [
-	"Retired Marine Gunnery Sergeant-led",
+	"Marine veteran-led",
 	"Licensed CA general contractor",
 	"DRE #02044387",
 	"Local North County team",

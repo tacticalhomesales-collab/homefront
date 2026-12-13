@@ -22,7 +22,7 @@ export const ROSTER: readonly RosterMember[] = [
 		note: "Retired Marine Corps engineer. He has helped clients since 2016 and leads HomeFront Realty Group in Fallbrook.",
 		license: "DRE #02044387",
 		bio: [
-			"Kienan Wubs is the team lead and the founder of HomeFront Realty Group and TheHomeFront.ai. He is a retired U.S. Marine Corps Gunnery Sergeant and a retired Marine Corps engineer, and he holds an MBA.",
+			"Kienan Wubs is the team lead and the founder of HomeFront Realty Group and TheHomeFront.ai. He is a retired U.S. Marine and Marine Corps engineer, and he holds an MBA.",
 			"He is a licensed California general contractor and a California REALTOR®. He has helped clients since 2016 and leads HomeFront Realty Group in Fallbrook.",
 		],
 	},

@@ -7,7 +7,7 @@ import TeamSection from "@/components/site/TeamSection";
 import { pageMeta } from "@/lib/pageMeta";
 
 const description =
-	"Kienan Wubs, founder of HomeFront Realty Group and TheHomeFront.ai, is a retired U.S. Marine Corps Gunnery Sergeant with an MBA. He is a licensed California general contractor and a California REALTOR® serving North San Diego County.";
+	"Kienan Wubs, founder of HomeFront Realty Group and TheHomeFront.ai, is a retired U.S. Marine with an MBA. He is a licensed California general contractor and a California REALTOR® serving North San Diego County.";
 
 export const metadata: Metadata = pageMeta({
 	title: "About the founder | HomeFront Realty Group",
@@ -22,7 +22,7 @@ export default function AboutPage() {
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">About the founder</h1>
 				<p className="mt-3 text-base leading-relaxed text-[#3e5166]">
-					Kienan Wubs is the founder of HomeFront Realty Group and TheHomeFront.ai. He is a retired U.S. Marine Corps Gunnery Sergeant with an MBA, a licensed California general contractor, and a licensed California real estate agent (REALTOR®).
+					Kienan Wubs is the founder of HomeFront Realty Group and TheHomeFront.ai. He is a retired U.S. Marine with an MBA, a licensed California general contractor, and a licensed California real estate agent (REALTOR®).
 				</p>
 				<Image
 					src="/homefront-team-sharp.jpg"
@@ -35,7 +35,7 @@ export default function AboutPage() {
 				/>
 				<h2 className="mt-6 text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]">Background</h2>
 				<ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-[#3e5166]">
-					<li>Marine GySgt (Ret.)</li>
+					<li>U.S. Marine (Ret.)</li>
 					<li>MBA</li>
 					<li>Licensed California general contractor</li>
 					<li>California REALTOR®</li>
