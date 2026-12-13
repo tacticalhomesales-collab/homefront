@@ -37,7 +37,7 @@ const PROGRAMS: Array<HousingProgram & { matches: (answers: ProgramAnswers) => b
     id: "local-agent",
     name: "Local agent follow-up",
     summary: "You may qualify for local options a HomeFront agent can walk through with you. This list does not decide eligibility.",
-    officialUrl: "https://www.thehomefront.ai/learn",
+    officialUrl: "https://www.thehomefront.ai/contact",
     lastChecked: PROGRAMS_LAST_CHECKED,
     matches: (answers) => answers.firstHome || answers.california || answers.veteran,
   },

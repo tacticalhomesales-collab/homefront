@@ -22,7 +22,8 @@ assert.equal(/NMLS|DRE #/i.test(leaderMortgageLine(true)), false);
 assert.equal(leaderFooter(false).includes("DRE #02044387"), true);
 assert.equal(leaderFooter(false).includes("NMLS"), false);
 assert.equal(leaderFooter(true).includes("DRE #02044387"), true);
-assert.equal(leaderFooter(true).includes("NMLS #2903501"), true);
+assert.equal(leaderFooter(true).includes("NMLS"), false);
+assert.equal(leaderFooter(true), "Kienan Wubs · DRE #02044387 · Brokered by Stemmerman Realty Group · Equal Housing Opportunity");
 assert.deepEqual(leaderTitleLines(mloActiveForBuild(false)), [
   "Founder & CEO, TheHomeFront.ai",
   "Team Lead, HomeFront Realty Group at Stemmerman Realty Group",

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
-import { BROKER_DISCLOSURE, CALIFORNIA_LINE, MORTGAGE_LATER_LINE, TCPA_DISCLOSURE, VA_LINE } from "@/lib/compliance";
-import { CMA_SAMPLE_PAGES, CMA_SAMPLE_PDF, cmaPitch } from "@/lib/education/cma";
+import { BROKER_DISCLOSURE, CALIFORNIA_LINE, FINANCING_EARLY_LIST, FINANCING_TALK_LINE, MORTGAGE_LATER_LINE, TCPA_DISCLOSURE, VA_LINE } from "@/lib/compliance";
+import { cmaPitch } from "@/lib/education/cma";
 import { PROGRAMS_LAST_CHECKED, programsYouMayQualifyFor, type ProgramAnswers } from "@/lib/education/programs";
 import { CREDIT_BUCKETS, READINESS_LABEL, READINESS_PROMISE } from "@/lib/education/readiness";
 import { MARKET_AREAS, SAMPLE_MARKET_UPDATES } from "@/lib/market/updates";
@@ -60,7 +60,8 @@ export type ConsumerRoute =
   | "updates"
   | "qualify"
   | "incentives"
-  | "hero_savings";
+  | "hero_savings"
+  | "financing";
 
 export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", "who", "me"];
 
@@ -162,6 +163,13 @@ function useTeamSession(): TeamSessionValue {
   return useContext(TeamSessionContext);
 }
 
+function useScrollScreen(token: unknown) {
+  useEffect(() => {
+    const node = document.querySelector(".screen");
+    if (node instanceof HTMLElement) node.scrollTop = 0;
+  }, [token]);
+}
+
 export function ConsumerScreens({
   concept,
   screen,
@@ -172,7 +180,6 @@ export function ConsumerScreens({
   onTeamUnlock,
   onTeamLeave,
   onShareAgent,
-  onShare,
   onNavigate,
   onPartnerCode,
   onBecomePartner,
@@ -188,7 +195,6 @@ export function ConsumerScreens({
   onTeamUnlock: (id: string) => void;
   onTeamLeave: () => void;
   onShareAgent: (agent: TeamAgentConfig) => void;
-  onShare: () => void;
   onNavigate: (route: ConsumerRoute) => void;
   onPartnerCode: () => void;
   onBecomePartner: () => void;
@@ -196,6 +202,8 @@ export function ConsumerScreens({
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
 }) {
   const [draftAddress, setDraftAddress] = useState("");
+  const openShare = () => onNavigate("share");
+  useScrollScreen(screen);
   const session: TeamSessionValue = {
     featured: agentById(featuredAgentId),
     teamSelf: agentById(teamSelfId),
@@ -211,7 +219,7 @@ export function ConsumerScreens({
         screen={screen}
         partnerCode={partnerCode}
         shareCode={shareCode}
-        onShare={onShare}
+        onShare={openShare}
         onNavigate={onNavigate}
         onPartnerCode={onPartnerCode}
         onBecomePartner={onBecomePartner}
@@ -240,14 +248,14 @@ export function ConsumerScreens({
             { title: "The home", fields: [{ name: "type", label: "Home type" }, { name: "timing", label: "When you might sell" }] },
           ]}
           shareCode={shareCode}
-          onShare={onShare}
+          onShare={openShare}
           onSubmit={onSubmit}
         />
       ) : null}
-      {screen === "analysis" ? <CmaFlow shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
-      {screen === "updates" ? <MarketUpdates partnerCode={partnerCode} shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
-      {screen === "ready" ? <ReadyToBuy partnerCode={partnerCode} shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
-      {screen === "programs" ? <Programs partnerCode={partnerCode} shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
+      {screen === "analysis" ? <CmaFlow shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} /> : null}
+      {screen === "updates" ? <MarketUpdates partnerCode={partnerCode} shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} /> : null}
+      {screen === "ready" ? <ReadyToBuy partnerCode={partnerCode} shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} /> : null}
+      {screen === "programs" ? <Programs partnerCode={partnerCode} shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} /> : null}
       {screen === "homes" ? (
         <Stepper
           testId="homes_for_sale"
@@ -256,17 +264,20 @@ export function ConsumerScreens({
           kind="homes_for_sale"
           steps={[
             { title: "Area", fields: [{ name: "area", label: "City or neighborhood" }] },
-            { title: "What to send", fields: [{ name: "range", label: "Price range, in your own words" }, { name: "beds", label: "Bedrooms" }] },
+            { title: "What to send", fields: [{ name: "range", label: "What are you looking for?" }, { name: "beds", label: "Bedrooms" }] },
           ]}
           shareCode={shareCode}
-          onShare={onShare}
+          onShare={openShare}
           onSubmit={onSubmit}
         />
       ) : null}
-      {screen === "question" ? <Question shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} /> : null}
+      {screen === "question" ? <Question shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} /> : null}
       {screen === "team" ? <Team /> : null}
       {screen === "qualify" ? (
-        <QualifyFlow shareCode={shareCode} onShare={onShare} onSubmit={onSubmit} mloActive={SHOW_MLO} />
+        <QualifyFlow shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} mloActive={SHOW_MLO} />
+      ) : null}
+      {screen === "financing" ? (
+        <FinancingFlow shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} onNavigate={onNavigate} mloActive={SHOW_MLO} />
       ) : null}
       {screen === "incentives" ? <IncentivesScreen onContinue={() => {
         try { sessionStorage.setItem("hf_lead_intent", "incentives"); } catch { /* quiz still opens */ }
@@ -307,10 +318,9 @@ function Hub({
   if (screen === "explore") {
     return (
       <div data-testid="explore-tab">
-        <h1>Explore areas</h1>
-        <p className="lede">Photos of the places we work. Market notes stay labeled as samples until a real update is posted.</p>
-        <AreaCarousel onOpen={() => onNavigate("updates")} />
-        <button className="btn" type="button" onClick={() => onNavigate("updates")}>Open market update</button>
+        <h1>Recently sold by our team</h1>
+        <p className="lede">Homes our team has sold will show here.</p>
+        <div className="card" data-testid="sold-placeholder">Nothing is listed yet.</div>
       </div>
     );
   }
@@ -330,13 +340,7 @@ function Hub({
     );
   }
   if (screen === "share") {
-    return (
-      <div data-testid="share-tab">
-        <h1>Share</h1>
-        <p className="lede">Your personal link. People who open it stay connected to you.</p>
-        <ShareWithFriend code={shareCode} onShare={onShare} />
-      </div>
-    );
+    return <ShareScreen shareCode={shareCode} />;
   }
   if (screen === "who") {
     return <WhoWeAre />;
@@ -748,7 +752,7 @@ function IncentivesScreen({ onContinue }: { onContinue: () => void }) {
   );
 }
 
-function ShareQrSheet({ link, onClose }: { link: { url: string; message: string }; onClose: () => void }) {
+function ShareBody({ link }: { link: { url: string; message: string } }) {
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
   const [nfcOn, setNfcOn] = useState(false);
@@ -779,9 +783,7 @@ function ShareQrSheet({ link, onClose }: { link: { url: string; message: string 
     };
   }, [link.url]);
   return (
-    <div className="share-sheet" data-testid="share-sheet" role="dialog" aria-label="Share">
-      <button className="btn secondary" type="button" onClick={onClose}>Close</button>
-      <h1>Share</h1>
+    <div data-testid="share-body">
       {qr ? <img className="share-qr" src={qr} alt="" /> : <p className="lede">Preparing the code</p>}
       <p className="lede" data-testid="share-caption">Scan to get the HomeFront app</p>
       {nfcOn ? (
@@ -815,6 +817,233 @@ function ShareQrSheet({ link, onClose }: { link: { url: string; message: string 
   );
 }
 
+function ShareScreen({ shareCode }: { shareCode: string | null }) {
+  const { teamSelf } = useTeamSession();
+  const link = resolveShareLink({ teamSelfId: teamSelf?.id, shareCode });
+  return (
+    <div data-testid="share-tab">
+      <h1>Share</h1>
+      <p className="lede">Your personal link. People who open it stay connected to you.</p>
+      <ShareBody link={link} />
+    </div>
+  );
+}
+
+function ShareQrSheet({ link, onClose }: { link: { url: string; message: string }; onClose: () => void }) {
+  return (
+    <div className="share-sheet" data-testid="share-sheet" role="dialog" aria-label="Share">
+      <button className="btn secondary" type="button" onClick={onClose}>Close</button>
+      <h1>Share</h1>
+      <ShareBody link={link} />
+    </div>
+  );
+}
+
+const FINANCING_GOALS = [
+  { id: "buy", label: "Buy a home" },
+  { id: "refinance", label: "Refinance" },
+  { id: "cash_out", label: "Cash out" },
+  { id: "va", label: "VA loan" },
+  { id: "unsure", label: "Not sure" },
+] as const;
+
+const FINANCING_TIMELINES = ["Right away", "A few months", "This year", "Not sure"];
+const FINANCING_CREDIT = ["Excellent", "Good", "Fair", "Rebuilding", "Not sure"];
+
+function financingCopy(active: boolean): string {
+  return active ? FINANCING_TALK_LINE : FINANCING_EARLY_LIST;
+}
+
+function FinancingFlow({
+  shareCode,
+  onShare,
+  onSubmit,
+  onNavigate,
+  mloActive,
+}: {
+  shareCode: string | null;
+  onShare: () => void;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
+  onNavigate: (route: ConsumerRoute) => void;
+  mloActive: boolean;
+}) {
+  const [step, setStep] = useState(0);
+  const [goal, setGoal] = useState("");
+  const [timeline, setTimeline] = useState("");
+  const [firstHome, setFirstHome] = useState<boolean | null>(null);
+  const [veteran, setVeteran] = useState<boolean | null>(null);
+  const [credit, setCredit] = useState("");
+  const [place, setPlace] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [tcpa, setTcpa] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  useScrollScreen(`${step}-${done}`);
+  const goalLabel = FINANCING_GOALS.find((item) => item.id === goal)?.label || "";
+  const placeLabel = goal === "refinance" || goal === "cash_out" ? "Home address" : "City or neighborhood";
+  if (done) {
+    return (
+      <div data-testid="financing-done">
+        <h2>You're on the list</h2>
+        <p className="lede" data-testid="financing-thanks">{financingCopy(mloActive)}</p>
+        <div className="stack">
+          <button className="btn" type="button" data-testid="financing-homes" onClick={() => onNavigate("homes")}>Search homes</button>
+          <button className="btn secondary" type="button" data-testid="financing-worth" onClick={() => onNavigate("worth")}>Home value</button>
+        </div>
+        <ShareWithFriend code={shareCode} onShare={onShare} />
+        <p className="lede">{BROKER_DISCLOSURE}</p>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="financing-form">
+      <div className="steps">{[0, 1, 2, 3, 4, 5, 6].map((index) => <span key={index} className={index <= step ? "on" : ""} />)}</div>
+      <p className="kicker">Financing</p>
+      <h2>{financingCopy(mloActive)}</h2>
+      <p className="lede">A few questions so we know how to help.</p>
+      {step === 0 ? (
+        <div className="stack" data-testid="financing-goal">
+          {FINANCING_GOALS.map((item) => (
+            <button key={item.id} type="button" className={goal === item.id ? "role selected" : "role"} data-testid={`financing-goal-${item.id}`} onClick={() => setGoal(item.id)}>{item.label}</button>
+          ))}
+          {goal === "va" ? <p className="lede" data-testid="financing-va">{VA_LINE}</p> : null}
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => {
+            if (!goal) {
+              setError("Choose one.");
+              return;
+            }
+            setError("");
+            setStep(1);
+          }}>Continue</button>
+        </div>
+      ) : null}
+      {step === 1 ? (
+        <div className="stack" data-testid="financing-timeline">
+          <p className="kicker">Timeline</p>
+          {FINANCING_TIMELINES.map((item) => (
+            <button key={item} type="button" className={timeline === item ? "role selected" : "role"} onClick={() => setTimeline(item)}>{item}</button>
+          ))}
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => {
+            if (!timeline) {
+              setError("Choose a timeline.");
+              return;
+            }
+            setError("");
+            setStep(2);
+          }}>Continue</button>
+        </div>
+      ) : null}
+      {step === 2 ? (
+        <div className="stack" data-testid="financing-first">
+          <p className="kicker">Would this be your first home?</p>
+          <button type="button" className={firstHome === true ? "role selected" : "role"} data-testid="financing-first-yes" onClick={() => setFirstHome(true)}>Yes</button>
+          <button type="button" className={firstHome === false ? "role selected" : "role"} data-testid="financing-first-no" onClick={() => setFirstHome(false)}>No</button>
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => {
+            if (firstHome === null) {
+              setError("Choose yes or no.");
+              return;
+            }
+            setError("");
+            setStep(3);
+          }}>Continue</button>
+        </div>
+      ) : null}
+      {step === 3 ? (
+        <div className="stack" data-testid="financing-veteran">
+          <p className="kicker">Are you a veteran or first responder?</p>
+          <button type="button" className={veteran === true ? "role selected" : "role"} data-testid="financing-veteran-yes" onClick={() => setVeteran(true)}>Yes</button>
+          <button type="button" className={veteran === false ? "role selected" : "role"} data-testid="financing-veteran-no" onClick={() => setVeteran(false)}>No</button>
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => {
+            if (veteran === null) {
+              setError("Choose yes or no.");
+              return;
+            }
+            setError("");
+            setStep(4);
+          }}>Continue</button>
+        </div>
+      ) : null}
+      {step === 4 ? (
+        <div className="stack" data-testid="financing-credit">
+          <p className="kicker">How would you describe your credit?</p>
+          {FINANCING_CREDIT.map((item) => (
+            <button key={item} type="button" className={credit === item ? "role selected" : "role"} onClick={() => setCredit(item)}>{item}</button>
+          ))}
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => {
+            if (!credit) {
+              setError("Choose one.");
+              return;
+            }
+            setError("");
+            setStep(5);
+          }}>Continue</button>
+        </div>
+      ) : null}
+      {step === 5 ? (
+        <div className="stack" data-testid="financing-place">
+          <label>
+            {placeLabel}
+            <input data-testid="field-place" value={place} onChange={(event) => setPlace(event.target.value)} />
+          </label>
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => {
+            if (!place.trim()) {
+              setError("Enter a city or address.");
+              return;
+            }
+            setError("");
+            setStep(6);
+          }}>Continue</button>
+        </div>
+      ) : null}
+      {step === 6 ? (
+        <form
+          className="stack"
+          data-testid="financing-contact"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+              setError("Enter a valid email.");
+              return;
+            }
+            if (!tcpa) {
+              setError("Consent is required.");
+              return;
+            }
+            const note = [
+              `Goal: ${goalLabel}`,
+              `Timeline: ${timeline}`,
+              `First-time buyer: ${firstHome ? "Yes" : "No"}`,
+              `Veteran or first responder: ${veteran ? "Yes" : "No"}`,
+              `Credit: ${credit}`,
+              `${placeLabel}: ${place.trim()}`,
+            ].join(" · ");
+            void onSubmit("financing", name, phone, note, email.trim()).then((failure) => {
+              if (failure) setError(failure);
+              else setDone(true);
+            });
+          }}
+        >
+          <label>Name<input data-testid="lead-name" value={name} onChange={(event) => setName(event.target.value)} /></label>
+          <label>Phone<input data-testid="lead-phone" value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" /></label>
+          <label>Email<input data-testid="lead-email" value={email} onChange={(event) => setEmail(event.target.value)} inputMode="email" /></label>
+          <Consent checked={tcpa} onChange={setTcpa} />
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="submit" data-testid="flow-send">Get on the list</button>
+        </form>
+      ) : null}
+      <p className="lede">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
 function SearchHome({
   address,
   onAddress,
@@ -832,7 +1061,7 @@ function SearchHome({
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
   foot: ReactNode;
 }) {
-  const [tab, setTab] = useState<"buy" | "sell" | "qualify">("buy");
+  const [tab, setTab] = useState<"buy" | "sell" | "financing">("buy");
   const [buyStep, setBuyStep] = useState<"search" | "contact" | "done">("search");
   const [area, setArea] = useState("");
   const [beds, setBeds] = useState("");
@@ -858,7 +1087,7 @@ function SearchHome({
         <p className="hero-line">{headline}</p>
         <div className="search-panel" data-testid="lead-card">
           <div className="lead-tabs" role="tablist">
-            {(["buy", "sell", "qualify"] as const).map((id) => (
+            {(["buy", "sell", "financing"] as const).map((id) => (
               <button
                 key={id}
                 type="button"
@@ -871,7 +1100,7 @@ function SearchHome({
                   setError("");
                 }}
               >
-                {id === "buy" ? "Buy" : id === "sell" ? "Sell" : "Qualify"}
+                {id === "buy" ? "Buy" : id === "sell" ? "Sell" : "Financing"}
               </button>
             ))}
           </div>
@@ -978,24 +1207,27 @@ function SearchHome({
               <button className="btn" type="submit" data-testid="sell-primary">What's my home worth</button>
             </form>
           ) : null}
-          {tab === "qualify" ? (
-            <div data-testid="home-qualify-tab">
-              <button className="btn one-line" type="button" data-testid="qualify-start" onClick={() => onNavigate("qualify")}>
-                See what you may qualify for
-              </button>
+          {tab === "financing" ? (
+            <div data-testid="home-financing-tab">
+              <p className="lede" data-testid="financing-card-copy">{SHOW_MLO ? FINANCING_TALK_LINE : FINANCING_EARLY_LIST}</p>
+              <button className="btn" type="button" data-testid="financing-start" onClick={() => onNavigate("financing")}>Get on the list</button>
             </div>
           ) : null}
         </div>
         </div>
       </section>
       <div className="quick-row" data-testid="quick-actions">
-        <button type="button" onClick={() => { setTab("buy"); setBuyStep("search"); }}>
+        <button type="button" data-testid="quick-homes" onClick={() => onNavigate("homes")}>
           <IconHome />
           Homes for sale
         </button>
-        <button type="button" onClick={() => setTab("sell")}>
+        <button type="button" data-testid="quick-worth" onClick={() => onNavigate("worth")}>
           <IconHome />
           Home value
+        </button>
+        <button type="button" data-testid="quick-financing" onClick={() => onNavigate("financing")}>
+          <IconShield />
+          Financing
         </button>
         <button type="button" onClick={() => onNavigate("analysis")}>
           <IconGrid />
@@ -1077,7 +1309,7 @@ function AreaCarousel({ onOpen }: { onOpen: () => void }) {
 export function TabBar({ route, onNavigate }: { route: ConsumerRoute; onNavigate: (route: ConsumerRoute) => void }) {
   const tabs: { id: ConsumerRoute; label: string }[] = [
     { id: "home", label: "Home" },
-    { id: "explore", label: "Explore" },
+    { id: "explore", label: "Sold" },
     { id: "tools", label: "Tools" },
     { id: "share", label: "Share" },
     { id: "who", label: "Who we are" },
@@ -1199,6 +1431,7 @@ function Stepper({
   const [done, setDone] = useState(false);
   const [values, setValues] = useState<Record<string, string>>(initialValues || {});
   const last = steps.length;
+  useScrollScreen(`${step}-${done}`);
 
   if (done) {
     return (
@@ -1305,12 +1538,18 @@ function ReadyToBuy({
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
 }) {
   const [step, setStep] = useState(0);
+  const [goals, setGoals] = useState("");
+  const [timeline, setTimeline] = useState("");
+  const [area, setArea] = useState("");
+  const [firstTime, setFirstTime] = useState(false);
+  const [veteran, setVeteran] = useState(false);
   const [credit, setCredit] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  useScrollScreen(`${step}-${done}`);
   if (done) {
     return (
       <div data-testid="buy_readiness-done">
@@ -1330,19 +1569,19 @@ function ReadyToBuy({
       <p className="lede">{READINESS_PROMISE} {partnerCode ? `Partner code ${partnerCode} stays with this request.` : ""}</p>
       {step === 0 ? (
         <div className="stack">
-          <label>Goals<input data-testid="field-goals" /></label>
-          <label>Timeline<input data-testid="field-timeline" /></label>
+          <label>Goals<input data-testid="field-goals" value={goals} onChange={(event) => setGoals(event.target.value)} /></label>
+          <label>Timeline<input data-testid="field-timeline" value={timeline} onChange={(event) => setTimeline(event.target.value)} /></label>
           <button className="btn" type="button" data-testid="flow-next" onClick={() => setStep(1)}>Continue</button>
         </div>
       ) : null}
       {step === 1 ? (
         <div className="stack">
-          <label>Area<input data-testid="field-area" /></label>
+          <label>Area<input data-testid="field-area" value={area} onChange={(event) => setArea(event.target.value)} /></label>
           <label className="lede" style={{ display: "flex", gap: 8, textTransform: "none", letterSpacing: 0 }}>
-            <input type="checkbox" /> <span>First-time buyer</span>
+            <input type="checkbox" checked={firstTime} onChange={(event) => setFirstTime(event.target.checked)} /> <span>First-time buyer</span>
           </label>
           <label className="lede" style={{ display: "flex", gap: 8, textTransform: "none", letterSpacing: 0 }}>
-            <input type="checkbox" /> <span>Military or veteran</span>
+            <input type="checkbox" checked={veteran} onChange={(event) => setVeteran(event.target.checked)} /> <span>Military or veteran</span>
           </label>
           <p className="kicker">Rough credit</p>
           {CREDIT_BUCKETS.map((bucket) => (
@@ -1360,7 +1599,15 @@ function ReadyToBuy({
               setError("Consent is required.");
               return;
             }
-            void onSubmit("buy_readiness", name, phone).then((failure) => {
+            const note = [
+              goals.trim() ? `Goals: ${goals.trim()}` : "",
+              timeline.trim() ? `Timeline: ${timeline.trim()}` : "",
+              area.trim() ? `Area: ${area.trim()}` : "",
+              firstTime ? "First-time buyer" : "",
+              veteran ? "Military or veteran" : "",
+              credit ? `Credit: ${credit}` : "",
+            ].filter(Boolean).join(" · ");
+            void onSubmit("buy_readiness", name, phone, note || undefined).then((failure) => {
               if (failure) setError(failure);
               else setDone(true);
             });
@@ -1392,6 +1639,7 @@ function Programs({
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<ProgramAnswers>({ veteran: false, california: false, firstHome: false });
   const matches = programsYouMayQualifyFor(answers);
+  useScrollScreen(step);
   return (
     <div data-testid="programs-screen">
       <div className="steps">{[0, 1, 2].map((index) => <span key={index} className={index <= step ? "on" : ""} />)}</div>
@@ -1431,7 +1679,7 @@ function Programs({
           onSubmit={onSubmit}
         />
       ) : null}
-      <p className="lede">{BROKER_DISCLOSURE}</p>
+      {step === 2 ? null : <p className="lede">{BROKER_DISCLOSURE}</p>}
     </div>
   );
 }
@@ -1529,6 +1777,7 @@ function QualifyFlow({
     }
   });
   const fits = fitsFor({ paths, veteran, age62, primaryResidence, meaningfulEquity });
+  useScrollScreen(step);
   function toggle(id: LoanPath) {
     setPaths((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
   }
@@ -1603,7 +1852,7 @@ function QualifyFlow({
           />
         </div>
       ) : null}
-      <p className="lede">{BROKER_DISCLOSURE}</p>
+      {step === 2 ? null : <p className="lede">{BROKER_DISCLOSURE}</p>}
     </div>
   );
 }
@@ -1856,28 +2105,13 @@ function CmaFlow({
   onShare: () => void;
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
 }) {
-  const [view, setView] = useState<"pitch" | "sample" | "address" | "questions" | "contact" | "done">("pitch");
+  const [view, setView] = useState<"pitch" | "address" | "questions" | "contact" | "done">("pitch");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
   const pitch = cmaPitch();
-  if (view === "sample") {
-    return (
-      <div data-testid="cma-sample">
-        <h2>See a sample report</h2>
-        <p className="lede">A redacted sample will show here as page images or a PDF.</p>
-        {CMA_SAMPLE_PAGES.length === 0 && !CMA_SAMPLE_PDF ? (
-          <div className="card" data-testid="cma-sample-placeholder">Sample report coming soon</div>
-        ) : null}
-        {CMA_SAMPLE_PAGES.map((page) => (
-          <img key={page} src={page} alt="Sample report page" />
-        ))}
-        {CMA_SAMPLE_PDF ? <a href={CMA_SAMPLE_PDF}>Open the sample PDF</a> : null}
-        <button className="btn secondary" type="button" onClick={() => setView("pitch")}>Back to the offer</button>
-      </div>
-    );
-  }
+  useScrollScreen(view);
   if (view === "done") {
     return (
       <div data-testid="market_analysis-done">
@@ -1895,7 +2129,6 @@ function CmaFlow({
       <p className="lede" data-testid="cma-pitch">{pitch}</p>
       {view === "pitch" ? (
         <div className="stack">
-          <button className="btn secondary" type="button" data-testid="see-sample" onClick={() => setView("sample")}>See a sample report</button>
           <button className="btn" type="button" data-testid="flow-next" onClick={() => setView("address")}>Continue</button>
         </div>
       ) : null}

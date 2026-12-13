@@ -13,6 +13,13 @@ export const CALIFORNIA_LINE =
 
 export const MORTGAGE_LATER_LINE = "Coming in 2027: mortgage services.";
 
+/** Public and store builds. Not a loan application. */
+export const FINANCING_EARLY_LIST =
+  "Mortgage services, coming in 2027. Get on the early list and we'll reach out when we launch.";
+
+/** Demo builds only, while mortgage services are still off. */
+export const FINANCING_TALK_LINE = "Talk to Kienan about financing";
+
 export const VA_LINE = "VA loans may allow no down payment for eligible buyers.";
 
 export const ATTRIBUTION_KEYS = [

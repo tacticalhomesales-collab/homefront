@@ -1,4 +1,6 @@
 import { strict as assert } from "node:assert";
+import { FINANCING_EARLY_LIST, FINANCING_TALK_LINE } from "../compliance";
+import { consumerLeadJourney } from "./consumerJourney";
 import {
   CONSUMER_SELF_ID,
   createSeedDemo,
@@ -144,6 +146,35 @@ assert.equal(selfBoard?.leads[0]?.displayName, "Riley Cho");
 assert.equal(alexAfterFriend?.stats.clicks, before?.stats.clicks);
 assert.equal(alexAfterFriend?.stats.installs, before?.stats.installs);
 assert.equal(alexAfterFriend?.stats.signups, before?.stats.signups);
+
+const financing = submitConsumerRequest(seed, {
+  kind: "financing",
+  name: "Jordan Hale",
+  phone: "4425550108",
+  email: "jordan@example.com",
+  partnerCode: "HF-DEMO42",
+  agentCode: "HF-LEO",
+  note: "Goal: Buy a home · Timeline: A few months",
+  tcpaAccepted: true,
+});
+assert.equal(financing.ok, true);
+if (!financing.ok) throw new Error("expected a financing request");
+assert.equal(financing.db.requests?.find((item) => item.kind === "financing")?.note?.includes("Goal: Buy a home"), true);
+assert.equal(financing.db.requests?.find((item) => item.kind === "financing")?.agentCode, "HF-LEO");
+const financingJourney = consumerLeadJourney({
+  kind: "financing",
+  note: "Goal: Buy a home",
+  shareCode: "HF-SHARE1",
+  agentCode: "HF-LEO",
+  partnerCode: "HF-DEMO42",
+});
+assert.equal(financingJourney.kind, "financing");
+assert.equal(financingJourney.intent, "financing");
+assert.equal(financingJourney.agent_code, "HF-LEO");
+assert.equal(financingJourney.partner_code, "HF-DEMO42");
+assert.equal(FINANCING_EARLY_LIST, "Mortgage services, coming in 2027. Get on the early list and we'll reach out when we launch.");
+assert.equal(FINANCING_TALK_LINE, "Talk to Kienan about financing");
+assert.equal(/loan application|pre-approval|pre-qualify|APR|\$/i.test(FINANCING_EARLY_LIST + FINANCING_TALK_LINE), false);
 
 console.log("demo store tests passed");
 console.log(

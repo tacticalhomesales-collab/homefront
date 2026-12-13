@@ -1,4 +1,5 @@
 import { type PartnerRole } from "../../lib/referrals/model";
+import { consumerLeadJourney } from "../../lib/referrals/consumerJourney";
 
 const TOKEN_KEY = "hf_access_token";
 
@@ -177,14 +178,13 @@ export async function submitLiveLead(input: {
       tcpa_checked: true,
       page_url: window.location.href,
       company_website: "",
-      journey: {
-        source: "contact",
-        request: input.kind,
-        note: input.note || null,
-        share_code: input.shareCode || null,
-        agent_code: input.agentCode || null,
-        intent: input.kind === "incentives" || input.kind === "hero_savings" ? input.kind : null,
-      },
+      journey: consumerLeadJourney({
+        kind: input.kind,
+        note: input.note,
+        shareCode: input.shareCode,
+        agentCode: input.agentCode,
+        partnerCode: input.partnerCode,
+      }),
     }),
   });
   const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;

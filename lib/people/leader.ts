@@ -44,7 +44,8 @@ export function leaderMortgageLine(active = MLO_ACTIVE): string {
   return LEADER_MLO_SENTENCE;
 }
 
+/** The standard footer. NMLS stays off this line and only appears under Kienan's card when the license is active. */
 export function leaderFooter(active = MLO_ACTIVE): string {
-  if (!active) return BROKER_DISCLOSURE;
-  return BROKER_DISCLOSURE.replace(" · Brokered by", ` · NMLS #${MLO_NMLS} · Brokered by`);
+  void active;
+  return BROKER_DISCLOSURE;
 }

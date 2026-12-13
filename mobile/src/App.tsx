@@ -17,12 +17,12 @@ import {
   type DemoDb,
   type DemoPartner,
 } from "../../lib/referrals/demoStore";
-import { BROKER_DISCLOSURE, CALIFORNIA_LINE, CONNECT_LINE, MORTGAGE_LATER_LINE, TCPA_DISCLOSURE } from "@/lib/compliance";
-import { NATIONWIDE_EDUCATION_LINE } from "@/lib/people/leader";
+import { BROKER_DISCLOSURE, CALIFORNIA_LINE, CONNECT_LINE, TCPA_DISCLOSURE } from "@/lib/compliance";
+import { LEADER_MORTGAGE_LINE, NATIONWIDE_EDUCATION_LINE } from "@/lib/people/leader";
 import { HOUSING_TOPICS } from "@/lib/education/housingTopics";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
-import { AGENT_SHARE_MESSAGE, AGENT_STORAGE_KEY, FRIEND_SHARE_MESSAGE, TEAM_SELF_KEY, agentByCode, agentById, agentShareUrl } from "@/lib/people/team";
+import { AGENT_SHARE_MESSAGE, AGENT_STORAGE_KEY, TEAM_SELF_KEY, agentByCode, agentById, agentShareUrl } from "@/lib/people/team";
 import { refCodeFromUrl } from "../../lib/referrals/model";
 import { copyText, openHomePlan, pickPhoto, shareNative, watchPartnerLinks } from "./native";
 import { clearAccessToken, deleteLiveAccount, loadLiveAccount, lookupLiveCode, registerLivePartner, storedAccessToken, submitLiveLead, type LiveView } from "./live";
@@ -90,7 +90,16 @@ export default function App() {
   const [booting, setBooting] = useState(true);
   const [db, setDb] = useState<DemoDb>(() => createSeedDemo());
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [route, setRoute] = useState<Route>("home");
+  const [route, setRoute] = useState<Route>(() => {
+    try {
+      const view = new URLSearchParams(window.location.search).get("view");
+      if (view === "about") return "about";
+    } catch {
+      // Keep the normal home start.
+    }
+    return "home";
+  });
+  const [codeReturn, setCodeReturn] = useState<Route>("home");
   const [tab, setTab] = useState<Tab>("home");
   const [pendingCode, setPendingCode] = useState<string | null>(null);
   const [inviteLabel, setInviteLabel] = useState<string | null>(null);
@@ -102,6 +111,11 @@ export default function App() {
   useEffect(() => {
     applyConcept(readConcept(), false);
   }, []);
+
+  useEffect(() => {
+    const node = document.querySelector(".screen");
+    if (node instanceof HTMLElement) node.scrollTop = 0;
+  }, [route]);
 
   useEffect(() => {
     void watchPartnerLinks((code) => {
@@ -194,7 +208,7 @@ export default function App() {
             Sample data on this phone. Nothing is sent to HomeFront servers until the site update is live.
           </div>
         ) : null}
-        {route === "home" || route === "explore" || route === "tools" || route === "share" || route === "who" || route === "me" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" || route === "qualify" || route === "incentives" || route === "hero_savings" ? (
+        {route === "home" || route === "explore" || route === "tools" || route === "share" || route === "who" || route === "me" || route === "worth" || route === "analysis" || route === "programs" || route === "homes" || route === "question" || route === "team" || route === "ready" || route === "updates" || route === "qualify" || route === "incentives" || route === "hero_savings" || route === "financing" ? (
           <ConsumerScreens
             concept={readConcept()}
             screen={route}
@@ -224,15 +238,11 @@ export default function App() {
                 if (result === "unavailable") await copyText(url);
               });
             }}
-            onShare={() => {
-              if (!shareCode) return;
-              const url = buildPartnerShareUrl(shareCode);
-              void shareNative(url, FRIEND_SHARE_MESSAGE).then(async (result) => {
-                if (result === "unavailable") await copyText(url);
-              });
-            }}
             onNavigate={(next) => setRoute(next)}
-            onPartnerCode={() => setRoute("code")}
+            onPartnerCode={() => {
+              setCodeReturn(route);
+              setRoute("code");
+            }}
             onBecomePartner={() => {
               setPendingCode(null);
               setRoute("onboarding");
@@ -261,7 +271,10 @@ export default function App() {
         ) : null}
         {route === "welcome" ? (
           <Welcome
-            onCode={() => setRoute("code")}
+            onCode={() => {
+              setCodeReturn("welcome");
+              setRoute("code");
+            }}
             onJoin={() => {
               setPendingCode(null);
               setRoute("onboarding");
@@ -279,7 +292,7 @@ export default function App() {
         {route === "code" ? (
           <CodeEntry
             db={db}
-            onBack={() => setRoute("welcome")}
+            onBack={() => setRoute(codeReturn)}
             initialCode={pendingCode}
             lookup={DEMO ? undefined : lookupLiveCode}
             onAgent={(code) => {
@@ -463,16 +476,16 @@ function About({ onBack }: { onBack: () => void }) {
       <p className="kicker" style={{ marginTop: 18 }}>About</p>
       <h2>HomeFront</h2>
       <p className="lede" data-testid="nationwide-line">{NATIONWIDE_EDUCATION_LINE}</p>
-      <p className="lede">{CALIFORNIA_LINE} {CONNECT_LINE}</p>
+      <p className="lede">{CALIFORNIA_LINE}</p>
       <div className="stack">
-        {HOUSING_TOPICS.map((topic) => (
+        {HOUSING_TOPICS.filter((topic) => topic.id !== "california" && topic.id !== "later").map((topic) => (
           <div className="card" key={topic.id}>
             <strong>{topic.title}</strong>
             <p className="lede" style={{ margin: "6px 0 0" }}>{topic.body}</p>
           </div>
         ))}
       </div>
-      <p className="lede">{MORTGAGE_LATER_LINE}</p>
+      <p className="lede" data-testid="about-mortgage">{LEADER_MORTGAGE_LINE}</p>
       <ContactActions />
       <p className="lede">{BROKER_DISCLOSURE}</p>
     </div>
