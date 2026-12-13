@@ -14,6 +14,8 @@ export default function SiteFooter() {
 				<p className="mt-2 text-xs">Equal Housing Opportunity</p>
 				<p className="mt-2 text-xs">Coming in 2027: mortgage services.</p>
 				<p className="mt-3 text-sm">
+					<Link href="/team" className="underline underline-offset-2">Team</Link>
+					<span aria-hidden="true"> · </span>
 					<Link href="/privacy-policy" className="underline underline-offset-2">Privacy</Link>
 					<span aria-hidden="true"> · </span>
 					<Link href="/terms" className="underline underline-offset-2">Terms</Link>

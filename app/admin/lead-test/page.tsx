@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 export default function LeadTestPage() {
@@ -74,6 +75,9 @@ export default function LeadTestPage() {
 						{result}
 					</pre>
 				)}
+				<p className="mt-6 text-center text-sm">
+					<Link href="/" className="font-bold underline">Back to home</Link>
+				</p>
 			</div>
 		</div>
 	);

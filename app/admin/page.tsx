@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabaseServer";
 
 export default async function AdminPage() {
@@ -8,12 +9,18 @@ export default async function AdminPage() {
     .order("created_at", { ascending: false });
 
   if (partnerError) {
-    return <div className="p-4 text-red-600">Error loading partners: {partnerError.message}</div>;
+    return (
+      <div className="p-4 text-red-600">
+        <p>Error loading partners: {partnerError.message}</p>
+        <p className="mt-4"><Link href="/" className="font-semibold underline">Back to home</Link></p>
+      </div>
+    );
   }
 
   return (
     <div className="p-8 max-w-3xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Admin Portal: Partners</h1>
+      <p className="mb-6"><Link href="/" className="font-semibold underline">Back to home</Link></p>
       {(!partners || partners.length === 0) && <div>No partners found.</div>}
       {partners && partners.map((partner: any) => (
         <div key={partner.id} className="mb-8 border-b pb-4">

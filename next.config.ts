@@ -49,6 +49,11 @@ const nextConfig: NextConfig = {
         destination: "/privacy-policy",
         permanent: true,
       },
+      {
+        source: "/reviews",
+        destination: "/team",
+        permanent: true,
+      },
     ];
   },
 };

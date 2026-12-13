@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { trackContactAction } from "@/lib/contactTracking";
 import { detectSmsPlatform, smsHref, SMS_DRAFTS } from "@/lib/smsLink";
 import { ROSTER, formatPhone, telHref } from "@/lib/site/roster";
@@ -14,15 +15,15 @@ export default function TeamSection() {
 			<div className="mt-4 grid gap-3 sm:grid-cols-2">
 				{ROSTER.map((member) => (
 					<article key={member.id} className="rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
-						<div className="flex gap-3">
+						<Link href={`/team/${member.id}`} className="flex gap-3">
 							<Image src={member.photo} alt={`Portrait of ${member.name}`} width={72} height={72} className="h-[72px] w-[72px] rounded-full object-cover" />
 							<div>
-								<h3 className="text-lg font-bold text-[#14233a]">{member.name}</h3>
+								<h3 className="text-lg font-bold text-[#14233a] underline decoration-[#1f6fa8] underline-offset-2">{member.name}</h3>
 								<p className="text-sm font-semibold text-[#3e5166]">{member.title}</p>
 								<p className="text-sm text-[#3e5166]">{member.license}</p>
 								<p className="text-sm font-semibold text-[#14233a]">{formatPhone(member.phone)}</p>
 							</div>
-						</div>
+						</Link>
 						<p className="mt-3 text-sm leading-relaxed text-[#3e5166]">{member.note}</p>
 						<div className="mt-3 grid grid-cols-2 gap-2">
 							<a
@@ -46,6 +47,11 @@ export default function TeamSection() {
 					</article>
 				))}
 			</div>
+			<p className="mt-4 text-sm font-bold">
+				<Link href="/team" className="text-[#1f6fa8] underline underline-offset-2">
+					See the full team
+				</Link>
+			</p>
 		</section>
 	);
 }

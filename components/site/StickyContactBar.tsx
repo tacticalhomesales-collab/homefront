@@ -1,0 +1,136 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
+import { SMS_DRAFTS, SMS_PHONE, smsHref, type SmsOffer } from "@/lib/smsLink";
+import { formControlIsFocused, resolveStickyOffer, stickyContactVisible } from "@/lib/stickyContact";
+
+const SENTINEL = "[data-hf-contact-cta]";
+const NOTE_ID = "hf-sticky-sms-note";
+
+function readFocusedControl(): boolean {
+	const active = document.activeElement;
+	if (!(active instanceof HTMLElement)) return false;
+	const type = active instanceof HTMLInputElement ? active.type : null;
+	return formControlIsFocused(active.tagName, type);
+}
+
+/**
+ * Phone-only Text / Call bar. The Get the App bar stays in normal flow at the top
+ * of the page, so the two do not overlap. This one sits on the bottom edge.
+ */
+export default function StickyContactBar() {
+	const [offer, setOffer] = useState<SmsOffer>("general");
+	const [phone, setPhone] = useState(SMS_PHONE);
+	const [tel, setTel] = useState("tel:+14424368161");
+	const [visible, setVisible] = useState(false);
+	const [armed, setArmed] = useState(false);
+
+	useEffect(() => {
+		let frame = 0;
+		let focusTimer = 0;
+		let alive = true;
+		let observed: Element | null = null;
+		const observer = new IntersectionObserver(() => schedule(), { threshold: [0, 1] });
+
+		const read = () => {
+			if (!alive) return;
+			const sentinel = document.querySelector<HTMLElement>(SENTINEL);
+			if (sentinel !== observed) {
+				observer.disconnect();
+				observed = sentinel;
+				if (sentinel) observer.observe(sentinel);
+			}
+			const rect = sentinel?.getBoundingClientRect();
+			const menuOpen = document.querySelector("header button[aria-expanded='true']") !== null;
+			const nextVisible =
+				!menuOpen &&
+				stickyContactVisible({
+					targetTop: rect ? rect.top : null,
+					targetBottom: rect ? rect.bottom : null,
+					inputFocused: readFocusedControl(),
+					viewportWidth: window.innerWidth,
+				});
+			const nextOffer = resolveStickyOffer(sentinel?.getAttribute("data-sms-offer"));
+			const nextPhone = sentinel?.getAttribute("data-sms-phone") || SMS_PHONE;
+			const nextTel = sentinel?.getAttribute("data-tel") || "tel:+14424368161";
+			setArmed((current) => current || sentinel != null);
+			setVisible((current) => (current === nextVisible ? current : nextVisible));
+			setOffer((current) => (current === nextOffer ? current : nextOffer));
+			setPhone((current) => (current === nextPhone ? current : nextPhone));
+			setTel((current) => (current === nextTel ? current : nextTel));
+			document.body.classList.toggle("hf-sticky-contact", nextVisible);
+		};
+
+		const schedule = () => {
+			if (!alive) return;
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(read);
+		};
+
+		const onFocusOut = () => {
+			window.clearTimeout(focusTimer);
+			focusTimer = window.setTimeout(schedule, 0);
+		};
+
+		schedule();
+		const mutations = new MutationObserver(schedule);
+		mutations.observe(document.body, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ["data-sms-offer", "aria-expanded"],
+		});
+		window.addEventListener("scroll", schedule, { passive: true });
+		window.addEventListener("resize", schedule);
+		document.addEventListener("focusin", schedule);
+		document.addEventListener("focusout", onFocusOut);
+
+		return () => {
+			alive = false;
+			cancelAnimationFrame(frame);
+			window.clearTimeout(focusTimer);
+			observer.disconnect();
+			mutations.disconnect();
+			window.removeEventListener("scroll", schedule);
+			window.removeEventListener("resize", schedule);
+			document.removeEventListener("focusin", schedule);
+			document.removeEventListener("focusout", onFocusOut);
+			document.body.classList.remove("hf-sticky-contact");
+		};
+	}, []);
+
+	if (!armed) return null;
+
+	const draft = SMS_DRAFTS[offer];
+	return (
+		<div
+			className="hf-sticky-contact-bar fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(20,35,58,0.14)] bg-white px-3 shadow-[0_-8px_24px_rgba(20,35,58,0.12)] md:hidden"
+			role="region"
+			aria-label="Text or call HomeFront"
+			hidden={!visible}
+		>
+			<div className="mx-auto flex max-w-3xl items-stretch gap-2">
+				<a
+					href={smsHref(draft, "ios", phone)}
+					aria-describedby={NOTE_ID}
+					onClick={(event) => onTextUsClick(draft, event, phone)}
+					className="flex min-h-12 min-w-0 flex-[1.7] items-center justify-center rounded-full bg-[#1f6fa8] px-3 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
+				>
+					Text us
+				</a>
+				<a
+					href={tel}
+					aria-label={tel === "tel:+14424368161" ? "Call (442) 436-8161" : "Call"}
+					onClick={onCallUsClick}
+					className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 text-base font-bold text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8]"
+				>
+					Call
+				</a>
+			</div>
+			<p id={NOTE_ID} className="sr-only">
+				Opens your Messages app with a draft you can edit.
+			</p>
+		</div>
+	);
+}

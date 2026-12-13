@@ -9,7 +9,7 @@ export default function HomeHero() {
 			<div className="absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent to-[rgba(8,12,20,0.84)] px-4 pb-20 pt-16 md:px-8">
 				<div className="mx-auto max-w-6xl">
 					<h1 className="max-w-xl text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-white md:text-5xl" style={{ textShadow: "0 1px 2px rgba(0,0,0,0.9)" }}>
-						Find your next home
+						Your Home Plan Starts Here
 					</h1>
 				</div>
 			</div>

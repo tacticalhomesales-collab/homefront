@@ -8,8 +8,11 @@ import { normalizeMobilePhone } from "@/lib/phone";
 import { buildApiUrl } from "@/lib/publicApp";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
 import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
+import type { SmsOffer } from "@/lib/smsLink";
 import TeamSection from "./TeamSection";
 import ContactTiles from "./ContactTiles";
+import SuccessNext from "./SuccessNext";
+import TrustStrip from "./TrustStrip";
 
 const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
 
@@ -32,6 +35,8 @@ export default function HomeScreen() {
 		setStep("search");
 		setError("");
 	}
+
+	const smsOffer: SmsOffer = tab === "sell" ? "seller" : tab === "buy" ? "buyer" : "general";
 
 	async function submitContact() {
 		const digits = normalizeMobilePhone(phone);
@@ -84,7 +89,10 @@ export default function HomeScreen() {
 			<div className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 md:px-8">
 				<div>
 					<section className="max-w-[440px] rounded-[18px] bg-white p-4 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
-						<div className="grid grid-cols-3 gap-1.5" role="tablist">
+						{tab !== "qualify" && step !== "done" ? (
+							<p className="text-xs font-bold uppercase tracking-wide text-[#3e5166]">{step === "search" ? "Step 1 of 2" : "Step 2 of 2"}</p>
+						) : null}
+						<div className={`grid grid-cols-3 gap-1.5 ${tab !== "qualify" && step !== "done" ? "mt-3" : ""}`} role="tablist">
 							{(["buy", "sell", "qualify"] as const).map((id) => (
 								<button
 									key={id}
@@ -99,7 +107,12 @@ export default function HomeScreen() {
 							))}
 						</div>
 						{step === "done" ? (
-							<p role="status" className="mt-4 text-base leading-relaxed">Request received. A local agent will follow up.</p>
+							<div className="mt-4">
+								<SuccessNext
+									message="Request received. A local agent will follow up."
+									offer={tab === "sell" ? "seller" : "buyer"}
+								/>
+							</div>
 						) : null}
 						{step === "search" && tab === "buy" ? (
 							<form
@@ -114,7 +127,8 @@ export default function HomeScreen() {
 									setStep("contact");
 								}}
 							>
-								<label className="block text-sm font-bold">
+								<p className="text-sm leading-relaxed text-[#3e5166]">A local agent texts you a list of homes for sale in that area. This is not a live listing feed.</p>
+								<label className="mt-3 block text-sm font-bold">
 									City or area
 									<input value={area} onChange={(event) => setArea(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" placeholder="City or neighborhood" />
 								</label>
@@ -126,7 +140,7 @@ export default function HomeScreen() {
 									))}
 								</div>
 								{error ? <p role="alert" className="mt-2 text-sm">{error}</p> : null}
-								<button className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">Send me homes</button>
+								<button className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">Continue</button>
 							</form>
 						) : null}
 						{step === "search" && tab === "sell" ? (
@@ -142,17 +156,22 @@ export default function HomeScreen() {
 									setStep("contact");
 								}}
 							>
-								<label className="block text-sm font-bold">
+								<p className="text-sm leading-relaxed text-[#3e5166]">Free home value report, texted after a local agent reviews nearby sales.</p>
+								<label className="mt-3 block text-sm font-bold">
 									Property address
 									<input value={address} onChange={(event) => setAddress(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" placeholder="Street, city" />
 								</label>
 								{error ? <p role="alert" className="mt-2 text-sm">{error}</p> : null}
-								<button className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">What&apos;s my home worth</button>
+								<button className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">Continue</button>
 							</form>
 						) : null}
 						{step === "search" && tab === "qualify" ? (
 							<div className="mt-4">
 								<p className="text-sm leading-relaxed text-[#3e5166]">A short set of questions, then programs and savings that may fit. An agent confirms the details.</p>
+								<p className="mt-2 text-sm leading-relaxed text-[#3e5166]">
+									Moving on military orders? A local agent can walk through timing and areas for a PCS move. Financing, when you need it, is through a preferred lender.{" "}
+									<Link href="/military-va" className="font-bold text-[#1f6fa8] underline">Military and VA notes</Link>
+								</p>
 								<Link href="/find-programs" className="mt-3 flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">See what you may qualify for</Link>
 							</div>
 						) : null}
@@ -164,6 +183,9 @@ export default function HomeScreen() {
 									void submitContact();
 								}}
 							>
+								<p className="text-sm leading-relaxed text-[#3e5166]">
+									{tab === "sell" ? "Where should we text the free home value report?" : "Where should we text the home list?"}
+								</p>
 								<label className="text-sm font-bold">Name<input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" autoComplete="name" /></label>
 								<label className="text-sm font-bold">Mobile<input value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="tel" autoComplete="tel" /></label>
 								<label className="text-sm font-bold">Email, optional<input value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="email" autoComplete="email" /></label>
@@ -173,6 +195,7 @@ export default function HomeScreen() {
 								</label>
 								{error ? <p role="alert" className="text-sm">{error}</p> : null}
 								<button disabled={saving} className="flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white disabled:opacity-60">{saving ? "Sending…" : "Send"}</button>
+								<button type="button" onClick={() => { setStep("search"); setError(""); }} className="min-h-11 text-sm font-bold text-[#1f6fa8]">Back</button>
 							</form>
 						) : null}
 					</section>
@@ -182,7 +205,8 @@ export default function HomeScreen() {
 					<Tile href="/sell" label="Home value" />
 					<Tile href="/market-report" label="Market report" />
 				</div>
-				<ContactTiles offer="general" className="mt-3" />
+				<ContactTiles offer={smsOffer} className="mt-3" />
+				<TrustStrip />
 				<article className="mt-6 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
 					<h2 className="text-lg font-bold">{HERO_SAVINGS_TITLE}</h2>
 					<p className="mt-2 text-sm leading-relaxed text-[#3e5166]">{HERO_SAVINGS_BODY}</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import { IntentBanner } from "./IntentVisuals";
@@ -73,17 +74,19 @@ export default function AppShell({ children, footer, hideBrandHeader = false }: 
               </p>
             </>
           ) : (
-            <img
-              src="/homefront-badge.png?v=101"
-              alt="HomeFront"
-              draggable={false}
-              className="pointer-events-none select-none object-contain"
-              style={{
-                width: "clamp(300px, 95vw, 520px)",
-                height: "auto",
-                display: "block",
-              }}
-            />
+            <Link href="/" aria-label="HomeFront home" className="block">
+              <img
+                src="/homefront-badge.png?v=101"
+                alt=""
+                draggable={false}
+                className="select-none object-contain"
+                style={{
+                  width: "clamp(300px, 95vw, 520px)",
+                  height: "auto",
+                  display: "block",
+                }}
+              />
+            </Link>
           )}
         </header>
         )}

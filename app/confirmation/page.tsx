@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
 import AppShell from "../../components/AppShell";
@@ -252,7 +253,7 @@ export default function ConfirmationPage() {
           <h2 className="text-lg font-extrabold text-[#ff385c] mb-1">Congratulations!</h2>
           <p className="text-xs text-white font-semibold mb-1">A HomeFront representative will be in contact with you soon.</p>
           <p className="text-[11px] text-white/80 font-medium mt-1">
-            Share your personal QR code anytime to help friends, family members, or anyone in the community that could benefit from HomeFront—just visit the <span className="font-bold text-white">Share</span> tab on the homepage, or tap the <span className="font-bold text-[#ff385c]">HomeFront</span> logo at the top of the homepage to start inviting friends!
+            You can open the <Link href="/share" className="font-bold text-white underline">share page</Link> or go back home when you are ready.
           </p>
         </div>
 

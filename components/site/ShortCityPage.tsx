@@ -1,5 +1,7 @@
 import Link from "next/link";
 import CityPageFrame from "@/components/CityPageFrame";
+import CityGuide from "@/components/site/CityGuide";
+import CityOffer from "@/components/site/CityOffer";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ShowingRequest from "@/components/ShowingRequest";
 import AreasWeServe from "@/components/AreasWeServe";
@@ -18,6 +20,8 @@ export default function ShortCityPage({
 	selling: string;
 	buying: string;
 }) {
+	const slug = path.split("/").pop() || "";
+	const city = slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "this area";
 	return (
 		<CityPageFrame headline={headline} lede={lede}>
 			<ContactTrackingReady />
@@ -30,7 +34,9 @@ export default function ShortCityPage({
 			<p className="mt-4 text-sm">
 				<Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
 			</p>
+			<CityGuide slug={slug} />
 			<AreasWeServe tone="light" />
+			<CityOffer city={city} />
 			<ComplianceFooter tone="light" />
 		</CityPageFrame>
 	);
