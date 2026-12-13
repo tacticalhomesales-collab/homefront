@@ -9,6 +9,7 @@ import { buildApiUrl } from "@/lib/publicApp";
 import { BUYER_ADDRESS_DRAFT, BUYER_TEAM_PHOTO_SRC, buyerHeadline } from "@/lib/buyerLanding";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { smsHref } from "@/lib/smsLink";
+import MortgageTeaser from "./MortgageTeaser";
 import SiteHeader from "./SiteHeader";
 
 const TCPA =
@@ -25,6 +26,7 @@ export default function BuyerTextLanding({ place, variant }: { place: string; va
 					Text me the address. I&apos;ll send what I know about it, plus 3 similar homes.
 				</p>
 				<TeamPhoto />
+				<MortgageTeaser />
 				<p className="mt-2 text-sm leading-snug text-[#14233a]">
 					Marine Corps Veteran and local Realtor. A real local agent texts you back. Reply STOP anytime.
 				</p>
