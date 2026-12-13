@@ -52,10 +52,10 @@ export default async function ConsultationPage({ searchParams }: {
             )}
           </section>
           <div>
+            {offer === "seller" ? null : <ContactTiles offer={offer === "buyer" ? "buyer" : "general"} />}
             {offer === "buyer" && (
               <ShowingRequest key={initialNeighborhood} pagePath="/consultation" initialNeighborhood={initialNeighborhood} />
             )}
-            {offer === "seller" ? null : <ContactTiles offer={offer === "buyer" ? "buyer" : "general"} />}
             <div className="mt-5 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
               <ConsultationForm offer={offer} />
             </div>
