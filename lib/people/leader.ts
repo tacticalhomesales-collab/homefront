@@ -14,7 +14,8 @@ export const LEADER_PARAGRAPHS = [
 
 export const LEADER_FOUNDER_LINE = "Founder & CEO, TheHomeFront.ai";
 export const LEADER_MLO_TITLE_LINE = "Licensed Mortgage Loan Originator";
-export const LEADER_TEAM_LINE = "Team Lead, HomeFront Realty Group at Stemmerman Realty Group";
+export const LEADER_TEAM_LINE = "Team Lead, HomeFront Realty Group";
+export const BROKERED_BY_LINE = "Brokered by Stemmerman Realty Group";
 
 /** Nationwide product. Education and tools, not representation. */
 export const NATIONWIDE_EDUCATION_LINE =

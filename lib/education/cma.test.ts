@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { CMA_SAMPLE_PAGES, CMA_SAMPLE_PDF, CMA_VALUE_TEXT, cmaPitch } from "./cma";
+import { CMA_SAMPLE_PAGES, CMA_SAMPLE_PDF, CMA_VALUE_TEXT, HOME_VALUE_GETS, HOME_VALUE_PITCH, HOME_VALUE_TITLE, cmaPitch } from "./cma";
 import { acceptMarketUpdate, listMarketUpdates, SAMPLE_MARKET_UPDATES } from "../market/updates";
 
 const pitch = cmaPitch();
@@ -7,6 +7,10 @@ assert.equal(CMA_VALUE_TEXT, "");
 assert.equal(pitch.includes("In-depth MLS competitive market analysis"), true);
 assert.equal(pitch.includes("free from HomeFront"), true);
 assert.equal(/\$\d/.test(pitch), false);
+assert.equal(HOME_VALUE_TITLE, "Free home value report");
+assert.equal(HOME_VALUE_PITCH, pitch);
+assert.equal(/\bCMA\b|\$\d|\$200/.test([HOME_VALUE_TITLE, HOME_VALUE_PITCH, ...HOME_VALUE_GETS].join(" ")), false);
+assert.equal(HOME_VALUE_GETS.length, 4);
 assert.equal(cmaPitch("about the price of a dinner out").includes("about the price of a dinner out"), true);
 assert.equal(CMA_SAMPLE_PAGES.length, 0);
 assert.equal(CMA_SAMPLE_PDF, "");

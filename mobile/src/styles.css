@@ -651,12 +651,34 @@ img.portrait {
   color: var(--ink);
 }
 .team-brand {
-  margin: 0 0 2px;
+  margin: 0;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.35;
   color: var(--ink);
 }
+.team-brand + .team-brand { margin-bottom: 8px; }
+.value-gets { margin: 8px 0 16px; padding-left: 18px; }
+.value-gets li { margin: 4px 0; font-size: 15px; line-height: 1.35; }
+.offer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(20, 24, 28, 0.4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.offer-sheet {
+  width: min(480px, 100%);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 20px 20px 0 0;
+  padding: 22px 16px calc(18px + var(--safe-bottom));
+  box-shadow: 0 -10px 30px rgba(20, 24, 28, 0.18);
+}
+.offer-sheet h2 { margin: 0 0 8px; }
+.offer-sheet .btn { width: 100%; margin-top: 8px; }
 .license-line {
   margin: 0 0 10px;
   color: var(--muted);
@@ -928,7 +950,7 @@ img.portrait {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 68px;
+  min-height: 84px;
   padding: 6px 2px;
   border-radius: 14px;
   border: 1px solid var(--line);

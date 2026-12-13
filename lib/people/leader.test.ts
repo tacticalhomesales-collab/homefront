@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { LEADER_PARAGRAPHS, MLO_ACTIVE, NATIONWIDE_EDUCATION_LINE, REALTY_HOME_LINE, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "./leader";
+import { BROKERED_BY_LINE, LEADER_PARAGRAPHS, LEADER_TEAM_LINE, MLO_ACTIVE, NATIONWIDE_EDUCATION_LINE, REALTY_HOME_LINE, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "./leader";
 
 const bio = LEADER_PARAGRAPHS.join(" ");
 assert.equal(LEADER_PARAGRAPHS.length, 1);
@@ -26,13 +26,15 @@ assert.equal(leaderFooter(true).includes("NMLS"), false);
 assert.equal(leaderFooter(true), "Kienan Wubs · DRE #02044387 · Brokered by Stemmerman Realty Group · Equal Housing Opportunity");
 assert.deepEqual(leaderTitleLines(mloActiveForBuild(false)), [
   "Founder & CEO, TheHomeFront.ai",
-  "Team Lead, HomeFront Realty Group at Stemmerman Realty Group",
+  "Team Lead, HomeFront Realty Group",
 ]);
 assert.deepEqual(leaderTitleLines(mloActiveForBuild(true)), [
   "Founder & CEO, TheHomeFront.ai",
   "Licensed Mortgage Loan Originator",
-  "Team Lead, HomeFront Realty Group at Stemmerman Realty Group",
+  "Team Lead, HomeFront Realty Group",
 ]);
+assert.equal(LEADER_TEAM_LINE.includes("at Stemmerman"), false);
+assert.equal(BROKERED_BY_LINE, "Brokered by Stemmerman Realty Group");
 assert.equal(leaderTitleLines(true).some((line) => /NMLS|DRE #/i.test(line)), false);
 assert.equal(NATIONWIDE_EDUCATION_LINE, "TheHomeFront.ai is a nationwide home buying and real estate education service.");
 assert.equal(REALTY_HOME_LINE, "HomeFront Realty Group is based in Fallbrook, CA.");

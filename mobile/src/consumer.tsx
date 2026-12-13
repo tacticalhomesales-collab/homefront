@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { BROKER_DISCLOSURE, CALIFORNIA_LINE, FINANCING_EARLY_LIST, FINANCING_TALK_LINE, MORTGAGE_LATER_LINE, TCPA_DISCLOSURE, VA_LINE } from "@/lib/compliance";
-import { cmaPitch } from "@/lib/education/cma";
+import { HOME_VALUE_GETS, HOME_VALUE_PITCH, HOME_VALUE_TITLE } from "@/lib/education/cma";
 import { PROGRAMS_LAST_CHECKED, programsYouMayQualifyFor, type ProgramAnswers } from "@/lib/education/programs";
 import { CREDIT_BUCKETS, READINESS_LABEL, READINESS_PROMISE } from "@/lib/education/readiness";
 import { MARKET_AREAS, SAMPLE_MARKET_UPDATES } from "@/lib/market/updates";
@@ -10,7 +10,7 @@ import type { ConsumerRequestKind } from "../../lib/referrals/demoStore";
 import { trackContactAction } from "@/lib/contactTracking";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { educationQuizStillShown, fitsFor, FIT_FOLLOW_UP, type LoanPath } from "@/lib/education/eligibility";
-import { LEADER_FOUNDER_LINE, LEADER_PARAGRAPHS, MLO_NMLS, NATIONWIDE_EDUCATION_LINE, REALTY_HOME_LINE, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "@/lib/people/leader";
+import { BROKERED_BY_LINE, LEADER_FOUNDER_LINE, LEADER_PARAGRAPHS, LEADER_TEAM_LINE, MLO_NMLS, NATIONWIDE_EDUCATION_LINE, REALTY_HOME_LINE, leaderFooter, leaderMortgageLine, leaderTitleLines, mloActiveForBuild } from "@/lib/people/leader";
 import {
   AGENT_SHARE_MESSAGE,
   TEAM_AGENTS,
@@ -66,14 +66,13 @@ export type ConsumerRoute =
 export const MAIN_TABS: ConsumerRoute[] = ["home", "explore", "tools", "share", "who", "me"];
 
 const JOBS: { route: ConsumerRoute; title: string; detail: string; photo: string }[] = [
-  { route: "worth", title: "What's my home worth?", detail: "A local agent will send you a home value estimate.", photo: publicAsset("/photos/hero-spanish.jpg") },
-  { route: "analysis", title: "Free market report", detail: "See what homes like yours recently sold for nearby.", photo: publicAsset("/photos/escondido.jpg") },
+  { route: "worth", title: HOME_VALUE_TITLE, detail: HOME_VALUE_PITCH, photo: publicAsset("/photos/hero-spanish.jpg") },
   { route: "ready", title: "Get ready to buy", detail: READINESS_LABEL, photo: publicAsset("/photos/keys.jpg") },
   { route: "homes", title: "Send me homes for sale in my area", detail: "Tell us the area and what you want to see.", photo: publicAsset("/photos/hero-hills.jpg") },
   { route: "programs", title: "Find programs you may qualify for", detail: "A few questions and links to official pages.", photo: publicAsset("/photos/hero-street.jpg") },
   { route: "updates", title: "Market update", detail: "Area notes. Sample until a real update is posted.", photo: publicAsset("/photos/fallbrook.jpg") },
   { route: "question", title: "Ask a question", detail: "Text, call, or send a note.", photo: publicAsset("/photos/plans.jpg") },
-  { route: "team", title: "Meet the team", detail: "HomeFront Realty Group at Stemmerman Realty Group.", photo: publicAsset("/photos/vista.jpg") },
+  { route: "team", title: "Meet the team", detail: `HomeFront Realty Group. ${BROKERED_BY_LINE}.`, photo: publicAsset("/photos/vista.jpg") },
 ];
 
 const AREAS: { name: string; photo: string }[] = [
@@ -170,6 +169,27 @@ function useScrollScreen(token: unknown) {
   }, [token]);
 }
 
+const VALUE_OFFER_KEY = "hf_value_offer_at";
+const VALUE_OFFER_GAP = 7 * 24 * 60 * 60 * 1000;
+
+function valueOfferCooling(): boolean {
+  try {
+    const raw = localStorage.getItem(VALUE_OFFER_KEY);
+    if (!raw) return false;
+    return Date.now() - Number(raw) < VALUE_OFFER_GAP;
+  } catch {
+    return false;
+  }
+}
+
+function rememberValueOffer() {
+  try {
+    localStorage.setItem(VALUE_OFFER_KEY, String(Date.now()));
+  } catch {
+    // The sheet still closes for this visit.
+  }
+}
+
 export function ConsumerScreens({
   concept,
   screen,
@@ -202,8 +222,24 @@ export function ConsumerScreens({
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
 }) {
   const [draftAddress, setDraftAddress] = useState("");
+  const [flowBusy, setFlowBusy] = useState(false);
+  const [offerOn, setOfferOn] = useState(false);
+  const [offerGone, setOfferGone] = useState(valueOfferCooling);
   const openShare = () => onNavigate("share");
   useScrollScreen(screen);
+  const safeTab = (MAIN_TABS as readonly string[]).includes(screen);
+  useEffect(() => {
+    if (offerGone || offerOn || !safeTab || flowBusy) return;
+    const timer = window.setTimeout(() => setOfferOn(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, [safeTab, flowBusy, offerGone, offerOn]);
+  const showOffer = offerOn && !offerGone && safeTab && !flowBusy;
+  function dismissOffer(openReport: boolean) {
+    rememberValueOffer();
+    setOfferGone(true);
+    setOfferOn(false);
+    if (openReport) onNavigate("worth");
+  }
   const session: TeamSessionValue = {
     featured: agentById(featuredAgentId),
     teamSelf: agentById(teamSelfId),
@@ -227,7 +263,9 @@ export function ConsumerScreens({
         draftAddress={draftAddress}
         onDraftAddress={setDraftAddress}
         onSubmit={onSubmit}
+        onBusy={setFlowBusy}
       />
+      {showOffer ? <HomeValueOffer onGet={() => dismissOffer(true)} onLater={() => dismissOffer(false)} /> : null}
       </TeamSessionContext.Provider>
     );
   }
@@ -236,23 +274,14 @@ export function ConsumerScreens({
     <TeamSessionContext.Provider value={session}>
     <div>
       <button className="btn secondary" type="button" data-testid="back-home" onClick={() => onNavigate("home")}>Back</button>
-      {screen === "worth" ? (
-        <Stepper
-          testId="home_value"
-          title="What's my home worth?"
-          promise="A local agent will send you a home value estimate."
-          kind="home_value"
-          initialValues={draftAddress ? { address: draftAddress } : undefined}
-          steps={[
-            { title: "Address", fields: [{ name: "address", label: "Property address" }] },
-            { title: "The home", fields: [{ name: "type", label: "Home type" }, { name: "timing", label: "When you might sell" }] },
-          ]}
+      {screen === "worth" || screen === "analysis" ? (
+        <HomeValueFlow
+          initialAddress={draftAddress}
           shareCode={shareCode}
           onShare={openShare}
           onSubmit={onSubmit}
         />
       ) : null}
-      {screen === "analysis" ? <CmaFlow shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} /> : null}
       {screen === "updates" ? <MarketUpdates partnerCode={partnerCode} shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} /> : null}
       {screen === "ready" ? <ReadyToBuy partnerCode={partnerCode} shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} /> : null}
       {screen === "programs" ? <Programs partnerCode={partnerCode} shareCode={shareCode} onShare={openShare} onSubmit={onSubmit} /> : null}
@@ -301,6 +330,7 @@ function Hub({
   draftAddress,
   onDraftAddress,
   onSubmit,
+  onBusy,
 }: {
   concept: ConceptId;
   screen: ConsumerRoute;
@@ -314,6 +344,7 @@ function Hub({
   draftAddress: string;
   onDraftAddress: (value: string) => void;
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
+  onBusy: (busy: boolean) => void;
 }) {
   if (screen === "explore") {
     return (
@@ -374,6 +405,7 @@ function Hub({
       onBecomePartner={onBecomePartner}
       onPartnerHome={onPartnerHome}
       onSubmit={onSubmit}
+      onBusy={onBusy}
     />
   );
 }
@@ -428,6 +460,7 @@ function ConceptHome({
   onBecomePartner,
   onPartnerHome,
   onSubmit,
+  onBusy,
 }: {
   concept: ConceptId;
   address: string;
@@ -439,6 +472,7 @@ function ConceptHome({
   onBecomePartner: () => void;
   onPartnerHome: (() => void) | null;
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
+  onBusy: (busy: boolean) => void;
 }) {
   const foot = (
     <HomeFoot
@@ -460,13 +494,13 @@ function ConceptHome({
             startWorth(address, onAddress, onNavigate);
           }}
         >
-          <p className="kicker">Home value</p>
-          <h1>What's my home worth?</h1>
+          <p className="kicker">{HOME_VALUE_TITLE}</p>
+          <h1>{HOME_VALUE_TITLE}</h1>
           <label>
             Property address
             <input data-testid="home-address" value={address} onChange={(event) => onAddress(event.target.value)} placeholder="Street, city" />
           </label>
-          <button className="btn" type="submit" data-testid="home-primary" style={{ marginTop: 10 }}>Get my home value</button>
+          <button className="btn" type="submit" data-testid="home-primary" style={{ marginTop: 10 }}>{HOME_VALUE_TITLE}</button>
         </form>
         <div className="map-band">
           <img src={HERO_BY_CONCEPT.areas} alt="" />
@@ -480,8 +514,7 @@ function ConceptHome({
         <div data-testid="home-tools">
         <h2 className="section-title">Quick actions</h2>
         <div className="chip-row">
-          <button type="button" data-testid="tile-worth" onClick={() => startWorth(address, onAddress, onNavigate)}>Home value</button>
-          <button type="button" data-testid="tile-analysis" onClick={() => onNavigate("analysis")}>Market report</button>
+          <button type="button" data-testid="tile-worth" onClick={() => startWorth(address, onAddress, onNavigate)}>{HOME_VALUE_TITLE}</button>
           <button type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>You may qualify</button>
           <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>Text</a>
           <a href="tel:+14424368161" onClick={() => trackContactAction("call")}>Call</a>
@@ -511,7 +544,7 @@ function ConceptHome({
         <h2 className="section-title">Other tools</h2>
         <div data-testid="home-tools">
           <button className="text-row" type="button" data-testid="tile-qualify" onClick={() => onNavigate("qualify")}>See what you may qualify for</button>
-          <button className="text-row" type="button" data-testid="tile-worth" onClick={() => onNavigate("worth")}>What's my home worth?</button>
+          <button className="text-row" type="button" data-testid="tile-worth" onClick={() => onNavigate("worth")}>{HOME_VALUE_TITLE}</button>
           {JOBS.filter((job) => job.route !== "worth").map((job) => (
             <button key={job.route} className="text-row" type="button" data-testid={`tile-${job.route}`} onClick={() => onNavigate(job.route)}>{job.title}</button>
           ))}
@@ -529,16 +562,12 @@ function ConceptHome({
           <img className="badge-inline" src={publicAsset("/badge.png")} alt="HomeFront" />
           <p className="kicker">{greeting}</p>
           <h1>Your home plan</h1>
-          <button className="btn" type="button" data-testid="home-primary" onClick={() => onNavigate("worth")}>What's my home worth</button>
+          <button className="btn" type="button" data-testid="home-primary" onClick={() => onNavigate("worth")}>{HOME_VALUE_TITLE}</button>
         </header>
         <div className="icon-grid" data-testid="home-tools">
           <button type="button" data-testid="tile-worth" onClick={() => onNavigate("worth")}>
             <IconHome />
-            Home value
-          </button>
-          <button type="button" data-testid="tile-analysis" onClick={() => onNavigate("analysis")}>
-            <IconGrid />
-            Market report
+            {HOME_VALUE_TITLE}
           </button>
           <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
             <IconChat />
@@ -582,9 +611,9 @@ function ConceptHome({
           <img className="hero-photo" src={HERO_BY_CONCEPT.feed} alt="" />
           <div className="feed-hero-copy">
             <img className="badge-inline" src={publicAsset("/badge.png")} alt="HomeFront" />
-            <h1>What's my home worth?</h1>
-            <p className="lede">A local agent will send you a home value estimate.</p>
-            <button className="btn" type="button" data-testid="home-primary" onClick={() => onNavigate("worth")}>Get my home value</button>
+            <h1>{HOME_VALUE_TITLE}</h1>
+            <p className="lede">{HOME_VALUE_PITCH}</p>
+            <button className="btn" type="button" data-testid="home-primary" onClick={() => onNavigate("worth")}>{HOME_VALUE_TITLE}</button>
           </div>
         </article>
         <div className="feed-list" data-testid="home-tools">
@@ -608,6 +637,7 @@ function ConceptHome({
       onShare={onShare}
       onNavigate={onNavigate}
       onSubmit={onSubmit}
+      onBusy={onBusy}
       foot={foot}
     />
   );
@@ -890,7 +920,7 @@ function FinancingFlow({
         <p className="lede" data-testid="financing-thanks">{financingCopy(mloActive)}</p>
         <div className="stack">
           <button className="btn" type="button" data-testid="financing-homes" onClick={() => onNavigate("homes")}>Search homes</button>
-          <button className="btn secondary" type="button" data-testid="financing-worth" onClick={() => onNavigate("worth")}>Home value</button>
+          <button className="btn secondary" type="button" data-testid="financing-worth" onClick={() => onNavigate("worth")}>{HOME_VALUE_TITLE}</button>
         </div>
         <ShareWithFriend code={shareCode} onShare={onShare} />
         <p className="lede">{BROKER_DISCLOSURE}</p>
@@ -1051,6 +1081,7 @@ function SearchHome({
   onShare,
   onNavigate,
   onSubmit,
+  onBusy,
   foot,
 }: {
   address: string;
@@ -1059,6 +1090,7 @@ function SearchHome({
   onShare: () => void;
   onNavigate: (route: ConsumerRoute) => void;
   onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
+  onBusy: (busy: boolean) => void;
   foot: ReactNode;
 }) {
   const [tab, setTab] = useState<"buy" | "sell" | "financing">("buy");
@@ -1074,6 +1106,10 @@ function SearchHome({
   const [shareOpen, setShareOpen] = useState(false);
   const { teamSelf } = useTeamSession();
   const headline = "Find your next home";
+  useEffect(() => {
+    onBusy(shareOpen || buyStep !== "search" || tab === "sell");
+    return () => onBusy(false);
+  }, [shareOpen, buyStep, tab, onBusy]);
   return (
     <div data-testid="consumer-home">
       <section className="search-hero layout-fullbleed">
@@ -1204,7 +1240,7 @@ function SearchHome({
                 Property address
                 <input data-testid="home-address" value={address} onChange={(event) => onAddress(event.target.value)} placeholder="Enter a home address" />
               </label>
-              <button className="btn" type="submit" data-testid="sell-primary">What's my home worth</button>
+              <button className="btn" type="submit" data-testid="sell-primary">{HOME_VALUE_TITLE}</button>
             </form>
           ) : null}
           {tab === "financing" ? (
@@ -1223,15 +1259,11 @@ function SearchHome({
         </button>
         <button type="button" data-testid="quick-worth" onClick={() => onNavigate("worth")}>
           <IconHome />
-          Home value
+          {HOME_VALUE_TITLE}
         </button>
         <button type="button" data-testid="quick-financing" onClick={() => onNavigate("financing")}>
           <IconShield />
           Financing
-        </button>
-        <button type="button" onClick={() => onNavigate("analysis")}>
-          <IconGrid />
-          Market report
         </button>
         <a href={smsHref(SMS_DRAFTS.general)} onClick={() => trackContactAction("sms")}>
           <IconChat />
@@ -1876,6 +1908,7 @@ function WhoWeAre() {
         <span key={line}>
           <p className="broker-line">{line}</p>
           {line === LEADER_FOUNDER_LINE ? <p className="lede" data-testid="nationwide-line">{NATIONWIDE_EDUCATION_LINE}</p> : null}
+          {line === LEADER_TEAM_LINE ? <p className="broker-line" data-testid="broker-beside-title">{BROKERED_BY_LINE}</p> : null}
         </span>
       ))}
       {LEADER_PARAGRAPHS.map((paragraph) => (
@@ -1891,8 +1924,7 @@ function WhoWeAre() {
       ) : null}
       {kienanShare && kienan ? <AgentSharePanel agent={kienan} onClose={() => setKienanShare(false)} /> : null}
       <h2>The team</h2>
-      <p className="broker-line">Brokered by Stemmerman Realty Group</p>
-      <p className="team-name">HomeFront Realty Group</p>
+      <TeamBrand />
       <div className="stack">
         {team.map((member) => (
           <TeamProfile key={member.id} member={member} />
@@ -1919,7 +1951,7 @@ function LocalTeamStrip() {
   return (
     <section data-testid="local-team">
       <h2 className="section-title">Meet your local team</h2>
-      <p className="team-brand">HomeFront Realty Group at Stemmerman Realty Group</p>
+      <TeamBrand />
       <p className="license-line">{BROKERAGE_LICENSE}</p>
       <div className="h-scroll team-scroll">
         {team.map((member) => {
@@ -2072,7 +2104,7 @@ function Team() {
   return (
     <div data-testid="team-screen">
       <h2>Meet the team</h2>
-      <p className="team-brand">HomeFront Realty Group at Stemmerman Realty Group</p>
+      <TeamBrand />
       <p className="license-line">{BROKERAGE_LICENSE}</p>
       <div className="stack">
         {team.map((member) => (
@@ -2084,77 +2116,101 @@ function Team() {
   );
 }
 
-function ShareWithFriend({ code, onShare }: { code: string | null; onShare: () => void }) {
-  if (!code) return null;
+function TeamBrand() {
   return (
-    <div className="card" data-testid="share-friend">
-      <strong>Share with a friend</strong>
-      <p className="lede">Your personal link. People who open it stay connected to you.</p>
-      <p className="lede">{buildPartnerShareUrl(code)}</p>
-      <button className="btn secondary" type="button" data-testid="share-friend-button" onClick={onShare}>Share with a friend</button>
+    <div data-testid="team-brand-block">
+      <p className="team-brand">HomeFront Realty Group</p>
+      <p className="team-brand">{BROKERED_BY_LINE}</p>
     </div>
   );
 }
 
-function CmaFlow({
+function HomeValueGets() {
+  return (
+    <ul className="value-gets" data-testid="value-gets">
+      {HOME_VALUE_GETS.map((item) => <li key={item}>{item}</li>)}
+    </ul>
+  );
+}
+
+function HomeValueOffer({ onGet, onLater }: { onGet: () => void; onLater: () => void }) {
+  return (
+    <div className="offer-layer" data-testid="value-offer" role="dialog" aria-label={HOME_VALUE_TITLE}>
+      <div className="offer-sheet">
+        <h2>{HOME_VALUE_TITLE}</h2>
+        <p className="lede">{HOME_VALUE_PITCH}</p>
+        <HomeValueGets />
+        <button className="btn" type="button" data-testid="value-offer-get" onClick={onGet}>Get my free report</button>
+        <button className="btn secondary" type="button" data-testid="value-offer-later" onClick={onLater}>Not now</button>
+      </div>
+    </div>
+  );
+}
+
+function HomeValueFlow({
+  initialAddress,
   shareCode,
   onShare,
   onSubmit,
 }: {
+  initialAddress: string;
   shareCode: string | null;
   onShare: () => void;
-  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string) => Promise<string | null>;
+  onSubmit: (kind: ConsumerRequestKind, name: string, phone: string, note?: string, email?: string) => Promise<string | null>;
 }) {
-  const [view, setView] = useState<"pitch" | "address" | "questions" | "contact" | "done">("pitch");
+  const [view, setView] = useState<"intro" | "address" | "contact" | "done">("intro");
+  const [address, setAddress] = useState(initialAddress);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [tcpa, setTcpa] = useState(false);
   const [error, setError] = useState("");
-  const pitch = cmaPitch();
   useScrollScreen(view);
   if (view === "done") {
     return (
-      <div data-testid="market_analysis-done">
+      <div data-testid="home_value-done">
         <h2>Request received</h2>
-        <p className="lede">{pitch}</p>
+        <p className="lede">{HOME_VALUE_PITCH}</p>
         <ShareWithFriend code={shareCode} onShare={onShare} />
         <p className="lede">{BROKER_DISCLOSURE}</p>
       </div>
     );
   }
   return (
-    <div data-testid="market_analysis-form">
-      <h2>Free market report</h2>
-      <p className="lede">See what homes like yours recently sold for nearby, prepared by a local agent from MLS data.</p>
-      <p className="lede" data-testid="cma-pitch">{pitch}</p>
-      {view === "pitch" ? (
-        <div className="stack">
-          <button className="btn" type="button" data-testid="flow-next" onClick={() => setView("address")}>Continue</button>
-        </div>
+    <div data-testid="home_value-form">
+      <h2>{HOME_VALUE_TITLE}</h2>
+      <p className="lede" data-testid="value-pitch">{HOME_VALUE_PITCH}</p>
+      <HomeValueGets />
+      {view === "intro" ? (
+        <button className="btn" type="button" data-testid="flow-next" onClick={() => setView("address")}>Continue</button>
       ) : null}
       {view === "address" ? (
-        <div className="stack">
-          <label>Home address<input data-testid="field-address" /></label>
-          <button className="btn" type="button" data-testid="flow-next" onClick={() => setView("questions")}>Continue</button>
-        </div>
-      ) : null}
-      {view === "questions" ? (
-        <div className="stack">
-          <label>What do you want from the report?<input data-testid="field-goals" /></label>
-          <label>Timeline<input data-testid="field-timeline" /></label>
-          <button className="btn" type="button" data-testid="flow-next" onClick={() => setView("contact")}>Continue</button>
+        <div className="stack" data-testid="value-address">
+          <label>
+            Property address
+            <input data-testid="field-address" value={address} onChange={(event) => setAddress(event.target.value)} />
+          </label>
+          {error ? <p className="error">{error}</p> : null}
+          <button className="btn" type="button" data-testid="flow-next" onClick={() => {
+            if (!address.trim()) {
+              setError("Enter the property address.");
+              return;
+            }
+            setError("");
+            setView("contact");
+          }}>Continue</button>
         </div>
       ) : null}
       {view === "contact" ? (
         <form
           className="stack"
+          data-testid="value-contact"
           onSubmit={(event) => {
             event.preventDefault();
             if (!tcpa) {
               setError("Consent is required.");
               return;
             }
-            void onSubmit("market_analysis", name, phone).then((failure) => {
+            void onSubmit("home_value", name, phone, `Address: ${address.trim()}`).then((failure) => {
               if (failure) setError(failure);
               else setView("done");
             });
@@ -2168,6 +2224,18 @@ function CmaFlow({
         </form>
       ) : null}
       <p className="lede">{BROKER_DISCLOSURE}</p>
+    </div>
+  );
+}
+
+function ShareWithFriend({ code, onShare }: { code: string | null; onShare: () => void }) {
+  if (!code) return null;
+  return (
+    <div className="card" data-testid="share-friend">
+      <strong>Share with a friend</strong>
+      <p className="lede">Your personal link. People who open it stay connected to you.</p>
+      <p className="lede">{buildPartnerShareUrl(code)}</p>
+      <button className="btn secondary" type="button" data-testid="share-friend-button" onClick={onShare}>Share with a friend</button>
     </div>
   );
 }
