@@ -11,6 +11,7 @@ export default function ContactTiles({ offer, className = "mt-6" }: { offer: Sms
 		<div className={className} data-hf-contact-cta="" data-sms-offer={offer}>
 			<a
 				href={smsHref(draft)}
+				data-hf-text-us=""
 				aria-describedby={noteId}
 				onClick={(event) => onTextUsClick(draft, event)}
 				className="flex min-h-14 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-lg font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"

@@ -8,20 +8,23 @@ export function resolveStickyOffer(value: string | null | undefined): SmsOffer {
 	return "general";
 }
 
+export type TextButtonRect = { top: number; bottom: number };
+
 /**
- * Show the bar only after the first Text/Call block has moved fully above the viewport.
- * A block still below the fold, or partly on screen, stays hidden.
+ * Show the bar when every primary Text us button is outside the viewport.
+ * A button still on screen, even partly, keeps the bar hidden. Phones only.
  */
 export function stickyContactVisible(input: {
-	targetTop: number | null;
-	targetBottom: number | null;
+	buttons: TextButtonRect[];
+	viewportHeight: number;
 	inputFocused: boolean;
 	viewportWidth: number;
 }): boolean {
 	if (input.viewportWidth > STICKY_CONTACT_MAX_WIDTH) return false;
 	if (input.inputFocused) return false;
-	if (input.targetTop == null || input.targetBottom == null) return false;
-	return input.targetBottom <= 0;
+	if (input.viewportHeight <= 0 || input.buttons.length === 0) return false;
+	const anyOnScreen = input.buttons.some((button) => button.bottom > 0 && button.top < input.viewportHeight);
+	return !anyOnScreen;
 }
 
 /** Hide the bar while someone is filling a form, including the consent checkbox. */

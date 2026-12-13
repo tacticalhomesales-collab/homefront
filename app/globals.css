@@ -20,15 +20,26 @@ html, body {
   outline-offset: 2px;
 }
 
-/* Phone sticky Text/Call bar. Desktop never gets the offset. */
+/* Phone sticky Text/Call bar. Desktop never gets the offset.
+   height:100% on html/body would swallow padding, so the bar could cover the footer. */
 @media (max-width: 767px) {
+  html:has(body.hf-sticky-contact) {
+    height: auto;
+    min-height: 100%;
+    scroll-padding-bottom: calc(var(--hf-sticky-bar) + 12px);
+  }
+
   body.hf-sticky-contact {
-    padding-bottom: var(--hf-sticky-bar);
+    height: auto;
+    min-height: 100%;
     overflow-anchor: none;
   }
 
-  html:has(body.hf-sticky-contact) {
-    scroll-padding-bottom: var(--hf-sticky-bar);
+  /* In-flow spacer. Body padding is not scrollable while overflow-x is hidden. */
+  body.hf-sticky-contact::after {
+    content: "";
+    display: block;
+    height: calc(var(--hf-sticky-bar) + 12px);
   }
 }
 

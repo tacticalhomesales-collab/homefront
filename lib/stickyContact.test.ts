@@ -1,16 +1,34 @@
 import { strict as assert } from "node:assert";
 import { formControlIsFocused, resolveStickyOffer, stickyContactVisible } from "./stickyContact";
 
-const phone = { inputFocused: false, viewportWidth: 390 };
+const phone = { inputFocused: false, viewportWidth: 390, viewportHeight: 844 };
 
-assert.equal(stickyContactVisible({ ...phone, targetTop: 400, targetBottom: 520 }), false);
-assert.equal(stickyContactVisible({ ...phone, targetTop: 20, targetBottom: 140 }), false);
-assert.equal(stickyContactVisible({ ...phone, targetTop: -80, targetBottom: 12 }), false);
-assert.equal(stickyContactVisible({ ...phone, targetTop: -180, targetBottom: -8 }), true);
-assert.equal(stickyContactVisible({ ...phone, targetTop: -180, targetBottom: -8, inputFocused: true }), false);
-assert.equal(stickyContactVisible({ targetTop: -180, targetBottom: -8, inputFocused: false, viewportWidth: 768 }), false);
-assert.equal(stickyContactVisible({ targetTop: -180, targetBottom: -8, inputFocused: false, viewportWidth: 1024 }), false);
-assert.equal(stickyContactVisible({ ...phone, targetTop: null, targetBottom: null }), false);
+assert.equal(stickyContactVisible({ ...phone, buttons: [{ top: 400, bottom: 456 }] }), false);
+assert.equal(stickyContactVisible({ ...phone, buttons: [{ top: 20, bottom: 76 }] }), false);
+assert.equal(stickyContactVisible({ ...phone, buttons: [{ top: -20, bottom: 36 }] }), false);
+assert.equal(stickyContactVisible({ ...phone, buttons: [{ top: 800, bottom: 856 }] }), false);
+assert.equal(stickyContactVisible({ ...phone, buttons: [{ top: -180, bottom: -8 }] }), true);
+assert.equal(stickyContactVisible({ ...phone, buttons: [{ top: 860, bottom: 916 }] }), true);
+assert.equal(
+	stickyContactVisible({
+		...phone,
+		buttons: [
+			{ top: -180, bottom: -8 },
+			{ top: 200, bottom: 256 },
+		],
+	}),
+	false,
+);
+assert.equal(stickyContactVisible({ ...phone, buttons: [{ top: -180, bottom: -8 }], inputFocused: true }), false);
+assert.equal(
+	stickyContactVisible({ buttons: [{ top: -180, bottom: -8 }], inputFocused: false, viewportWidth: 768, viewportHeight: 800 }),
+	false,
+);
+assert.equal(
+	stickyContactVisible({ buttons: [{ top: -180, bottom: -8 }], inputFocused: false, viewportWidth: 1024, viewportHeight: 800 }),
+	false,
+);
+assert.equal(stickyContactVisible({ ...phone, buttons: [] }), false);
 
 assert.equal(resolveStickyOffer("seller"), "seller");
 assert.equal(resolveStickyOffer("buyer"), "buyer");
