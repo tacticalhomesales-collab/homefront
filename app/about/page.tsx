@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import TeamSection from "@/components/site/TeamSection";
 import { pageMeta } from "@/lib/pageMeta";
@@ -24,6 +25,7 @@ export default function AboutPage() {
 				<p className="mt-3 text-base leading-relaxed text-[#3e5166]">
 					Kienan Wubs is the founder of HomeFront Realty Group and TheHomeFront.ai. He is a retired U.S. Marine with an MBA, a licensed California general contractor, and a licensed California real estate agent (REALTOR®).
 				</p>
+				<ContactTiles offer="general" layout="row" className="mt-4" />
 				<Image
 					src="/photos/team-four.jpg"
 					width={1728}
