@@ -3,12 +3,11 @@
 import { useMemo, useRef, useState, useEffect, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import AppShell from "../../components/AppShell";
 import AdContact from "./AdContact";
+import ContactTiles from "@/components/site/ContactTiles";
+import LightFlow from "@/components/site/LightFlow";
 import { trackContactAction } from "@/lib/contactTracking";
-import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { buildApiUrl } from "@/lib/publicApp";
-import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 
 type VerifyStage = "idle" | "verifying" | "verified";
 
@@ -30,9 +29,9 @@ function CheckboxRow({
         className="sr-only peer"
       />
       <span
-        className="shrink-0 w-4 h-4 rounded border border-white/30 bg-white/5 flex items-center justify-center
-                   transition-colors duration-150 peer-checked:bg-[#ff385c] peer-checked:border-[#ff385c]
-                   peer-focus-visible:ring-2 peer-focus-visible:ring-[#ff385c]/50"
+        className="shrink-0 w-4 h-4 rounded border border-[rgba(20,35,58,0.3)] bg-white flex items-center justify-center
+                   transition-colors duration-150 peer-checked:bg-[#1f6fa8] peer-checked:border-[#1f6fa8]
+                   peer-focus-visible:ring-2 peer-focus-visible:ring-[#1f6fa8]/50"
         aria-hidden="true"
       >
         <svg
@@ -47,7 +46,7 @@ function CheckboxRow({
           <path d="M4 10.5l3.2 3.2L16 5.9" />
         </svg>
       </span>
-      <span className="text-[10px] font-semibold text-white/75 leading-snug">{children}</span>
+      <span className="text-sm font-normal text-[#3e5166] leading-snug">{children}</span>
     </label>
   );
 }
@@ -197,7 +196,7 @@ export default function ContactPage() {
   }
 
   return (
-    <AppShell>
+    <LightFlow>
       {verifyStage !== "idle" && (
         <div className="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center">
           <div className="text-center">
@@ -258,66 +257,50 @@ export default function ContactPage() {
           </div>
         </div>
       )}
-      <div className="w-full max-w-xs mx-auto flex flex-col items-center pt-0 mt-0" style={{ marginTop: "0" }}>
-        <div className="mb-3 grid w-full grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="general">
-          <a
-            href={smsHref(SMS_DRAFTS.general)}
-            data-hf-text-us=""
-            onClick={(event) => onTextUsClick(SMS_DRAFTS.general, event)}
-            className="flex min-h-11 items-center justify-center rounded-full bg-[#1f6fa8] px-2 text-sm font-bold text-white"
-          >
-            Text us
-          </a>
-          <a
-            href="tel:+14424368161"
-            onClick={onCallUsClick}
-            className="flex min-h-11 items-center justify-center rounded-full border border-white/30 px-2 text-center text-[13px] font-bold text-white"
-          >
-            Call (442) 436-8161
-          </a>
-        </div>
-        <h1 className="text-[20px] font-extrabold text-center mb-[2px]">Contact Info</h1>
-        <div className="text-[14px] text-white/80 text-center mb-[4px] font-semibold">Where should we send your free HomeFront consultation and next steps?</div>
+      <div className="w-full flex flex-col items-center">
+        <ContactTiles offer="general" className="mb-4 mt-0" />
+        <h1 className="text-[28px] font-bold text-center text-[#1f6fa8] mb-1">Contact Info</h1>
+        <div className="text-base text-[#3e5166] text-center mb-3">Where should we send your free HomeFront consultation and next steps?</div>
         <form onSubmit={onSubmit} className="w-full mt-0 text-left relative z-50">
           <label className="block mt-[2px]">
-            <span className="block text-[10px] font-extrabold tracking-wide text-white/70">NAME</span>
+            <span className="block text-sm font-bold text-[#14233a]">Name</span>
             <input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               autoComplete="name"
-              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-[11px] font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
+              className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a] placeholder:text-[#3e5166] focus:outline-2 focus:outline-[#1f6fa8]"
               placeholder="First & last"
             />
           </label>
           <label className="block mt-[2px]">
-            <span className="block text-[10px] font-extrabold tracking-wide text-white/70">PHONE NUMBER</span>
+            <span className="block text-sm font-bold text-[#14233a]">Phone number</span>
             <input
               value={phone}
               onChange={(e) => setPhone(formatPhone(e.target.value))}
               inputMode="tel"
               autoComplete="tel"
-              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-[11px] font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
+              className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a] placeholder:text-[#3e5166] focus:outline-2 focus:outline-[#1f6fa8]"
               placeholder="(555) 555-5555"
             />
           </label>
           <label className="block mt-[2px]">
-            <span className="block text-[10px] font-extrabold tracking-wide text-white/70">EMAIL</span>
+            <span className="block text-sm font-bold text-[#14233a]">Email</span>
             <input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               inputMode="email"
               autoComplete="email"
-              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-[11px] font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
+              className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a] placeholder:text-[#3e5166] focus:outline-2 focus:outline-[#1f6fa8]"
               placeholder="name@email.com"
             />
           </label>
           <label className="block mt-[2px]">
-            <span className="block text-[10px] font-extrabold tracking-wide text-white/70">NOTES (OPTIONAL)</span>
+            <span className="block text-sm font-bold text-[#14233a]">Notes (optional)</span>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              rows={1}
-              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-[11px] font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
+              rows={2}
+              className="mt-1 w-full rounded-2xl bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a] placeholder:text-[#3e5166] focus:outline-2 focus:outline-[#1f6fa8]"
               placeholder="Anything we should know?"
             />
           </label>
@@ -328,7 +311,7 @@ export default function ContactPage() {
               I accept the {""}
               <Link
                 href={`/terms?${baseParams.toString()}`}
-                className="text-[#ff385c] underline font-extrabold"
+                className="text-[#1f6fa8] underline font-bold"
               >
                 terms and conditions
               </Link>
@@ -340,19 +323,18 @@ export default function ContactPage() {
             type="submit"
             disabled={!canSubmit}
             className={[
-              "mt-[6px] block w-full py-[7px] rounded text-[13px] font-extrabold transition active:scale-[0.99]",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30",
+              "mt-4 flex min-h-14 w-full items-center justify-center rounded-full text-lg font-bold transition",
+              "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6fa8]/40",
               canSubmit
-                ? "bg-[#ff385c] text-white shadow-[0_1px_2px_rgba(255,56,92,0.18)]"
-                : "bg-white/10 border border-white/15 text-white/40 cursor-not-allowed",
+                ? "bg-[#1f6fa8] text-white"
+                : "bg-[#f3f6fa] text-[#3e5166] cursor-not-allowed",
             ].join(" ")}
           >
             Continue
           </button>
-          <p className="mt-[5px] text-[8px] text-white/45 text-center">Not affiliated with any government agency.</p>
+          <p className="mt-3 text-xs text-[#3e5166] text-center">Not affiliated with any government agency.</p>
         </form>
-        <p className="mt-4 text-center text-[11px] leading-relaxed text-white/70">Kienan Wubs, DRE #02044387, Stemmerman Realty Group</p>
       </div>
-    </AppShell>
+    </LightFlow>
   );
 }
