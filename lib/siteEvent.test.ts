@@ -16,9 +16,11 @@ assert.equal(row?.referrer?.includes("email"), false);
 assert.equal(row?.referrer?.includes("a@b.com"), false);
 assert.equal(JSON.stringify(row).includes("Ada"), false);
 assert.equal(JSON.stringify(row).includes("4425550100"), false);
+assert.deepEqual(row?.metadata, {});
 assert.deepEqual(Object.keys(row || {}).sort(), [
 	"event_type",
 	"gclid",
+	"metadata",
 	"path",
 	"referrer",
 	"utm_campaign",
@@ -66,5 +68,76 @@ const numericClick = siteEventFromLocation(
 );
 assert.equal(numericClick?.gclid, "1234567890123");
 assert.equal(numericClick?.utm_source, "google");
+
+const visit = "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83";
+const funnel = parseSiteEvent({
+	event_type: "area_selected",
+	path: "/consultation",
+	gclid: "click-id",
+	utm_source: "google",
+	utm_medium: "cpc",
+	utm_campaign: "buyer",
+	utm_content: "ad",
+	utm_term: "homes",
+	metadata: {
+		session_id: visit,
+		offer: "buyer",
+		device: "tablet",
+		area: "Fallbrook",
+		budget: "$500K–$700K",
+		name: "Ada Lovelace",
+		phone: "4425550100",
+		email: "ada@example.com",
+		address: "1 Main St",
+		notes: "secret",
+		lead_phone: "4425550100",
+		scroll_depth: 30,
+		error: "call 442-436-8161",
+	},
+});
+assert.equal(funnel.ok && !funnel.skipped && funnel.row.event_type, "area_selected");
+assert.equal(funnel.ok && !funnel.skipped && funnel.row.metadata.session_id, visit);
+assert.equal(funnel.ok && !funnel.skipped && funnel.row.metadata.offer, "buyer");
+assert.equal(funnel.ok && !funnel.skipped && funnel.row.metadata.area, "Fallbrook");
+assert.equal(funnel.ok && !funnel.skipped && funnel.row.metadata.budget, "$500K–$700K");
+assert.equal(funnel.ok && !funnel.skipped && funnel.row.metadata.device, undefined);
+assert.equal(funnel.ok && !funnel.skipped && "name" in funnel.row.metadata, false);
+assert.equal(JSON.stringify(funnel).includes("Ada"), false);
+assert.equal(JSON.stringify(funnel).includes("442"), false);
+assert.equal(JSON.stringify(funnel).includes("ada@example.com"), false);
+
+const depths = parseSiteEvent({
+	event_type: "scroll_depth",
+	path: "/consultation",
+	metadata: { scroll_depth: 75, session_id: "not-a-uuid" },
+});
+assert.equal(depths.ok && !depths.skipped && depths.row.metadata.scroll_depth, 75);
+assert.equal(depths.ok && !depths.skipped && depths.row.metadata.session_id, undefined);
+
+const exit = parseSiteEvent({
+	event_type: "page_exit",
+	path: "/consultation",
+	metadata: { time_on_page_seconds: 12.4, offer: "seller", device: "desktop" },
+});
+assert.equal(exit.ok && !exit.skipped && exit.row.metadata.time_on_page_seconds, 12);
+assert.equal(exit.ok && !exit.skipped && exit.row.metadata.offer, "seller");
+
+const budgets = ["Under $500K", "$500K–$700K", "$700K–$900K", "$900K–$1.2M", "$1.2M+"];
+for (const budget of budgets) {
+	const parsed = parseSiteEvent({
+		event_type: "budget_selected",
+		path: "/consultation",
+		metadata: { budget },
+	});
+	assert.equal(parsed.ok && !parsed.skipped && parsed.row.metadata.budget, budget);
+}
+
+const hidden = parseSiteEvent({
+	event_type: "submit_error",
+	path: "/consultation",
+	hf_test: "1",
+	metadata: { error: "save_failed", session_id: visit },
+});
+assert.equal(hidden.ok && hidden.skipped, true);
 
 console.log("siteEvent tests passed");

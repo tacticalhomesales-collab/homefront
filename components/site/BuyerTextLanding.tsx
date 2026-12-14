@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { trackContactAction } from "@/lib/contactTracking";
+import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
@@ -11,9 +11,9 @@ import {
 	BUYER_AREAS,
 	BUYER_BUDGETS,
 	BUYER_BUTTON_NOTE,
-	BUYER_CONSENT_LABEL,
 	BUYER_HEADLINE,
 	BUYER_SUBHEAD,
+	BUYER_SEND_DISCLOSURE,
 	BUYER_SUBMIT_LABEL,
 	BUYER_TEAM_PHOTO_HEIGHT,
 	BUYER_TEAM_PHOTO_JPEG,
@@ -23,6 +23,7 @@ import {
 	BUYER_THANKS,
 	BUYER_TRUST,
 	buyerRequestNotes,
+	buyerTapConsent,
 } from "@/lib/buyerLanding";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { smsHref } from "@/lib/smsLink";
@@ -74,11 +75,11 @@ export default function BuyerTextLanding({
 
 function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 	const sent = useRef(false);
+	const noted = useRef({ name: false, phone: false });
 	const [areas, setAreas] = useState<string[]>(initialAreas);
 	const [budget, setBudget] = useState("");
 	const [name, setName] = useState("");
 	const [phone, setPhone] = useState("");
-	const [consent, setConsent] = useState(false);
 	const [company, setCompany] = useState("");
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -86,27 +87,46 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 
 	function toggleArea(area: string) {
 		setAreas((current) => (current.includes(area) ? current.filter((item) => item !== area) : [...current, area]));
+		if (!areas.includes(area)) logSiteEvent("area_selected", { area });
+	}
+
+	function noteName(value: string) {
+		if (noted.current.name || !value.trim()) return;
+		noted.current.name = true;
+		logSiteEvent("name_entered");
+	}
+
+	function notePhone(value: string) {
+		if (noted.current.phone || !normalizeMobilePhone(value)) return;
+		noted.current.phone = true;
+		logSiteEvent("phone_entered");
 	}
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (sent.current || saving) return;
+		const consentedAt = new Date().toISOString();
+		logSiteEvent("submit_clicked");
 		const leadName = name.trim();
 		const digits = normalizeMobilePhone(phone);
 		if (areas.length === 0) {
 			setError("Choose at least one area.");
+			logSiteEvent("submit_error", { error: "missing_area" });
 			return;
 		}
 		if (!budget) {
 			setError("Choose a budget.");
+			logSiteEvent("submit_error", { error: "missing_budget" });
 			return;
 		}
 		if (leadName.length < 2) {
 			setError("Enter your name.");
+			logSiteEvent("submit_error", { error: "invalid_name" });
 			return;
 		}
 		if (!digits) {
 			setError("Enter a mobile number including the area code.");
+			logSiteEvent("submit_error", { error: "invalid_phone" });
 			return;
 		}
 		setSaving(true);
@@ -114,6 +134,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 		rememberLandingAttribution(window.location.href);
 		const live = attributionFromSearch(window.location.search);
 		const stored = readLandingAttribution() || {};
+		const consent = buyerTapConsent(consentedAt);
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
@@ -121,7 +142,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 				body: JSON.stringify({
 					lead_name: leadName,
 					lead_phone: digits,
-					sms_consent: consent,
+					sms_consent: consent.sms_consent,
 					company,
 					ref_code: new URLSearchParams(window.location.search).get("ref"),
 					page_url: window.location.href,
@@ -134,6 +155,9 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 						budget,
 						notes: buyerRequestNotes(areas, budget),
 						page_path: window.location.pathname,
+						sms_consent: consent.sms_consent,
+						consent_text: consent.consent_text,
+						consented_at: consent.consented_at,
 					},
 				}),
 			});
@@ -142,11 +166,13 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 		} catch {
 			setSaving(false);
 			setError("We couldn't save that. Please try again or text us.");
+			logSiteEvent("submit_error", { error: "save_failed" });
 			return;
 		}
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}
 
@@ -185,7 +211,10 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 								key={option}
 								type="button"
 								aria-pressed={selected}
-								onClick={() => setBudget(option)}
+								onClick={() => {
+									setBudget(option);
+									logSiteEvent("budget_selected", { budget: option });
+								}}
 								className={`min-h-11 rounded-full border px-3 text-sm font-bold ${selected ? "border-[#1f6fa8] bg-[#1f6fa8] text-white" : "border-[rgba(20,35,58,0.16)] bg-white text-[#14233a]"}`}
 							>
 								{option}
@@ -196,19 +225,36 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 			</fieldset>
 			<label className="mt-4 block text-sm font-bold">
 				Name
-				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+				<input
+					className={field}
+					value={name}
+					onChange={(event) => {
+						setName(event.target.value);
+						noteName(event.target.value);
+					}}
+					onBlur={(event) => noteName(event.target.value)}
+					autoComplete="name"
+					maxLength={100}
+				/>
 			</label>
 			<label className="mt-3 block text-sm font-bold">
 				Mobile phone
-				<input className={field} value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" autoComplete="tel" maxLength={24} />
+				<input
+					className={field}
+					value={phone}
+					onChange={(event) => {
+						setPhone(event.target.value);
+						notePhone(event.target.value);
+					}}
+					onBlur={(event) => notePhone(event.target.value)}
+					inputMode="tel"
+					autoComplete="tel"
+					maxLength={24}
+				/>
 			</label>
 			<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 				Company
 				<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
-			</label>
-			<label className="mt-4 flex items-start gap-3 text-sm font-normal leading-snug text-[#3e5166]">
-				<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />
-				<span>{BUYER_CONSENT_LABEL}</span>
 			</label>
 			{error ? (
 				<p role="alert" className="mt-2 text-sm">
@@ -218,6 +264,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 			<button disabled={saving} className="mt-4 flex min-h-14 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-lg font-bold text-white disabled:opacity-60">
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
+			<p className="mt-2 text-center text-[12px] leading-[16px] text-[#5c6b7c]">{BUYER_SEND_DISCLOSURE}</p>
 			<p className="mt-2 text-xs leading-snug text-[#3e5166]">{BUYER_BUTTON_NOTE}</p>
 		</form>
 	);

@@ -12,8 +12,20 @@ export const BUYER_BUTTON_NOTE = "Marine Corps veteran-led team of four agents. 
 export const BUYER_PAGE_TITLE = "North County Homes for Sale | HomeFront Realty Group";
 export const BUYER_THANKS = "Got it. We'll send homes that match your area and budget soon.";
 export const BUYER_SUBMIT_LABEL = "Send Me Matching Homes";
-export const BUYER_CONSENT_LABEL =
-	"I agree to receive texts from HomeFront Realty Group about homes. Message and data rates may apply. Reply STOP to opt out.";
+export const BUYER_SEND_DISCLOSURE =
+	"By tapping Send, you agree HomeFront Realty Group may text or call you about homes. Msg & data rates may apply. Reply STOP anytime.";
+
+export function buyerTapConsent(consentedAt: string): {
+	sms_consent: true;
+	consent_text: string;
+	consented_at: string;
+} {
+	return {
+		sms_consent: true,
+		consent_text: BUYER_SEND_DISCLOSURE,
+		consented_at: consentedAt,
+	};
+}
 export const BUYER_TRUST = "Led by Kienan Wubs: retired Marine and MBA. HomeFront Realty Group.";
 export const BUYER_TEXT_LABEL = "Text us";
 

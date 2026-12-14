@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { BUYER_ADDRESS_DRAFT, BUYER_BUTTON_NOTE, BUYER_CONSENT_LABEL, BUYER_FALLBROOK_HEADLINE, BUYER_HEADLINE, BUYER_PAGE_TITLE, BUYER_SUBHEAD, BUYER_SUBMIT_LABEL, BUYER_THANKS, BUYER_TRUST, buyerHeadline, buyerInitialAreas, buyerPageHeadline, buyerPlaceName, buyerRequestNotes } from "./buyerLanding";
+import { BUYER_ADDRESS_DRAFT, BUYER_BUTTON_NOTE, BUYER_FALLBROOK_HEADLINE, BUYER_HEADLINE, BUYER_PAGE_TITLE, BUYER_SEND_DISCLOSURE, BUYER_SUBHEAD, BUYER_SUBMIT_LABEL, BUYER_THANKS, BUYER_TRUST, buyerHeadline, buyerInitialAreas, buyerPageHeadline, buyerPlaceName, buyerRequestNotes, buyerTapConsent } from "./buyerLanding";
 import { areaFromNotes, budgetFromNotes } from "./leadAlert";
 
 assert.equal(buyerPlaceName(undefined), "North County");
@@ -24,10 +24,18 @@ assert.equal(buyerPageHeadline("FALLBROOK"), BUYER_FALLBROOK_HEADLINE);
 assert.equal(buyerPageHeadline(" Fallbrook "), BUYER_FALLBROOK_HEADLINE);
 assert.equal(buyerPageHeadline(["temecula", "fallbrook"]), BUYER_FALLBROOK_HEADLINE);
 assert.equal(buyerPageHeadline("fallbrook homes"), BUYER_HEADLINE);
-const buyerCopy = [BUYER_HEADLINE, BUYER_FALLBROOK_HEADLINE, BUYER_SUBHEAD, BUYER_BUTTON_NOTE, BUYER_PAGE_TITLE, BUYER_TRUST, BUYER_CONSENT_LABEL, BUYER_SUBMIT_LABEL, BUYER_THANKS].join("\n");
+const buyerCopy = [BUYER_HEADLINE, BUYER_FALLBROOK_HEADLINE, BUYER_SUBHEAD, BUYER_BUTTON_NOTE, BUYER_PAGE_TITLE, BUYER_TRUST, BUYER_SEND_DISCLOSURE, BUYER_SUBMIT_LABEL, BUYER_THANKS].join("\n");
 assert.equal(/\bfree\b|no[- ]obligation|\bmortgage\b|\bloan\b|\bva\b|gunnery|gunny|gysgt/i.test(buyerCopy), false);
 assert.equal(BUYER_THANKS, "Got it. We'll send homes that match your area and budget soon.");
 assert.equal(BUYER_SUBMIT_LABEL, "Send Me Matching Homes");
+assert.equal(
+	BUYER_SEND_DISCLOSURE,
+	"By tapping Send, you agree HomeFront Realty Group may text or call you about homes. Msg & data rates may apply. Reply STOP anytime.",
+);
+const consent = buyerTapConsent("2026-12-14T22:30:00.000Z");
+assert.equal(consent.sms_consent, true);
+assert.equal(consent.consent_text, BUYER_SEND_DISCLOSURE);
+assert.equal(consent.consented_at, "2026-12-14T22:30:00.000Z");
 assert.equal(BUYER_ADDRESS_DRAFT, "Hi, I'd like homes that match my area and budget.");
 assert.equal(/\b(homefront|kienan|wubs)\b/i.test(BUYER_ADDRESS_DRAFT), false);
 assert.equal(BUYER_ADDRESS_DRAFT.startsWith("Hi HomeFront"), false);
