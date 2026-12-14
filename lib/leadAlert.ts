@@ -39,7 +39,7 @@ export function planLeadAlert(
 }
 
 export function isLeadAlertSuppressed(input: LeadAlertInput): boolean {
-	if (/test/i.test(String(input.lead_name || ""))) return true;
+	if (/^\s*test\s*$/i.test(String(input.lead_name || ""))) return true;
 	if (isHfTestFlag(input.hf_test)) return true;
 	if (urlHasHfTest(input.requestUrl)) return true;
 	if (urlHasHfTest(input.page_url)) return true;
@@ -107,6 +107,22 @@ export function leadAlertSendBody(message: LeadAlertMessage, from = process.env.
 		text: message.text,
 		html: message.html,
 	};
+}
+
+/** Wait for the provider call. after() only keeps the function alive when this promise is returned. */
+export function scheduleLeadAlert(
+	message: LeadAlertMessage,
+	schedule: (task: () => Promise<void>) => void,
+	deliver: (message: LeadAlertMessage) => Promise<void> = deliverLeadAlert,
+): void {
+	console.log("[lead-alert] queued");
+	schedule(async () => {
+		try {
+			await deliver(message);
+		} catch (error) {
+			console.error("[lead-alert] failed", error instanceof Error ? error.name : "Error");
+		}
+	});
 }
 
 /** Email the office only. Never texts the lead. Never throws. Logs no names, phones, or message text. */
