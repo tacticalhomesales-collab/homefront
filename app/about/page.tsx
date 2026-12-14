@@ -25,11 +25,11 @@ export default function AboutPage() {
 					Kienan Wubs is the founder of HomeFront Realty Group and TheHomeFront.ai. He is a retired U.S. Marine with an MBA, a licensed California general contractor, and a licensed California real estate agent (REALTOR®).
 				</p>
 				<Image
-					src="/homefront-team-sharp.jpg"
-					width={1122}
-					height={720}
+					src="/photos/team-four.jpg"
+					width={1728}
+					height={1296}
 					sizes="(min-width: 768px) 720px, 100vw"
-					alt="The three members of the HomeFront real estate team"
+					alt="The four members of the HomeFront real estate team"
 					priority
 					className="mt-4 h-auto w-full rounded-[18px]"
 				/>

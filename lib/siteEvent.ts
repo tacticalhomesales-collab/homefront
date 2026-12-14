@@ -49,7 +49,7 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 		row: {
 			event_type: record.event_type,
 			path: pathText,
-			gclid: attributionValue(record.gclid),
+			gclid: clickIdValue(record.gclid),
 			utm_source: attributionValue(record.utm_source),
 			utm_medium: attributionValue(record.utm_medium),
 			utm_campaign: attributionValue(record.utm_campaign),
@@ -115,6 +115,13 @@ function attributionValue(value: unknown): string | null {
 	const boundedValue = bounded(value, ATTR_MAX);
 	if (!boundedValue.ok) return null;
 	return cleanOptional(boundedValue.value);
+}
+
+/** Click ids are not phone numbers. A digit-heavy gclid must not be dropped. */
+function clickIdValue(value: unknown): string | null {
+	const boundedValue = bounded(value, ATTR_MAX);
+	if (!boundedValue.ok) return null;
+	return boundedValue.value;
 }
 
 function cleanOptional(value: string | null): string | null {

@@ -9,6 +9,7 @@ import { buildApiUrl } from "@/lib/publicApp";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
 import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
 import type { SmsOffer } from "@/lib/smsLink";
+import MortgageTeaser from "./MortgageTeaser";
 import TeamSection from "./TeamSection";
 import ContactTiles from "./ContactTiles";
 import SuccessNext from "./SuccessNext";
@@ -224,6 +225,7 @@ export default function HomeScreen() {
 					</div>
 				</section>
 				<div className="mt-8">
+					<MortgageTeaser />
 					<TeamSection />
 				</div>
 			</div>

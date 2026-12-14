@@ -1,4 +1,5 @@
-import { siteEventFromLocation, type SiteEventType } from "@/lib/siteEvent";
+import { mergeLandingAttribution, readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
+import { siteEventFromLocation, type SiteEventInsert, type SiteEventType } from "@/lib/siteEvent";
 
 export const GOOGLE_ADS_ID = "AW-18483340182";
 
@@ -162,13 +163,21 @@ export function trackContactAction(action: ContactAction) {
   if (action === "call") logSiteEvent("call_tap");
 }
 
-/** Page views and taps. sendBeacon so a tap that leaves the page still logs. hf_test=1 is skipped. */
+export function planSiteEvent(eventType: SiteEventType, href: string, referrer: string | null): SiteEventInsert | null {
+  const draftHref = href.replace(/([?&])hf_test=1(&|$)/, (_match, sep, tail) => (tail ? sep : ""));
+  const row = siteEventFromLocation(eventType, draftHref, referrer);
+  if (!row) return null;
+  return mergeLandingAttribution(row, readLandingAttribution());
+}
+
+/** Page views and taps. sendBeacon so a tap that leaves the page still logs. hf_test=1 skips the write and the Ads label. */
 export function logSiteEvent(eventType: SiteEventType) {
   if (typeof window === "undefined") return;
   try {
-    if (readTestMode()) return;
-    const row = siteEventFromLocation(eventType, window.location.href, document.referrer || null);
-    if (!row) return;
+    rememberLandingAttribution(window.location.href);
+    const row = planSiteEvent(eventType, window.location.href, document.referrer || null);
+    (window as Window & { __hfLastSiteEvent?: SiteEventInsert | null }).__hfLastSiteEvent = row;
+    if (readTestMode() || !row) return;
     const body = JSON.stringify(row);
     const url = "/api/event";
     if (typeof navigator.sendBeacon === "function") {
