@@ -37,6 +37,7 @@ export default function AgentView({ id }: { id: string }) {
 						width={96}
 						height={96}
 						className="h-24 w-24 rounded-full object-cover"
+						style={member.photoPosition ? { objectPosition: member.photoPosition } : undefined}
 					/>
 					<div>
 						<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">{member.name}</h1>
@@ -51,7 +52,7 @@ export default function AgentView({ id }: { id: string }) {
 					</p>
 				))}
 				<p className="mt-4 text-[15px] font-semibold text-[#14233a]">Brokered by Stemmerman Realty Group.</p>
-				<AgentContact phone={member.phone} />
+				<AgentContact phone={member.phone} text={member.text !== false} />
 				<p className="mt-6 text-sm font-bold">
 					<Link href="/areas" className="text-[#1f6fa8] underline underline-offset-2">
 						Browse areas

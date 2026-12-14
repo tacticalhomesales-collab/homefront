@@ -4,8 +4,13 @@ export type RosterMember = {
 	id: string;
 	name: string;
 	title: string;
+	/** Ten digits. */
 	phone: string;
+	/** False for an office line that is called, not texted. */
+	text?: boolean;
 	photo: string;
+	/** CSS object-position for the round avatar. Omitted photos stay centered. */
+	photoPosition?: string;
 	note: string;
 	license: string;
 	/** Short bio. Facts already published on the site, not new claims. */
@@ -63,6 +68,20 @@ export const ROSTER: readonly RosterMember[] = [
 		bio: [
 			"Michael Mariande is a real estate agent with HomeFront Realty Group. He is a Navy veteran with an MBA.",
 			"He helps buyers and sellers across North San Diego County with clear thinking and a steady approach.",
+		],
+	},
+	{
+		id: "krista",
+		name: "Krista Stemmerman",
+		title: "Broker/Owner, Stemmerman Realty Group",
+		phone: "7608157415",
+		text: false,
+		photo: "/photos/team-krista.jpg",
+		photoPosition: "center 12%",
+		note: "Krista built her own brokerage, Stemmerman Realty Group, in Fallbrook. A Carlsbad native, she's loved homes since she was a little girl dragging her parents to model-home tours. Her passion is helping North County buyers and sellers make their real estate goals a reality, and her designer eye for staging helps her clients' homes stand out.",
+		license: "DRE #01928647",
+		bio: [
+			"Krista built her own brokerage, Stemmerman Realty Group, in Fallbrook. A Carlsbad native, she's loved homes since she was a little girl dragging her parents to model-home tours. Her passion is helping North County buyers and sellers make their real estate goals a reality, and her designer eye for staging helps her clients' homes stand out.",
 		],
 	},
 ];
