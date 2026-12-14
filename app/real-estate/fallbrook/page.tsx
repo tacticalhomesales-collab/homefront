@@ -10,7 +10,7 @@ import { neighborhoodFromSearchParams } from "@/lib/neighborhoodLabel";
 import { pageMeta } from "@/lib/pageMeta";
 
 const title = "Fallbrook Realtor & Real Estate Agent | HomeFront";
-const description = "Buying or preparing to sell a home in Fallbrook, CA? Work with HomeFront's veteran-led North County real estate team for local guidance and a no-obligation consultation.";
+const description = "Buy or sell in Fallbrook, CA with HomeFront's veteran-led North County San Diego team.";
 
 export const metadata: Metadata = pageMeta({
   title,

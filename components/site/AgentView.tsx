@@ -5,15 +5,19 @@ import { notFound } from "next/navigation";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import MarketingPage from "@/components/site/MarketingPage";
 import AgentContact from "@/components/site/AgentContact";
+import { BreadcrumbJsonLd, PersonJsonLd } from "@/components/seo/JsonLd";
 import { pageMeta } from "@/lib/pageMeta";
 import { ROSTER, formatPhone } from "@/lib/site/roster";
 
 export function agentMetadata(id: string): Metadata {
 	const member = ROSTER.find((item) => item.id === id);
 	if (!member) return {};
+	const description = member.id === "kienan"
+		? "Kienan Wubs leads HomeFront Realty Group in Fallbrook, North County San Diego."
+		: member.bio[0];
 	return pageMeta({
 		title: `${member.name} | HomeFront Realty Group`,
-		description: member.bio[0],
+		description,
 		path: `/team/${member.id}`,
 	});
 }
@@ -23,6 +27,8 @@ export default function AgentView({ id }: { id: string }) {
 	if (!member) notFound();
 	return (
 		<MarketingPage>
+			<BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Team", path: "/team" }, { name: member.name, path: `/team/${member.id}` }]} />
+			<PersonJsonLd name={member.name} path={`/team/${member.id}`} image={member.photo} telephone={`+1${member.phone}`} />
 			<ContactTrackingReady />
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<p className="text-sm font-bold">

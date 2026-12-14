@@ -54,6 +54,11 @@ const nextConfig: NextConfig = {
         destination: "/team",
         permanent: true,
       },
+      {
+        source: "/contact",
+        destination: "/contact/realtor",
+        permanent: true,
+      },
     ];
   },
 };

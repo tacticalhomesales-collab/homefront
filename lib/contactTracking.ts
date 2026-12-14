@@ -103,6 +103,14 @@ function getGtag(): (...args: unknown[]) => void {
   return w.gtag;
 }
 
+/** Skip the Ads config/page-view hit for test traffic and for URLs that contain contact details. */
+export function shouldLoadAdsPageView(search: string, storedTest = false): boolean {
+  const query = search.startsWith("?") ? search.slice(1) : search;
+  const params = new URLSearchParams(query);
+  if (storedTest || params.get("hf_test") === "1") return false;
+  return !contactQueryIsSensitive(search.startsWith("?") ? search : `?${query}`);
+}
+
 export function readTestMode(): boolean {
   if (typeof window === "undefined") return false;
   let fromUrl = false;

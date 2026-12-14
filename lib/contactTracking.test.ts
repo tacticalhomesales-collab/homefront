@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, contactQueryIsSensitive, locationWithoutContactDetails, planContactEvents } from "./contactTracking";
+import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, contactQueryIsSensitive, locationWithoutContactDetails, planContactEvents, shouldLoadAdsPageView } from "./contactTracking";
 
 const smsLabel = "AW-18483340182/DcFGCNTeusodEJbHxe1E";
 const callLabel = "AW-18483340182/d9xZCNfeusodEJbHxe1E";
@@ -85,5 +85,10 @@ const guardedTest = planContactEvents("lead", {
 assert.equal(guardedTest[0].params.page_location, "https://www.thehomefront.ai/contact");
 assert.equal(guardedTest[0].params.hf_test, "1");
 assert.equal(guardedTest.some(event => event.name === "conversion"), false);
+
+assert.equal(shouldLoadAdsPageView("?hf_test=1"), false);
+assert.equal(shouldLoadAdsPageView("?gclid=abc", true), false);
+assert.equal(shouldLoadAdsPageView("?gclid=abc&utm_source=google"), true);
+assert.equal(shouldLoadAdsPageView("?name=Ada&gclid=abc"), false);
 
 console.log("contactTracking tests passed");

@@ -5,10 +5,11 @@ import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import QuickLeadForm from "@/components/site/QuickLeadForm";
 import TrustStrip from "@/components/site/TrustStrip";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { pageMeta } from "@/lib/pageMeta";
 
 export const metadata: Metadata = pageMeta({
-	title: "Buying a home | HomeFront",
+	title: "North County Homes for Sale | HomeFront",
 	description: "Ask a local HomeFront agent to text you a list of homes for sale in North County and nearby.",
 	path: "/buying",
 });
@@ -16,6 +17,7 @@ export const metadata: Metadata = pageMeta({
 export default function BuyingPage() {
 	return (
 		<MarketingPage>
+			<BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Homes for sale", path: "/buying" }]} />
 			<ContactTrackingReady />
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">Homes for sale</h1>

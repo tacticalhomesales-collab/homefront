@@ -5,10 +5,11 @@ import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import TeamSection from "@/components/site/TeamSection";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { pageMeta } from "@/lib/pageMeta";
 
 const description =
-	"Kienan Wubs, founder of HomeFront Realty Group and TheHomeFront.ai, is a retired U.S. Marine with an MBA. He is a licensed California general contractor and a California REALTOR® serving North San Diego County.";
+	"Kienan Wubs leads HomeFront in North County San Diego. Retired U.S. Marine, MBA, licensed contractor, and California REALTOR®.";
 
 export const metadata: Metadata = pageMeta({
 	title: "About the founder | HomeFront Realty Group",
@@ -19,6 +20,7 @@ export const metadata: Metadata = pageMeta({
 export default function AboutPage() {
 	return (
 		<MarketingPage>
+			<BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "About", path: "/about" }]} />
 			<ContactTrackingReady />
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">About the founder</h1>
