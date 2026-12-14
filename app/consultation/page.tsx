@@ -7,7 +7,7 @@ import BuyerTextLanding from "@/components/site/BuyerTextLanding";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import SellerTextLanding from "@/components/site/SellerTextLanding";
-import { BUYER_TEAM_PHOTO_WEBP, buyerPlaceName } from "@/lib/buyerLanding";
+import { BUYER_HEADLINE, buyerInitialAreas } from "@/lib/buyerLanding";
 import ConsultationForm from "./ConsultationForm";
 
 const title = "Free real estate consultation | HomeFront Realty Group";
@@ -18,11 +18,10 @@ export async function generateMetadata({ searchParams }: {
 }): Promise<Metadata> {
   const params = await searchParams;
   if (params.offer === "buyer") {
-    const place = buyerPlaceName(params.city);
     return {
       ...pageMeta({
-        title: `Found a home in ${place}? | HomeFront`,
-        description: "Send us the address and we'll show you the home.",
+        title: `${BUYER_HEADLINE} | HomeFront`,
+        description: BUYER_HEADLINE,
         path: "/consultation",
       }),
       robots: { index: false, follow: false },
@@ -41,12 +40,10 @@ export default async function ConsultationPage({ searchParams }: {
   const requested = params.offer;
   const offer = requested === "buyer" || requested === "seller" ? requested : "general";
   if (offer === "buyer") {
-    const variant = params.variant === "b" ? "b" : "a";
     return (
       <>
-        <link rel="preload" as="image" href={BUYER_TEAM_PHOTO_WEBP} type="image/webp" fetchPriority="high" />
         <ContactTrackingReady />
-        <BuyerTextLanding place={buyerPlaceName(params.city)} variant={variant} />
+        <BuyerTextLanding initialAreas={buyerInitialAreas(params.city, params.utm_content)} />
       </>
     );
   }
