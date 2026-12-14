@@ -18,7 +18,6 @@ import {
 } from "@/lib/buyerLanding";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { smsHref } from "@/lib/smsLink";
-import MortgageTeaser from "./MortgageTeaser";
 import SiteHeader from "./SiteHeader";
 
 const TCPA =
@@ -33,7 +32,6 @@ export default function BuyerTextLanding({ place, variant }: { place: string; va
 				<h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-[#1f6fa8]">{headline}</h1>
 				<p className="mt-2 text-base leading-snug text-[#3e5166]">{BUYER_ASK}</p>
 				<TeamPhoto />
-				<MortgageTeaser />
 				<p className="mt-2 text-sm leading-snug text-[#14233a]">{BUYER_TRUST}</p>
 				<div className="mt-3" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={BUYER_ADDRESS_DRAFT}>
 					<a
