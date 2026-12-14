@@ -4,10 +4,11 @@ import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { pageMeta } from "@/lib/pageMeta";
 
 export const metadata: Metadata = pageMeta({
-	title: "Areas we serve | HomeFront",
+	title: "North County San Diego Areas | HomeFront",
 	description: "Fallbrook, Oceanside, Temecula, and nearby cities served by HomeFront Realty Group.",
 	path: "/areas",
 });
@@ -15,6 +16,7 @@ export const metadata: Metadata = pageMeta({
 export default function AreasPage() {
 	return (
 		<MarketingPage>
+			<BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Areas", path: "/areas" }]} />
 			<ContactTrackingReady />
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">Areas we serve</h1>

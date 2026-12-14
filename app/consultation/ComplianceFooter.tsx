@@ -15,7 +15,6 @@ export default function ComplianceFooter({ tone = "dark" }: { tone?: "dark" | "l
   const light = tone === "light";
   return (
     <footer className={light ? "mt-10 border-t border-[rgba(20,35,58,0.14)] pt-4 text-center text-xs leading-relaxed text-[#3e5166]" : "mt-10 border-t border-white/10 pt-4 text-center text-xs leading-relaxed text-white/70"}>
-      {light ? <Image src="/photos/stemmerman-realty.png" alt="Stemmerman Realty Group" width={960} height={241} className="mx-auto mb-4 h-auto w-[240px]" /> : null}
       <p className="text-balance">
         HomeFront Realty Group · Kienan Wubs, REALTOR® · DRE #02044387 · Brokered by Stemmerman Realty Group
       </p>
@@ -28,6 +27,14 @@ export default function ComplianceFooter({ tone = "dark" }: { tone?: "dark" | "l
         <span aria-hidden="true"> · </span>
         <Link href="/terms" className={light ? "underline underline-offset-2 hover:text-[#14233a]" : "underline underline-offset-2 hover:text-white"}>Terms</Link>
       </p>
+      {light ? (
+        <div className="mt-4 flex items-center justify-end gap-2 text-left">
+          <Image src="/photos/stemmerman-realty.png" alt="Stemmerman Realty Group" width={960} height={241} sizes="88px" className="h-auto w-[88px]" />
+          <p className="max-w-[9.5rem] text-[10px] leading-snug">
+            Stemmerman Realty Group, Broker DRE #02160224
+          </p>
+        </div>
+      ) : null}
     </footer>
   );
 }

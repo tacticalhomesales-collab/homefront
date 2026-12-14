@@ -4,6 +4,7 @@ import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { pageMeta } from "@/lib/pageMeta";
 import { ROSTER, formatPhone } from "@/lib/site/roster";
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = pageMeta({
 export default function TeamPage() {
 	return (
 		<MarketingPage>
+			<BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Team", path: "/team" }]} />
 			<ContactTrackingReady />
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">The team</h1>

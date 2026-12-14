@@ -92,6 +92,12 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full">
       <head>
+        <link
+          rel="apple-touch-icon"
+          href="/icons/homefront_homefront_logo_transparent.png"
+        />
+      </head>
+      <body className="h-full overflow-x-hidden">
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=AW-18483340182"
           strategy="afterInteractive"
@@ -100,17 +106,12 @@ export default function RootLayout({
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-// Do not send legacy URLs containing customer contact details to analytics.
-if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i.test(key))) {
-  gtag('config', 'AW-18483340182');
-}`}
+var params = new URLSearchParams(location.search);
+var test = params.get('hf_test') === '1';
+try { if (test) sessionStorage.setItem('hf_test', '1'); else if (sessionStorage.getItem('hf_test') === '1') test = true; } catch (e) {}
+var sensitive = Array.from(params.keys()).some(function(key){return /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i.test(key);});
+if (!test && !sensitive) { gtag('config', 'AW-18483340182'); }`}
         </Script>
-        <link
-          rel="apple-touch-icon"
-          href="/icons/homefront_homefront_logo_transparent.png"
-        />
-      </head>
-      <body className="h-full overflow-x-hidden">
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var p=new URLSearchParams(location.search);var keys=["gclid","utm_source","utm_medium","utm_campaign","utm_content","utm_term"];var snap={};keys.forEach(function(key){var value=p.get(key);if(value)snap[key]=value.slice(0,200)});if((snap.gclid||snap.utm_source)&&!sessionStorage.getItem("hf_landing_attr"))sessionStorage.setItem("hf_landing_attr",JSON.stringify(snap));}catch(e){}`,

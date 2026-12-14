@@ -4,7 +4,7 @@ import { ROSTER } from "@/lib/site/roster";
 
 const root = "https://www.thehomefront.ai";
 
-/** Indexable pages only. Noindex funnels, /consultation, /partner, /admin, and redirects stay out. */
+/** Indexable pages only. Noindex funnels, /contact, /consultation, /partner, /admin, and redirects stay out. */
 const paths = [
   "",
   "/about",

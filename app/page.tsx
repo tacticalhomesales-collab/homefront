@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HomeHero from "@/components/site/HomeHero";
+import HomeLower from "@/components/site/HomeLower";
 import HomeScreen from "@/components/site/HomeScreen";
 import MarketingPage from "@/components/site/MarketingPage";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
@@ -17,7 +18,10 @@ export default function HomePage() {
 			<main>
 				<ContactTrackingReady />
 				<HomeHero />
-				<HomeScreen />
+				<div className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 md:-mt-12 md:px-8">
+					<HomeScreen />
+					<HomeLower />
+				</div>
 			</main>
 		</MarketingPage>
 	);

@@ -3,10 +3,11 @@ import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { pageMeta } from "@/lib/pageMeta";
 
 export const metadata: Metadata = pageMeta({
-	title: "Market report | HomeFront",
+	title: "North County Market Report | HomeFront",
 	description: "Ask a local HomeFront agent to walk through recent nearby sales.",
 	path: "/market-report",
 });
@@ -14,6 +15,7 @@ export const metadata: Metadata = pageMeta({
 export default function MarketReportPage() {
 	return (
 		<MarketingPage>
+			<BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Market report", path: "/market-report" }]} />
 			<ContactTrackingReady />
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">Market report</h1>

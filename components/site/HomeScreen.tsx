@@ -7,13 +7,9 @@ import { attributionFromSearch } from "@/lib/leadAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
 import { buildApiUrl } from "@/lib/publicApp";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
-import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
 import type { SmsOffer } from "@/lib/smsLink";
-import MortgageTeaser from "./MortgageTeaser";
-import TeamSection from "./TeamSection";
 import ContactTiles from "./ContactTiles";
 import SuccessNext from "./SuccessNext";
-import TrustStrip from "./TrustStrip";
 
 const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
 
@@ -87,9 +83,8 @@ export default function HomeScreen() {
 
 	return (
 		<>
-			<div className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 md:-mt-12 md:px-8">
-				<div>
-					<section className="max-w-[440px] rounded-[18px] bg-white p-3 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)] md:p-4">
+			<div>
+				<section className="max-w-[440px] rounded-[18px] bg-white p-3 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)] md:p-4">
 						{tab !== "qualify" && step !== "done" ? (
 							<p className="text-xs font-bold uppercase tracking-wide text-[#3e5166]">{step === "search" ? "Step 1 of 2" : "Step 2 of 2"}</p>
 						) : null}
@@ -202,41 +197,6 @@ export default function HomeScreen() {
 					</section>
 				</div>
 				<ContactTiles offer={smsOffer} className="mt-3" />
-				<div className="mt-3 grid grid-cols-3 gap-2">
-					<Tile href="/buying" label="Homes for sale" />
-					<Tile href="/sell" label="Home value" />
-					<Tile href="/market-report" label="Market report" />
-				</div>
-				<TrustStrip />
-				<article className="mt-6 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
-					<h2 className="text-lg font-bold">{HERO_SAVINGS_TITLE}</h2>
-					<p className="mt-2 text-sm leading-relaxed text-[#3e5166]">{HERO_SAVINGS_BODY}</p>
-					<Link href="/find-programs" className="mt-3 flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">See if you qualify</Link>
-					<p className="mt-3 text-xs leading-relaxed text-[#3e5166]">{HERO_SAVINGS_FINE}</p>
-				</article>
-				<section className="mt-8 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
-					<h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[#14233a]">Areas we serve</h2>
-					<div className="mt-3 flex flex-wrap gap-2">
-						{QUALIFY_AREAS.map((city) => (
-							<Link key={city.id} href={city.path} className="inline-flex min-h-11 items-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 text-[13px] font-bold">
-								{city.name}
-							</Link>
-						))}
-					</div>
-				</section>
-				<div className="mt-8">
-					<MortgageTeaser />
-					<TeamSection />
-				</div>
-			</div>
 		</>
-	);
-}
-
-function Tile({ href, label }: { href: string; label: string }) {
-	return (
-		<Link href={href} className="flex min-h-[68px] flex-col items-center justify-center rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white px-2 text-center text-[11px] font-bold">
-			{label}
-		</Link>
 	);
 }
