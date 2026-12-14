@@ -26,4 +26,12 @@ const merged = mergeLandingAttribution(
 assert.equal(merged.gclid, "TEST123");
 assert.equal(merged.utm_source, "google");
 
+const full = {
+	getItem: () => null,
+	setItem: () => {
+		throw new Error("quota");
+	},
+} as unknown as Storage;
+rememberLandingAttribution("https://www.thehomefront.ai/consultation?gclid=TEST123&utm_source=google", full);
+
 console.log("landingAttribution tests passed");

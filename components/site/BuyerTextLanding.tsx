@@ -1,12 +1,21 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
 import { buildApiUrl } from "@/lib/publicApp";
-import { BUYER_ADDRESS_DRAFT, BUYER_TEAM_PHOTO_SRC, buyerHeadline } from "@/lib/buyerLanding";
+import {
+	BUYER_ADDRESS_DRAFT,
+	BUYER_ASK,
+	BUYER_TEAM_PHOTO_HEIGHT,
+	BUYER_TEAM_PHOTO_JPEG,
+	BUYER_TEAM_PHOTO_WEBP,
+	BUYER_TEAM_PHOTO_WIDTH,
+	BUYER_TEXT_LABEL,
+	BUYER_TRUST,
+	buyerHeadline,
+} from "@/lib/buyerLanding";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { smsHref } from "@/lib/smsLink";
 import MortgageTeaser from "./MortgageTeaser";
@@ -22,14 +31,10 @@ export default function BuyerTextLanding({ place, variant }: { place: string; va
 			<SiteHeader locked />
 			<main className="mx-auto max-w-lg px-4 pb-10 pt-3">
 				<h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-[#1f6fa8]">{headline}</h1>
-				<p className="mt-2 text-base leading-snug text-[#3e5166]">
-					Text me the address. I&apos;ll send what I know about it, plus 3 similar homes.
-				</p>
+				<p className="mt-2 text-base leading-snug text-[#3e5166]">{BUYER_ASK}</p>
 				<TeamPhoto />
 				<MortgageTeaser />
-				<p className="mt-2 text-sm leading-snug text-[#14233a]">
-					Marine Corps Veteran and local Realtor. A real local agent texts you back. Reply STOP anytime.
-				</p>
+				<p className="mt-2 text-sm leading-snug text-[#14233a]">{BUYER_TRUST}</p>
 				<div className="mt-3" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={BUYER_ADDRESS_DRAFT}>
 					<a
 						href={smsHref(BUYER_ADDRESS_DRAFT)}
@@ -37,7 +42,7 @@ export default function BuyerTextLanding({ place, variant }: { place: string; va
 						onClick={(event) => onTextUsClick(BUYER_ADDRESS_DRAFT, event)}
 						className="flex min-h-14 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-lg font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
 					>
-						Text me the address
+						{BUYER_TEXT_LABEL}
 					</a>
 					<a
 						href="tel:+14424368161"
@@ -57,23 +62,19 @@ export default function BuyerTextLanding({ place, variant }: { place: string; va
 }
 
 function TeamPhoto() {
-	if (!BUYER_TEAM_PHOTO_SRC) {
-		return (
-			<div className="mt-3 flex aspect-[4/3] w-full items-center justify-center rounded-[18px] bg-[#e7edf3] text-sm font-bold text-[#3e5166]" role="img" aria-label="Team photo">
-				Team photo
-			</div>
-		);
-	}
 	return (
-		<Image
-			src={BUYER_TEAM_PHOTO_SRC}
-			alt="The four members of the HomeFront real estate team"
-			width={1728}
-			height={1296}
-			sizes="(min-width: 768px) 480px, 92vw"
-			priority
-			className="mt-3 h-auto w-full rounded-[18px]"
-		/>
+		<picture>
+			<source srcSet={BUYER_TEAM_PHOTO_WEBP} type="image/webp" />
+			<img
+				src={BUYER_TEAM_PHOTO_JPEG}
+				alt="The four members of the HomeFront real estate team"
+				width={BUYER_TEAM_PHOTO_WIDTH}
+				height={BUYER_TEAM_PHOTO_HEIGHT}
+				fetchPriority="high"
+				decoding="async"
+				className="mt-3 h-auto w-full rounded-[18px]"
+			/>
+		</picture>
 	);
 }
 
@@ -105,6 +106,7 @@ function PhoneFallback() {
 					lead_name: "Buyer",
 					lead_phone: digits,
 					sms_consent: true,
+					ref_code: new URLSearchParams(window.location.search).get("ref"),
 					journey: {
 						...attributionFromSearch(window.location.search),
 						source: "buyer_text_landing",

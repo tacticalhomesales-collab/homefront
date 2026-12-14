@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/pageMeta";
 import BuyerTextLanding from "@/components/site/BuyerTextLanding";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
-import { buyerPlaceName } from "@/lib/buyerLanding";
+import { BUYER_TEAM_PHOTO_WEBP, buyerPlaceName } from "@/lib/buyerLanding";
 import ConsultationForm from "./ConsultationForm";
 
 const title = "Free real estate consultation | HomeFront Realty Group";
@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }: {
     return {
       ...pageMeta({
         title: `Found a home in ${place}? | HomeFront`,
-        description: "Text a local Realtor the address. A local agent sends what they know about it, plus 3 similar homes.",
+        description: "Send us the address and we'll show you the home.",
         path: "/consultation",
       }),
       robots: { index: false, follow: false },
@@ -43,6 +43,7 @@ export default async function ConsultationPage({ searchParams }: {
     const variant = params.variant === "b" ? "b" : "a";
     return (
       <>
+        <link rel="preload" as="image" href={BUYER_TEAM_PHOTO_WEBP} type="image/webp" fetchPriority="high" />
         <ContactTrackingReady />
         <BuyerTextLanding place={buyerPlaceName(params.city)} variant={variant} />
       </>

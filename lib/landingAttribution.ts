@@ -26,11 +26,19 @@ export function rememberLandingAttribution(href: string, storage: Storage | null
 	if (!fresh.gclid && !fresh.utm_source) return;
 	const existing = readLandingAttribution(storage);
 	if (!existing) {
-		storage.setItem(LANDING_ATTR_KEY, JSON.stringify(fresh));
+		writeLandingAttribution(storage, JSON.stringify(fresh));
 		return;
 	}
 	if (!existing.gclid && fresh.gclid) {
-		storage.setItem(LANDING_ATTR_KEY, JSON.stringify({ ...existing, gclid: fresh.gclid }));
+		writeLandingAttribution(storage, JSON.stringify({ ...existing, gclid: fresh.gclid }));
+	}
+}
+
+function writeLandingAttribution(storage: Storage, value: string) {
+	try {
+		storage.setItem(LANDING_ATTR_KEY, value);
+	} catch {
+		// A full session store must not block the visit log.
 	}
 }
 

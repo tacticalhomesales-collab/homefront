@@ -1,7 +1,13 @@
-/** Four-person team photo. next/image resizes this for phones. */
-export const BUYER_TEAM_PHOTO_SRC = "/photos/team-four.jpg";
+/** Precompressed 1080px team photo. WebP is the LCP file; JPEG is the fallback. */
+export const BUYER_TEAM_PHOTO_WEBP = "/photos/team-four-1080.webp";
+export const BUYER_TEAM_PHOTO_JPEG = "/photos/team-four-1080.jpg";
+export const BUYER_TEAM_PHOTO_WIDTH = 1080;
+export const BUYER_TEAM_PHOTO_HEIGHT = 810;
 
-export const BUYER_ADDRESS_DRAFT = "Hi, I found a home I'd like to know more about.";
+export const BUYER_ADDRESS_DRAFT = "Hi, I found a home I'd like to see.";
+export const BUYER_ASK = "Send us the address and we'll show you the home.";
+export const BUYER_TRUST = "Led by Kienan Wubs: retired Marine, MBA, licensed general contractor. HomeFront Realty Group.";
+export const BUYER_TEXT_LABEL = "Text us to see it";
 
 const CITY_MAX = 30;
 
