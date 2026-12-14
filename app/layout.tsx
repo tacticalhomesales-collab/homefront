@@ -22,8 +22,8 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: "/icons/homefront_icon-red-192.png",
-    apple: "/icons/homefront_homefront_logo_transparent.png",
+    icon: [{ url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: "HomeFront | North County San Diego Real Estate",
@@ -105,10 +105,6 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
   gtag('config', 'AW-18483340182');
 }`}
         </Script>
-        <link
-          rel="apple-touch-icon"
-          href="/icons/homefront_homefront_logo_transparent.png"
-        />
       </head>
       <body className="h-full overflow-x-hidden">
         <script
