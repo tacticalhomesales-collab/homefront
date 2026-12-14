@@ -148,6 +148,19 @@ assert.equal(buyer.text.includes("Area: Fallbrook"), true);
 assert.equal(buyer.text.includes("Budget: $650,000–$750,000"), true);
 assert.equal(buyer.text.includes("gclid: no"), true);
 assert.equal(buyer.text.includes("Offer: home_shortlist"), true);
+assert.equal(buyer.text.includes("Email:"), true);
+assert.equal(buyer.text.includes("Send by:"), false);
+
+const emailed = buildLeadAlertMessage({
+	lead_name: "Ada",
+	lead_phone: "",
+	lead_email: "ada@example.com",
+	journey: { offer: "buyer", page_path: "/", contact_preference: "email", area: "Fallbrook" },
+});
+assert.equal(emailed.text.includes("Email: ada@example.com"), true);
+assert.equal(emailed.text.includes("Send by: email"), true);
+assert.equal(emailed.text.includes("Text consent: no"), true);
+assert.equal(emailed.text.includes("sms:"), false);
 
 assertScheduleWaits()
 	.then(() => {

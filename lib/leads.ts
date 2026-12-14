@@ -45,7 +45,9 @@ function isCaliforniaLocation(raw: string | null | undefined): boolean {
 }
 
 export async function createSupabaseLead(payload: LeadPayload) {
-	const { lead_name, lead_phone, lead_email = null, ref_code = null, journey = null, notes = null } = payload;
+	const { lead_name, lead_email = null, ref_code = null, journey = null, notes = null } = payload;
+	// NOT NULL text column. Email-only leads use "" rather than null.
+	const lead_phone = typeof payload.lead_phone === "string" ? payload.lead_phone.trim() : "";
 
 	// Start from a shallow copy of the journey (if provided) so we can enrich it safely.
 	const baseJourney: Record<string, any> =
@@ -153,7 +155,7 @@ export async function createSupabaseLead(payload: LeadPayload) {
 		try {
 			await ensureReferrer({
 				name: lead_name,
-				phone: lead_phone,
+				phone: lead_phone || null,
 				email: lead_email,
 				kind: "lead",
 				refCode: null,

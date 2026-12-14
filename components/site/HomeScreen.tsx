@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
+import { isLeadEmail } from "@/lib/leadContact";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
 import { buildApiUrl } from "@/lib/publicApp";
@@ -27,6 +28,7 @@ export default function HomeScreen() {
 	const [name, setName] = useState("");
 	const [phone, setPhone] = useState("");
 	const [email, setEmail] = useState("");
+	const [delivery, setDelivery] = useState<"text" | "email">("text");
 	const [consent, setConsent] = useState(false);
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -35,20 +37,33 @@ export default function HomeScreen() {
 		setTab(next);
 		setStep("search");
 		setError("");
+		setDelivery("text");
 	}
 
 	const smsOffer: SmsOffer = tab === "sell" ? "seller" : tab === "buy" ? "buyer" : "general";
 
 	async function submitContact() {
+		const emailDelivery = tab === "buy" && delivery === "email";
 		const digits = normalizeMobilePhone(phone);
+		const trimmedEmail = email.trim();
 		if (name.trim().length < 2) {
 			setError("Enter your name.");
 			return;
 		}
-		if (!digits) {
+		if (emailDelivery) {
+			if (!isLeadEmail(trimmedEmail)) {
+				setError("Enter an email address.");
+				return;
+			}
+			if (phone.trim() && !digits) {
+				setError("Enter a mobile number including the area code.");
+				return;
+			}
+		} else if (!digits) {
 			setError("Enter a mobile number including the area code.");
 			return;
 		}
+		const smsConsent = emailDelivery ? Boolean(digits && consent) : consent;
 		setSaving(true);
 		setError("");
 		const journey: Record<string, string> = {
@@ -57,7 +72,8 @@ export default function HomeScreen() {
 			lead_type: tab === "sell" ? "home value request" : "home list request",
 			offer: tab === "sell" ? "seller" : "buyer",
 			page_path: "/",
-			consent_contact: consent ? "1" : "0",
+			consent_contact: smsConsent ? "1" : "0",
+			contact_preference: emailDelivery ? "email" : "text",
 		};
 		if (tab === "buy" && area.trim()) journey.area = area.trim();
 		if (tab === "sell" && address.trim()) journey.property_address = address.trim();
@@ -67,9 +83,9 @@ export default function HomeScreen() {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					lead_name: name.trim(),
-					lead_phone: digits,
-					lead_email: email.trim() || undefined,
-					sms_consent: consent,
+					lead_phone: digits || "",
+					lead_email: trimmedEmail || undefined,
+					sms_consent: smsConsent,
 					journey,
 				}),
 			});
@@ -88,7 +104,12 @@ export default function HomeScreen() {
 	return (
 		<>
 			<div className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 md:-mt-12 md:px-8">
-				<div>
+				<div className="grid grid-cols-3 gap-2">
+					<Tile href="/buying" label="Homes for sale" />
+					<Tile href="/sell" label="Home value" />
+					<Tile href="/market-report" label="Market report" />
+				</div>
+				<div className="mt-3">
 					<section className="max-w-[440px] rounded-[18px] bg-white p-3 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)] md:p-4">
 						{tab !== "qualify" && step !== "done" ? (
 							<p className="text-xs font-bold uppercase tracking-wide text-[#3e5166]">{step === "search" ? "Step 1 of 2" : "Step 2 of 2"}</p>
@@ -128,12 +149,12 @@ export default function HomeScreen() {
 									setStep("contact");
 								}}
 							>
-								<p className="text-sm leading-relaxed text-[#3e5166]">A local agent texts you a list of homes for sale in that area.</p>
+								<p className="text-sm leading-relaxed text-[#3e5166]">Pick an area and we&apos;ll send you homes for sale there.</p>
 								<label className="mt-3 block text-sm font-bold">
 									City or area
 									<input value={area} onChange={(event) => setArea(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" placeholder="City or neighborhood" />
 								</label>
-								<div className="mt-2 flex flex-wrap gap-2">
+								<div className="mt-2 flex flex-wrap justify-center gap-2">
 									{QUALIFY_AREAS.map((city) => (
 										<button key={city.id} type="button" aria-pressed={area === city.name} onClick={() => setArea(city.name)} className={area === city.name ? "shrink-0 rounded-full bg-[#1f6fa8] px-3 py-2 text-[13px] font-bold text-white" : "shrink-0 rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 py-2 text-[13px] font-bold"}>
 											{city.name}
@@ -185,15 +206,44 @@ export default function HomeScreen() {
 								}}
 							>
 								<p className="text-sm leading-relaxed text-[#3e5166]">
-									{tab === "sell" ? "Where should we text the free home value report?" : "Where should we text the home list?"}
+									{tab === "sell" ? "Where should we text the free home value report?" : "How should we send your home list?"}
 								</p>
+								{tab === "buy" ? (
+									<div className="grid grid-cols-2 gap-1.5" role="group" aria-label="How should we send your home list?">
+										{(["text", "email"] as const).map((id) => (
+											<button
+												key={id}
+												type="button"
+												aria-pressed={delivery === id}
+												onClick={() => {
+													setDelivery(id);
+													setError("");
+												}}
+												className={delivery === id ? "min-h-11 rounded-full bg-[#1f6fa8] px-2 text-sm font-bold text-white" : "min-h-11 rounded-full bg-[#f3f6fa] px-2 text-sm font-bold text-[#14233a]"}
+											>
+												{id === "text" ? "Text me" : "Email me"}
+											</button>
+										))}
+									</div>
+								) : null}
 								<label className="text-sm font-bold">Name<input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" autoComplete="name" /></label>
-								<label className="text-sm font-bold">Mobile<input value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="tel" autoComplete="tel" /></label>
-								<label className="text-sm font-bold">Email, optional<input value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="email" autoComplete="email" /></label>
-								<label className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
-									<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />
-									<span>{TCPA}</span>
-								</label>
+								{tab === "buy" && delivery === "email" ? (
+									<>
+										<label className="text-sm font-bold">Email<input value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" type="email" inputMode="email" autoComplete="email" /></label>
+										<label className="text-sm font-bold">Mobile, optional<input value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="tel" autoComplete="tel" /></label>
+									</>
+								) : (
+									<>
+										<label className="text-sm font-bold">Mobile<input value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="tel" autoComplete="tel" /></label>
+										<label className="text-sm font-bold">Email, optional<input value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" type="email" inputMode="email" autoComplete="email" /></label>
+									</>
+								)}
+								{tab === "buy" && delivery === "email" && !phone.trim() ? null : (
+									<label className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
+										<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />
+										<span>{TCPA}</span>
+									</label>
+								)}
 								{error ? <p role="alert" className="text-sm">{error}</p> : null}
 								<button disabled={saving} className="flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white disabled:opacity-60">{saving ? "Sending…" : "Send"}</button>
 								<button type="button" onClick={() => { setStep("search"); setError(""); }} className="min-h-11 text-sm font-bold text-[#1f6fa8]">Back</button>
@@ -202,11 +252,6 @@ export default function HomeScreen() {
 					</section>
 				</div>
 				<ContactTiles offer={smsOffer} className="mt-3" />
-				<div className="mt-3 grid grid-cols-3 gap-2">
-					<Tile href="/buying" label="Homes for sale" />
-					<Tile href="/sell" label="Home value" />
-					<Tile href="/market-report" label="Market report" />
-				</div>
 				<TrustStrip />
 				<article className="mt-6 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
 					<h2 className="text-lg font-bold">{HERO_SAVINGS_TITLE}</h2>
@@ -216,7 +261,7 @@ export default function HomeScreen() {
 				</article>
 				<section className="mt-8 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
 					<h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[#14233a]">Areas we serve</h2>
-					<div className="mt-3 flex flex-wrap gap-2">
+					<div className="mt-3 flex flex-wrap justify-center gap-2">
 						{QUALIFY_AREAS.map((city) => (
 							<Link key={city.id} href={city.path} className="inline-flex min-h-11 items-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 text-[13px] font-bold">
 								{city.name}
@@ -235,7 +280,7 @@ export default function HomeScreen() {
 
 function Tile({ href, label }: { href: string; label: string }) {
 	return (
-		<Link href={href} className="flex min-h-[68px] flex-col items-center justify-center rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white px-2 text-center text-[11px] font-bold">
+		<Link href={href} className="flex min-h-11 items-center justify-center rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white px-1.5 text-center text-[13px] font-bold leading-tight text-[#14233a]">
 			{label}
 		</Link>
 	);

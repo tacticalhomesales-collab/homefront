@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { demoWriteResponse } from "@/lib/demoMode";
+import { leadContactForInsert } from "@/lib/leadContact";
 import { createSupabaseLead, LeadPayload } from "@/lib/leads";
 import { planLeadAlert, scheduleLeadAlert } from "@/lib/leadAlert";
 
@@ -33,12 +34,16 @@ export async function POST(req: Request) {
 			return json(200, { ok: true });
 		}
 
-		const smsConsent = body.sms_consent === true;
+		const contact = leadContactForInsert({ lead_phone: body.lead_phone, lead_email: body.lead_email });
+		if (!contact.ok) return json(400, { ok: false, error: contact.error });
+
+		const smsConsent = contact.emailOnly ? false : body.sms_consent === true;
 		const journey = journeyWithConsent(body.journey, smsConsent);
+		if (contact.emailOnly) journey.contact_preference = "email";
 		const result = await createSupabaseLead({
 			lead_name: body.lead_name,
-			lead_phone: body.lead_phone,
-			lead_email: body.lead_email ?? null,
+			lead_phone: contact.lead_phone,
+			lead_email: contact.lead_email,
 			ref_code: body.ref_code ?? null,
 			journey,
 			notes: body.notes ?? null,
@@ -53,7 +58,8 @@ export async function POST(req: Request) {
 
 		const plan = planLeadAlert({
 			lead_name: body.lead_name,
-			lead_phone: body.lead_phone,
+			lead_phone: contact.lead_phone,
+			lead_email: contact.lead_email,
 			journey,
 			hf_test: body.hf_test,
 			page_url: typeof body.page_url === "string" ? body.page_url : null,

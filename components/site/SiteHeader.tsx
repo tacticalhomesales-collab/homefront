@@ -50,7 +50,7 @@ export default function SiteHeader({ overlay = false, locked = false }: { overla
 				)}
 			</div>
 			{!locked && open ? (
-				<nav aria-label="Mobile" className={overlay ? "border-t border-white/20 bg-[rgba(8,12,20,0.88)] px-4 py-2 md:hidden" : "border-t border-[rgba(20,35,58,0.14)] bg-white px-4 py-2 md:hidden"}>
+				<nav aria-label="Mobile" className={overlay ? "border-t border-white/20 bg-[#080c14] px-4 py-2 md:hidden" : "border-t border-[rgba(20,35,58,0.14)] bg-white px-4 py-2 md:hidden"}>
 					{LINKS.map((item) => (
 						<Link key={item.href} href={item.href} className="block py-3 text-base font-bold" onClick={() => setOpen(false)}>
 							{item.label}
