@@ -5,7 +5,11 @@ export const BUYER_TEAM_PHOTO_WIDTH = 1080;
 export const BUYER_TEAM_PHOTO_HEIGHT = 810;
 
 export const BUYER_ADDRESS_DRAFT = "Hi, I'd like homes that match my area and budget.";
-export const BUYER_HEADLINE = "Tell us your area and budget. We'll send homes that match.";
+export const BUYER_HEADLINE = "Homes in Fallbrook, Bonsall, Oceanside, Vista and Temecula, Matched to Your Budget";
+export const BUYER_FALLBROOK_HEADLINE = "Fallbrook Homes, Matched to Your Budget";
+export const BUYER_SUBHEAD = "Tell us your area and budget. We'll text you homes that match.";
+export const BUYER_BUTTON_NOTE = "Marine Corps veteran-led team of four agents. Rated 5.0 on Google.";
+export const BUYER_PAGE_TITLE = "North County Homes for Sale | HomeFront Realty Group";
 export const BUYER_THANKS = "Got it. We'll send homes that match your area and budget soon.";
 export const BUYER_SUBMIT_LABEL = "Send Me Matching Homes";
 export const BUYER_CONSENT_LABEL =
@@ -30,10 +34,33 @@ export function buyerRequestNotes(areas: string[], budget: string): string {
 	return `Preferred area: ${areas.join(", ")}; budget: ${budget}`;
 }
 
-/** Preselect a chip when the ad names a listed area. */
-export function buyerInitialAreas(city: string | string[] | undefined, utmContent: string | string[] | undefined): string[] {
+/** True only for an exact area=fallbrook query value, ignoring case and surrounding space. */
+export function buyerAreaIsFallbrook(area: string | string[] | undefined): boolean {
+	const values = Array.isArray(area) ? area : area == null ? [] : [area];
+	return values.some((value) => value.trim().toLowerCase() === "fallbrook");
+}
+
+/** Buyer H1. Fallbrook ads get the short headline; every other area value keeps the default. */
+export function buyerPageHeadline(area: string | string[] | undefined): string {
+	return buyerAreaIsFallbrook(area) ? BUYER_FALLBROOK_HEADLINE : BUYER_HEADLINE;
+}
+
+/** Preselect a chip when the ad names a listed area, or when area=fallbrook. */
+export function buyerInitialAreas(
+	city: string | string[] | undefined,
+	utmContent: string | string[] | undefined,
+	area?: string | string[] | undefined,
+): string[] {
 	const content = (Array.isArray(utmContent) ? utmContent[0] : utmContent || "").toLowerCase();
-	if (content.includes("camp_pendleton") || content.includes("camp pendleton")) return ["Camp Pendleton area"];
+	const selected =
+		content.includes("camp_pendleton") || content.includes("camp pendleton")
+			? ["Camp Pendleton area"]
+			: matchListedArea(city);
+	if (!buyerAreaIsFallbrook(area) || selected.includes("Fallbrook")) return selected;
+	return ["Fallbrook", ...selected];
+}
+
+function matchListedArea(city: string | string[] | undefined): string[] {
 	const place = buyerPlaceName(city);
 	const match = BUYER_AREAS.find((area) => area.toLowerCase() === place.toLowerCase() || area.toLowerCase().startsWith(`${place.toLowerCase()} `));
 	return match ? [match] : [];

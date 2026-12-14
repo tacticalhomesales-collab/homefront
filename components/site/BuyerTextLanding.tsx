@@ -10,8 +10,10 @@ import {
 	BUYER_ADDRESS_DRAFT,
 	BUYER_AREAS,
 	BUYER_BUDGETS,
+	BUYER_BUTTON_NOTE,
 	BUYER_CONSENT_LABEL,
 	BUYER_HEADLINE,
+	BUYER_SUBHEAD,
 	BUYER_SUBMIT_LABEL,
 	BUYER_TEAM_PHOTO_HEIGHT,
 	BUYER_TEAM_PHOTO_JPEG,
@@ -28,12 +30,19 @@ import SiteHeader from "./SiteHeader";
 
 const field = "mt-1 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 
-export default function BuyerTextLanding({ initialAreas = [] }: { initialAreas?: string[] }) {
+export default function BuyerTextLanding({
+	headline = BUYER_HEADLINE,
+	initialAreas = [],
+}: {
+	headline?: string;
+	initialAreas?: string[];
+}) {
 	return (
 		<div className="min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader locked />
 			<main className="mx-auto max-w-lg px-4 pb-10 pt-3">
-				<h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f6fa8] sm:text-[32px]">{BUYER_HEADLINE}</h1>
+				<h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f6fa8] sm:text-[32px]">{headline}</h1>
+				<p className="mt-2 text-base leading-snug text-[#3e5166]">{BUYER_SUBHEAD}</p>
 				<div className="mt-3 grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={BUYER_ADDRESS_DRAFT}>
 					<a
 						href={smsHref(BUYER_ADDRESS_DRAFT)}
@@ -209,6 +218,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 			<button disabled={saving} className="mt-4 flex min-h-14 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-lg font-bold text-white disabled:opacity-60">
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
+			<p className="mt-2 text-xs leading-snug text-[#3e5166]">{BUYER_BUTTON_NOTE}</p>
 		</form>
 	);
 }

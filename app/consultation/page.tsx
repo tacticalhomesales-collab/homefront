@@ -7,7 +7,7 @@ import BuyerTextLanding from "@/components/site/BuyerTextLanding";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import SellerTextLanding from "@/components/site/SellerTextLanding";
-import { BUYER_HEADLINE, buyerInitialAreas } from "@/lib/buyerLanding";
+import { BUYER_PAGE_TITLE, BUYER_SUBHEAD, buyerInitialAreas, buyerPageHeadline } from "@/lib/buyerLanding";
 import ConsultationForm from "./ConsultationForm";
 
 const title = "Free real estate consultation | HomeFront Realty Group";
@@ -20,8 +20,8 @@ export async function generateMetadata({ searchParams }: {
   if (params.offer === "buyer") {
     return {
       ...pageMeta({
-        title: `${BUYER_HEADLINE} | HomeFront`,
-        description: BUYER_HEADLINE,
+        title: BUYER_PAGE_TITLE,
+        description: BUYER_SUBHEAD,
         path: "/consultation",
       }),
       robots: { index: false, follow: false },
@@ -43,7 +43,10 @@ export default async function ConsultationPage({ searchParams }: {
     return (
       <>
         <ContactTrackingReady />
-        <BuyerTextLanding initialAreas={buyerInitialAreas(params.city, params.utm_content)} />
+        <BuyerTextLanding
+          headline={buyerPageHeadline(params.area)}
+          initialAreas={buyerInitialAreas(params.city, params.utm_content, params.area)}
+        />
       </>
     );
   }
