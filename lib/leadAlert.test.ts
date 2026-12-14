@@ -151,16 +151,16 @@ assert.equal(buyer.text.includes("Offer: home_shortlist"), true);
 assert.equal(buyer.text.includes("Email:"), true);
 assert.equal(buyer.text.includes("Send by:"), false);
 
-const emailed = buildLeadAlertMessage({
+const called = buildLeadAlertMessage({
 	lead_name: "Ada",
-	lead_phone: "",
+	lead_phone: "4425550100",
 	lead_email: "ada@example.com",
-	journey: { offer: "buyer", page_path: "/", contact_preference: "email", area: "Fallbrook" },
+	journey: { offer: "buyer", page_path: "/", contact_preference: "call", area: "Fallbrook" },
 });
-assert.equal(emailed.text.includes("Email: ada@example.com"), true);
-assert.equal(emailed.text.includes("Send by: email"), true);
-assert.equal(emailed.text.includes("Text consent: no"), true);
-assert.equal(emailed.text.includes("sms:"), false);
+assert.equal(called.text.includes("Phone: 4425550100"), true);
+assert.equal(called.text.includes("Email: ada@example.com"), true);
+assert.equal(called.text.includes("Send by: call"), true);
+assert.equal(called.text.includes("Text consent: no"), true);
 
 assertScheduleWaits()
 	.then(() => {
