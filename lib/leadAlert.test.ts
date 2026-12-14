@@ -1,5 +1,14 @@
 import { strict as assert } from "node:assert";
-import { LEAD_ALERT_TO, buildLeadAlertMessage, leadAlertSendBody, planLeadAlert, scheduleLeadAlert } from "./leadAlert";
+import {
+	LEAD_ALERT_TO,
+	buildLeadAlertMessage,
+	buildLeadAlertSmsText,
+	deliverLeadAlertSms,
+	leadAlertSendBody,
+	parseLeadAlertSmsRecipients,
+	planLeadAlert,
+	scheduleLeadAlert,
+} from "./leadAlert";
 
 const gclid = "GCLID-SECRET-99";
 const showing = {
@@ -149,7 +158,266 @@ assert.equal(buyer.text.includes("Budget: $650,000–$750,000"), true);
 assert.equal(buyer.text.includes("gclid: no"), true);
 assert.equal(buyer.text.includes("Offer: home_shortlist"), true);
 
+const smsLead = {
+	lead_name: "Jane Doe",
+	lead_phone: "7605551234",
+	journey: { area: "Fallbrook", budget: "$500K-$700K" },
+};
+const smsBody = "New lead: Jane Doe 760-555-1234. Fallbrook, $500K-$700K. Text back in 5 min.";
+
+assert.equal(buildLeadAlertSmsText(smsLead), smsBody);
+assert.equal(buildLeadAlertSmsText({ ...smsLead, lead_phone: "17605551234" }), smsBody);
+assert.equal(
+	buildLeadAlertSmsText({
+		...smsLead,
+		journey: { lead_type: "showing request", area: "Fallbrook", budget: "$500K-$700K" },
+	}),
+	"New showing request: Jane Doe 760-555-1234. Fallbrook, $500K-$700K. Text back in 5 min.",
+);
+assert.equal(
+	buildLeadAlertSmsText({
+		lead_name: "Jane Doe",
+		lead_phone: "7605551234",
+		journey: { notes: "Preferred area: Fallbrook; budget: $500K\u2013$700K" },
+	}),
+	smsBody,
+);
+assert.equal(buildLeadAlertSmsText(smsLead).length <= 160, true);
+
+const clipped = buildLeadAlertSmsText({
+	lead_name: "Jane Doe",
+	lead_phone: "7605551234",
+	journey: { area: "B".repeat(200), budget: "$500K-$700K" },
+});
+assert.equal(clipped.length <= 160, true);
+assert.equal(clipped.startsWith("New lead: Jane Doe 760-555-1234."), true);
+assert.equal(clipped.endsWith("Text back in 5 min."), true);
+assert.equal(clipped.includes("$500K-$700K"), true);
+assert.equal(clipped.includes("B".repeat(200)), false);
+assert.equal(clipped.includes("B"), true);
+
+const clippedName = buildLeadAlertSmsText({
+	lead_name: "A".repeat(200),
+	lead_phone: "7605551234",
+	journey: { area: "B".repeat(200), budget: "$500K-$700K" },
+});
+assert.equal(clippedName.length <= 160, true);
+assert.equal(clippedName.includes("760-555-1234"), true);
+assert.equal(clippedName.includes("$500K-$700K"), true);
+assert.equal(clippedName.endsWith("Text back in 5 min."), true);
+assert.equal(clippedName.includes("A".repeat(200)), false);
+assert.equal(clippedName.includes("B"), false);
+
+assert.deepEqual(parseLeadAlertSmsRecipients(" one@example.test, , two@example.test ,"), [
+	"one@example.test",
+	"two@example.test",
+]);
+assert.deepEqual(parseLeadAlertSmsRecipients(undefined), []);
+assert.deepEqual(parseLeadAlertSmsRecipients(null), []);
+assert.deepEqual(parseLeadAlertSmsRecipients(""), []);
+assert.deepEqual(parseLeadAlertSmsRecipients("   "), []);
+assert.deepEqual(parseLeadAlertSmsRecipients(",,,"), []);
+
+function captureConsole() {
+	const logs: string[] = [];
+	const errors: string[] = [];
+	const originalLog = console.log;
+	const originalError = console.error;
+	const line = (args: unknown[]) => args.map((arg) => (typeof arg === "string" ? arg : JSON.stringify(arg))).join(" ");
+	console.log = (...args: unknown[]) => {
+		logs.push(line(args));
+	};
+	console.error = (...args: unknown[]) => {
+		errors.push(line(args));
+	};
+	return {
+		logs,
+		errors,
+		restore() {
+			console.log = originalLog;
+			console.error = originalError;
+		},
+	};
+}
+
+async function assertSmsDelivery() {
+	const quiet = captureConsole();
+	let calls = 0;
+	try {
+		for (const raw of [undefined, "", "  ,  ", ",,,"]) {
+			await deliverLeadAlertSms(smsLead, { LEAD_ALERT_SMS_TO: raw, RESEND_API_KEY: "re_example" }, async () => {
+				calls += 1;
+				return new Response(null, { status: 200 });
+			});
+		}
+		assert.equal(calls, 0);
+		assert.deepEqual(quiet.errors, [
+			"[lead-alert] sms not configured",
+			"[lead-alert] sms not configured",
+			"[lead-alert] sms not configured",
+			"[lead-alert] sms not configured",
+		]);
+		assert.equal(quiet.logs.length, 0);
+	} finally {
+		quiet.restore();
+	}
+
+	const suppressed = captureConsole();
+	calls = 0;
+	try {
+		for (const input of [
+			{ ...smsLead, lead_name: "Test" },
+			{ ...smsLead, lead_name: "  TEST  " },
+			{ ...smsLead, hf_test: 1 },
+			{ ...smsLead, journey: { ...smsLead.journey, hf_test: "1" } },
+		]) {
+			await deliverLeadAlertSms(input, { LEAD_ALERT_SMS_TO: "one@example.test", RESEND_API_KEY: "re_example" }, async () => {
+				calls += 1;
+				return new Response(null, { status: 200 });
+			});
+		}
+		assert.equal(calls, 0);
+		assert.deepEqual(suppressed.errors, []);
+		assert.deepEqual(suppressed.logs, []);
+	} finally {
+		suppressed.restore();
+	}
+
+	const sent = captureConsole();
+	const payloads: Array<Record<string, unknown>> = [];
+	try {
+		await deliverLeadAlertSms(
+			smsLead,
+			{
+				LEAD_ALERT_SMS_TO: " one@example.test, , two@example.test ",
+				RESEND_API_KEY: "re_example",
+				RESEND_FROM: "Office <alerts@example.test>",
+			},
+			async (_url, init) => {
+				payloads.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+				return new Response(null, { status: 200 });
+			},
+		);
+		assert.equal(payloads.length, 1);
+		assert.deepEqual(payloads[0].to, ["one@example.test", "two@example.test"]);
+		assert.equal(payloads[0].subject, ".");
+		assert.equal(payloads[0].text, smsBody);
+		assert.equal("html" in payloads[0], false);
+		assert.equal(payloads[0].from, "Office <alerts@example.test>");
+		assert.equal(JSON.stringify(payloads[0].to).includes("760"), false);
+		assert.deepEqual(sent.logs, ["[lead-alert] sms sent count=2"]);
+		assert.equal(sent.logs.join(" ").includes("Jane"), false);
+		assert.equal(sent.logs.join(" ").includes("760"), false);
+		assert.equal(sent.errors.length, 0);
+	} finally {
+		sent.restore();
+	}
+
+	const rejected = captureConsole();
+	try {
+		await deliverLeadAlertSms(
+			smsLead,
+			{ LEAD_ALERT_SMS_TO: "one@example.test", RESEND_API_KEY: "re_example" },
+			async () => new Response("no", { status: 422 }),
+		);
+		await deliverLeadAlertSms(
+			smsLead,
+			{ LEAD_ALERT_SMS_TO: "one@example.test", RESEND_API_KEY: "re_example" },
+			async () => {
+				throw new Error(smsBody);
+			},
+		);
+		assert.deepEqual(rejected.errors, ["[lead-alert] sms provider rejected status=422", "[lead-alert] sms failed Error"]);
+		const joined = rejected.errors.join(" ");
+		assert.equal(joined.includes("Jane"), false);
+		assert.equal(joined.includes("760"), false);
+		assert.equal(joined.includes("Fallbrook"), false);
+		assert.equal(joined.includes(smsBody), false);
+		assert.equal(rejected.logs.length, 0);
+	} finally {
+		rejected.restore();
+	}
+}
+
+async function assertSmsWaitsWithEmail() {
+	let scheduled: (() => Promise<void>) | undefined;
+	let releaseEmail: () => void = () => {};
+	let releaseSms: () => void = () => {};
+	let emailCalls = 0;
+	let smsCalls = 0;
+	const emailDelivery = new Promise<void>((resolve) => {
+		releaseEmail = resolve;
+	});
+	const smsDelivery = new Promise<void>((resolve) => {
+		releaseSms = resolve;
+	});
+	const quiet = captureConsole();
+	try {
+		scheduleLeadAlert(
+			message,
+			(task) => {
+				scheduled = task;
+			},
+			() => {
+				emailCalls += 1;
+				return emailDelivery;
+			},
+			{
+				input: smsLead,
+				deliver: () => {
+					smsCalls += 1;
+					return smsDelivery;
+				},
+			},
+		);
+		assert.equal(typeof scheduled, "function");
+		const pending = scheduled!();
+		let settled = false;
+		void pending.then(() => {
+			settled = true;
+		});
+		assert.equal(emailCalls, 1);
+		assert.equal(smsCalls, 1);
+		releaseEmail();
+		await Promise.resolve();
+		await Promise.resolve();
+		assert.equal(settled, false);
+		releaseSms();
+		await pending;
+		assert.equal(settled, true);
+	} finally {
+		quiet.restore();
+	}
+
+	const noisy = captureConsole();
+	let task: (() => Promise<void>) | undefined;
+	try {
+		scheduleLeadAlert(
+			message,
+			(scheduledTask) => {
+				task = scheduledTask;
+			},
+			() => Promise.reject(new Error(smsBody)),
+			{
+				input: smsLead,
+				deliver: () => Promise.reject(new Error(smsBody)),
+			},
+		);
+		await task!();
+	} finally {
+		noisy.restore();
+	}
+	const joined = noisy.errors.join(" ");
+	assert.equal(joined.includes("Jane"), false);
+	assert.equal(joined.includes("760"), false);
+	assert.equal(joined.includes(smsBody), false);
+	assert.equal(noisy.errors.some((line) => line.startsWith("[lead-alert] failed")), true);
+	assert.equal(noisy.errors.some((line) => line.startsWith("[lead-alert] sms failed")), true);
+}
+
 assertScheduleWaits()
+	.then(() => assertSmsDelivery())
+	.then(() => assertSmsWaitsWithEmail())
 	.then(() => {
 		console.log("leadAlert tests passed");
 	})

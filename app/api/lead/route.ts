@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import { demoWriteResponse } from "@/lib/demoMode";
 import { createSupabaseLead, LeadPayload } from "@/lib/leads";
-import { planLeadAlert, scheduleLeadAlert } from "@/lib/leadAlert";
+import { deliverLeadAlert, planLeadAlert, scheduleLeadAlert } from "@/lib/leadAlert";
 
 type LeadBody = LeadPayload & {
 	company?: unknown;
@@ -51,17 +51,18 @@ export async function POST(req: Request) {
 			return json(500, { ok: false, error: result.error });
 		}
 
-		const plan = planLeadAlert({
+		const alertInput = {
 			lead_name: body.lead_name,
 			lead_phone: body.lead_phone,
 			journey,
 			hf_test: body.hf_test,
 			page_url: typeof body.page_url === "string" ? body.page_url : null,
 			requestUrl: req.url,
-		});
+		};
+		const plan = planLeadAlert(alertInput);
 
 		if (plan.status === "queued" && plan.message) {
-			scheduleLeadAlert(plan.message, after);
+			scheduleLeadAlert(plan.message, after, deliverLeadAlert, { input: alertInput });
 		} else if (plan.status === "skipped") {
 			console.error("[lead-alert] not sent reason=missing_RESEND_API_KEY");
 		} else {
