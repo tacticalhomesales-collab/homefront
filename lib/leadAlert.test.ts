@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { LEAD_ALERT_TO, buildLeadAlertMessage, leadAlertSendBody, planLeadAlert } from "./leadAlert";
+import { LEAD_ALERT_TO, buildLeadAlertMessage, leadAlertSendBody, planLeadAlert, scheduleLeadAlert } from "./leadAlert";
 
 const gclid = "GCLID-SECRET-99";
 const showing = {
@@ -58,8 +58,51 @@ assert.equal(skipped.message?.subject, "New showing request: Jordan Blake, Citro
 const queued = planLeadAlert(showing, { RESEND_API_KEY: "re_example" });
 assert.equal(queued.status, "queued");
 
-for (const name of ["TEST", "Test Lead (Admin)", "contest entry"]) {
+for (const name of ["TEST", "test", "  Test  "]) {
 	assert.equal(planLeadAlert({ ...showing, lead_name: name }, { RESEND_API_KEY: "re_example" }).status, "suppressed", name);
+}
+for (const name of ["Test Lead (Admin)", "contest entry", "Celeste Testa", "Atesta"]) {
+	assert.equal(planLeadAlert({ ...showing, lead_name: name }, { RESEND_API_KEY: "re_example" }).status, "queued", name);
+}
+
+async function assertScheduleWaits() {
+	let queuedLogged = false;
+	let scheduled: (() => Promise<void>) | undefined;
+	let delivered = false;
+	let release: () => void = () => {};
+	const delivery = new Promise<void>((resolve) => {
+		release = () => {
+			delivered = true;
+			resolve();
+		};
+	});
+	const originalLog = console.log;
+	console.log = (...args: unknown[]) => {
+		if (args[0] === "[lead-alert] queued") queuedLogged = true;
+	};
+	try {
+		scheduleLeadAlert(message, (task) => {
+			assert.equal(queuedLogged, true);
+			scheduled = task;
+		}, () => delivery);
+	} finally {
+		console.log = originalLog;
+	}
+	assert.equal(queuedLogged, true);
+	assert.equal(typeof scheduled, "function");
+	const pending = scheduled!();
+	assert.ok(pending instanceof Promise);
+	assert.equal(delivered, false);
+	let settled = false;
+	void pending.then(() => {
+		settled = true;
+	});
+	await Promise.resolve();
+	assert.equal(settled, false);
+	release();
+	await pending;
+	assert.equal(delivered, true);
+	assert.equal(settled, true);
 }
 
 assert.equal(
@@ -106,4 +149,11 @@ assert.equal(buyer.text.includes("Budget: $650,000–$750,000"), true);
 assert.equal(buyer.text.includes("gclid: no"), true);
 assert.equal(buyer.text.includes("Offer: home_shortlist"), true);
 
-console.log("leadAlert tests passed");
+assertScheduleWaits()
+	.then(() => {
+		console.log("leadAlert tests passed");
+	})
+	.catch((error: unknown) => {
+		console.error(error);
+		process.exit(1);
+	});
