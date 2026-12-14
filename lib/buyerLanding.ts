@@ -6,7 +6,7 @@ export const BUYER_TEAM_PHOTO_HEIGHT = 810;
 
 export const BUYER_ADDRESS_DRAFT = "Hi, I found a home I'd like to see.";
 export const BUYER_ASK = "Send us the address and we'll show you the home.";
-export const BUYER_TRUST = "Led by Kienan Wubs: retired Marine, MBA, licensed general contractor. HomeFront Realty Group.";
+export const BUYER_TRUST = "Led by Kienan Wubs: retired Marine and MBA. HomeFront Realty Group.";
 export const BUYER_TEXT_LABEL = "Text us to see it";
 
 const CITY_MAX = 30;
