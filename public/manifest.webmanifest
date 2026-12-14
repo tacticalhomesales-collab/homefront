@@ -1,11 +1,11 @@
 {
   "name": "HomeFront",
   "short_name": "HomeFront",
-  "description": "Streamlined access to your housing benefits",
+  "description": "HomeFront Realty Group, North San Diego County real estate.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#000000",
+  "background_color": "#0A1C3C",
   "theme_color": "#0A1C3C",
   "icons": [
     {
@@ -17,34 +17,12 @@
       "src": "/icons/homefront_icon-red-512.png",
       "sizes": "512x512",
       "type": "image/png"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Share my QR",
-      "short_name": "Share",
-      "description": "Share your referral QR code",
-      "url": "/?share=1",
-      "icons": [
-        {
-          "src": "/icons/homefront_maskable-192.png",
-          "sizes": "192x192",
-          "purpose": "any maskable"
-        }
-      ]
     },
     {
-      "name": "Partner Portal",
-      "short_name": "Portal",
-      "description": "Access Partner Portal",
-      "url": "/partner",
-      "icons": [
-        {
-          "src": "/icons/homefront_maskable-192.png",
-          "sizes": "192x192",
-          "purpose": "any maskable"
-        }
-      ]
+      "src": "/icons/homefront_icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
