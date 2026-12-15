@@ -41,6 +41,9 @@ assert.equal(/2020|2021/.test(copy), false);
 assert.equal(copy.includes("Source: Freddie Mac Primary Mortgage Market Survey."), true);
 assert.equal(copy.includes("0.5%"), true);
 assert.equal(copy.includes("$300"), true);
+assert.equal(VA_PAGE.bullets.length, 3);
+assert.equal(VA_PAGE.faqs.length, 6);
+assert.equal("intro" in VA_PAGE, false);
 assert.equal(/\$\d{1,3},\d{3}/.test(copy), false);
 assert.equal(smsHref(VA_SMS_DRAFT).startsWith("sms:+14424368161"), true);
 

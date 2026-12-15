@@ -22,66 +22,43 @@ export const VA_PAGE = {
 	pmmsHref: "https://www.freddiemac.com/pmms",
 	pmmsLink: "Freddie Mac Primary Mortgage Market Survey",
 	pmmsNote: ".",
-	intro:
-		"A buyer takes over the seller's existing VA loan, including its interest rate and remaining balance.",
 	disclaimer:
 		"This is general information, not a loan offer. Buyers should confirm eligibility with a VA-approved lender.",
 	formHeading: "Want to hear about North County homes with assumable VA loans?",
 	thanks: "Got it. A HomeFront agent will follow up about homes in that area.",
-	sections: [
+	bullets: [
+		"You keep the seller's interest rate and remaining balance.",
+		"Veterans and non-veterans can qualify.",
+		"The loan servicer, and sometimes the VA, has to approve it.",
+	],
+	faqs: [
 		{
-			heading: "What a VA assumable loan is",
-			paragraphs: [
-				"A VA assumable loan is the seller's existing VA-backed home loan. The buyer takes over the remaining balance, the interest rate, and the repayment terms, instead of starting a new loan.",
-				"The buyer and the seller both work with the loan servicer, the company that receives the payments. If the servicer or the VA approves the assumption, the buyer is responsible for the payments after that.",
-			],
+			q: "Who can assume one?",
+			a: "You do not have to be a Veteran. Anyone can assume a VA-backed loan if they meet VA credit and income rules, and the loan is current at closing. The servicer reviews the application.",
 		},
 		{
-			heading: "Who can assume one",
-			paragraphs: [
-				"You do not have to be a Veteran. VA.gov says anyone can assume a VA-backed home loan if they qualify. Veterans and non-veterans both still need the servicer's approval.",
-				"The buyer has to meet the VA's credit and income requirements. The existing loan also has to be current when the assumption closes. The servicer explains the application and reviews it. Some assumptions also need a separate VA approval.",
-			],
+			q: "What happens to the seller's entitlement?",
+			a: "Approval does not restore it unless an eligible Veteran substitutes their entitlement, has enough, and will live in the home. Otherwise it stays tied to the loan until it is paid off. A later VA claim does not require the seller to repay the loss, but that entitlement comes back only if the seller repays it.",
 		},
 		{
-			heading: "What happens to the seller's VA entitlement",
-			paragraphs: [
-				"Approval does not automatically give the seller's entitlement back. It stays tied to that loan unless an eligible Veteran buyer substitutes their own entitlement.",
-				"A substitution has two extra requirements. The buyer needs enough available entitlement to replace the seller's, and the buyer has to plan to live in the home. After the VA processes that substitution, the seller can use the restored entitlement on another VA-backed loan.",
-				"If the buyer does not substitute entitlement, the seller's entitlement stays tied up until the loan is paid off. The seller may still have some entitlement left for another home. Because part of it is still tied to this loan, the next purchase may need a down payment. If a later default leads the VA to pay a claim, the seller is not required to repay that loss, but the VA does not restore the entitlement tied to the loss unless the seller repays the amount.",
-			],
+			q: "Who pays the seller's equity?",
+			a: "You take over the remaining balance. If the price is higher, you pay the seller the difference in cash or with a second loan that stays behind the VA loan. You do not take cash back from that second loan, and the servicer counts its payment.",
 		},
 		{
-			heading: "The difference between the price and the loan balance",
-			paragraphs: [
-				"The buyer takes over the remaining balance, which can be less than the purchase price. The buyer pays the seller that difference. VA's home loan buyer's guide says the seller and buyer can negotiate cash for some or all of the equity.",
-				"The difference can also be covered with a second loan. VA calls that secondary borrowing. VA Circular 26-24-17 says it is generally allowed when the VA loan stays in first position, the buyer does not take cash back from the second loan, and the proceeds pay amounts due the seller or allowable closing costs. The servicer counts the second loan's payment when it reviews the buyer's debts. The second loan's terms are set with that lender.",
-			],
+			q: "What is the funding fee?",
+			a: "The fee is 0.5% of the loan balance, paid at closing, and it may not be financed into the loan. Some assumers are exempt, including people receiving VA disability compensation, and an assumption after a divorce has no funding fee. The servicer confirms whether it applies.",
 		},
 		{
-			heading: "The VA funding fee on an assumption",
-			paragraphs: [
-				"VA's funding-fee chart, effective April 7, 2023, lists loan assumptions at 0.5%. That percentage does not change based on a down payment or whether the buyer has used a VA loan before.",
-				"VA Circular 26-23-10 is more specific for assumptions. The fee is 0.5% of the loan balance. It is collected at closing, and it may not be financed into the loan.",
-				"Some assumers do not pay it. The fee is waived when the assumer is exempt, including people receiving VA compensation for a service-connected disability, and in other cases listed on VA's funding-fee page. An unrestricted transfer, such as an assumption after a divorce, also has no funding fee. The servicer or a VA-approved lender confirms whether the fee applies to a specific loan.",
-				"The servicer may also charge an assumption processing fee. VA Circular 26-23-10, Change 1, caps that fee at $300.",
-			],
+			q: "Is there a processing fee?",
+			a: "The servicer may charge a processing fee. VA caps that fee at $300.",
 		},
 		{
-			heading: "How long it takes",
-			paragraphs: [
-				"VA Circular 26-23-10 says a loan holder with automatic authority decides within 45 calendar days after it receives a complete application. If the holder does not have that authority, it sends the package to the VA for prior approval within 35 calendar days of a complete application. A disapproval can be appealed within 30 calendar days.",
-				"Putting a complete application together comes before those clocks start. Plan on weeks, and longer when the file is still incomplete or the VA has to review it. The servicer can give the timeline for a specific loan.",
-			],
-		},
-		{
-			heading: "How HomeFront helps",
-			paragraphs: [
-				"Kienan Wubs, a retired Marine, leads HomeFront Realty Group (DRE #02044387), brokered by Stemmerman Realty Group. The team helps buyers find homes in North San Diego County and negotiate the purchase. That includes Fallbrook, Bonsall, Oceanside, Vista, and Temecula, near Camp Pendleton.",
-				"The loan servicer, and the VA when its approval is required, decide whether an assumption is approved. HomeFront does not make loans.",
-			],
+			q: "How long does it take?",
+			a: "A holder with automatic authority decides within 45 calendar days of a complete application. Without that authority, the file goes to the VA within 35 days, and a disapproval can be appealed within 30 days. Plan on weeks, and longer if the application is not complete yet.",
 		},
 	],
+	photoCaption:
+		"Kienan Wubs, a retired Marine, leads HomeFront Realty Group. The team helps buyers find a home and negotiate the purchase. HomeFront does not make loans.",
 	sources: [
 		{
 			label: "VA-backed home loan assumption",
@@ -184,13 +161,14 @@ export function vaAssumableVisibleCopy(): string {
 		VA_PAGE.h1,
 		VA_PAGE.hook,
 		`Source: ${VA_PAGE.pmmsLink}${VA_PAGE.pmmsNote}`,
-		VA_PAGE.intro,
 		VA_PAGE.disclaimer,
 		VA_PAGE.formHeading,
 		VA_PAGE.thanks,
 		VA_SEND_DISCLOSURE,
 		VA_SMS_DRAFT,
-		...VA_PAGE.sections.flatMap((section) => [section.heading, ...section.paragraphs]),
-		...VA_PAGE.sources.flatMap((source) => [source.label, source.note]),
+		...VA_PAGE.bullets,
+		...VA_PAGE.faqs.flatMap((item) => [item.q, item.a]),
+		VA_PAGE.photoCaption,
+		...VA_PAGE.sources.map((source) => source.label),
 	].join("\n");
 }
