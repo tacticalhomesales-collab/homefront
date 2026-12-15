@@ -84,6 +84,9 @@ export default function PrivacyPolicyPage() {
 							We may use cookies and similar tracking technologies to improve your experience
 							on our platform. You can control cookie preferences through your browser settings.
 						</p>
+						<p className="mb-4 leading-relaxed text-[#3e5166]">
+							We use the Meta Pixel, which sets cookies so we can measure visits and show our ads to people who have visited our site on Facebook and Instagram. You can manage ad preferences in your Facebook and Instagram settings.
+						</p>
 					</section>
 
 					<section className="mb-8">
