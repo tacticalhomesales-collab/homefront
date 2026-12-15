@@ -18,10 +18,10 @@ export const VA_PAGE = {
 	description:
 		"How a buyer takes over a seller's existing VA loan, including the rate and remaining balance, entitlement, and the assumption funding fee. Not a loan offer.",
 	h1: "VA assumable loans",
-	hook: "Take over a seller's VA loan, many locked in under 3% in 2020 to 2021.",
+	hook: "Take over a seller's VA loan, many locked in under 3%.",
 	pmmsHref: "https://www.freddiemac.com/pmms",
 	pmmsLink: "Freddie Mac Primary Mortgage Market Survey",
-	pmmsNote: ", 2020 to 2021.",
+	pmmsNote: ".",
 	intro:
 		"A buyer takes over the seller's existing VA loan, including its interest rate and remaining balance.",
 	disclaimer:
