@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
 import CityGuide from "@/components/site/CityGuide";
 import AreasWeServe from "@/components/AreasWeServe";
@@ -37,9 +36,6 @@ export default async function OceansidePage({
         <li><span className="font-semibold text-[#14233a]">Selling.</span> Comparable sales, repair choices, and a practical listing timeline.</li>
         <li><span className="font-semibold text-[#14233a]">Buying.</span> Neighborhood, base commute, HOA costs, and offer terms.</li>
       </ul>
-      <p className="mt-4 text-sm">
-        <Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
-      </p>
       <CityGuide slug="oceanside" />
       <AreasWeServe tone="light" />
       <ComplianceFooter tone="light" />

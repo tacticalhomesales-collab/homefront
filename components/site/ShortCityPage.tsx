@@ -1,4 +1,3 @@
-import Link from "next/link";
 import CityPageFrame from "@/components/CityPageFrame";
 import CityGuide from "@/components/site/CityGuide";
 import CityOffer from "@/components/site/CityOffer";
@@ -31,9 +30,6 @@ export default function ShortCityPage({
 				<li><span className="font-semibold text-[#14233a]">Selling.</span> {selling}</li>
 				<li><span className="font-semibold text-[#14233a]">Buying.</span> {buying}</li>
 			</ul>
-			<p className="mt-4 text-sm">
-				<Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
-			</p>
 			<CityGuide slug={slug} />
 			<AreasWeServe tone="light" />
 			<CityOffer city={city} />

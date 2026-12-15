@@ -22,11 +22,12 @@ export default function MilitaryPage() {
 				<p className="mt-2 text-base leading-relaxed text-[#3e5166]">
 					HomeFront helps military households and veterans think through buying or selling a home near Camp Pendleton and across North County. This page is education. When financing comes up, it is through a preferred lender. HomeFront does not make that decision.
 				</p>
-				<p className="mt-2 text-base font-semibold">Coming in 2027: mortgage services.</p>
-				<h2 className="mt-4 text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]">A PCS move plan</h2>
-				<p className="mt-2 text-base leading-relaxed text-[#3e5166]">
-					If you are PCSing or retiring near Camp Pendleton, a local agent can walk through timing and which areas to look at, and what to ask a preferred lender. HomeFront does not make loans.
-				</p>
+				<details className="mt-4 border-t border-[rgba(20,35,58,0.14)] py-3">
+					<summary className="cursor-pointer text-base font-bold">A PCS move</summary>
+					<p className="mt-2 text-[15px] leading-snug text-[#3e5166]">
+						A local agent can walk through timing and areas near Camp Pendleton. Financing, when you need it, is through a preferred lender. HomeFront does not make loans.
+					</p>
+				</details>
 				<div className="mt-3 grid gap-2">
 					<Link href="/va-assumable-loans" className="rounded-[18px] border border-[rgba(20,35,58,0.14)] px-4 py-2.5 font-bold">
 						VA assumable loans

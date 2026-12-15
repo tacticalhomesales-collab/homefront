@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
 import CityGuide from "@/components/site/CityGuide";
 import AreasWeServe from "@/components/AreasWeServe";
@@ -37,9 +36,6 @@ export default async function FallbrookPage({
         <li><span className="font-semibold text-[#14233a]">Selling.</span> A local price, which repairs are worth doing, and a listing plan.</li>
         <li><span className="font-semibold text-[#14233a]">Buying.</span> Compare location, condition, and offer terms before you write.</li>
       </ul>
-      <p className="mt-4 text-sm">
-        <Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
-      </p>
       <CityGuide slug="fallbrook" />
       <AreasWeServe tone="light" />
       <ComplianceFooter tone="light" />
