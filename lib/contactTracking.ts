@@ -1,3 +1,4 @@
+import { browserVisitId, claimStep, consultationStepToken, funnelMetadata, sessionStorageOrNull, type FunnelDetails } from "@/lib/funnelEvent";
 import { mergeLandingAttribution, readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { siteEventFromLocation, type SiteEventInsert, type SiteEventType } from "@/lib/siteEvent";
 
@@ -171,14 +172,25 @@ export function planSiteEvent(eventType: SiteEventType, href: string, referrer: 
 }
 
 /** Page views and taps. sendBeacon so a tap that leaves the page still logs. hf_test=1 skips the write and the Ads label. */
-export function logSiteEvent(eventType: SiteEventType) {
+export function logSiteEvent(eventType: SiteEventType, details?: FunnelDetails) {
   if (typeof window === "undefined") return;
   try {
     rememberLandingAttribution(window.location.href);
     const row = planSiteEvent(eventType, window.location.href, document.referrer || null);
-    (window as Window & { __hfLastSiteEvent?: SiteEventInsert | null }).__hfLastSiteEvent = row;
-    if (readTestMode() || !row) return;
-    const body = JSON.stringify(row);
+    const metadata = funnelMetadata({
+      eventType,
+      search: window.location.search,
+      sessionId: browserVisitId(),
+      width: window.innerWidth,
+      userAgent: navigator.userAgent,
+      details,
+    });
+    const enriched = row ? { ...row, metadata } : null;
+    (window as Window & { __hfLastSiteEvent?: SiteEventInsert | null }).__hfLastSiteEvent = enriched;
+    if (readTestMode() || !enriched) return;
+    const token = consultationStepToken(window.location.pathname, window.location.search, eventType, details);
+    if (token && !claimStep(sessionStorageOrNull(), token)) return;
+    const body = JSON.stringify(enriched);
     const url = "/api/event";
     if (typeof navigator.sendBeacon === "function") {
       const blob = new Blob([body], { type: "application/json" });

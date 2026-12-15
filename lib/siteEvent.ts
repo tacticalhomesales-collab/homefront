@@ -1,11 +1,41 @@
-export const SITE_EVENT_TYPES = ["page_view", "text_tap", "call_tap", "form_start"] as const;
+export const SITE_EVENT_TYPES = [
+	"page_view",
+	"text_tap",
+	"call_tap",
+	"form_start",
+	"area_selected",
+	"budget_selected",
+	"name_entered",
+	"phone_entered",
+	"consent_checked",
+	"submit_clicked",
+	"submit_success",
+	"submit_error",
+	"scroll_depth",
+	"page_exit",
+] as const;
 
 export type SiteEventType = (typeof SITE_EVENT_TYPES)[number];
 
 const PATH_MAX = 300;
 const ATTR_MAX = 200;
 const REFERRER_MAX = 500;
+const AREA_MAX = 80;
+const BUDGET_MAX = 60;
+const ERROR_MAX = 120;
 const SENSITIVE_KEY = /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export type SiteEventMetadata = {
+	session_id?: string;
+	offer?: "buyer" | "seller" | "general";
+	device?: "mobile" | "desktop";
+	area?: string;
+	budget?: string;
+	scroll_depth?: 25 | 50 | 75 | 100;
+	time_on_page_seconds?: number;
+	error?: string;
+};
 
 export type SiteEventInsert = {
 	event_type: SiteEventType;
@@ -17,6 +47,7 @@ export type SiteEventInsert = {
 	utm_content: string | null;
 	utm_term: string | null;
 	referrer: string | null;
+	metadata: SiteEventMetadata;
 };
 
 export type ParsedSiteEvent =
@@ -56,8 +87,34 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 			utm_content: attributionValue(record.utm_content),
 			utm_term: attributionValue(record.utm_term),
 			referrer,
+			metadata: sanitizeSiteEventMetadata(record.metadata),
 		},
 	};
+}
+
+/** Keep allowlisted metadata. Drop names, phones, emails, and every other key. */
+export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
+	if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+	const record = input as Record<string, unknown>;
+	const metadata: SiteEventMetadata = {};
+	if (typeof record.session_id === "string" && UUID_RE.test(record.session_id)) {
+		metadata.session_id = record.session_id.toLowerCase();
+	}
+	if (record.offer === "buyer" || record.offer === "seller" || record.offer === "general") {
+		metadata.offer = record.offer;
+	}
+	if (record.device === "mobile" || record.device === "desktop") metadata.device = record.device;
+	const area = metaText(record.area, AREA_MAX);
+	if (area) metadata.area = area;
+	const budget = metaText(record.budget, BUDGET_MAX);
+	if (budget) metadata.budget = budget;
+	const depth = scrollDepth(record.scroll_depth);
+	if (depth) metadata.scroll_depth = depth;
+	const seconds = pageSeconds(record.time_on_page_seconds);
+	if (seconds != null) metadata.time_on_page_seconds = seconds;
+	const error = metaText(record.error, ERROR_MAX);
+	if (error) metadata.error = error;
+	return metadata;
 }
 
 export function siteEventFromLocation(
@@ -153,4 +210,31 @@ function looksLikePhone(value: string): boolean {
 	if (digits.length < 10 || digits.length > 15) return false;
 	const compact = value.replace(/[\s().+-]/g, "");
 	return compact.length > 0 && digits.length / compact.length >= 0.8;
+}
+
+function containsPrivateContact(value: string): boolean {
+	if (looksLikeEmail(value) || looksLikePhone(value)) return true;
+	return /(?:\d[\s().-]*){10,}/.test(value);
+}
+
+function metaText(value: unknown, max: number): string | null {
+	if (typeof value !== "string") return null;
+	const trimmed = value.trim();
+	if (!trimmed || trimmed.length > max) return null;
+	if (containsPrivateContact(trimmed)) return null;
+	return trimmed;
+}
+
+function scrollDepth(value: unknown): 25 | 50 | 75 | 100 | null {
+	const number = typeof value === "number" ? value : typeof value === "string" && /^(25|50|75|100)$/.test(value) ? Number(value) : NaN;
+	if (number === 25 || number === 50 || number === 75 || number === 100) return number;
+	return null;
+}
+
+function pageSeconds(value: unknown): number | null {
+	const number = typeof value === "number" ? value : typeof value === "string" && /^\d+$/.test(value) ? Number(value) : NaN;
+	if (!Number.isFinite(number)) return null;
+	const whole = Math.round(number);
+	if (whole < 0 || whole > 86400) return null;
+	return whole;
 }
