@@ -18,7 +18,8 @@ export const GA4_EVENT_NAMES = {
 
 export type ContactAction = keyof typeof CONVERSION_SEND_TO;
 
-const TEST_STORAGE_KEY = "hf_test";
+/** sessionStorage flag set by ?hf_test=1. Shared with the Meta Pixel gate. */
+export const HF_TEST_STORAGE_KEY = "hf_test";
 
 export type PlannedTagEvent = {
   name: string;
@@ -108,20 +109,20 @@ export function readTestMode(): boolean {
   if (typeof window === "undefined") return false;
   let fromUrl = false;
   try {
-    fromUrl = new URLSearchParams(window.location.search).get("hf_test") === "1";
+    fromUrl = new URLSearchParams(window.location.search).get(HF_TEST_STORAGE_KEY) === "1";
   } catch {
     fromUrl = false;
   }
   if (fromUrl) {
     try {
-      sessionStorage.setItem(TEST_STORAGE_KEY, "1");
+      sessionStorage.setItem(HF_TEST_STORAGE_KEY, "1");
     } catch {
       // Private mode can block storage; the URL flag still applies on this page.
     }
     return true;
   }
   try {
-    return sessionStorage.getItem(TEST_STORAGE_KEY) === "1";
+    return sessionStorage.getItem(HF_TEST_STORAGE_KEY) === "1";
   } catch {
     return false;
   }

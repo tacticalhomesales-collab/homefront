@@ -7,8 +7,11 @@ import SiteEventTracker from "@/components/SiteEventTracker";
 import GetTheAppBar from "@/components/GetTheAppBar";
 import StickyContactBar from "@/components/site/StickyContactBar";
 import { resolveIosAppStoreId } from "@/lib/appBar";
+import { metaPixelNoscriptSrc, metaPixelSnippet, resolveMetaPixelId } from "@/lib/metaPixel";
+import MetaPixelPageViews from "@/components/MetaPixelPageViews";
 
 const iosAppStoreId = resolveIosAppStoreId(process.env.NEXT_PUBLIC_IOS_APP_STORE_ID);
+const metaPixelId = resolveMetaPixelId();
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.thehomefront.ai"),
@@ -105,8 +108,16 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
   gtag('config', 'AW-18483340182');
 }`}
         </Script>
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {metaPixelSnippet(metaPixelId)}
+        </Script>
       </head>
       <body className="h-full overflow-x-hidden">
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html: `<img height="1" width="1" style="display:none" src="${metaPixelNoscriptSrc(metaPixelId)}" alt="" />`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var p=new URLSearchParams(location.search);var keys=["gclid","utm_source","utm_medium","utm_campaign","utm_content","utm_term"];var snap={};keys.forEach(function(key){var value=p.get(key);if(value)snap[key]=value.slice(0,200)});if((snap.gclid||snap.utm_source)&&!sessionStorage.getItem("hf_landing_attr"))sessionStorage.setItem("hf_landing_attr",JSON.stringify(snap));}catch(e){}`,
@@ -123,6 +134,7 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
         <PWARegister />
         <Suspense fallback={null}>
           <SiteEventTracker />
+          <MetaPixelPageViews />
         </Suspense>
         <Suspense fallback={<div className="min-h-[100dvh] bg-[#0b0f14]" />}>
           {children}
