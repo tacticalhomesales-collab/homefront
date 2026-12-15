@@ -18,6 +18,10 @@ export const VA_PAGE = {
 	description:
 		"How a buyer takes over a seller's existing VA loan, including the rate and remaining balance, entitlement, and the assumption funding fee. Not a loan offer.",
 	h1: "VA assumable loans",
+	hook: "Take over a seller's VA loan, many locked in under 3% in 2020 to 2021.",
+	pmmsHref: "https://www.freddiemac.com/pmms",
+	pmmsLink: "Freddie Mac Primary Mortgage Market Survey",
+	pmmsNote: ", 2020 to 2021.",
 	intro:
 		"A buyer takes over the seller's existing VA loan, including its interest rate and remaining balance.",
 	disclaimer:
@@ -178,6 +182,8 @@ export function vaAssumableVisibleCopy(): string {
 		VA_PAGE.title,
 		VA_PAGE.description,
 		VA_PAGE.h1,
+		VA_PAGE.hook,
+		`Source: ${VA_PAGE.pmmsLink}${VA_PAGE.pmmsNote}`,
 		VA_PAGE.intro,
 		VA_PAGE.disclaimer,
 		VA_PAGE.formHeading,

@@ -23,6 +23,9 @@ assert.equal(
 );
 assert.equal(VA_PAGE.formHeading, "Want to hear about North County homes with assumable VA loans?");
 assert.equal(VA_PAGE.disclaimer.includes("not a loan offer"), true);
+assert.equal(VA_PAGE.hook, "Take over a seller's VA loan, many locked in under 3% in 2020 to 2021.");
+assert.equal(VA_PAGE.pmmsHref, "https://www.freddiemac.com/pmms");
+assert.equal(VA_PAGE.pmmsLink, "Freddie Mac Primary Mortgage Market Survey");
 assert.deepEqual(VA_AREAS, ["Fallbrook", "Bonsall", "Oceanside", "Vista", "Temecula", "Other"]);
 assert.equal(isVaAssumableArea("Oceanside"), true);
 assert.equal(isVaAssumableArea("San Diego"), false);
@@ -32,6 +35,8 @@ assert.deepEqual(optionalLeadEmail("not-an-email"), { ok: false });
 
 const copy = vaAssumableVisibleCopy();
 assert.equal(/\bfree\b|no[- ]obligation|no contract|referral|\bnmls\b|gunnery|\bgunny\b|gysgt|\bapr\b|lowest rate|pre-?approv/i.test(copy), false);
+assert.equal(/\b2\.\d+\b/.test(copy), false);
+assert.equal(copy.includes("under 3%"), true);
 assert.equal(copy.includes("0.5%"), true);
 assert.equal(copy.includes("$300"), true);
 assert.equal(/\$\d{1,3},\d{3}/.test(copy), false);

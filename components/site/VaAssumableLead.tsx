@@ -19,17 +19,17 @@ import {
 	vaAssumableLeadRequest,
 } from "@/lib/vaAssumable";
 
-const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1.5 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 
 export default function VaAssumableLead() {
 	return (
 		<div className="max-w-lg">
-			<div className="mt-2 grid grid-cols-2 gap-1.5" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={VA_SMS_DRAFT}>
+			<div className="mt-1.5 grid grid-cols-2 gap-1.5" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={VA_SMS_DRAFT}>
 				<a
 					href={smsHref(VA_SMS_DRAFT)}
 					data-hf-text-us=""
 					onClick={(event) => onTextUsClick(VA_SMS_DRAFT, event)}
-					className="flex min-h-11 items-center justify-center rounded-full bg-[#1f6fa8] px-3 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
+					className="flex min-h-10 items-center justify-center rounded-full bg-[#1f6fa8] px-3 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
 				>
 					Text us
 				</a>
@@ -37,7 +37,7 @@ export default function VaAssumableLead() {
 					href="tel:+14424368161"
 					onClick={onCallUsClick}
 					aria-label="Call (442) 436-8161"
-					className="flex min-h-11 items-center justify-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 text-base font-bold text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8]"
+					className="flex min-h-10 items-center justify-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 text-base font-bold text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8]"
 				>
 					Call
 				</a>
@@ -147,9 +147,9 @@ function VaAssumableForm() {
 	}
 
 	return (
-		<form className="mt-2" onSubmit={(event) => void submit(event)}>
-			<h2 className="text-sm font-bold leading-tight text-[#14233a]">{VA_PAGE.formHeading}</h2>
-			<label className="mt-1.5 block text-sm font-bold leading-tight">
+		<form className="mt-1.5" onSubmit={(event) => void submit(event)}>
+			<h2 className="text-[13px] font-bold leading-tight text-[#14233a]">{VA_PAGE.formHeading}</h2>
+			<label className="mt-1 block text-[13px] font-bold leading-tight">
 				Name
 				<input
 					className={field}
@@ -164,7 +164,7 @@ function VaAssumableForm() {
 					required
 				/>
 			</label>
-			<label className="mt-1.5 block text-sm font-bold leading-tight">
+			<label className="mt-1 block text-[13px] font-bold leading-tight">
 				Mobile phone
 				<input
 					className={field}
@@ -180,7 +180,7 @@ function VaAssumableForm() {
 					required
 				/>
 			</label>
-			<label className="mt-1.5 block text-sm font-bold leading-tight">
+			<label className="mt-1 block text-[13px] font-bold leading-tight">
 				Email, optional
 				<input
 					className={field}
@@ -192,9 +192,9 @@ function VaAssumableForm() {
 					maxLength={200}
 				/>
 			</label>
-			<fieldset className="mt-1.5">
-				<legend className="text-sm font-bold leading-tight">Area</legend>
-				<div className="mt-1 flex flex-wrap gap-1">
+			<fieldset className="mt-1">
+				<legend className="text-[13px] font-bold leading-tight">Area</legend>
+				<div className="mt-0.5 flex flex-wrap gap-1">
 					{VA_AREAS.map((option) => {
 						const selected = area === option;
 						return (
@@ -203,7 +203,7 @@ function VaAssumableForm() {
 								type="button"
 								aria-pressed={selected}
 								onClick={() => chooseArea(option)}
-								className={`min-h-8 rounded-full border px-2.5 text-[13px] font-bold leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8] ${selected ? "border-[#1f6fa8] bg-[#1f6fa8] text-white" : "border-[rgba(20,35,58,0.16)] bg-white text-[#14233a]"}`}
+								className={`min-h-7 rounded-full border px-2 text-[13px] font-bold leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8] ${selected ? "border-[#1f6fa8] bg-[#1f6fa8] text-white" : "border-[rgba(20,35,58,0.16)] bg-white text-[#14233a]"}`}
 							>
 								{option}
 							</button>
@@ -223,7 +223,7 @@ function VaAssumableForm() {
 			<button
 				disabled={saving}
 				aria-describedby="va-assumable-consent"
-				className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+				className="mt-1.5 flex min-h-10 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : "Send"}
 			</button>

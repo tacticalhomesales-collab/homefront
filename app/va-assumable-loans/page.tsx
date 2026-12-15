@@ -26,8 +26,16 @@ export default function VaAssumableLoansPage() {
 			<ContactTrackingReady />
 			<main className="mx-auto max-w-3xl px-4 pb-10 pt-1 md:px-8 md:pt-6">
 				<h1 className="text-[24px] font-bold leading-none tracking-[-0.03em] text-[#1f6fa8] sm:text-[32px] sm:leading-[1.15]">{VA_PAGE.h1}</h1>
-				<p className="mt-1 text-[15px] leading-tight text-[#3e5166]">{VA_PAGE.intro}</p>
-				<p className="mt-1 text-[13px] leading-tight text-[#3e5166]">{VA_PAGE.disclaimer}</p>
+				<p className="mt-1 text-[15px] font-semibold leading-tight text-[#14233a]">{VA_PAGE.hook}</p>
+				<p className="mt-0.5 text-[13px] leading-tight text-[#3e5166]">
+					Source:{" "}
+					<a href={VA_PAGE.pmmsHref} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+						{VA_PAGE.pmmsLink}
+					</a>
+					{VA_PAGE.pmmsNote}
+				</p>
+				<p className="mt-1 text-[14px] leading-tight text-[#3e5166]">{VA_PAGE.intro}</p>
+				<p className="mt-0.5 text-[13px] leading-tight text-[#3e5166]">{VA_PAGE.disclaimer}</p>
 				<VaAssumableLead />
 				{VA_PAGE.sections.map((section) => (
 					<section key={section.heading} className="mt-8 max-w-3xl">
