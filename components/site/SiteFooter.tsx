@@ -19,6 +19,8 @@ export default function SiteFooter() {
 					<Link href="/privacy-policy" className="inline-flex min-h-11 items-center px-3 underline underline-offset-2">Privacy</Link>
 					<span aria-hidden="true">·</span>
 					<Link href="/terms" className="inline-flex min-h-11 items-center px-3 underline underline-offset-2">Terms</Link>
+					<span aria-hidden="true">·</span>
+					<Link href="/va-assumable-loans" className="inline-flex min-h-11 items-center px-3 underline underline-offset-2">VA assumable loans</Link>
 				</nav>
 			</div>
 		</footer>

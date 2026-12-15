@@ -42,6 +42,9 @@ export default function VAPage() {
         We offer a no-obligation conversation about your homebuying timeline and your next steps. We do not issue loan approvals or guarantee eligibility.
       </p>
       <p className="mt-4 text-sm">
+        <Link href="/va-assumable-loans" className="font-semibold underline underline-offset-2">VA assumable loans</Link>
+      </p>
+      <p className="mt-4 text-sm">
         <Link href="/consultation" className="font-semibold underline underline-offset-2">Ask HomeFront about VA homebuying</Link>
       </p>
       </main>
