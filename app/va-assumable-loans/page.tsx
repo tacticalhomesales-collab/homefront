@@ -24,10 +24,10 @@ export default function VaAssumableLoansPage() {
 	return (
 		<MarketingPage>
 			<ContactTrackingReady />
-			<main className="mx-auto max-w-3xl px-4 pb-10 pt-3 md:px-8">
-				<h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f6fa8] sm:text-[32px]">{VA_PAGE.h1}</h1>
-				<p className="mt-2 text-base leading-snug text-[#3e5166]">{VA_PAGE.intro}</p>
-				<p className="mt-2 text-sm leading-snug text-[#3e5166]">{VA_PAGE.disclaimer}</p>
+			<main className="mx-auto max-w-3xl px-4 pb-10 pt-1 md:px-8 md:pt-6">
+				<h1 className="text-[24px] font-bold leading-none tracking-[-0.03em] text-[#1f6fa8] sm:text-[32px] sm:leading-[1.15]">{VA_PAGE.h1}</h1>
+				<p className="mt-1 text-[15px] leading-tight text-[#3e5166]">{VA_PAGE.intro}</p>
+				<p className="mt-1 text-[13px] leading-tight text-[#3e5166]">{VA_PAGE.disclaimer}</p>
 				<VaAssumableLead />
 				{VA_PAGE.sections.map((section) => (
 					<section key={section.heading} className="mt-8 max-w-3xl">

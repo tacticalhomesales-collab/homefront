@@ -19,7 +19,7 @@ export const VA_PAGE = {
 		"How a buyer takes over a seller's existing VA loan, including the rate and remaining balance, entitlement, and the assumption funding fee. Not a loan offer.",
 	h1: "VA assumable loans",
 	intro:
-		"A buyer takes over the seller's existing VA loan, including its interest rate and the remaining balance. This page explains who can assume one and what to ask the loan servicer.",
+		"A buyer takes over the seller's existing VA loan, including its interest rate and remaining balance.",
 	disclaimer:
 		"This is general information, not a loan offer. Buyers should confirm eligibility with a VA-approved lender.",
 	formHeading: "Want to hear about North County homes with assumable VA loans?",
