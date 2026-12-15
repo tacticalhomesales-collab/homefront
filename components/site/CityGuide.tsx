@@ -28,18 +28,21 @@ export default function CityGuide({ slug }: { slug: string }) {
 		<section className="mt-10 border-t border-[rgba(20,35,58,0.14)] pt-8" aria-labelledby={`${slug}-guide-heading`}>
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 			{guide.sections.map((section, index) => (
-				<div key={section.heading} className={index === 0 ? "" : "mt-8"}>
+				<div key={section.heading} className={index === 0 ? "" : "mt-6"}>
 					<h2
 						id={index === 0 ? `${slug}-guide-heading` : undefined}
-						className="text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]"
+						className="text-lg font-semibold tracking-[-0.02em] text-[#1f6fa8]"
 					>
 						{section.heading}
 					</h2>
-					{section.paragraphs.map((paragraph) => (
-						<p key={paragraph.slice(0, 48)} className="mt-3 text-[15px] leading-relaxed text-[#3e5166]">
-							{paragraph}
-						</p>
-					))}
+					<ul className="mt-2 grid gap-1.5 text-[15px] leading-snug text-[#3e5166]">
+						{section.paragraphs.map((paragraph) => (
+							<li key={paragraph.slice(0, 48)} className="flex gap-2">
+								<span aria-hidden="true" className="text-[#1f6fa8]">•</span>
+								<span>{paragraph}</span>
+							</li>
+						))}
+					</ul>
 				</div>
 			))}
 			<div className="mt-8 border-t border-[rgba(20,35,58,0.14)]">

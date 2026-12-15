@@ -25,22 +25,20 @@ export default function VAPage() {
       </p>
       <ContactTiles offer="general" />
       <TrustStrip />
-      <h2 className="text-base font-semibold">Can I use my VA loan to buy a home?</h2>
-      <p className="mt-1.5 text-[15px] leading-snug text-[#3e5166]">
-        Eligibility depends on your service history and the VA&apos;s requirements. A participating lender can verify your Certificate of Eligibility, credit, income and financing options. VA loans may allow no down payment for eligible buyers. A VA funding fee may apply, and some buyers are exempt. Closing costs and other requirements can still apply. VA loan eligibility and approval are determined by the VA and participating lenders.
-      </p>
-      <h2 className="mt-4 text-base font-semibold">What should I check before making an offer?</h2>
-      <p className="mt-1.5 text-[15px] leading-snug text-[#3e5166]">
-        Ask a preferred lender about VA financing. Evaluate the property&apos;s condition, any HOA or condominium approval requirements, and the effect of inspection and appraisal contingencies.
-      </p>
-      <h2 className="mt-4 text-base font-semibold">Can I use the benefit more than once?</h2>
-      <p className="mt-1.5 text-[15px] leading-snug text-[#3e5166]">
-        Many eligible buyers can use VA benefits more than once, subject to entitlement and lender requirements. The VA and a participating lender decide whether the benefit can be used again.
-      </p>
-      <h2 className="mt-4 text-base font-semibold">Talk with a veteran-led Realtor</h2>
-      <p className="mt-1.5 text-[15px] leading-snug text-[#3e5166]">
-        We offer a no-obligation conversation about your homebuying timeline and your next steps. We do not issue loan approvals or guarantee eligibility.
-      </p>
+      <div className="mt-4 divide-y divide-[rgba(20,35,58,0.14)] border-y border-[rgba(20,35,58,0.14)]">
+        <details className="py-3">
+          <summary className="cursor-pointer text-base font-bold">Can I use a VA loan to buy?</summary>
+          <p className="mt-2 text-[15px] leading-snug text-[#3e5166]">Eligibility depends on service and VA rules. A lender checks the Certificate of Eligibility, credit, and income. A funding fee may apply, and some buyers are exempt.</p>
+        </details>
+        <details className="py-3">
+          <summary className="cursor-pointer text-base font-bold">What should I check before an offer?</summary>
+          <p className="mt-2 text-[15px] leading-snug text-[#3e5166]">Ask a preferred lender about VA financing. Look at condition, any HOA rules, and inspection and appraisal terms.</p>
+        </details>
+        <details className="py-3">
+          <summary className="cursor-pointer text-base font-bold">Can the benefit be used again?</summary>
+          <p className="mt-2 text-[15px] leading-snug text-[#3e5166]">Many eligible buyers can use it more than once. The VA and a lender decide, based on entitlement.</p>
+        </details>
+      </div>
       <p className="mt-4 text-sm">
         <Link href="/va-assumable-loans" className="font-semibold underline underline-offset-2">VA assumable loans</Link>
       </p>

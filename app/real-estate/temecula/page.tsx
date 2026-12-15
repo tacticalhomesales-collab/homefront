@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import ComplianceFooter from "@/app/consultation/ComplianceFooter";
 import CityGuide from "@/components/site/CityGuide";
 import CityOffer from "@/components/site/CityOffer";
@@ -39,9 +38,6 @@ export default async function TemeculaPage({
         <li><span className="font-semibold text-[#14233a]">Selling.</span> Prepare the home, set a price, and plan the listing.</li>
         <li><span className="font-semibold text-[#14233a]">Buying.</span> Compare the home, the location, and the offer terms before you write.</li>
       </ul>
-      <p className="mt-4 text-sm">
-        <Link href="/consultation" className="font-semibold underline underline-offset-2">Request a no-obligation consultation</Link>
-      </p>
       <CityGuide slug="temecula" />
       <AreasWeServe tone="light" />
       <CityOffer city="Temecula" />

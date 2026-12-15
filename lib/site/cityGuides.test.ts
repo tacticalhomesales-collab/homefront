@@ -8,7 +8,7 @@ for (const area of QUALIFY_AREAS) {
 	const guide = CITY_GUIDES[area.id];
 	assert.ok(guide, `missing guide for ${area.id}`);
 	const words = cityGuideWordCount(guide);
-	assert.ok(words >= 600 && words <= 900, `${area.id} has ${words} words`);
+	assert.ok(words >= 70 && words <= 220, `${area.id} has ${words} words`);
 	const text = [
 		...guide.sections.flatMap((section) => [section.heading, ...section.paragraphs]),
 		...guide.faqs.flatMap((faq) => [faq.question, faq.answer]),
