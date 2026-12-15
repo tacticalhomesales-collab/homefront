@@ -233,10 +233,7 @@ export default function HomeScreen() {
 					<h2 className="text-lg font-bold">{HERO_SAVINGS_TITLE}</h2>
 					<p className="mt-2 text-sm leading-relaxed text-[#3e5166]">{HERO_SAVINGS_BODY}</p>
 					<Link href="/find-programs" className="mt-3 flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">See if you qualify</Link>
-					<details className="mt-3">
-						<summary className="cursor-pointer text-xs font-bold text-[#3e5166]">Details</summary>
-						<p className="mt-1 text-xs leading-snug text-[#3e5166]">{HERO_SAVINGS_FINE}</p>
-					</details>
+					<p className="mt-3 text-xs leading-snug text-[#3e5166]">{HERO_SAVINGS_FINE}</p>
 				</article>
 				<section className="mt-8 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
 					<h2 className="text-[26px] font-semibold tracking-[-0.02em] text-[#14233a]">Areas we serve</h2>
