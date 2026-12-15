@@ -34,29 +34,39 @@ export default function VaAssumableLoansPage() {
 					</a>
 					{VA_PAGE.pmmsNote}
 				</p>
-				<p className="mt-1 text-[14px] leading-tight text-[#3e5166]">{VA_PAGE.intro}</p>
 				<p className="mt-0.5 text-[13px] leading-tight text-[#3e5166]">{VA_PAGE.disclaimer}</p>
 				<VaAssumableLead />
-				{VA_PAGE.sections.map((section) => (
-					<section key={section.heading} className="mt-8 max-w-3xl">
-						<h2 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#1f6fa8]">{section.heading}</h2>
-						{section.paragraphs.map((paragraph) => (
-							<p key={paragraph} className="mt-2 text-base leading-relaxed text-[#3e5166]">
-								{paragraph}
-							</p>
-						))}
-						{section.heading === "How HomeFront helps" ? <TeamPhoto /> : null}
-					</section>
-				))}
-				<section className="mt-8">
-					<h2 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#1f6fa8]">Sources</h2>
-					<ul className="mt-2 grid gap-3 text-sm leading-snug text-[#3e5166]">
+				<ul className="mt-6 grid max-w-lg gap-1.5 text-[15px] leading-snug text-[#14233a]">
+					{VA_PAGE.bullets.map((item) => (
+						<li key={item} className="flex gap-2">
+							<span aria-hidden="true" className="text-[#1f6fa8]">•</span>
+							<span>{item}</span>
+						</li>
+					))}
+				</ul>
+				<div className="mt-4 max-w-lg divide-y divide-[rgba(20,35,58,0.14)] border-y border-[rgba(20,35,58,0.14)]">
+					{VA_PAGE.faqs.map((item) => (
+						<details key={item.q} className="group">
+							<summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-bold text-[#14233a] [&::-webkit-details-marker]:hidden">
+								{item.q}
+								<span aria-hidden="true" className="text-xl leading-none text-[#1f6fa8] group-open:rotate-45">+</span>
+							</summary>
+							<p className="pb-3 text-[15px] leading-snug text-[#3e5166]">{item.a}</p>
+						</details>
+					))}
+				</div>
+				<figure className="mt-6 max-w-lg">
+					<TeamPhoto />
+					<figcaption className="mt-2 text-sm leading-snug text-[#3e5166]">{VA_PAGE.photoCaption}</figcaption>
+				</figure>
+				<section className="mt-6 max-w-lg">
+					<h2 className="text-sm font-bold text-[#14233a]">Sources</h2>
+					<ul className="mt-1 grid gap-1 text-sm leading-snug">
 						{VA_PAGE.sources.map((source) => (
 							<li key={source.href}>
 								<a href={source.href} className="font-bold text-[#1f6fa8] underline underline-offset-2" rel="noopener noreferrer">
 									{source.label}
 								</a>
-								<span>. {source.note}</span>
 							</li>
 						))}
 					</ul>
@@ -78,7 +88,7 @@ function TeamPhoto() {
 				loading="lazy"
 				decoding="async"
 				sizes="(min-width: 768px) 512px, 100vw"
-				className="mt-4 h-auto w-full max-w-lg rounded-[18px]"
+				className="h-auto w-full max-w-lg rounded-[18px]"
 			/>
 		</picture>
 	);
