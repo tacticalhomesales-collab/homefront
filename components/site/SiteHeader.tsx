@@ -12,15 +12,16 @@ const LINKS = [
 	{ href: "/about", label: "About" },
 ];
 
-export default function SiteHeader({ overlay = false, locked = false }: { overlay?: boolean; locked?: boolean }) {
+export default function SiteHeader({ overlay = false, locked = false, dense = false }: { overlay?: boolean; locked?: boolean; dense?: boolean }) {
 	const [open, setOpen] = useState(false);
 	const bar = overlay
 		? "absolute inset-x-0 top-0 z-30 text-white"
 		: "sticky top-0 z-30 border-b border-[rgba(20,35,58,0.14)] bg-white text-[#14233a]";
+	const pad = dense ? "px-4 py-1 md:px-8 md:py-3" : "px-4 py-3 md:px-8";
 	const link = overlay ? "text-white/95 hover:text-white" : "text-[#14233a] hover:text-[#1f6fa8]";
 	return (
 		<header className={bar}>
-			<div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 md:px-8">
+			<div className={`mx-auto flex max-w-6xl items-center gap-3 ${pad}`}>
 				{locked ? null : (
 					<button
 						type="button"

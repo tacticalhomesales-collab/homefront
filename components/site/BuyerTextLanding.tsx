@@ -29,7 +29,8 @@ import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { smsHref } from "@/lib/smsLink";
 import SiteHeader from "./SiteHeader";
 
-const field = "mt-1 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-1.5 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const chip = "min-h-8 rounded-full border px-2 text-xs leading-none font-bold";
 
 export default function BuyerTextLanding({
 	headline = BUYER_HEADLINE,
@@ -40,11 +41,11 @@ export default function BuyerTextLanding({
 }) {
 	return (
 		<div className="min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
-			<SiteHeader locked />
-			<main className="mx-auto max-w-lg px-4 pb-10 pt-3">
-				<h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1f6fa8] sm:text-[32px]">{headline}</h1>
-				<p className="mt-2 text-base leading-snug text-[#3e5166]">{BUYER_SUBHEAD}</p>
-				<div className="mt-3 grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={BUYER_ADDRESS_DRAFT}>
+			<SiteHeader locked dense />
+			<main className="mx-auto max-w-lg px-4 pb-10 pt-2">
+				<h1 className="text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-[#1f6fa8] sm:text-[32px] sm:leading-[1.15]">{headline}</h1>
+				<p className="mt-1 text-base leading-snug text-[#3e5166]">{BUYER_SUBHEAD}</p>
+				<div className="mt-2 grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={BUYER_ADDRESS_DRAFT}>
 					<a
 						href={smsHref(BUYER_ADDRESS_DRAFT)}
 						data-hf-text-us=""
@@ -181,10 +182,10 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 	}
 
 	return (
-		<form className="mt-4" onSubmit={(event) => void submit(event)}>
+		<form className="mt-2" onSubmit={(event) => void submit(event)}>
 			<fieldset>
-				<legend className="text-sm font-bold">Area</legend>
-				<div className="mt-2 flex flex-wrap gap-2">
+				<legend className="text-sm font-bold leading-none">Area</legend>
+				<div className="mt-1 flex flex-wrap gap-1">
 					{BUYER_AREAS.map((area) => {
 						const selected = areas.includes(area);
 						return (
@@ -193,7 +194,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 								type="button"
 								aria-pressed={selected}
 								onClick={() => toggleArea(area)}
-								className={`min-h-11 rounded-full border px-3 text-sm font-bold ${selected ? "border-[#1f6fa8] bg-[#1f6fa8] text-white" : "border-[rgba(20,35,58,0.16)] bg-white text-[#14233a]"}`}
+								className={`${chip} ${selected ? "border-[#1f6fa8] bg-[#1f6fa8] text-white" : "border-[rgba(20,35,58,0.16)] bg-white text-[#14233a]"}`}
 							>
 								{area}
 							</button>
@@ -201,9 +202,9 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 					})}
 				</div>
 			</fieldset>
-			<fieldset className="mt-4">
-				<legend className="text-sm font-bold">Budget</legend>
-				<div className="mt-2 flex flex-wrap gap-2">
+			<fieldset className="mt-2">
+				<legend className="text-sm font-bold leading-none">Budget</legend>
+				<div className="mt-1 flex flex-wrap gap-1">
 					{BUYER_BUDGETS.map((option) => {
 						const selected = budget === option;
 						return (
@@ -215,7 +216,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 									setBudget(option);
 									logSiteEvent("budget_selected", { budget: option });
 								}}
-								className={`min-h-11 rounded-full border px-3 text-sm font-bold ${selected ? "border-[#1f6fa8] bg-[#1f6fa8] text-white" : "border-[rgba(20,35,58,0.16)] bg-white text-[#14233a]"}`}
+								className={`${chip} ${selected ? "border-[#1f6fa8] bg-[#1f6fa8] text-white" : "border-[rgba(20,35,58,0.16)] bg-white text-[#14233a]"}`}
 							>
 								{option}
 							</button>
@@ -223,7 +224,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 					})}
 				</div>
 			</fieldset>
-			<label className="mt-4 block text-sm font-bold">
+			<label className="mt-2 block text-sm font-bold leading-none">
 				Name
 				<input
 					className={field}
@@ -237,7 +238,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 					maxLength={100}
 				/>
 			</label>
-			<label className="mt-3 block text-sm font-bold">
+			<label className="mt-2 block text-sm font-bold leading-none">
 				Mobile phone
 				<input
 					className={field}
@@ -261,10 +262,10 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 					{error}
 				</p>
 			) : null}
-			<button disabled={saving} className="mt-4 flex min-h-14 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-lg font-bold text-white disabled:opacity-60">
+			<button disabled={saving} className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-lg font-bold text-white disabled:opacity-60">
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
-			<p className="mt-2 text-center text-[12px] leading-[16px] text-[#5c6b7c]">{BUYER_SEND_DISCLOSURE}</p>
+			<p className="mt-1 text-center text-[12px] leading-[16px] text-[#5c6b7c]">{BUYER_SEND_DISCLOSURE}</p>
 			<p className="mt-2 text-xs leading-snug text-[#3e5166]">{BUYER_BUTTON_NOTE}</p>
 		</form>
 	);
