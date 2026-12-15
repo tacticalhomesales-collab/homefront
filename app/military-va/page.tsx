@@ -28,6 +28,9 @@ export default function MilitaryPage() {
 					If you are PCSing or retiring near Camp Pendleton, a local agent can walk through timing and which areas to look at, and what to ask a preferred lender. HomeFront does not make loans.
 				</p>
 				<div className="mt-3 grid gap-2">
+					<Link href="/va-assumable-loans" className="rounded-[18px] border border-[rgba(20,35,58,0.14)] px-4 py-2.5 font-bold">
+						VA assumable loans
+					</Link>
 					<Link href="/va-homebuying-north-county" className="rounded-[18px] border border-[rgba(20,35,58,0.14)] px-4 py-2.5 font-bold">
 						VA homebuying in North County
 					</Link>

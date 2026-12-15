@@ -11,6 +11,7 @@ const paths = [
   "/buying",
   "/sell",
   "/military-va",
+  "/va-assumable-loans",
   "/areas",
   "/find-programs",
   "/market-report",
