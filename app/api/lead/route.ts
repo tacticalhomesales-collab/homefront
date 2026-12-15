@@ -54,6 +54,7 @@ export async function POST(req: Request) {
 		const plan = planLeadAlert({
 			lead_name: body.lead_name,
 			lead_phone: body.lead_phone,
+			lead_email: typeof body.lead_email === "string" ? body.lead_email : null,
 			journey,
 			hf_test: body.hf_test,
 			page_url: typeof body.page_url === "string" ? body.page_url : null,

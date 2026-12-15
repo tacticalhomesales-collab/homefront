@@ -14,6 +14,7 @@ export type LeadAlertMessage = {
 export type LeadAlertInput = {
 	lead_name?: string | null;
 	lead_phone?: string | null;
+	lead_email?: string | null;
 	journey?: Record<string, unknown> | null;
 	hf_test?: unknown;
 	page_url?: string | null;
@@ -64,6 +65,8 @@ export function buildLeadAlertMessage(input: LeadAlertInput): LeadAlertMessage {
 	const offer = showing ? "Showing request" : text(journey.offer) || text(journey.intent);
 	const name = clip(text(input.lead_name));
 	const phone = clip(text(input.lead_phone));
+	const email = clip(text(input.lead_email));
+	const preference = clip(text(journey.contact_preference));
 	const neighborhood = text(journey.neighborhood) || area;
 	const consentYes = journey.sms_consent === true;
 	const links = contactLinks(phone);
@@ -75,6 +78,7 @@ export function buildLeadAlertMessage(input: LeadAlertInput): LeadAlertMessage {
 		showing ? "Lead type: Showing request" : "Lead type: New lead",
 		`Name: ${name}`,
 		`Phone: ${phone}`,
+		`Email: ${email}`,
 		`Area: ${clip(area)}`,
 		`Budget: ${clip(budget)}`,
 		`Page: ${clip(page)}`,
@@ -87,6 +91,7 @@ export function buildLeadAlertMessage(input: LeadAlertInput): LeadAlertMessage {
 		`gclid: ${text(journey.gclid) ? "yes" : "no"}`,
 		`Text consent: ${consentYes ? "yes" : "no"}`,
 	];
+	if (preference) lines.push(`Send by: ${preference}`);
 	if (showing && text(journey.timing)) lines.push(`Timing: ${clip(text(journey.timing))}`);
 	if (showing && text(journey.neighborhood)) lines.push(`Neighborhood: ${clip(text(journey.neighborhood))}`);
 	const textBody = lines.join("\n");

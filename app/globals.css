@@ -35,11 +35,13 @@ html, body {
     overflow-anchor: none;
   }
 
-  /* In-flow spacer. Body padding is not scrollable while overflow-x is hidden. */
+  /* In-flow spacer. Body padding is not scrollable while overflow-x is hidden.
+     Match the white footer so the extra 12px is not the dark body color. */
   body.hf-sticky-contact::after {
     content: "";
     display: block;
     height: calc(var(--hf-sticky-bar) + 12px);
+    background: #fff;
   }
 }
 

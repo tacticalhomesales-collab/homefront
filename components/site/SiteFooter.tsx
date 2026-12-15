@@ -13,13 +13,13 @@ export default function SiteFooter() {
 				</p>
 				<p className="mt-2 text-xs">Equal Housing Opportunity</p>
 				<p className="mt-2 text-xs">Coming in 2027: mortgage services.</p>
-				<p className="mt-3 text-sm">
-					<Link href="/team" className="underline underline-offset-2">Team</Link>
-					<span aria-hidden="true"> · </span>
-					<Link href="/privacy-policy" className="underline underline-offset-2">Privacy</Link>
-					<span aria-hidden="true"> · </span>
-					<Link href="/terms" className="underline underline-offset-2">Terms</Link>
-				</p>
+				<nav aria-label="Footer" className="mt-3 flex flex-wrap items-center justify-center text-sm">
+					<Link href="/team" className="inline-flex min-h-11 items-center px-3 underline underline-offset-2">Team</Link>
+					<span aria-hidden="true">·</span>
+					<Link href="/privacy-policy" className="inline-flex min-h-11 items-center px-3 underline underline-offset-2">Privacy</Link>
+					<span aria-hidden="true">·</span>
+					<Link href="/terms" className="inline-flex min-h-11 items-center px-3 underline underline-offset-2">Terms</Link>
+				</nav>
 			</div>
 		</footer>
 	);
