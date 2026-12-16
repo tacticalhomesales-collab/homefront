@@ -13,7 +13,7 @@ export const TAWK_X_OFFSET = 16;
 export const TAWK_DESKTOP_Y_OFFSET = 16;
 export const TAWK_PLAIN_Y_OFFSET = 16;
 /** Gap between the top of the sticky bar and the bottom of the bubble. */
-export const TAWK_ABOVE_BAR_PX = 12;
+export const TAWK_ABOVE_BAR_PX = 16;
 /** Fallback when the bar's CSS height cannot be measured. Matches 4rem. */
 export const TAWK_STICKY_FALLBACK_PX = 64;
 /** Our launcher height. The page spacer uses this so the last controls can scroll clear. */
@@ -116,7 +116,7 @@ export function readStickyBarHeight(doc: Document): number {
 	return height > 0 ? height : TAWK_STICKY_FALLBACK_PX;
 }
 
-/** Fixed mobile gap. Bar height plus 12px when the page has a sticky bar, otherwise 16px. */
+/** Fixed mobile gap. Bar height plus 16px when the page has a sticky bar, otherwise 16px. */
 export function tawkMobileYOffset(hasStickyBar: boolean, barHeight: number): number {
 	if (!hasStickyBar) return TAWK_PLAIN_Y_OFFSET;
 	const bar = barHeight > 0 ? barHeight : TAWK_STICKY_FALLBACK_PX;

@@ -28,7 +28,7 @@ assert.equal(TAWK_EMBED_SRC, "https://embed.tawk.to/6b224aa509ad0043b3f7f0c8/1k9
 assert.equal(TAWK_DELAY_MS, 3000);
 assert.equal(TAWK_PLAIN_Y_OFFSET, 16);
 assert.equal(TAWK_DESKTOP_Y_OFFSET, 16);
-assert.equal(TAWK_ABOVE_BAR_PX, 12);
+assert.equal(TAWK_ABOVE_BAR_PX, 16);
 assert.equal(TAWK_STICKY_FALLBACK_PX, 64);
 
 const style = tawkCustomStyle();
@@ -40,8 +40,8 @@ assert.equal(JSON.stringify(style).includes("email"), false);
 assert.equal(JSON.stringify(style).includes("phone"), false);
 
 assert.equal(tawkMobileYOffset(false, 98), 16);
-assert.equal(tawkMobileYOffset(true, 64), 76);
-assert.equal(tawkMobileYOffset(true, 98), 110);
+assert.equal(tawkMobileYOffset(true, 64), 80);
+assert.equal(tawkMobileYOffset(true, 98), 114);
 assert.equal(tawkMobileYOffset(true, 0), TAWK_STICKY_FALLBACK_PX + TAWK_ABOVE_BAR_PX);
 assert.equal(tawkBubbleZone(76), 76 + TAWK_PILL_PX);
 assert.equal(tawkBubbleZone(16), 16 + TAWK_PILL_PX);

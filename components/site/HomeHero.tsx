@@ -19,9 +19,9 @@ function TrustLine({ text }: { text: string }) {
 function HeroCopy({ compact = false }: { compact?: boolean }) {
 	return (
 		<div className={`mx-auto flex w-full max-w-xl flex-col items-center ${compact ? "" : "hf-hero-copy"}`}>
-			<p className="hf-hero-in hf-hero-eyebrow text-[13px] font-semibold tracking-[0.22em] text-white uppercase">North San Diego County</p>
+			<p className="hf-hero-in hf-hero-eyebrow text-[12px] font-semibold tracking-[0.18em] text-white uppercase sm:text-[13px] sm:tracking-[0.22em]">North San Diego County</p>
 			<h1
-				className={`${homeDisplay.className} hf-lux-slide hf-hero-title ${compact ? "mt-2 text-[34px]" : "mt-4 text-[40px]"} max-w-md leading-[0.98] text-white md:text-6xl`}
+				className={`${homeDisplay.className} hf-lux-slide hf-hero-title ${compact ? "mt-1 text-[32px]" : "mt-2 text-[34px] md:mt-4"} max-w-[22rem] leading-[1.02] text-white md:max-w-md md:text-6xl md:leading-[0.98]`}
 				style={{ textShadow: compact ? "none" : "0 2px 16px rgba(0, 0, 0, 0.55)" }}
 			>
 				{HOME_HEADLINE.split(". ").map((line, index, lines) => (
@@ -31,8 +31,8 @@ function HeroCopy({ compact = false }: { compact?: boolean }) {
 					</span>
 				))}
 			</h1>
-			<p className={`hf-hero-in hf-hero-d1 ${compact ? "mt-2" : "mt-4"} max-w-sm text-[15px] leading-relaxed text-white`}>{HOME_SUBTEXT}</p>
-			<p className={`hf-hero-in hf-hero-d1 ${compact ? "mt-2" : "mt-3"} max-w-sm text-[13px] leading-relaxed text-white`}>
+			<p className={`hf-hero-in hf-hero-d1 ${compact ? "mt-1" : "mt-2 md:mt-4"} max-w-sm text-[14px] leading-snug text-white md:text-[15px] md:leading-relaxed`}>{HOME_SUBTEXT}</p>
+			<p className={`hf-hero-in hf-hero-d1 ${compact ? "mt-1" : "mt-1.5 md:mt-3"} max-w-sm text-[12px] leading-snug text-white sm:text-[13px]`}>
 				<TrustLine text={HOME_TRUST} />
 			</p>
 			<HeroActions compact={compact} />
@@ -51,22 +51,24 @@ export default function HomeHero({ photo = null }: { photo?: HeroPhoto | null })
 	const focus = photo?.focus ?? "center";
 	if (photo?.layout === "panel") {
 		return (
-			<section className="hf-hero flex flex-col justify-start overflow-hidden bg-[#101c2e]">
-				<div className="relative h-[55svh] shrink-0">
-					<Image src={src} alt={alt} fill priority fetchPriority="high" quality={60} sizes="100vw" className="object-cover" style={{ objectPosition: focus }} />
+			<section className="hf-hero flex h-[100svh] max-h-[100svh] flex-col overflow-hidden bg-[#101c2e]">
+				<div className="relative h-[36svh] shrink-0">
+					<div className="absolute inset-x-0 top-16 bottom-0">
+						<Image src={src} alt={alt} fill priority fetchPriority="high" quality={60} sizes="100vw" className="object-cover" style={{ objectPosition: focus }} />
+					</div>
 					<div className="hf-hero-panel-shade pointer-events-none absolute inset-0" />
 				</div>
-				<div className="flex flex-1 flex-col items-center justify-center bg-[#101c2e] px-5 pt-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] text-center">
+				<div className="flex min-h-0 flex-1 flex-col items-center justify-start bg-[#101c2e] px-5 pt-2.5 pb-[calc(4.75rem+env(safe-area-inset-bottom))] text-center">
 					<HeroCopy compact />
 				</div>
 			</section>
 		);
 	}
 	return (
-		<section className="hf-hero relative flex flex-col justify-end overflow-hidden">
+		<section className="hf-hero relative flex min-h-[100svh] flex-col justify-end overflow-hidden max-md:h-[100svh] max-md:max-h-[100svh]">
 			<Image src={src} alt={alt} fill priority fetchPriority="high" quality={60} sizes="100vw" className="object-cover" style={{ objectPosition: focus }} />
 			<div className="hf-hero-shade pointer-events-none absolute inset-0" />
-			<div className="relative z-10 px-5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] text-center md:px-10 md:pb-28">
+			<div className="relative z-10 px-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] text-center md:px-10 md:pb-28">
 				<HeroCopy />
 			</div>
 		</section>

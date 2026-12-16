@@ -93,7 +93,7 @@ html, body {
    The pill zone is an in-flow spacer so the last controls can scroll above the launcher. */
 @media (max-width: 767px) {
   body.hf-sticky-contact .hf-chat-pill {
-    bottom: calc(var(--hf-sticky-bar) + 12px);
+    bottom: calc(var(--hf-sticky-bar) + 16px);
   }
 
   html:has(body.hf-sticky-contact),
@@ -111,7 +111,7 @@ html, body {
   }
 
   html:has(body.hf-sticky-contact):has(.hf-chat-pill) {
-    scroll-padding-bottom: calc(var(--hf-sticky-bar) + 12px + var(--hf-chat-pill-h));
+    scroll-padding-bottom: calc(var(--hf-sticky-bar) + 16px + var(--hf-chat-pill-h));
   }
 
   body.hf-sticky-contact,
@@ -138,7 +138,7 @@ html, body {
   }
 
   body.hf-sticky-contact:has(.hf-chat-pill)::after {
-    height: calc(var(--hf-sticky-bar) + 12px + var(--hf-chat-pill-h));
+    height: calc(var(--hf-sticky-bar) + 16px + var(--hf-chat-pill-h));
     background: #fff;
   }
 }
