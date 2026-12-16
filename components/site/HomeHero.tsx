@@ -22,7 +22,7 @@ function TrustLine({ text }: { text: string }) {
  */
 export default function HomeHero() {
 	return (
-		<section className="hf-hero relative flex flex-col justify-end overflow-hidden">
+		<section className="hf-hero relative flex min-h-[100svh] flex-col justify-end overflow-hidden max-md:h-[100svh] max-md:max-h-[100svh]">
 			<Image
 				src="/photos/hero-luxury.jpg"
 				alt="A modern glass house at dusk with warm interior light"
@@ -34,11 +34,11 @@ export default function HomeHero() {
 				className="object-cover object-center"
 			/>
 			<div className="hf-hero-shade pointer-events-none absolute inset-0" />
-			<div className="relative z-10 px-5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] text-center md:px-10 md:pb-28">
+			<div className="relative z-10 px-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] text-center md:px-10 md:pb-28">
 				<div className="hf-hero-copy mx-auto flex w-full max-w-xl flex-col items-center">
-					<p className="hf-hero-in hf-hero-eyebrow text-[13px] font-semibold tracking-[0.22em] text-white uppercase">North San Diego County</p>
+					<p className="hf-hero-in hf-hero-eyebrow text-[12px] font-semibold tracking-[0.18em] text-white uppercase sm:text-[13px] sm:tracking-[0.22em]">North San Diego County</p>
 					<h1
-						className={`${homeDisplay.className} hf-lux-slide hf-hero-title mt-4 max-w-md text-[40px] leading-[0.98] text-white md:text-6xl`}
+						className={`${homeDisplay.className} hf-lux-slide hf-hero-title mt-2 max-w-[22rem] text-[34px] leading-[1.02] text-white md:mt-4 md:max-w-md md:text-6xl md:leading-[0.98]`}
 						style={{ textShadow: "0 2px 16px rgba(0, 0, 0, 0.55)" }}
 					>
 						{HOME_HEADLINE.split(". ").map((line, index, lines) => (
@@ -48,8 +48,8 @@ export default function HomeHero() {
 							</span>
 						))}
 					</h1>
-					<p className="hf-hero-in hf-hero-d1 mt-4 max-w-sm text-[15px] leading-relaxed text-white">{HOME_SUBTEXT}</p>
-					<p className="hf-hero-in hf-hero-d1 mt-3 max-w-sm text-[13px] leading-relaxed text-white">
+					<p className="hf-hero-in hf-hero-d1 mt-2 max-w-sm text-[14px] leading-snug text-white md:mt-4 md:text-[15px] md:leading-relaxed">{HOME_SUBTEXT}</p>
+					<p className="hf-hero-in hf-hero-d1 mt-1.5 max-w-sm text-[12px] leading-snug text-white sm:text-[13px] md:mt-3">
 						<TrustLine text={HOME_TRUST} />
 					</p>
 					<HeroActions />

@@ -11,7 +11,7 @@ const draft = SMS_DRAFTS.general;
 /** Outline offers plus the Text / Call row. Query params are copied on the tap, before navigation. */
 export default function HeroActions() {
 	return (
-		<div className="mt-6 w-full max-w-md">
+		<div className="mt-3 w-full max-w-md md:mt-6">
 			<div className="hf-hero-in hf-hero-d2 grid grid-cols-2 gap-3">
 				<a
 					href="/consultation?offer=seller"
@@ -32,7 +32,7 @@ export default function HeroActions() {
 					Buy with us
 				</a>
 			</div>
-			<div className="hf-hero-in hf-hero-d3 mt-3 grid grid-cols-2 gap-3">
+			<div className="hf-hero-in hf-hero-d3 mt-2.5 grid grid-cols-2 gap-3 md:mt-3">
 				<a
 					href={smsHref(draft)}
 					data-hf-text-us=""
