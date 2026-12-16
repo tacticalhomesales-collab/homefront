@@ -61,8 +61,8 @@ export default function ReferConsentPage() {
           </h1>
         </div>
         <div className="relative z-50 flex flex-col gap-6">
-          <div className="text-sm text-white/80 text-left">
-            By submitting, I agree that I have permission to share my friend's contact information with HomeFront and agree to the
+          <div data-hf-consent="" className="text-sm text-white/80 text-left">
+            By submitting, I agree that I have permission to share my friend&apos;s contact information with HomeFront and agree to the
             <a href="/terms" target="_blank" className="text-[#ff385c] underline hover:no-underline mx-1">Terms of Service</a>
             and
             <a href="/privacy-policy" target="_blank" className="text-[#ff385c] underline hover:no-underline mx-1">Privacy Policy</a>.

@@ -140,4 +140,7 @@ const hidden = parseSiteEvent({
 });
 assert.equal(hidden.ok && hidden.skipped, true);
 
+const chatRejected = parseSiteEvent({ event_type: "chat_open", path: "/" });
+assert.equal(chatRejected.ok, false);
+
 console.log("siteEvent tests passed");
