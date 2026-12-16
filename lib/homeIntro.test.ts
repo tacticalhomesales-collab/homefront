@@ -14,7 +14,7 @@ assert.equal(/local realtor/i.test(copy), false);
 assert.equal(/\bmortgage\b|\bloan\b|\bnmls\b|\brate\b/i.test(copy), false);
 assert.equal(/no contract/i.test(copy), false);
 assert.equal(/contractor/i.test(copy), false);
-assert.equal(HOME_TRUST.includes("Rated 5.0 on Google"), true);
+assert.equal(HOME_TRUST.includes("Rated 5.0 ★★★★★ on Google"), true);
 assert.equal(HOME_TRUST.includes("since 2016"), true);
 assert.equal(FOUNDER_ROLE, "Team Lead, DRE #02044387");
 assert.equal(FOUNDER_PARAGRAPHS.length >= 2 && FOUNDER_PARAGRAPHS.length <= 3, true);

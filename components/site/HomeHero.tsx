@@ -3,6 +3,18 @@ import { HOME_HEADLINE, HOME_SUBTEXT, HOME_TRUST } from "@/lib/homeIntro";
 import HeroActions from "./HeroActions";
 import { homeDisplay } from "./homeFont";
 
+function TrustLine({ text }: { text: string }) {
+	const parts = text.split("★★★★★");
+	if (parts.length < 2) return text;
+	return (
+		<>
+			{parts[0]}
+			<span className="hf-trust-stars">★★★★★</span>
+			{parts[1]}
+		</>
+	);
+}
+
 /**
  * Full-viewport hero. The photo is not faded in, so it can paint immediately.
  * Source: https://www.pexels.com/photo/exterior-of-a-modern-villa-13752348/
@@ -37,7 +49,9 @@ export default function HomeHero() {
 						))}
 					</h1>
 					<p className="hf-hero-in hf-hero-d1 mt-4 max-w-sm text-[15px] leading-relaxed text-white">{HOME_SUBTEXT}</p>
-					<p className="hf-hero-in hf-hero-d1 mt-3 max-w-sm text-[13px] leading-relaxed text-white">{HOME_TRUST}</p>
+					<p className="hf-hero-in hf-hero-d1 mt-3 max-w-sm text-[13px] leading-relaxed text-white">
+						<TrustLine text={HOME_TRUST} />
+					</p>
 					<HeroActions />
 				</div>
 			</div>
