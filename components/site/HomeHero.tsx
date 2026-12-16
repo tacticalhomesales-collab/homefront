@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { HOME_HEADLINE, HOME_SUBTEXT, HOME_TRUST } from "@/lib/homeIntro";
+import type { HeroPhoto } from "@/lib/heroOptions";
 import HeroActions from "./HeroActions";
 import { homeDisplay } from "./homeFont";
 
@@ -20,18 +21,19 @@ function TrustLine({ text }: { text: string }) {
  * Source: https://www.pexels.com/photo/exterior-of-a-modern-villa-13752348/
  * Gustavo Galeano Maz, Pexels License, commercial use, no attribution required.
  */
-export default function HomeHero() {
+export default function HomeHero({ photo = null }: { photo?: HeroPhoto | null }) {
 	return (
 		<section className="hf-hero relative flex flex-col justify-end overflow-hidden">
 			<Image
-				src="/photos/hero-luxury.jpg"
-				alt="A modern glass house at dusk with warm interior light"
+				src={photo?.src ?? "/photos/hero-luxury.jpg"}
+				alt={photo?.alt ?? "A modern glass house at dusk with warm interior light"}
 				fill
 				priority
 				fetchPriority="high"
 				quality={60}
 				sizes="100vw"
-				className="object-cover object-center"
+				className="object-cover"
+				style={{ objectPosition: photo?.focus ?? "center" }}
 			/>
 			<div className="hf-hero-shade pointer-events-none absolute inset-0" />
 			<div className="relative z-10 px-5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] text-center md:px-10 md:pb-28">
