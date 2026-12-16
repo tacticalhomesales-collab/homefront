@@ -3,10 +3,11 @@ import { HERO_PHOTOS, heroPhotoFromSearch } from "./heroOptions";
 
 assert.equal(heroPhotoFromSearch(""), null);
 assert.equal(heroPhotoFromSearch("?photo=9"), null);
+assert.equal(heroPhotoFromSearch("?photo=6"), null);
 assert.equal(heroPhotoFromSearch("?logo=a"), null);
-assert.equal(heroPhotoFromSearch("?photo=1")?.photoId, "36241381");
-assert.equal(heroPhotoFromSearch("photo=6")?.photographer, "Curtis Adams");
-assert.equal(Object.keys(HERO_PHOTOS).length, 6);
+assert.equal(heroPhotoFromSearch("?photo=1")?.photoId, "31817157");
+assert.equal(heroPhotoFromSearch("photo=4")?.photographer, "Ahmet ÇÖTÜR");
+assert.equal(Object.keys(HERO_PHOTOS).length, 4);
 for (const photo of Object.values(HERO_PHOTOS)) {
 	assert.equal(photo.source.startsWith("https://www.pexels.com/photo/"), true);
 	assert.equal(/person|people|flag/i.test(photo.alt), false);

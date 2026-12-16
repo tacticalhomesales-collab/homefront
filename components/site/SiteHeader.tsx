@@ -34,9 +34,9 @@ function HeaderLogo({ id }: { id: LogoId | null }) {
 	const box = { width: LOGO_WIDTH, height: LOGO_HEIGHT };
 	if (id === "a") {
 		return (
-			<span className={`${homeDisplay.className} flex flex-col items-start leading-none text-white`}>
-				<span className="text-[22px] tracking-[-0.03em]">HomeFront</span>
-				<span className="mt-1 text-[9px] tracking-[0.28em]">REALTY GROUP</span>
+			<span className={`${homeDisplay.className} flex flex-col items-start text-white`}>
+				<span className="text-[22px] leading-[1.2] tracking-[-0.03em]">HomeFront</span>
+				<span className="mt-1 text-[9px] leading-none tracking-[0.28em]">REALTY GROUP</span>
 			</span>
 		);
 	}
@@ -44,7 +44,7 @@ function HeaderLogo({ id }: { id: LogoId | null }) {
 		return (
 			<span className="inline-flex items-center gap-2 text-white">
 				<Image src="/homefront-crest-white.png" alt="" aria-hidden width={955} height={473} sizes="56px" style={{ width: 56, height: 28 }} />
-				<span className={`${homeDisplay.className} text-[18px] leading-none tracking-[-0.03em]`}>HomeFront</span>
+				<span className={`${homeDisplay.className} text-[18px] leading-[1.2] tracking-[-0.03em]`}>HomeFront</span>
 			</span>
 		);
 	}
@@ -63,11 +63,17 @@ export default function SiteHeader({ overlay = false, locked = false, dense = fa
 	const logo = useSyncExternalStore(subscribeLogo, logoOnClient, () => null);
 	const solidBar = overlay && logo === "d";
 	const bar = solidBar
-		? "absolute inset-x-0 top-0 z-30 border-b border-[rgba(20,35,58,0.08)] bg-white text-[#14233a]"
+		? "absolute inset-x-0 top-0 z-30 overflow-visible border-b border-[rgba(20,35,58,0.08)] bg-white text-[#14233a]"
 		: overlay
-			? "absolute inset-x-0 top-0 z-30 text-white"
+			? "absolute inset-x-0 top-0 z-30 overflow-visible text-white"
 			: "sticky top-0 z-30 border-b border-[rgba(20,35,58,0.14)] bg-white text-[#14233a]";
-	const pad = dense ? "px-4 py-1 md:px-8 md:py-3" : "px-4 py-3 md:px-8";
+	const pad = solidBar
+		? "min-h-[108px] px-4 pt-[max(1.35rem,env(safe-area-inset-top))] pb-4 md:px-8 md:py-5"
+		: overlay
+			? "min-h-[96px] px-4 pt-[max(1.75rem,env(safe-area-inset-top))] pb-3 md:px-8 md:pt-8"
+			: dense
+				? "px-4 py-1 md:px-8 md:py-3"
+				: "px-4 py-3 md:px-8";
 	const link = overlay && !solidBar ? "text-white/95 hover:text-white" : "text-[#14233a] hover:text-[#1f6fa8]";
 	const menuButton = solidBar || !overlay
 		? "inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(20,35,58,0.14)] md:hidden"
