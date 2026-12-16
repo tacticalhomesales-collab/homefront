@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { demoWriteResponse } from "@/lib/demoMode";
 import { createSupabaseLead, LeadPayload } from "@/lib/leads";
 import { planLeadAlert, scheduleLeadAlert } from "@/lib/leadAlert";
+import { CONTACT_EITHER_MESSAGE, EMAIL_INVALID_MESSAGE, PHONE_INVALID_MESSAGE } from "@/lib/leadContact";
 
 type LeadBody = LeadPayload & {
 	company?: unknown;
@@ -22,11 +23,22 @@ function json(status: number, payload: unknown) {
 	});
 }
 
+function leadIsHfTest(body: LeadBody, requestUrl: string): boolean {
+	if (body.hf_test === 1 || body.hf_test === "1" || body.hf_test === true) return true;
+	if (typeof body.page_url === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(body.page_url)) return true;
+	if (/(?:^|[?&])hf_test=1(?:&|$)/.test(requestUrl)) return true;
+	const journey = body.journey;
+	if (!journey || typeof journey !== "object") return false;
+	const flag = (journey as { hf_test?: unknown }).hf_test;
+	return flag === 1 || flag === "1" || flag === true;
+}
+
 export async function POST(req: Request) {
-	const demo = demoWriteResponse();
-	if (demo) return demo;
 	try {
 		const body = (await req.json()) as LeadBody;
+		const demo = demoWriteResponse();
+		// Preview stays in demo for normal leads. hf_test=1 still writes so a test lead can be checked, and the alert stays suppressed.
+		if (demo && !leadIsHfTest(body, req.url)) return demo;
 
 		if (typeof body.company === "string" && body.company.trim()) {
 			console.error("[Lead API] ignored reason=spam_field");
@@ -48,13 +60,16 @@ export async function POST(req: Request) {
 
 		if (!result.ok) {
 			console.error("[Lead API] Supabase error:", result.error);
-			return json(500, { ok: false, error: result.error });
+			const validation = result.error === CONTACT_EITHER_MESSAGE || result.error === EMAIL_INVALID_MESSAGE || result.error === PHONE_INVALID_MESSAGE;
+			return json(validation ? 400 : 500, { ok: false, error: result.error });
 		}
 
+		const savedPhone = typeof result.lead?.lead_phone === "string" ? result.lead.lead_phone : "";
+		const savedEmail = typeof result.lead?.lead_email === "string" ? result.lead.lead_email : null;
 		const plan = planLeadAlert({
 			lead_name: body.lead_name,
-			lead_phone: body.lead_phone,
-			lead_email: typeof body.lead_email === "string" ? body.lead_email : null,
+			lead_phone: savedPhone,
+			lead_email: savedEmail,
 			journey,
 			hf_test: body.hf_test,
 			page_url: typeof body.page_url === "string" ? body.page_url : null,

@@ -12,7 +12,7 @@ import {
 	PCS_THANKS,
 	pcsPageHeadline,
 } from "./pcsLanding";
-import { SELLER_HEADLINE, SELLER_KEYWORD_HEADLINES, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE, SELLER_SUBHEAD, sellerPageHeadline } from "./sellerLanding";
+import { SELLER_ADDRESS_ERROR, SELLER_CONSENT, SELLER_HEADLINE, SELLER_KEYWORD_HEADLINES, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE, SELLER_SUBHEAD, SELLER_SUBMIT_LABEL, SELLER_THANKS, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
 
 assert.equal(normalizeAdKeyword("  What   is my HOUSE worth? "), "what is my house worth");
 assert.equal(normalizeAdKeyword("Fallbrook+Homes+for+Sale"), "fallbrook homes for sale");
@@ -29,12 +29,19 @@ assert.equal(sellerPageHeadline(undefined, "listing agent"), "A North County lis
 assert.equal(sellerPageHeadline("not a keyword", "home value"), "North County home value");
 assert.equal(sellerPageHeadline("<img src=x>", "sell my house"), "Sell my house in North County");
 assert.equal(SELLER_HEADLINE, "What is my home worth in North County?");
-assert.equal(SELLER_SUBHEAD.includes("home value"), true);
-assert.equal(SELLER_SUBHEAD.includes("listing agent"), true);
+assert.equal(SELLER_SUBHEAD.includes("Comparative Market Analysis"), true);
+assert.equal(SELLER_SUBHEAD.includes("10+ page"), true);
+assert.equal(SELLER_SUBHEAD.includes("real nearby sales"), true);
+assert.equal(SELLER_SUBHEAD.includes("automated guess"), true);
 assert.equal(SELLER_SUBHEAD.toLowerCase().includes("free"), true);
+assert.equal(SELLER_SUBHEAD.toLowerCase().includes("in-depth"), true);
 assert.equal(SELLER_PAGE_TITLE.includes("North County"), true);
-assert.equal(SELLER_META_DESCRIPTION.toLowerCase().includes("home value"), true);
-assert.equal(SELLER_META_DESCRIPTION.toLowerCase().includes("listing agent"), true);
+assert.equal(SELLER_META_DESCRIPTION.includes("Comparative Market Analysis"), true);
+assert.equal(SELLER_SUBMIT_LABEL, "Send My Free Report");
+assert.equal(SELLER_CONSENT, "By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.");
+assert.equal(sellerAddressOk("1"), false);
+assert.equal(sellerAddressOk("12 Main Street, Fallbrook"), true);
+assert.equal(SELLER_ADDRESS_ERROR, "Enter the property address.");
 
 assert.equal(pcsPageHeadline(undefined), PCS_HEADLINE);
 assert.equal(pcsPageHeadline("military relocation"), "Military relocation in North County");
@@ -55,7 +62,7 @@ assert.equal(/\b(kienan|wubs)\b/i.test(PCS_SMS), false);
 assert.equal(PCS_SMS.startsWith("Hi HomeFront"), false);
 assert.equal(pcsCopy.includes("no contract"), false);
 
-const sellerCopy = [SELLER_HEADLINE, SELLER_SUBHEAD, SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, ...Object.values(SELLER_KEYWORD_HEADLINES)].join("\n");
+const sellerCopy = [SELLER_HEADLINE, SELLER_SUBHEAD, SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, SELLER_SUBMIT_LABEL, SELLER_CONSENT, SELLER_THANKS, ...Object.values(SELLER_KEYWORD_HEADLINES)].join("\n");
 assert.equal(/\bmortgage\b|\bloan\b|\bnmls\b|contractor|gunnery|gunny|gysgt|local realtor/i.test(sellerCopy), false);
 assert.equal(/\b20\d\d\b/.test(sellerCopy + "\n" + pcsCopy), false);
 

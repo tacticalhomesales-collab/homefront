@@ -1,10 +1,21 @@
 import { matchedAdHeadline } from "@/lib/adKeyword";
+import { EITHER_CHANNEL_CONSENT } from "@/lib/leadContact";
 
 export const SELLER_HEADLINE = "What is my home worth in North County?";
-export const SELLER_SUBHEAD = "Get a free home value report with recent nearby sales from a listing agent.";
+export const SELLER_SUBHEAD =
+	"Get a free, in-depth 10+ page Comparative Market Analysis built from real nearby sales, not a website's automated guess.";
 export const SELLER_PAGE_TITLE = "What Is My Home Worth in North County? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =
-	"What is my home worth in North County? Get a free home value report with recent nearby sales, then text or call a listing agent.";
+	"What is my home worth in North County? Get a free, in-depth 10+ page Comparative Market Analysis built from real nearby sales.";
+export const SELLER_SUBMIT_LABEL = "Send My Free Report";
+export const SELLER_CONSENT = EITHER_CHANNEL_CONSENT;
+export const SELLER_THANKS = "Got it. We'll send your free Comparative Market Analysis.";
+export const SELLER_ADDRESS_ERROR = "Enter the property address.";
+
+/** A street address long enough to be a place, not a single character. */
+export function sellerAddressOk(raw: string): boolean {
+	return raw.trim().length >= 5;
+}
 
 /** Shown only when utm_term or kw is exactly one of these. The default H1 stays in the HTML otherwise. */
 export const SELLER_KEYWORD_HEADLINES: Record<string, string> = {
