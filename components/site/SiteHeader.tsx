@@ -7,6 +7,16 @@ import { useState } from "react";
 const LOGO_WIDTH = 96;
 const LOGO_HEIGHT = 88;
 
+function OverlayLogo() {
+	const box = { width: LOGO_WIDTH, height: LOGO_HEIGHT };
+	return (
+		<span className="inline-flex">
+			<Image src="/homefront-badge.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={box} className="hf-logo-color" />
+			<Image src="/photos/homefront-badge-white.png" alt="" aria-hidden width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={box} className="hf-logo-white" />
+		</span>
+	);
+}
+
 const LINKS = [
 	{ href: "/buying", label: "Buy" },
 	{ href: "/sell", label: "Sell" },
@@ -39,10 +49,10 @@ export default function SiteHeader({ overlay = false, locked = false, dense = fa
 				)}
 				{overlay ? (
 					locked ? (
-						<Image src="/homefront-badge.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }} />
+						<OverlayLogo />
 					) : (
 						<Link href="/" className="inline-flex shrink-0 items-center">
-							<Image src="/homefront-badge.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }} />
+							<OverlayLogo />
 						</Link>
 					)
 				) : locked ? (

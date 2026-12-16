@@ -121,7 +121,7 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var p=new URLSearchParams(location.search);var keys=["gclid","utm_source","utm_medium","utm_campaign","utm_content","utm_term"];var snap={};keys.forEach(function(key){var value=p.get(key);if(value)snap[key]=value.slice(0,200)});if((snap.gclid||snap.utm_source)&&!sessionStorage.getItem("hf_landing_attr"))sessionStorage.setItem("hf_landing_attr",JSON.stringify(snap));}catch(e){}`,
+            __html: `try{var p=new URLSearchParams(location.search);var keys=["gclid","utm_source","utm_medium","utm_campaign","utm_content","utm_term"];var snap={};keys.forEach(function(key){var value=p.get(key);if(value)snap[key]=value.slice(0,200)});if((snap.gclid||snap.utm_source)&&!sessionStorage.getItem("hf_landing_attr"))sessionStorage.setItem("hf_landing_attr",JSON.stringify(snap));var draft=p.get("draft");if(draft==="g"||draft==="h")document.documentElement.dataset.hfDraft=draft;}catch(e){}`,
           }}
         />
         <script

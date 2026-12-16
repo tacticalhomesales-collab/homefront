@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import HeroDraftGate from "@/components/site/HeroDraftGate";
+import HeroDraftView from "@/components/site/HeroDraftView";
 import HomeHero from "@/components/site/HomeHero";
 import HomeScreen from "@/components/site/HomeScreen";
 import MarketingPage from "@/components/site/MarketingPage";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import { heroDraftFromSearch } from "@/lib/heroDrafts";
 import { pageMeta } from "@/lib/pageMeta";
 import "@/components/site/homeLuxury.css";
 
@@ -19,14 +21,20 @@ export const metadata: Metadata = pageMeta({
 	},
 });
 
-export default function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ draft?: string }> }) {
+	const params = await searchParams;
+	const draft = heroDraftFromSearch(params.draft ? `?draft=${params.draft}` : "");
 	return (
 		<MarketingPage overlay>
 			<main>
 				<ContactTrackingReady />
-				<HeroDraftGate>
-					<HomeHero />
-				</HeroDraftGate>
+				{draft ? (
+					<HeroDraftView id={draft} />
+				) : (
+					<HeroDraftGate>
+						<HomeHero />
+					</HeroDraftGate>
+				)}
 				<div className="bg-[#f6f4f0]">
 					<HomeScreen />
 				</div>

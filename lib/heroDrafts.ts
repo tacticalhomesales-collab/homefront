@@ -1,6 +1,6 @@
 import { HOME_SUBTEXT, HOME_TRUST } from "./homeIntro";
 
-export type HeroDraftId = "a" | "b" | "c" | "d" | "e" | "f";
+export type HeroDraftId = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h";
 
 export type HeroDraft = {
 	id: HeroDraftId;
@@ -11,7 +11,7 @@ export type HeroDraft = {
 	alt: string;
 	/** License page or the existing repo file. Not rendered. */
 	source: string;
-	layout: "bleed" | "split" | "center";
+	layout: "bleed" | "split" | "center" | "lux-light" | "lux-dark";
 	/** CSS object-position for a full-screen crop. */
 	focus?: string;
 };
@@ -78,11 +78,33 @@ export const HERO_DRAFTS: Record<HeroDraftId, HeroDraft> = {
 		source: "https://www.pexels.com/photo/modern-white-house-with-palm-trees-and-patio-30211366/",
 		layout: "center",
 	},
+	g: {
+		id: "g",
+		headline: "Coastal homes,\nwith a steady plan.",
+		subtext: "Fallbrook, Bonsall, Temecula, and Oceanside.",
+		trust: HOME_TRUST,
+		image: "/photos/hero-draft-g.jpg",
+		alt: "A modern white house with a palm tree and a pool",
+		source: "https://unsplash.com/photos/1512917774080-9991f1c4c750",
+		layout: "lux-light",
+		focus: "center 40%",
+	},
+	h: {
+		id: "h",
+		headline: "Sell with confidence.\nBuy with a plan.",
+		subtext: HOME_SUBTEXT,
+		trust: HOME_TRUST,
+		image: "/photos/hero-draft-h.jpg",
+		alt: "A modern glass house at dusk with warm interior light",
+		source: "https://www.pexels.com/photo/exterior-of-a-modern-villa-13752348/",
+		layout: "lux-dark",
+		focus: "center",
+	},
 };
 
 export function heroDraftFromSearch(search: string): HeroDraftId | null {
 	const raw = search.startsWith("?") ? search.slice(1) : search;
 	const value = new URLSearchParams(raw).get("draft");
-	if (value === "a" || value === "b" || value === "c" || value === "d" || value === "e" || value === "f") return value;
+	if (value === "a" || value === "b" || value === "c" || value === "d" || value === "e" || value === "f" || value === "g" || value === "h") return value;
 	return null;
 }

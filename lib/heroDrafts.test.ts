@@ -24,7 +24,11 @@ for (const draft of Object.values(HERO_DRAFTS)) {
 	assert.equal(yearRange.test(copy), false, draft.id);
 	assert.equal(draft.trust, HOME_TRUST);
 	assert.equal(draft.image.startsWith("/photos/"), true);
-	assert.equal(draft.source.startsWith("https://www.pexels.com/photo/") || draft.source === "repo:/photos/hero-d3.jpg", true);
+	assert.equal(
+		draft.source.startsWith("https://www.pexels.com/photo/") || draft.source.startsWith("https://unsplash.com/") || draft.source === "repo:/photos/hero-d3.jpg",
+		true,
+	);
+	assert.equal(/5,000|billion|award|best |#1/i.test(copy), false, draft.id);
 }
 
 console.log("hero draft tests passed");

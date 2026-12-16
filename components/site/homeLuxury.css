@@ -29,6 +29,60 @@
 	);
 }
 
+.hf-logo-white {
+	display: none;
+}
+
+html[data-hf-draft="h"] .hf-logo-color {
+	display: none;
+}
+
+html[data-hf-draft="h"] .hf-logo-white {
+	display: block;
+}
+
+html[data-hf-draft="g"] header img,
+html[data-hf-draft="h"] header img {
+	width: 72px !important;
+	height: 66px !important;
+}
+
+.hf-lux-light {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 34%, rgba(255, 255, 255, 0.4) 58%, rgba(255, 255, 255, 0) 78%);
+}
+
+.hf-lux-shadow {
+	text-shadow: 0 1px 16px rgba(0, 0, 0, 0.45);
+}
+
+.hf-lux-dark {
+	background: linear-gradient(180deg, rgba(8, 12, 18, 0.45) 0%, rgba(8, 12, 18, 0.08) 36%, rgba(8, 12, 18, 0.28) 62%, rgba(8, 12, 18, 0.78) 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.hf-lux-in {
+		animation: hf-lux-in 900ms ease both;
+	}
+
+	.hf-lux-slide {
+		animation: hf-lux-slide 900ms ease both;
+	}
+
+	.hf-lux-d1 { animation-delay: 140ms; }
+	.hf-lux-d2 { animation-delay: 260ms; }
+	.hf-lux-d3 { animation-delay: 380ms; }
+}
+
+@keyframes hf-lux-in {
+	from { opacity: 0.01; transform: translateY(14px); }
+	to { opacity: 1; transform: none; }
+}
+
+@keyframes hf-lux-slide {
+	from { transform: translateY(14px); }
+	to { transform: none; }
+}
+
 .hf-draft-warm-shade {
 	background: linear-gradient(
 		180deg,
