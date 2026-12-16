@@ -6,6 +6,7 @@ import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { FOUNDER_NAME, FOUNDER_PARAGRAPHS, FOUNDER_ROLE } from "@/lib/homeIntro";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { TEAM_LINE_DIGITS, telHref } from "@/lib/site/roster";
+import { homeDisplay } from "./homeFont";
 
 const NOTE_ID = "hf-founder-sms-note";
 const draft = SMS_DRAFTS.general;
@@ -14,7 +15,7 @@ const draft = SMS_DRAFTS.general;
 export default function FounderSection() {
 	return (
 		<section aria-labelledby="founder-heading" className="mt-20 md:mt-28">
-			<h2 id="founder-heading" className="hf-section-title">
+			<h2 id="founder-heading" className={`${homeDisplay.className} hf-section-title`}>
 				Get to know me
 			</h2>
 			<div className="mt-10 max-w-xl md:mt-14">

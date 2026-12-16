@@ -5,7 +5,7 @@
  * and the roster note shown on /about (Marine Corps engineer, clients since 2016, Fallbrook).
  */
 export const HOME_HEADLINE = "Sell with confidence. Buy with a plan.";
-export const HOME_SUBTEXT = "A veteran-led team for buyers and sellers in North San Diego County.";
+export const HOME_SUBTEXT = "For buyers and sellers in North San Diego County.";
 export const HOME_TRUST = "Marine veteran-led team · Rated 5.0 on Google · Serving North County since 2016";
 
 export const FOUNDER_NAME = "Kienan Wubs";

@@ -19,13 +19,12 @@
 
 .hf-hero-title,
 .hf-section-title {
-	font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+	font-weight: 800;
+	letter-spacing: -0.04em;
 }
 
 .hf-section-title {
 	font-size: 32px;
-	font-weight: 700;
-	letter-spacing: -0.03em;
 	line-height: 1.12;
 	color: #14233a;
 }

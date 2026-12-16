@@ -11,6 +11,7 @@ import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/
 import type { SmsOffer } from "@/lib/smsLink";
 import ContactTiles from "./ContactTiles";
 import FounderSection from "./FounderSection";
+import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
 import SuccessNext from "./SuccessNext";
 
@@ -229,7 +230,7 @@ export default function HomeScreen() {
 				</div>
 				<Reveal className="mt-16 md:mt-24">
 					<article className="rounded-[18px] bg-white p-6 shadow-[0_10px_28px_rgba(20,35,58,0.08)] md:p-8">
-						<h2 className="hf-section-title">{HERO_SAVINGS_TITLE}</h2>
+						<h2 className={`${homeDisplay.className} hf-section-title`}>{HERO_SAVINGS_TITLE}</h2>
 						<p className="mt-4 max-w-xl text-base leading-relaxed text-[#3e5166]">{HERO_SAVINGS_BODY}</p>
 						<Link href="/find-programs" className="mt-6 flex min-h-[52px] max-w-md items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">See if you qualify</Link>
 						<p className="mt-4 max-w-xl text-xs leading-snug text-[#3e5166]">{HERO_SAVINGS_FINE}</p>
@@ -237,7 +238,7 @@ export default function HomeScreen() {
 				</Reveal>
 				<Reveal className="mt-16 md:mt-24">
 					<section className="rounded-[18px] bg-white p-6 shadow-[0_10px_28px_rgba(20,35,58,0.08)] md:p-8">
-						<h2 className="hf-section-title">Areas we serve</h2>
+						<h2 className={`${homeDisplay.className} hf-section-title`}>Areas we serve</h2>
 						<div className="mt-6 flex flex-wrap gap-2">
 							{QUALIFY_AREAS.map((city) => (
 								<Link key={city.id} href={city.path} className="inline-flex min-h-11 items-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-4 text-sm font-bold">

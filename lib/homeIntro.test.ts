@@ -5,6 +5,9 @@ import { SMS_DRAFTS } from "./smsLink";
 const copy = [HOME_HEADLINE, HOME_SUBTEXT, HOME_TRUST, FOUNDER_NAME, FOUNDER_ROLE, ...FOUNDER_PARAGRAPHS].join("\n");
 
 assert.equal(HOME_HEADLINE, "Sell with confidence. Buy with a plan.");
+assert.equal(HOME_SUBTEXT, "For buyers and sellers in North San Diego County.");
+assert.equal(/veteran-led/i.test(HOME_SUBTEXT), false);
+assert.equal(HOME_TRUST.startsWith("Marine veteran-led team"), true);
 assert.equal(/sell without the stress/i.test(copy), false);
 assert.equal(/gunnery|gunny|gysgt/i.test(copy), false);
 assert.equal(/local realtor/i.test(copy), false);

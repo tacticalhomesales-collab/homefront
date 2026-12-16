@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { HOME_HEADLINE, HOME_SUBTEXT, HOME_TRUST } from "@/lib/homeIntro";
 import HeroActions from "./HeroActions";
+import { homeDisplay } from "./homeFont";
 
 /**
  * Full-viewport hero. The photo is the LCP element: it is not faded in.
@@ -24,7 +25,7 @@ export default function HomeHero() {
 			<div className="relative z-10 px-4 pt-24 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:px-10 md:pb-28">
 				<div className="mx-auto w-full max-w-6xl">
 					<h1
-						className="hf-hero-in hf-hero-title max-w-xl text-[38px] leading-[1.05] font-bold tracking-[-0.03em] text-white md:text-6xl"
+						className={`${homeDisplay.className} hf-hero-in hf-hero-title max-w-xl text-[36px] leading-[1.05] text-white md:text-6xl`}
 						style={{ textShadow: "0 2px 16px rgba(0,0,0,0.45)" }}
 					>
 						{HOME_HEADLINE.split(". ").map((line, index, lines) => (
