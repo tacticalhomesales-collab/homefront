@@ -20,7 +20,7 @@ function CheckboxRow({
   children: ReactNode;
 }) {
   return (
-    <label className="flex items-start gap-2 cursor-pointer select-none">
+    <label data-hf-consent="" className="flex items-start gap-2 cursor-pointer select-none">
       <input
         type="checkbox"
         checked={checked}

@@ -256,7 +256,7 @@ export default function ShowingRequest({
 								onChange={(event) => setNeighborhood(event.target.value)}
 							/>
 						</label>
-						<label className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
+						<label data-hf-consent="" className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
 							<input
 								className="mt-1"
 								type="checkbox"

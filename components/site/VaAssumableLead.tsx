@@ -227,7 +227,7 @@ function VaAssumableForm() {
 			>
 				{saving ? "Sending…" : "Send"}
 			</button>
-			<p id="va-assumable-consent" className="mt-1 text-center text-[12px] leading-[16px] text-[#5c6b7c]">
+			<p id="va-assumable-consent" data-hf-consent="" className="mt-1 text-center text-[12px] leading-[16px] text-[#5c6b7c]">
 				{VA_SEND_DISCLOSURE}
 			</p>
 		</form>

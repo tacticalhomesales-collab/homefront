@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import PWARegister from "./pwa-register";
 import SiteEventTracker from "@/components/SiteEventTracker";
+import TawkChat from "@/components/TawkChat";
 import GetTheAppBar from "@/components/GetTheAppBar";
 import StickyContactBar from "@/components/site/StickyContactBar";
 import { resolveIosAppStoreId } from "@/lib/appBar";
@@ -133,6 +134,7 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
         <StickyContactBar />
         <PWARegister />
         <Suspense fallback={null}>
+          <TawkChat />
           <SiteEventTracker />
           <MetaPixelPageViews />
         </Suspense>
