@@ -6,6 +6,18 @@
 	min-height: 100svh;
 }
 
+.hf-hero-panel-shade {
+	background: linear-gradient(
+		180deg,
+		rgba(8, 12, 18, 0.78) 0%,
+		rgba(8, 12, 18, 0.62) 16%,
+		rgba(8, 12, 18, 0.22) 30%,
+		rgba(8, 12, 18, 0) 46%,
+		rgba(16, 28, 46, 0.4) 82%,
+		#101c2e 100%
+	);
+}
+
 .hf-hero-shade {
 	background: linear-gradient(
 		180deg,
