@@ -1,0 +1,62 @@
+import { strict as assert } from "node:assert";
+import { matchAdKeyword, normalizeAdKeyword } from "./adKeyword";
+import {
+	PCS_CONSENT,
+	PCS_HEADLINE,
+	PCS_KEYWORD_HEADLINES,
+	PCS_META_DESCRIPTION,
+	PCS_PAGE_TITLE,
+	PCS_SMS,
+	PCS_SUBHEAD,
+	PCS_SUBMIT_LABEL,
+	PCS_THANKS,
+	pcsPageHeadline,
+} from "./pcsLanding";
+import { SELLER_HEADLINE, SELLER_KEYWORD_HEADLINES, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE, SELLER_SUBHEAD, sellerPageHeadline } from "./sellerLanding";
+
+assert.equal(normalizeAdKeyword("  What   is my HOUSE worth? "), "what is my house worth");
+assert.equal(normalizeAdKeyword("Fallbrook+Homes+for+Sale"), "fallbrook homes for sale");
+assert.equal(normalizeAdKeyword(["realtor", "ignored"]), "realtor");
+assert.equal(normalizeAdKeyword(undefined), "");
+assert.equal(matchAdKeyword("nope", { realtor: "Realtor" }), null);
+assert.equal(matchAdKeyword("realtor", { realtor: "Realtor" }), "Realtor");
+
+assert.equal(sellerPageHeadline(undefined, undefined), SELLER_HEADLINE);
+assert.equal(sellerPageHeadline("home value"), "North County home value");
+assert.equal(sellerPageHeadline("what is my house worth?"), "What is my house worth in North County?");
+assert.equal(sellerPageHeadline("sell my house"), "Sell my house in North County");
+assert.equal(sellerPageHeadline(undefined, "listing agent"), "A North County listing agent");
+assert.equal(sellerPageHeadline("not a keyword", "home value"), "North County home value");
+assert.equal(sellerPageHeadline("<img src=x>", "sell my house"), "Sell my house in North County");
+assert.equal(SELLER_HEADLINE, "What is my home worth in North County?");
+assert.equal(SELLER_SUBHEAD.includes("home value"), true);
+assert.equal(SELLER_SUBHEAD.includes("listing agent"), true);
+assert.equal(SELLER_SUBHEAD.toLowerCase().includes("free"), true);
+assert.equal(SELLER_PAGE_TITLE.includes("North County"), true);
+assert.equal(SELLER_META_DESCRIPTION.toLowerCase().includes("home value"), true);
+assert.equal(SELLER_META_DESCRIPTION.toLowerCase().includes("listing agent"), true);
+
+assert.equal(pcsPageHeadline(undefined), PCS_HEADLINE);
+assert.equal(pcsPageHeadline("military relocation"), "Military relocation in North County");
+assert.equal(pcsPageHeadline("PCS move"), "PCS move in North County");
+assert.equal(pcsPageHeadline(undefined, "pcs"), "PCS move in North County");
+assert.equal(pcsPageHeadline("gunnery sergeant"), PCS_HEADLINE);
+assert.equal(PCS_HEADLINE.toLowerCase().includes("pcs"), true);
+assert.equal(PCS_HEADLINE.toLowerCase().includes("military relocation"), true);
+assert.equal(PCS_SUBHEAD.includes("Fallbrook"), true);
+assert.equal(PCS_SUBHEAD.includes("Bonsall"), true);
+assert.equal(PCS_SUBHEAD.includes("Oceanside"), true);
+assert.equal(PCS_PAGE_TITLE.toLowerCase().includes("pcs move"), true);
+assert.equal(PCS_META_DESCRIPTION.toLowerCase().includes("military relocation"), true);
+
+const pcsCopy = [PCS_HEADLINE, PCS_SUBHEAD, PCS_PAGE_TITLE, PCS_META_DESCRIPTION, PCS_SMS, PCS_SUBMIT_LABEL, PCS_CONSENT, PCS_THANKS, ...Object.values(PCS_KEYWORD_HEADLINES)].join("\n");
+assert.equal(/\bfree\b|no[- ]obligation|local realtor|\bmortgage\b|\bloan\b|\bnmls\b|\bva\b|contractor|gunnery|gunny|gysgt/i.test(pcsCopy), false);
+assert.equal(/\b(kienan|wubs)\b/i.test(PCS_SMS), false);
+assert.equal(PCS_SMS.startsWith("Hi HomeFront"), false);
+assert.equal(pcsCopy.includes("no contract"), false);
+
+const sellerCopy = [SELLER_HEADLINE, SELLER_SUBHEAD, SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, ...Object.values(SELLER_KEYWORD_HEADLINES)].join("\n");
+assert.equal(/\bmortgage\b|\bloan\b|\bnmls\b|contractor|gunnery|gunny|gysgt|local realtor/i.test(sellerCopy), false);
+assert.equal(/\b20\d\d\b/.test(sellerCopy + "\n" + pcsCopy), false);
+
+console.log("ad landing tests passed");

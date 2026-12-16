@@ -97,7 +97,7 @@ export default function RootLayout({
       <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=AW-18483340182"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         <Script id="google-ads-base-tag" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
@@ -108,7 +108,7 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
   gtag('config', 'AW-18483340182');
 }`}
         </Script>
-        <Script id="meta-pixel" strategy="afterInteractive">
+        <Script id="meta-pixel" strategy="lazyOnload">
           {metaPixelSnippet(metaPixelId)}
         </Script>
       </head>
