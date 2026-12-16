@@ -11,10 +11,10 @@ export const metadata: Metadata = pageMeta({
 	description: "Find your next home with HomeFront's veteran-led team in Fallbrook, Oceanside, Temecula, and nearby.",
 	path: "/",
 	image: {
-		url: "/photos/hero-dusk.jpg",
-		width: 1920,
-		height: 1280,
-		alt: "Modern brick home at dusk with warm light in the windows",
+		url: "/photos/hero-luxury.jpg",
+		width: 1600,
+		height: 1067,
+		alt: "A modern glass house at dusk with warm interior light",
 	},
 });
 

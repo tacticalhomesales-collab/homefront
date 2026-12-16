@@ -37,12 +37,13 @@ export default function StickyContactBar() {
 		const read = () => {
 			if (!alive) return;
 			const textButtons = [...document.querySelectorAll<HTMLElement>("[data-hf-text-us]")];
-			const nextObserved = new Set<Element>(textButtons);
+			const regions = [...document.querySelectorAll<HTMLElement>("[data-hf-contact-region]")];
+			const nextObserved = new Set<Element>([...textButtons, ...regions]);
 			const sameTargets = nextObserved.size === observed.size && [...nextObserved].every((node) => observed.has(node));
 			if (!sameTargets) {
 				observer.disconnect();
 				observed = nextObserved;
-				for (const button of textButtons) observer.observe(button);
+				for (const node of nextObserved) observer.observe(node);
 			}
 			const sentinel = document.querySelector<HTMLElement>(SENTINEL);
 			const menuOpen = document.querySelector("header button[aria-expanded='true']") !== null;
@@ -51,6 +52,10 @@ export default function StickyContactBar() {
 				stickyContactVisible({
 					buttons: textButtons.map((button) => {
 						const rect = button.getBoundingClientRect();
+						return { top: rect.top, bottom: rect.bottom };
+					}),
+					regions: regions.map((region) => {
+						const rect = region.getBoundingClientRect();
 						return { top: rect.top, bottom: rect.bottom };
 					}),
 					viewportHeight: window.innerHeight,

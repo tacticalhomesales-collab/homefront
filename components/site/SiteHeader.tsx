@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-const LOGO_WIDTH = 96;
-const LOGO_HEIGHT = 88;
+const LOGO_WIDTH = 72;
+const LOGO_HEIGHT = 66;
 
 const LINKS = [
 	{ href: "/buying", label: "Buy" },
@@ -39,10 +39,10 @@ export default function SiteHeader({ overlay = false, locked = false, dense = fa
 				)}
 				{overlay ? (
 					locked ? (
-						<Image src="/homefront-badge.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }} />
+						<Image src="/homefront-badge-white.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }} />
 					) : (
 						<Link href="/" className="inline-flex shrink-0 items-center">
-							<Image src="/homefront-badge.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }} />
+							<Image src="/homefront-badge-white.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }} />
 						</Link>
 					)
 				) : locked ? (
