@@ -3,7 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import AppShell from "../../components/AppShell";
-import { attributionFromSearch } from "@/lib/leadAttribution";
+import { attributionWithLanding } from "@/lib/leadAttribution";
+import { readLandingAttribution } from "@/lib/landingAttribution";
+import { resolveLeadContact } from "@/lib/leadContact";
 import BulkReferralForm from "./BulkReferralForm";
 
 const MISSIONS = [
@@ -47,18 +49,19 @@ export default function ReferPage() {
       } catch {}
     }
   }, [searchParams]);
-  const canContinue = friendName.trim() && friendPhone.trim() && mission;
+  const contact = resolveLeadContact(friendPhone, friendEmail);
+  const canContinue = friendName.trim() && contact.ok && mission;
   const handleContinue = () => {
     if (!canContinue || pressed) return;
     setPressed(true);
     const consentedAt = new Date().toISOString();
     const leadData = {
       lead_name: friendName.trim(),
-      lead_phone: friendPhone.trim(),
-      lead_email: friendEmail.trim(),
+      lead_phone: contact.ok ? contact.phone : friendPhone.trim(),
+      lead_email: contact.ok ? contact.email : friendEmail.trim(),
       ref_code: refCode ?? undefined,
       journey: {
-        ...attributionFromSearch(window.location.search),
+        ...attributionWithLanding(window.location.search, readLandingAttribution()),
         mission,
         friend_location: friendLocation.trim() || undefined,
         source: "refer_single",
@@ -148,7 +151,7 @@ export default function ReferPage() {
                 />
               </label>
               <label className="flex flex-col">
-                <span className="text-[9px] font-bold text-white/70 uppercase tracking-wide mb-0.5">Phone</span>
+                <span className="text-[9px] font-bold text-white/70 uppercase tracking-wide mb-0.5">Phone (or email below)</span>
                 <input
                   type="tel"
                   placeholder="(555) 123-4567"
@@ -158,7 +161,7 @@ export default function ReferPage() {
                 />
               </label>
               <label className="flex flex-col">
-                <span className="text-[9px] font-bold text-white/70 uppercase tracking-wide mb-0.5">Email <span className="text-white/40">(Optional)</span></span>
+                <span className="text-[9px] font-bold text-white/70 uppercase tracking-wide mb-0.5">Email</span>
                 <input
                   type="email"
                   placeholder="john@example.com"

@@ -19,7 +19,7 @@ import {
 assert.equal(VA_SEND_DISCLOSURE, BUYER_SEND_DISCLOSURE);
 assert.equal(
 	VA_SEND_DISCLOSURE,
-	"By tapping Send, you agree HomeFront Realty Group may text or call you about homes. Msg & data rates may apply. Reply STOP anytime.",
+	"By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.",
 );
 assert.equal(VA_PAGE.formHeading, "Want to hear about North County homes with assumable VA loans?");
 assert.equal(VA_PAGE.disclaimer.includes("not a loan offer"), true);

@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
-import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, contactQueryIsSensitive, locationWithoutContactDetails, planContactEvents } from "./contactTracking";
+import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, applyStoredLanding, contactQueryIsSensitive, locationWithoutContactDetails, planContactEvents, planSiteEvent } from "./contactTracking";
+import { siteEventFromLocation } from "./siteEvent";
 
 const smsLabel = "AW-18483340182/DcFGCNTeusodEJbHxe1E";
 const callLabel = "AW-18483340182/d9xZCNfeusodEJbHxe1E";
@@ -85,5 +86,32 @@ const guardedTest = planContactEvents("lead", {
 assert.equal(guardedTest[0].params.page_location, "https://www.thehomefront.ai/contact");
 assert.equal(guardedTest[0].params.hf_test, "1");
 assert.equal(guardedTest.some(event => event.name === "conversion"), false);
+
+const bareTap = siteEventFromLocation("text_tap", "https://www.thehomefront.ai/consultation?offer=seller", null);
+assert.ok(bareTap);
+const withLanding = applyStoredLanding(
+	bareTap,
+	{ utm_source: "email", utm_medium: "email", utm_campaign: "seller_day4", lid: "HF-TEST1" },
+	"https://www.thehomefront.ai/consultation?offer=seller",
+);
+assert.equal(withLanding.utm_campaign, "seller_day4");
+assert.equal(withLanding.utm_source, "email");
+assert.equal(withLanding.metadata.lid, "HF-TEST1");
+assert.equal(JSON.stringify(withLanding).includes("test@"), false);
+
+const callTap = planSiteEvent(
+	"call_tap",
+	"https://www.thehomefront.ai/consultation?offer=seller&utm_source=email&utm_medium=email&utm_campaign=seller_day4&lid=HF-TEST1&hf_test=1",
+	null,
+	null,
+);
+assert.equal(callTap?.utm_campaign, "seller_day4");
+assert.equal(callTap?.metadata.lid, "HF-TEST1");
+assert.equal(callTap?.event_type, "call_tap");
+
+const privateLid = applyStoredLanding(bareTap, { lid: "test@example.com" }, "https://www.thehomefront.ai/consultation?lid=4425550100");
+assert.equal(privateLid.metadata.lid, undefined);
+assert.equal(JSON.stringify(privateLid).includes("example.com"), false);
+assert.equal(JSON.stringify(privateLid).includes("4425550100"), false);
 
 console.log("contactTracking tests passed");

@@ -13,7 +13,7 @@ const MISSIONS = [
 export default function BulkReferralForm() {
   const router = useRouter();
   const [rows, setRows] = useState([
-    { name: "", phone: "", mission: "" },
+    { name: "", phone: "", email: "", mission: "" },
   ]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -22,14 +22,14 @@ export default function BulkReferralForm() {
   };
 
   const handleAddRow = () => {
-    setRows((prev) => [...prev, { name: "", phone: "", mission: "" }]);
+    setRows((prev) => [...prev, { name: "", phone: "", email: "", mission: "" }]);
   };
 
   const handleRemoveRow = (idx: number) => {
     setRows((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const canSubmit = rows.every(r => r.name.trim() && r.phone.trim() && r.mission);
+  const canSubmit = rows.every((r) => r.name.trim() && r.mission && (r.phone.trim() || r.email.trim()));
 
   const handleSubmit = async () => {
     if (!canSubmit || submitting) return;
@@ -50,6 +50,7 @@ export default function BulkReferralForm() {
           first_name,
           last_name,
           phone: row.phone.trim(),
+          email: row.email.trim(),
           mission: row.mission,
           location: null,
           notes: null,
@@ -88,7 +89,8 @@ export default function BulkReferralForm() {
           <thead>
             <tr>
               <th className="px-2 py-2 text-left">Name</th>
-              <th className="px-2 py-2 text-left">Phone</th>
+              <th className="px-2 py-2 text-left">Phone (or email)</th>
+              <th className="px-2 py-2 text-left">Email</th>
               <th className="px-2 py-2 text-left">Mission</th>
               <th></th>
             </tr>
@@ -112,6 +114,15 @@ export default function BulkReferralForm() {
                     placeholder="Phone"
                     value={row.phone}
                     onChange={e => handleChange(idx, "phone", e.target.value)}
+                  />
+                </td>
+                <td className="px-2 py-1">
+                  <input
+                    type="email"
+                    className="w-full px-2 py-1 rounded bg-white/10 border border-white/15 text-white"
+                    placeholder="Email"
+                    value={row.email}
+                    onChange={e => handleChange(idx, "email", e.target.value)}
                   />
                 </td>
                 <td className="px-2 py-1">

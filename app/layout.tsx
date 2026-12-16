@@ -120,7 +120,7 @@ if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => 
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var p=new URLSearchParams(location.search);var keys=["gclid","utm_source","utm_medium","utm_campaign","utm_content","utm_term"];var snap={};keys.forEach(function(key){var value=p.get(key);if(value)snap[key]=value.slice(0,200)});if((snap.gclid||snap.utm_source)&&!sessionStorage.getItem("hf_landing_attr"))sessionStorage.setItem("hf_landing_attr",JSON.stringify(snap));}catch(e){}`,
+            __html: `try{var p=new URLSearchParams(location.search);var keys=["gclid","utm_source","utm_medium","utm_campaign","utm_content","utm_term"];var snap={};keys.forEach(function(key){var value=p.get(key);if(value)snap[key]=value.slice(0,200)});var lid=(p.get("lid")||"").trim();if(/^HF-[A-Za-z0-9]{1,12}$/.test(lid))snap.lid=lid;var existing={};try{existing=JSON.parse(sessionStorage.getItem("hf_landing_attr")||"{}")||{}}catch(err){existing={}}if(!existing||typeof existing!=="object")existing={};var changed=false;Object.keys(snap).forEach(function(key){if(!existing[key]&&snap[key]){existing[key]=snap[key];changed=true}});if(changed)sessionStorage.setItem("hf_landing_attr",JSON.stringify(existing));}catch(e){}`,
           }}
         />
         <script

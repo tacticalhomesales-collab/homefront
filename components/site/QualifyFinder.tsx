@@ -4,12 +4,11 @@ import Link from "next/link";
 import SuccessNext from "./SuccessNext";
 import { useState } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
-import { attributionFromSearch } from "@/lib/leadAttribution";
-import { normalizeMobilePhone } from "@/lib/phone";
+import { attributionWithLanding } from "@/lib/leadAttribution";
+import { readLandingAttribution } from "@/lib/landingAttribution";
+import { EITHER_CHANNEL_CONSENT, PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { QUALIFY_AREAS, matchQualify, type FirstTime, type QualifyAnswers, type QualifyGoal, type ServiceStatus, type Timeline } from "@/lib/qualify/match";
-
-const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
 
 const STEPS = ["Service", "First home", "Area", "Timeline", "Buy or sell"] as const;
 
@@ -44,13 +43,13 @@ export default function QualifyFinder() {
 
 	async function submit() {
 		if (!answers) return;
-		const digits = normalizeMobilePhone(phone);
 		if (name.trim().length < 2) {
 			setError("Enter your name.");
 			return;
 		}
-		if (!digits) {
-			setError("Enter a mobile number including the area code.");
+		const contact = resolveLeadContact(phone, email);
+		if (!contact.ok) {
+			setError(contact.message);
 			return;
 		}
 		setSaving(true);
@@ -61,11 +60,11 @@ export default function QualifyFinder() {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					lead_name: name.trim(),
-					lead_phone: digits,
-					lead_email: email.trim() || undefined,
+					lead_phone: contact.phone,
+					lead_email: contact.email,
 					sms_consent: consent,
 					journey: {
-						...attributionFromSearch(window.location.search),
+						...attributionWithLanding(window.location.search, readLandingAttribution()),
 						source: "qualify_finder",
 						lead_type: "qualify finder",
 						page_path: "/find-programs",
@@ -167,11 +166,11 @@ export default function QualifyFinder() {
 						>
 							<h3 className="text-lg font-bold">Ask an agent to confirm</h3>
 							<label className="text-sm font-bold">Name<input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" autoComplete="name" /></label>
-							<label className="text-sm font-bold">Mobile<input value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="tel" autoComplete="tel" /></label>
-							<label className="text-sm font-bold">Email, optional<input value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="email" /></label>
+							<label className="text-sm font-bold">{PHONE_OR_EMAIL_LABEL}<input value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="tel" autoComplete="tel" /></label>
+							<label className="text-sm font-bold">Email<input value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="email" autoComplete="email" /></label>
 							<label className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
 								<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />
-								<span>{TCPA}</span>
+								<span>{EITHER_CHANNEL_CONSENT}</span>
 							</label>
 							{error ? <p role="alert">{error}</p> : null}
 							<button disabled={saving} className="flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] font-bold text-white disabled:opacity-60">{saving ? "Sending…" : "Send"}</button>

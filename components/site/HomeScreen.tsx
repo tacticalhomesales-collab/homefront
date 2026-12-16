@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
-import { attributionFromSearch } from "@/lib/leadAttribution";
-import { normalizeMobilePhone } from "@/lib/phone";
+import { attributionWithLanding } from "@/lib/leadAttribution";
+import { readLandingAttribution } from "@/lib/landingAttribution";
+import { EITHER_CHANNEL_CONSENT, PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
 import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
@@ -14,8 +15,6 @@ import TeamSection from "./TeamSection";
 import ContactTiles from "./ContactTiles";
 import SuccessNext from "./SuccessNext";
 import TrustStrip from "./TrustStrip";
-
-const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
 
 type Tab = "buy" | "sell" | "qualify";
 
@@ -42,20 +41,19 @@ export default function HomeScreen() {
 	const smsOffer: SmsOffer = tab === "sell" ? "seller" : tab === "buy" ? "buyer" : "general";
 
 	async function submitContact() {
-		const digits = normalizeMobilePhone(phone);
-		const trimmedEmail = email.trim();
 		if (name.trim().length < 2) {
 			setError("Enter your name.");
 			return;
 		}
-		if (!digits) {
-			setError("Enter a mobile number including the area code.");
+		const contact = resolveLeadContact(phone, email);
+		if (!contact.ok) {
+			setError(contact.message);
 			return;
 		}
 		setSaving(true);
 		setError("");
 		const journey: Record<string, string> = {
-			...attributionFromSearch(window.location.search),
+			...attributionWithLanding(window.location.search, readLandingAttribution()),
 			source: tab === "sell" ? "home_sell" : "home_buy",
 			lead_type: tab === "sell" ? "home value request" : "home list request",
 			offer: tab === "sell" ? "seller" : "buyer",
@@ -71,8 +69,8 @@ export default function HomeScreen() {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					lead_name: name.trim(),
-					lead_phone: digits,
-					lead_email: trimmedEmail || undefined,
+					lead_phone: contact.phone,
+					lead_email: contact.email,
 					sms_consent: consent,
 					journey,
 				}),
@@ -214,11 +212,11 @@ export default function HomeScreen() {
 									</div>
 								) : null}
 								<label className="text-sm font-bold">Name<input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" autoComplete="name" /></label>
-								<label className="text-sm font-bold">Mobile<input value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="tel" autoComplete="tel" /></label>
-								<label className="text-sm font-bold">Email, optional<input value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" type="email" inputMode="email" autoComplete="email" /></label>
+								<label className="text-sm font-bold">{PHONE_OR_EMAIL_LABEL}<input value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="tel" autoComplete="tel" /></label>
+								<label className="text-sm font-bold">Email<input value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" type="email" inputMode="email" autoComplete="email" /></label>
 								<label className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
 									<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />
-									<span>{TCPA}</span>
+									<span>{EITHER_CHANNEL_CONSENT}</span>
 								</label>
 								{error ? <p role="alert" className="text-sm">{error}</p> : null}
 								<button disabled={saving} className="flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white disabled:opacity-60">{saving ? "Sending…" : "Send"}</button>

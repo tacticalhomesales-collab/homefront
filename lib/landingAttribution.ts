@@ -1,8 +1,12 @@
+import { validLeadCode } from "@/lib/leadCode";
+
 export const LANDING_ATTR_KEY = "hf_landing_attr";
 
 const KEYS = ["gclid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
-export type LandingAttribution = Partial<Record<(typeof KEYS)[number], string>>;
+export type LandingAttribution = Partial<Record<(typeof KEYS)[number], string>> & { lid?: string };
+
+const STORED_KEYS = [...KEYS, "lid"] as const;
 
 export function landingAttributionFromSearch(search: string): LandingAttribution {
 	const query = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
@@ -11,9 +15,12 @@ export function landingAttributionFromSearch(search: string): LandingAttribution
 		const value = query.get(key)?.trim();
 		if (value) attribution[key] = value.slice(0, 200);
 	}
+	const lid = validLeadCode(query.get("lid"));
+	if (lid) attribution.lid = lid;
 	return attribution;
 }
 
+/** First campaign values win. Later pages can fill a key that is still empty, including lid. */
 export function rememberLandingAttribution(href: string, storage: Storage | null = landingStorage()): void {
 	if (!storage) return;
 	let url: URL;
@@ -23,15 +30,21 @@ export function rememberLandingAttribution(href: string, storage: Storage | null
 		return;
 	}
 	const fresh = landingAttributionFromSearch(url.search);
-	if (!fresh.gclid && !fresh.utm_source) return;
+	if (!hasLandingValue(fresh)) return;
 	const existing = readLandingAttribution(storage);
 	if (!existing) {
 		writeLandingAttribution(storage, JSON.stringify(fresh));
 		return;
 	}
-	if (!existing.gclid && fresh.gclid) {
-		writeLandingAttribution(storage, JSON.stringify({ ...existing, gclid: fresh.gclid }));
+	const next: LandingAttribution = { ...existing };
+	let changed = false;
+	for (const key of STORED_KEYS) {
+		if (!next[key] && fresh[key]) {
+			next[key] = fresh[key];
+			changed = true;
+		}
 	}
+	if (changed) writeLandingAttribution(storage, JSON.stringify(next));
 }
 
 function writeLandingAttribution(storage: Storage, value: string) {
@@ -53,13 +66,15 @@ export function readLandingAttribution(storage: Storage | null = landingStorage(
 			const value = parsed[key];
 			if (typeof value === "string" && value.trim()) attribution[key] = value.trim().slice(0, 200);
 		}
-		return attribution;
+		const lid = validLeadCode(parsed.lid);
+		if (lid) attribution.lid = lid;
+		return hasLandingValue(attribution) ? attribution : null;
 	} catch {
 		return null;
 	}
 }
 
-/** Fill click ids the current URL lost after the first landing view. A live gclid always wins. */
+/** Fill click ids the current URL lost after the first landing view. A live value always wins. */
 export function mergeLandingAttribution<T extends object>(row: T, stored: LandingAttribution | null): T {
 	if (!stored) return row;
 	const next = { ...row } as T & LandingAttribution;
@@ -68,6 +83,10 @@ export function mergeLandingAttribution<T extends object>(row: T, stored: Landin
 		if ((current == null || current === "") && stored[key]) next[key] = stored[key];
 	}
 	return next;
+}
+
+function hasLandingValue(value: LandingAttribution): boolean {
+	return STORED_KEYS.some((key) => Boolean(value[key]));
 }
 
 function landingStorage(): Storage | null {

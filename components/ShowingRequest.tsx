@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { trackContactAction, logSiteEvent } from "@/lib/contactTracking";
-import { attributionFromSearch } from "@/lib/leadAttribution";
-import { normalizeMobilePhone } from "@/lib/phone";
+import { attributionWithLanding } from "@/lib/leadAttribution";
+import { readLandingAttribution } from "@/lib/landingAttribution";
+import { EITHER_CHANNEL_CONSENT, PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import ContactTiles from "@/components/site/ContactTiles";
 import { type SmsOffer } from "@/lib/smsLink";
@@ -42,6 +43,7 @@ export default function ShowingRequest({
 	const [error, setError] = useState("");
 	const [firstName, setFirstName] = useState("");
 	const [phone, setPhone] = useState("");
+	const [email, setEmail] = useState("");
 	const [neighborhood, setNeighborhood] = useState(initialNeighborhood);
 	const [choice, setChoice] = useState<ShowingChoice | null>(null);
 	const [pickDay, setPickDay] = useState(false);
@@ -74,15 +76,15 @@ export default function ShowingRequest({
 			return;
 		}
 		const name = firstName.trim();
-		const digits = normalizeMobilePhone(phone);
 		const place = neighborhood.trim();
 		const timing = showingTiming({ choice, day, time: timeOfDay });
 		if (name.length < 1) {
 			setError("Enter your first name.");
 			return;
 		}
-		if (!digits) {
-			setError("Enter a mobile number including the area code.");
+		const contact = resolveLeadContact(phone, email);
+		if (!contact.ok) {
+			setError(contact.message);
 			return;
 		}
 		if (place.length < 2) {
@@ -93,7 +95,7 @@ export default function ShowingRequest({
 		setSaving(true);
 		setError("");
 		const journey: Record<string, string> = {
-			...attributionFromSearch(window.location.search),
+			...attributionWithLanding(window.location.search, readLandingAttribution()),
 			source: "showing_request",
 			lead_type: "showing request",
 			offer: "showing request",
@@ -109,7 +111,8 @@ export default function ShowingRequest({
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					lead_name: name,
-					lead_phone: digits,
+					lead_phone: contact.phone,
+					lead_email: contact.email,
 					sms_consent: textConsent,
 					company: company.trim(),
 					journey,
@@ -149,7 +152,7 @@ export default function ShowingRequest({
 				{saved && savedConsent ? (
 					<div className="mt-4">
 						<p role="status" className="text-base leading-snug text-[#3e5166]">
-							Got it. An agent will text you shortly to set up a showing.
+							{phone.trim() ? "Got it. An agent will text you shortly to set up a showing." : "Got it."}
 						</p>
 						<SavedLinks />
 					</div>
@@ -234,7 +237,7 @@ export default function ShowingRequest({
 							/>
 						</label>
 						<label>
-							Mobile phone
+							{PHONE_OR_EMAIL_LABEL}
 							<input
 								className={field}
 								name="phone"
@@ -244,6 +247,19 @@ export default function ShowingRequest({
 								maxLength={24}
 								value={phone}
 								onChange={(event) => setPhone(event.target.value)}
+							/>
+						</label>
+						<label>
+							Email
+							<input
+								className={field}
+								name="email"
+								type="email"
+								inputMode="email"
+								autoComplete="email"
+								maxLength={200}
+								value={email}
+								onChange={(event) => setEmail(event.target.value)}
 							/>
 						</label>
 						<label>
@@ -264,7 +280,7 @@ export default function ShowingRequest({
 								checked={textConsent}
 								onChange={(event) => setTextConsent(event.target.checked)}
 							/>
-							<span>By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.</span>
+							<span>{EITHER_CHANNEL_CONSENT}</span>
 						</label>
 						{error ? <p role="alert">{error}</p> : null}
 						<button

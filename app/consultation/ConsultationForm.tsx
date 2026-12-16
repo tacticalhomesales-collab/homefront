@@ -3,7 +3,9 @@
 import { useRef, useState, type FormEvent } from "react";
 import SuccessNext from "@/components/site/SuccessNext";
 import { trackContactAction } from "@/lib/contactTracking";
-import { attributionFromSearch } from "@/lib/leadAttribution";
+import { attributionWithLanding } from "@/lib/leadAttribution";
+import { readLandingAttribution } from "@/lib/landingAttribution";
+import { EITHER_CHANNEL_CONSENT, PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 
 const field = "mt-1 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
@@ -15,6 +17,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
   const specific = offer !== "general";
   const button = buyer ? "Text me matching homes" : offer === "seller" ? "Send my free home value report" : "Request a free consultation";
   const locked = useRef(false);
+  const hadPhone = useRef(false);
   const [state, setState] = useState<"ready" | "saving" | "saved">("ready");
   const [error, setError] = useState("");
 
@@ -23,9 +26,13 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     if (locked.current) return;
     const form = new FormData(event.currentTarget);
     const name = String(form.get("name") || "").trim();
-    const phone = String(form.get("phone") || "").replace(/\D/g, "");
-    if (name.length < 2 || phone.length < 10 || phone.length > 15) {
-      setError("Enter your name and a phone number including the area code.");
+    const contact = resolveLeadContact(String(form.get("phone") || ""), String(form.get("email") || ""));
+    if (name.length < 2) {
+      setError("Enter your name.");
+      return;
+    }
+    if (!contact.ok) {
+      setError(contact.message);
       return;
     }
     const propertyAddress = String(form.get("property_address") || "").trim();
@@ -38,7 +45,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     setError("");
     const query = new URLSearchParams(window.location.search);
     const journey: Record<string, string> = {
-      ...attributionFromSearch(window.location.search),
+      ...attributionWithLanding(window.location.search, readLandingAttribution()),
       source: "consultation",
       intent: specific ? offer : String(form.get("interest")),
       consent_contact: "1",
@@ -57,11 +64,12 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
       if (budget) journey.budget = budget;
     }
     if (offer === "seller") journey.property_address = propertyAddress;
+    hadPhone.current = Boolean(contact.phone);
     try {
       const response = await fetch(buildApiUrl("/api/lead"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lead_name: name, lead_phone: phone, sms_consent: true, journey, ref_code: query.get("ref") }),
+        body: JSON.stringify({ lead_name: name, lead_phone: contact.phone, lead_email: contact.email, sms_consent: true, journey, ref_code: query.get("ref"), page_url: window.location.href }),
       });
       if (!response.ok || (await response.json()).ok !== true) throw new Error("Save failed");
     } catch {
@@ -75,7 +83,9 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
   }
 
   if (state === "saved") {
-    const message = buyer
+    const message = !hadPhone.current
+      ? "Request received. A local agent will follow up."
+      : buyer
       ? "Request received. HomeFront will text you about homes that fit your search."
       : offer === "seller"
         ? "Request received. HomeFront will text you your free home value report after reviewing comparable sales."
@@ -91,7 +101,8 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
       <h2 className="text-base font-bold leading-snug">Prefer a callback? Leave your info</h2>
       <form onSubmit={submit} className="mt-4 grid gap-4 text-sm font-medium">
       <label>Your name<input className={field} name="name" autoComplete="name" required maxLength={100} /></label>
-      <label>Phone number<input className={field} name="phone" type="tel" autoComplete="tel" required maxLength={24} /></label>
+      <label>{PHONE_OR_EMAIL_LABEL}<input className={field} name="phone" type="tel" autoComplete="tel" maxLength={24} /></label>
+      <label>Email<input className={field} name="email" type="email" autoComplete="email" maxLength={200} /></label>
       {buyer && <>
         <label>Preferred city or ZIP<input className={field} name="area" required maxLength={80} placeholder="e.g. Fallbrook" /></label>
         <label>Price range<input className={field} name="budget" required maxLength={60} placeholder="e.g. $650,000–$750,000" /></label>
@@ -102,7 +113,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
           <option disabled value="">Choose one</option><option value="buyer">Buying</option><option value="seller">Selling</option><option value="both">Both</option>
         </select>
       </label>}
-      <label className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />{specific ? "I agree to receive a text from HomeFront about this request." : "I agree to be contacted by HomeFront about this consultation."}</label>
+      <label className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />{specific ? EITHER_CHANNEL_CONSENT : "I agree to be contacted by HomeFront about this consultation."}</label>
       {error && <p role="alert">{error}</p>}
       <button disabled={state === "saving"} className="rounded-full bg-[#1f6fa8] px-5 py-3.5 text-base font-bold text-white hover:bg-[#1a6296] disabled:opacity-60">
         {state === "saving" ? "Sending request…" : button}

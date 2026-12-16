@@ -140,4 +140,23 @@ const hidden = parseSiteEvent({
 });
 assert.equal(hidden.ok && hidden.skipped, true);
 
+const coded = parseSiteEvent({
+	event_type: "text_tap",
+	path: "/consultation",
+	utm_campaign: "seller_day4",
+	metadata: { lid: "HF-TEST1", name: "Test", email: "test@example.com", phone: "4425550100" },
+});
+assert.equal(coded.ok && !coded.skipped && coded.row.utm_campaign, "seller_day4");
+assert.equal(coded.ok && !coded.skipped && coded.row.metadata.lid, "HF-TEST1");
+assert.equal(JSON.stringify(coded).includes("test@example.com"), false);
+assert.equal(JSON.stringify(coded).includes("4425550100"), false);
+
+const badCode = parseSiteEvent({
+	event_type: "call_tap",
+	path: "/consultation",
+	metadata: { lid: "ada@example.com" },
+});
+assert.equal(badCode.ok && !badCode.skipped && badCode.row.metadata.lid, undefined);
+assert.equal(JSON.stringify(badCode).includes("ada@"), false);
+
 console.log("siteEvent tests passed");
