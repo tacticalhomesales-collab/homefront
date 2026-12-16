@@ -23,11 +23,22 @@ function json(status: number, payload: unknown) {
 	});
 }
 
+function leadIsHfTest(body: LeadBody, requestUrl: string): boolean {
+	if (body.hf_test === 1 || body.hf_test === "1" || body.hf_test === true) return true;
+	if (typeof body.page_url === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(body.page_url)) return true;
+	if (/(?:^|[?&])hf_test=1(?:&|$)/.test(requestUrl)) return true;
+	const journey = body.journey;
+	if (!journey || typeof journey !== "object") return false;
+	const flag = (journey as { hf_test?: unknown }).hf_test;
+	return flag === 1 || flag === "1" || flag === true;
+}
+
 export async function POST(req: Request) {
-	const demo = demoWriteResponse();
-	if (demo) return demo;
 	try {
 		const body = (await req.json()) as LeadBody;
+		const demo = demoWriteResponse();
+		// Preview stays in demo for normal leads. hf_test=1 still writes so a test lead can be checked, and the alert stays suppressed.
+		if (demo && !leadIsHfTest(body, req.url)) return demo;
 
 		if (typeof body.company === "string" && body.company.trim()) {
 			console.error("[Lead API] ignored reason=spam_field");
