@@ -9,8 +9,13 @@ export default function SellerTextLanding({ headline = SELLER_HEADLINE }: { head
 	return (
 		<div className="min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader locked />
-			<main className="mx-auto max-w-lg px-4 pb-8 pt-4">
-				<h1 className="text-3xl font-bold leading-tight tracking-tight text-[#1f6fa8]">{headline}</h1>
+			<main className="mx-auto max-w-xl px-4 pb-8 pt-4">
+				<h1
+					className="max-w-full font-bold leading-tight tracking-tight whitespace-normal text-[#1f6fa8] min-[375px]:whitespace-nowrap"
+					style={{ fontSize: "clamp(20px, calc((100vw - 2rem) / 16.5), 30px)" }}
+				>
+					{headline}
+				</h1>
 				<p className="mt-2 text-base leading-snug text-[#3e5166]">{SELLER_SUBHEAD}</p>
 				<ContactTiles offer="seller" className="mt-3" layout="row" />
 				<SellerLeadForm />
