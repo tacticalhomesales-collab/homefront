@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
 			ref_code,
 		} = data;
 
-		if (!friend_name || !friend_phone) {
+		if (!friend_name || (!friend_phone && !friend_email)) {
 			return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
 		}
 

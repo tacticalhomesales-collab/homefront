@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { demoWriteResponse } from "@/lib/demoMode";
 import { createSupabaseLead, LeadPayload } from "@/lib/leads";
 import { planLeadAlert, scheduleLeadAlert } from "@/lib/leadAlert";
+import { CONTACT_EITHER_MESSAGE, EMAIL_INVALID_MESSAGE, PHONE_INVALID_MESSAGE } from "@/lib/leadContact";
 
 type LeadBody = LeadPayload & {
 	company?: unknown;
@@ -48,13 +49,16 @@ export async function POST(req: Request) {
 
 		if (!result.ok) {
 			console.error("[Lead API] Supabase error:", result.error);
-			return json(500, { ok: false, error: result.error });
+			const validation = result.error === CONTACT_EITHER_MESSAGE || result.error === EMAIL_INVALID_MESSAGE || result.error === PHONE_INVALID_MESSAGE;
+			return json(validation ? 400 : 500, { ok: false, error: result.error });
 		}
 
+		const savedPhone = typeof result.lead?.lead_phone === "string" ? result.lead.lead_phone : "";
+		const savedEmail = typeof result.lead?.lead_email === "string" ? result.lead.lead_email : null;
 		const plan = planLeadAlert({
 			lead_name: body.lead_name,
-			lead_phone: body.lead_phone,
-			lead_email: typeof body.lead_email === "string" ? body.lead_email : null,
+			lead_phone: savedPhone,
+			lead_email: savedEmail,
 			journey,
 			hf_test: body.hf_test,
 			page_url: typeof body.page_url === "string" ? body.page_url : null,

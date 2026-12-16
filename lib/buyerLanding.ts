@@ -13,7 +13,7 @@ export const BUYER_PAGE_TITLE = "North County Homes for Sale | HomeFront Realty 
 export const BUYER_THANKS = "Got it. We'll send homes that match your area and budget soon.";
 export const BUYER_SUBMIT_LABEL = "Send Me Matching Homes";
 export const BUYER_SEND_DISCLOSURE =
-	"By tapping Send, you agree HomeFront Realty Group may text or call you about homes. Msg & data rates may apply. Reply STOP anytime.";
+	"By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.";
 
 export function buyerTapConsent(consentedAt: string): {
 	sms_consent: true;

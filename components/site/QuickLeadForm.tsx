@@ -2,13 +2,11 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
-import { attributionFromSearch } from "@/lib/leadAttribution";
-import { normalizeMobilePhone } from "@/lib/phone";
+import { attributionWithLanding } from "@/lib/leadAttribution";
+import { readLandingAttribution } from "@/lib/landingAttribution";
+import { EITHER_CHANNEL_CONSENT, PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import SuccessNext from "./SuccessNext";
-
-const TCPA =
-	"By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
 
 const field = "mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a]";
 
@@ -45,19 +43,19 @@ export default function QuickLeadForm({
 			setStep("done");
 			return;
 		}
-		const digits = normalizeMobilePhone(phone);
 		if (name.trim().length < 2) {
 			setError("Enter your name.");
 			return;
 		}
-		if (!digits) {
-			setError("Enter a mobile number including the area code.");
+		const contact = resolveLeadContact(phone, email);
+		if (!contact.ok) {
+			setError(contact.message);
 			return;
 		}
 		setSaving(true);
 		setError("");
 		const journey: Record<string, string> = {
-			...attributionFromSearch(window.location.search),
+			...attributionWithLanding(window.location.search, readLandingAttribution()),
 			source,
 			lead_type: seller ? "home value request" : "home list request",
 			offer: seller ? "seller" : "buyer",
@@ -72,8 +70,8 @@ export default function QuickLeadForm({
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					lead_name: name.trim(),
-					lead_phone: digits,
-					lead_email: email.trim() || undefined,
+					lead_phone: contact.phone,
+					lead_email: contact.email,
 					sms_consent: consent,
 					company: company.trim(),
 					journey,
@@ -96,9 +94,11 @@ export default function QuickLeadForm({
 			<div className="mt-4">
 				<SuccessNext
 					message={
-						seller
-							? "Request received. A local agent will text you a free home value report after reviewing nearby sales."
-							: "Request received. A local agent will text you homes for sale in that area."
+						phone.trim()
+							? seller
+								? "Request received. A local agent will text you a free home value report after reviewing nearby sales."
+								: "Request received. A local agent will text you homes for sale in that area."
+							: "Request received. A local agent will follow up."
 					}
 					offer={seller ? "seller" : "buyer"}
 				/>
@@ -152,16 +152,16 @@ export default function QuickLeadForm({
 						<input value={name} onChange={(event) => setName(event.target.value)} className={field} autoComplete="name" />
 					</label>
 					<label className="text-sm font-bold">
-						Mobile
+						{PHONE_OR_EMAIL_LABEL}
 						<input value={phone} onChange={(event) => setPhone(event.target.value)} className={field} inputMode="tel" autoComplete="tel" />
 					</label>
 					<label className="text-sm font-bold">
-						Email, optional
+						Email
 						<input value={email} onChange={(event) => setEmail(event.target.value)} className={field} inputMode="email" autoComplete="email" />
 					</label>
 					<label className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
 						<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />
-						<span>{TCPA}</span>
+						<span>{EITHER_CHANNEL_CONSENT}</span>
 					</label>
 					{error ? (
 						<p role="alert" className="text-sm text-[#14233a]">

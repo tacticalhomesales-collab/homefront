@@ -3,8 +3,9 @@
 import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
-import { attributionFromSearch } from "@/lib/leadAttribution";
+import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
+import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { normalizeMobilePhone } from "@/lib/phone";
 import { buildApiUrl } from "@/lib/publicApp";
 import { smsHref } from "@/lib/smsLink";
@@ -15,7 +16,6 @@ import {
 	VA_SEND_DISCLOSURE,
 	VA_SMS_DRAFT,
 	isVaAssumableArea,
-	optionalLeadEmail,
 	vaAssumableLeadRequest,
 } from "@/lib/vaAssumable";
 
@@ -82,21 +82,15 @@ function VaAssumableForm() {
 		const consentedAt = new Date().toISOString();
 		logSiteEvent("submit_clicked");
 		const leadName = name.trim();
-		const digits = normalizeMobilePhone(phone);
-		const emailResult = optionalLeadEmail(email);
+		const contact = resolveLeadContact(phone, email);
 		if (leadName.length < 2) {
 			setError("Enter your name.");
 			logSiteEvent("submit_error", { error: "invalid_name" });
 			return;
 		}
-		if (!digits) {
-			setError("Enter a mobile number including the area code.");
-			logSiteEvent("submit_error", { error: "invalid_phone" });
-			return;
-		}
-		if (!emailResult.ok) {
-			setError("Enter a valid email, or leave it blank.");
-			logSiteEvent("submit_error", { error: "invalid_email" });
+		if (!contact.ok) {
+			setError(contact.message);
+			logSiteEvent("submit_error", { error: contact.message === "Add a phone number or email so we can reply." ? "missing_contact" : "invalid_contact" });
 			return;
 		}
 		if (!isVaAssumableArea(area)) {
@@ -107,19 +101,18 @@ function VaAssumableForm() {
 		setSaving(true);
 		setError("");
 		rememberLandingAttribution(window.location.href);
-		const live = attributionFromSearch(window.location.search);
-		const stored = readLandingAttribution() || {};
+		const stored = readLandingAttribution();
 		const body = vaAssumableLeadRequest({
 			leadName,
-			leadPhone: digits,
-			leadEmail: emailResult.email,
+			leadPhone: contact.phone,
+			leadEmail: contact.email,
 			area,
 			company,
 			refCode: new URLSearchParams(window.location.search).get("ref"),
 			pageUrl: window.location.href,
 			pagePath: window.location.pathname || VA_ASSUMABLE_PATH,
 			consentedAt,
-			attribution: { ...stored, ...live },
+			attribution: attributionWithLanding(window.location.search, stored),
 		});
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
@@ -165,7 +158,7 @@ function VaAssumableForm() {
 				/>
 			</label>
 			<label className="mt-1 block text-[13px] font-bold leading-tight">
-				Mobile phone
+				{PHONE_OR_EMAIL_LABEL}
 				<input
 					className={field}
 					value={phone}
@@ -177,11 +170,10 @@ function VaAssumableForm() {
 					inputMode="tel"
 					autoComplete="tel"
 					maxLength={24}
-					required
 				/>
 			</label>
 			<label className="mt-1 block text-[13px] font-bold leading-tight">
-				Email, optional
+				Email
 				<input
 					className={field}
 					value={email}

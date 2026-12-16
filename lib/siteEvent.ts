@@ -1,3 +1,5 @@
+import { validLeadCode } from "@/lib/leadCode";
+
 export const SITE_EVENT_TYPES = [
 	"page_view",
 	"text_tap",
@@ -35,6 +37,7 @@ export type SiteEventMetadata = {
 	scroll_depth?: 25 | 50 | 75 | 100;
 	time_on_page_seconds?: number;
 	error?: string;
+	lid?: string;
 };
 
 export type SiteEventInsert = {
@@ -114,6 +117,8 @@ export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (seconds != null) metadata.time_on_page_seconds = seconds;
 	const error = metaText(record.error, ERROR_MAX);
 	if (error) metadata.error = error;
+	const lid = validLeadCode(record.lid);
+	if (lid) metadata.lid = lid;
 	return metadata;
 }
 

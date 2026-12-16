@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseLead } from "@/lib/leads";
+import { resolveLeadContact } from "@/lib/leadContact";
 
 export async function POST(request: NextRequest) {
 	try {
@@ -24,13 +25,11 @@ export async function POST(request: NextRequest) {
 		}
 
 		// Validate each lead
-		const validLeads = leads.filter(
-			(lead: any) =>
-				lead.first_name &&
-				lead.last_name &&
-				lead.phone &&
-				lead.consented_at
-		);
+		const validLeads = leads.filter((lead: Record<string, unknown>) => {
+			if (!lead || typeof lead !== "object") return false;
+			if (!lead.first_name || !lead.last_name || !lead.consented_at) return false;
+			return resolveLeadContact(lead.phone, lead.email).ok;
+		});
 
 		if (validLeads.length === 0) {
 			return NextResponse.json(
@@ -43,7 +42,7 @@ export async function POST(request: NextRequest) {
 		const errors: string[] = [];
 
 		for (const lead of validLeads) {
-			const fullName = `${lead.first_name} ${lead.last_name}`.trim();
+			const fullName = `${String(lead.first_name)} ${String(lead.last_name)}`.trim();
 			const journey = {
 				source: "partner_bulk",
 				mission: lead.mission || "buy",
@@ -56,8 +55,8 @@ export async function POST(request: NextRequest) {
 
 			const result = await createSupabaseLead({
 				lead_name: fullName,
-				lead_phone: lead.phone,
-				lead_email: null,
+				lead_phone: typeof lead.phone === "string" ? lead.phone : "",
+				lead_email: typeof lead.email === "string" ? lead.email : null,
 				ref_code: null,
 				journey,
 			});

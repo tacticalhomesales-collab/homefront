@@ -30,7 +30,7 @@ assert.equal(BUYER_THANKS, "Got it. We'll send homes that match your area and bu
 assert.equal(BUYER_SUBMIT_LABEL, "Send Me Matching Homes");
 assert.equal(
 	BUYER_SEND_DISCLOSURE,
-	"By tapping Send, you agree HomeFront Realty Group may text or call you about homes. Msg & data rates may apply. Reply STOP anytime.",
+	"By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.",
 );
 const consent = buyerTapConsent("2026-12-14T22:30:00.000Z");
 assert.equal(consent.sms_consent, true);

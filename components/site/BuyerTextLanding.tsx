@@ -2,8 +2,9 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
-import { attributionFromSearch } from "@/lib/leadAttribution";
+import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
+import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { normalizeMobilePhone } from "@/lib/phone";
 import { buildApiUrl } from "@/lib/publicApp";
 import {
@@ -81,6 +82,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 	const [budget, setBudget] = useState("");
 	const [name, setName] = useState("");
 	const [phone, setPhone] = useState("");
+	const [email, setEmail] = useState("");
 	const [company, setCompany] = useState("");
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -109,7 +111,6 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 		const consentedAt = new Date().toISOString();
 		logSiteEvent("submit_clicked");
 		const leadName = name.trim();
-		const digits = normalizeMobilePhone(phone);
 		if (areas.length === 0) {
 			setError("Choose at least one area.");
 			logSiteEvent("submit_error", { error: "missing_area" });
@@ -125,16 +126,16 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 			logSiteEvent("submit_error", { error: "invalid_name" });
 			return;
 		}
-		if (!digits) {
-			setError("Enter a mobile number including the area code.");
-			logSiteEvent("submit_error", { error: "invalid_phone" });
+		const contact = resolveLeadContact(phone, email);
+		if (!contact.ok) {
+			setError(contact.message);
+			logSiteEvent("submit_error", { error: contact.message === "Add a phone number or email so we can reply." ? "missing_contact" : "invalid_contact" });
 			return;
 		}
 		setSaving(true);
 		setError("");
 		rememberLandingAttribution(window.location.href);
-		const live = attributionFromSearch(window.location.search);
-		const stored = readLandingAttribution() || {};
+		const stored = readLandingAttribution();
 		const consent = buyerTapConsent(consentedAt);
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
@@ -142,14 +143,14 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					lead_name: leadName,
-					lead_phone: digits,
+					lead_phone: contact.phone,
+					lead_email: contact.email,
 					sms_consent: consent.sms_consent,
 					company,
 					ref_code: new URLSearchParams(window.location.search).get("ref"),
 					page_url: window.location.href,
 					journey: {
-						...stored,
-						...live,
+						...attributionWithLanding(window.location.search, stored),
 						source: "buyer_homes_form",
 						offer: "buyer",
 						area: areas.join(", "),
@@ -239,7 +240,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 				/>
 			</label>
 			<label className="mt-2 block text-sm font-bold leading-none">
-				Mobile phone
+				{PHONE_OR_EMAIL_LABEL}
 				<input
 					className={field}
 					value={phone}
@@ -251,6 +252,18 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 					inputMode="tel"
 					autoComplete="tel"
 					maxLength={24}
+				/>
+			</label>
+			<label className="mt-1 block text-sm font-bold leading-none">
+				Email
+				<input
+					className={field}
+					value={email}
+					onChange={(event) => setEmail(event.target.value)}
+					type="email"
+					inputMode="email"
+					autoComplete="email"
+					maxLength={200}
 				/>
 			</label>
 			<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">

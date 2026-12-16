@@ -6,6 +6,9 @@ import Link from "next/link";
 import AppShell from "../../components/AppShell";
 import AdContact from "./AdContact";
 import { trackContactAction } from "@/lib/contactTracking";
+import { attributionWithLanding } from "@/lib/leadAttribution";
+import { readLandingAttribution } from "@/lib/landingAttribution";
+import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 
 type VerifyStage = "idle" | "verifying" | "verified";
@@ -104,12 +107,8 @@ export default function ContactPage() {
     return digits;
   };
 
-  const isValid = useMemo(() => {
-    const nameOk = fullName.trim().length >= 2;
-    const digits = cleanPhone(phone);
-    const phoneOk = digits.length >= 10; // require 10 digits
-    return nameOk && phoneOk;
-  }, [fullName, phone]);
+  const contact = useMemo(() => resolveLeadContact(phone, email), [phone, email]);
+  const isValid = fullName.trim().length >= 2 && contact.ok;
 
   const canSubmit = isValid && consentAll;
 
@@ -125,11 +124,14 @@ export default function ContactPage() {
 
     // First, attempt to create a lead in Supabase
     try {
-      const journey = Object.fromEntries(baseParams.entries());
+      const journey = {
+        ...Object.fromEntries(baseParams.entries()),
+        ...attributionWithLanding(window.location.search, readLandingAttribution()),
+      };
       const leadPayload = {
         lead_name: fullName.trim(),
-        lead_phone: cleanPhone(phone),
-        lead_email: email.trim() || undefined,
+        lead_phone: contact.ok ? contact.phone : "",
+        lead_email: contact.ok ? contact.email : email.trim() || undefined,
         ref_code: refCode ?? undefined,
         sms_consent: true,
         journey: {
@@ -271,7 +273,7 @@ export default function ContactPage() {
             />
           </label>
           <label className="block mt-[2px]">
-            <span className="block text-[10px] font-extrabold tracking-wide text-white/70">PHONE NUMBER</span>
+            <span className="block text-[10px] font-extrabold tracking-wide text-white/70">PHONE (OR EMAIL BELOW)</span>
             <input
               value={phone}
               onChange={(e) => setPhone(formatPhone(e.target.value))}
@@ -316,6 +318,7 @@ export default function ContactPage() {
               .
             </CheckboxRow>
           </div>
+          {!contact.ok && fullName.trim().length >= 2 ? <p role="alert" className="mt-2 text-sm text-red-300">{contact.message}</p> : null}
           {submitError && <p role="alert" className="mt-2 text-sm text-red-300">{submitError}</p>}
           <button
             type="submit"

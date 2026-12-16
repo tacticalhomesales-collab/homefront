@@ -1,6 +1,7 @@
 import { browserVisitId, claimStep, consultationStepToken, funnelMetadata, sessionStorageOrNull, type FunnelDetails } from "@/lib/funnelEvent";
-import { mergeLandingAttribution, readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
-import { siteEventFromLocation, type SiteEventInsert, type SiteEventType } from "@/lib/siteEvent";
+import { mergeLandingAttribution, readLandingAttribution, rememberLandingAttribution, type LandingAttribution } from "@/lib/landingAttribution";
+import { validLeadCode } from "@/lib/leadCode";
+import { siteEventFromLocation, type SiteEventInsert, type SiteEventMetadata, type SiteEventType } from "@/lib/siteEvent";
 
 export const GOOGLE_ADS_ID = "AW-18483340182";
 
@@ -165,30 +166,50 @@ export function trackContactAction(action: ContactAction) {
   if (action === "call") logSiteEvent("call_tap");
 }
 
-export function planSiteEvent(eventType: SiteEventType, href: string, referrer: string | null): SiteEventInsert | null {
+/** Attach the session's first-touch campaign, including when this URL no longer has it. */
+export function applyStoredLanding(row: SiteEventInsert, stored: LandingAttribution | null, href: string): SiteEventInsert {
+  const merged = mergeLandingAttribution(row, stored);
+  const lid = validLeadCode(stored?.lid) || validLeadCode(lidFromHref(href));
+  if (!lid) return merged;
+  const metadata: SiteEventMetadata = { ...merged.metadata, lid };
+  return { ...merged, metadata };
+}
+
+function lidFromHref(href: string): string | null {
+  try {
+    return validLeadCode(new URL(href).searchParams.get("lid"));
+  } catch {
+    return null;
+  }
+}
+
+export function planSiteEvent(eventType: SiteEventType, href: string, referrer: string | null, stored: LandingAttribution | null = readLandingAttribution()): SiteEventInsert | null {
   const draftHref = href.replace(/([?&])hf_test=1(&|$)/, (_match, sep, tail) => (tail ? sep : ""));
   const row = siteEventFromLocation(eventType, draftHref, referrer);
   if (!row) return null;
-  return mergeLandingAttribution(row, readLandingAttribution());
+  return applyStoredLanding(row, stored, draftHref);
 }
 
-/** Page views and taps. sendBeacon so a tap that leaves the page still logs. hf_test=1 skips the write and the Ads label. */
+/** Page views and taps. sendBeacon so a tap that leaves the page still logs. hf_test=1 still records the visit and skips the Ads label. */
 export function logSiteEvent(eventType: SiteEventType, details?: FunnelDetails) {
   if (typeof window === "undefined") return;
   try {
     rememberLandingAttribution(window.location.href);
     const row = planSiteEvent(eventType, window.location.href, document.referrer || null);
-    const metadata = funnelMetadata({
-      eventType,
-      search: window.location.search,
-      sessionId: browserVisitId(),
-      width: window.innerWidth,
-      userAgent: navigator.userAgent,
-      details,
-    });
+    const metadata: SiteEventMetadata = {
+      ...funnelMetadata({
+        eventType,
+        search: window.location.search,
+        sessionId: browserVisitId(),
+        width: window.innerWidth,
+        userAgent: navigator.userAgent,
+        details,
+      }),
+    };
+    if (row?.metadata.lid) metadata.lid = row.metadata.lid;
     const enriched = row ? { ...row, metadata } : null;
     (window as Window & { __hfLastSiteEvent?: SiteEventInsert | null }).__hfLastSiteEvent = enriched;
-    if (readTestMode() || !enriched) return;
+    if (!enriched) return;
     const token = consultationStepToken(window.location.pathname, window.location.search, eventType, details);
     if (token && !claimStep(sessionStorageOrNull(), token)) return;
     const body = JSON.stringify(enriched);

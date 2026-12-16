@@ -1,4 +1,5 @@
 import ContactTiles from "./ContactTiles";
+import SellerLeadForm from "./SellerLeadForm";
 import SiteHeader from "./SiteHeader";
 
 /** Seller ads page. No form. The text draft is the shared seller SMS. */
@@ -13,6 +14,7 @@ export default function SellerTextLanding() {
 				</p>
 				<p className="mt-3 text-sm text-[#3e5166]">Your report is free. Some agents charge $100–$200 for a CMA.</p>
 				<ContactTiles offer="seller" />
+				<SellerLeadForm />
 				<picture className="mt-6 block">
 					<source srcSet="/photos/team-four-1080.webp" type="image/webp" />
 					<img
