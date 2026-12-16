@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
 	CHAT_OBSTACLE_SELECTOR,
 	installTawk,
+	isLinkStyledButton,
 	isPublicTawkPath,
 	openTawkChat,
 	pillHitsControl,
@@ -72,17 +73,22 @@ export default function TawkChat() {
 		};
 		const schedule = () => {
 			if (frame) return;
-			frame = window.requestAnimationFrame(check);
+			// Two frames so a sticky-bar class change has applied before we read bottom.
+			frame = window.requestAnimationFrame(() => {
+				frame = window.requestAnimationFrame(check);
+			});
 		};
 		schedule();
 		window.addEventListener("scroll", schedule, { passive: true });
 		window.addEventListener("resize", schedule, { passive: true });
+		pill.addEventListener("animationend", schedule);
 		const mutations = new MutationObserver(schedule);
-		mutations.observe(document.body, { attributes: true, attributeFilter: ["class", "hidden"] });
+		mutations.observe(document.body, { attributes: true, attributeFilter: ["class", "hidden"], subtree: true });
 		return () => {
 			window.cancelAnimationFrame(frame);
 			window.removeEventListener("scroll", schedule);
 			window.removeEventListener("resize", schedule);
+			pill.removeEventListener("animationend", schedule);
 			mutations.disconnect();
 		};
 	}, [allowed]);
@@ -90,7 +96,7 @@ export default function TawkChat() {
 	if (!allowed) return null;
 
 	const tucked = away || chatOpen;
-	const label = connecting ? "Connecting…" : "Chat with us";
+	const label = connecting ? "Connecting…" : "Ask a question";
 
 	return (
 		<button
@@ -98,19 +104,19 @@ export default function TawkChat() {
 			type="button"
 			data-hf-chat-pill=""
 			data-away={tucked ? "true" : "false"}
-			aria-label={connecting ? "Connecting to chat" : "Chat with us"}
+			aria-label={connecting ? "Connecting to chat" : "Ask a question"}
 			aria-busy={connecting}
 			disabled={connecting}
 			onClick={() => {
 				const result = openTawkChat(window as TawkHost, document);
 				if (result === "loading") setConnecting(true);
 			}}
-			className={`hf-chat-pill fixed right-4 z-[45] inline-flex h-11 max-w-[170px] items-center gap-2 rounded-full bg-[#1f6fa8] px-3.5 text-sm font-bold leading-none text-white shadow-[0_6px_16px_rgba(20,35,58,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:cursor-wait disabled:opacity-100 ${tucked ? "hf-chat-pill-away" : ""}`}
+			className={`hf-chat-pill fixed right-4 z-[45] inline-flex h-11 items-center rounded-full bg-[#1f6fa8] text-sm font-bold leading-none text-white shadow-[0_6px_16px_rgba(20,35,58,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:cursor-wait disabled:opacity-100 ${tucked ? "hf-chat-pill-away" : ""}`}
 		>
 			<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="shrink-0">
 				<path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
 			</svg>
-			<span className="truncate">{label}</span>
+			<span className="hf-chat-label">{label}</span>
 		</button>
 	);
 }
@@ -120,11 +126,31 @@ function visibleObstacleBoxes(pill: HTMLElement): Box[] {
 	const boxes: Box[] = [];
 	for (const node of document.querySelectorAll<HTMLElement>(CHAT_OBSTACLE_SELECTOR)) {
 		if (node === pill || pill.contains(node) || node.closest("[data-hf-chat-pill]")) continue;
+		if (node.closest(".hf-sticky-contact-bar")) continue;
 		if (!controlIsVisible(node, view)) continue;
+		if (node.tagName === "A" && !anchorCounts(node, view)) continue;
+		if (node.tagName === "INPUT" && (node as HTMLInputElement).type !== "submit") continue;
 		const rect = node.getBoundingClientRect();
 		boxes.push({ top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left });
 	}
 	return boxes;
+}
+
+function anchorCounts(el: HTMLElement, view: Window): boolean {
+	const href = el.getAttribute("href") || "";
+	if (href.startsWith("tel:") || href.startsWith("sms:") || el.hasAttribute("data-hf-text-us") || el.hasAttribute("data-hf-cta")) return true;
+	const style = view.getComputedStyle(el);
+	return isLinkStyledButton({
+		fontWeight: style.fontWeight,
+		display: style.display,
+		borderTopWidth: style.borderTopWidth,
+		backgroundColor: style.backgroundColor,
+		borderRadius: style.borderTopLeftRadius,
+		paddingTop: style.paddingTop,
+		paddingBottom: style.paddingBottom,
+		height: el.getBoundingClientRect().height,
+		inChrome: el.closest("header, nav, footer") != null,
+	});
 }
 
 function controlIsVisible(el: HTMLElement, view: Window): boolean {

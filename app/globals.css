@@ -21,16 +21,71 @@ html, body {
   outline-offset: 2px;
 }
 
-/* Launcher sits 16px off the corner. Only a visible sticky bar lifts it, and that lift is not animated. */
+/* Launcher sits 16px off the corner. Only a visible sticky bar lifts it, and that lift is not animated.
+   The entrance is CSS only: a 44px circle grows leftward. The right edge stays put. */
 .hf-chat-pill {
   bottom: 16px;
+  box-sizing: border-box;
+  width: 168px;
+  max-width: 170px;
+  justify-content: flex-start;
+  gap: 0;
+  overflow: hidden;
+  padding-left: 13px;
+  padding-right: 14px;
   transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.hf-chat-label {
+  margin-left: 8px;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .hf-chat-pill-away {
   opacity: 0;
   pointer-events: none;
   transform: translateX(calc(100% + 24px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hf-chat-pill {
+    animation: hf-chat-expand 0.3s ease-out 2.2s both;
+  }
+
+  .hf-chat-label {
+    animation: hf-chat-label 0.3s ease-out 2.2s both;
+  }
+}
+
+@keyframes hf-chat-expand {
+  from {
+    width: 44px;
+    max-width: 44px;
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  to {
+    width: 168px;
+    max-width: 170px;
+    justify-content: flex-start;
+    padding-left: 13px;
+    padding-right: 14px;
+  }
+}
+
+@keyframes hf-chat-label {
+  from {
+    opacity: 0;
+    max-width: 0;
+    margin-left: 0;
+  }
+  to {
+    opacity: 1;
+    max-width: 130px;
+    margin-left: 8px;
+  }
 }
 
 /* Phone sticky Text/Call bar and the chat pill zone.

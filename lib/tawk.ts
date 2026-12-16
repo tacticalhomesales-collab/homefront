@@ -19,7 +19,22 @@ export const TAWK_STICKY_FALLBACK_PX = 64;
 /** Our launcher height. The page spacer uses this so the last controls can scroll clear. */
 export const TAWK_PILL_PX = 44;
 
-export const CHAT_OBSTACLE_SELECTOR = "button, a[href^='tel:'], a[href^='sms:'], input[type='submit'], [data-hf-consent], [data-hf-cta]";
+export const CHAT_OBSTACLE_SELECTOR = "button, a, input[type='submit'], [data-hf-consent], [data-hf-cta]";
+
+/** Ignore hairline crossings from sub-pixel layout when the sticky bar appears or hides. */
+export const PILL_OVERLAP_MIN_PX = 8;
+
+export type LinkButtonStyle = {
+	fontWeight: string;
+	display: string;
+	borderTopWidth: string;
+	backgroundColor: string;
+	borderRadius: string;
+	paddingTop: string;
+	paddingBottom: string;
+	height: number;
+	inChrome: boolean;
+};
 
 export type Box = { top: number; right: number; bottom: number; left: number };
 
@@ -135,7 +150,26 @@ export function restingPillRect(input: {
 }
 
 export function pillHitsControl(pill: Box, controls: Box[]): boolean {
-	return controls.some((control) => rectsIntersect(pill, control));
+	return controls.some((control) => {
+		const overlapX = Math.min(pill.right, control.right) - Math.max(pill.left, control.left);
+		const overlapY = Math.min(pill.bottom, control.bottom) - Math.max(pill.top, control.top);
+		return overlapX >= PILL_OVERLAP_MIN_PX && overlapY >= PILL_OVERLAP_MIN_PX;
+	});
+}
+
+/** Card and button-styled anchors, not header, nav, or footer text links. */
+export function isLinkStyledButton(input: LinkButtonStyle): boolean {
+	if (input.inChrome) return false;
+	const weight = Number.parseInt(input.fontWeight, 10);
+	const bold = input.fontWeight === "bold" || (Number.isFinite(weight) && weight >= 600);
+	if (!bold) return false;
+	const padding = (Number.parseFloat(input.paddingTop) || 0) + (Number.parseFloat(input.paddingBottom) || 0);
+	const radius = Number.parseFloat(input.borderRadius) || 0;
+	const border = Number.parseFloat(input.borderTopWidth) || 0;
+	const background = input.backgroundColor;
+	const painted = border >= 1 || radius >= 8 || (background !== "" && background !== "transparent" && background !== "rgba(0, 0, 0, 0)");
+	const blockish = input.display === "flex" || input.display === "inline-flex" || input.display === "block" || input.display === "grid";
+	return painted && (blockish || padding >= 8 || input.height >= 40);
 }
 
 /** Marketing and funnel pages. Admin and partner tools stay quiet. */
@@ -196,7 +230,11 @@ export function configureTawkApi(api: TawkApi, offsets?: { desktopY?: number; mo
 	};
 }
 
-/** Open the chat. Starts the embed immediately when it has not loaded yet. */
+/**
+ * Open the chat maximized. The public Tawk API has no argument for skipping the
+ * home or Help Center screen; maximize() is the call that opens the widget.
+ * Starts the embed immediately when it has not loaded yet.
+ */
 export function openTawkChat(win: TawkHost, doc: Document): "ready" | "loading" {
 	const api = win.Tawk_API;
 	if (tawkReady && api) {

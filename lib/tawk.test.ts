@@ -9,6 +9,7 @@ import {
 	TAWK_STICKY_FALLBACK_PX,
 	configureTawkApi,
 	installTawk,
+	isLinkStyledButton,
 	isPublicTawkPath,
 	openTawkChat,
 	pageHasStickyContact,
@@ -55,6 +56,22 @@ assert.equal(pillHitsControl(pill, [{ top: 548, right: 359, bottom: 596, left: 1
 assert.equal(pillHitsControl(pill, [{ top: 600, right: 359, bottom: 632, left: 16 }]), true);
 const raised = restingPillRect({ viewportWidth: 390, viewportHeight: 844, bottom: 76, right: 16, width: 160, height: 44 });
 assert.equal(pillHitsControl(raised, [{ top: 716, right: 374, bottom: 768, left: 16 }]), true);
+assert.equal(pillHitsControl(pill, [{ top: 648, right: 359, bottom: 655, left: 16 }]), false);
+
+const linkButton = {
+	fontWeight: "700",
+	display: "block",
+	borderTopWidth: "1px",
+	backgroundColor: "rgba(0, 0, 0, 0)",
+	borderRadius: "18px",
+	paddingTop: "10px",
+	paddingBottom: "10px",
+	height: 44,
+	inChrome: false,
+};
+assert.equal(isLinkStyledButton(linkButton), true);
+assert.equal(isLinkStyledButton({ ...linkButton, inChrome: true }), false);
+assert.equal(isLinkStyledButton({ ...linkButton, fontWeight: "400", borderTopWidth: "0px", borderRadius: "0px", backgroundColor: "rgba(0, 0, 0, 0)", paddingTop: "0px", paddingBottom: "0px", height: 20 }), false);
 
 assert.equal(isPublicTawkPath("/"), true);
 assert.equal(isPublicTawkPath("/consultation"), true);
