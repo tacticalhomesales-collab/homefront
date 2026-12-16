@@ -15,7 +15,7 @@ export type HeroPhoto = {
 export const HERO_PHOTOS: Record<HeroPhotoId, HeroPhoto> = {
 	"1": {
 		id: "1",
-		src: "/photos/hero-opt-1.jpg",
+		src: "/photos/hero-pick-1.jpg",
 		alt: "A white Spanish-style house with a tile roof and palm trees",
 		focus: "center 70%",
 		photographer: "Phil Evenden",
@@ -42,7 +42,7 @@ export const HERO_PHOTOS: Record<HeroPhotoId, HeroPhoto> = {
 	},
 	"4": {
 		id: "4",
-		src: "/photos/hero-opt-4.jpg",
+		src: "/photos/hero-pick-4b.jpg",
 		alt: "White houses and palm trees on a hillside in warm light",
 		focus: "center 55%",
 		photographer: "Darya Sannikova",
@@ -60,7 +60,7 @@ export const HERO_PHOTOS: Record<HeroPhotoId, HeroPhoto> = {
 	},
 	"6": {
 		id: "6",
-		src: "/photos/hero-opt-6.jpg",
+		src: "/photos/hero-pick-6b.jpg",
 		alt: "A backyard pool with palm trees beside a house",
 		focus: "center",
 		photographer: "Curtis Adams",
