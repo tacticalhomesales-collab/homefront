@@ -4,16 +4,16 @@ import HeroActions from "./HeroActions";
 import { homeDisplay } from "./homeFont";
 
 /**
- * Full-viewport hero. The photo is the LCP element: it is not faded in.
- * Source: https://www.pexels.com/photo/modern-house-facade-with-glowing-lights-at-dusk-4626268/
- * Pexels License, commercial use, no attribution required.
+ * Full-viewport hero. The photo is not faded in, so it can paint immediately.
+ * Source: https://www.pexels.com/photo/exterior-of-a-modern-villa-13752348/
+ * Gustavo Galeano Maz, Pexels License, commercial use, no attribution required.
  */
 export default function HomeHero() {
 	return (
 		<section className="hf-hero relative flex flex-col justify-end overflow-hidden">
 			<Image
-				src="/photos/hero-dusk.jpg"
-				alt="Modern brick home at dusk with warm light in the windows"
+				src="/photos/hero-luxury.jpg"
+				alt="A modern glass house at dusk with warm interior light"
 				fill
 				priority
 				fetchPriority="high"
@@ -22,11 +22,12 @@ export default function HomeHero() {
 				className="object-cover object-center"
 			/>
 			<div className="hf-hero-shade pointer-events-none absolute inset-0" />
-			<div className="relative z-10 px-4 pt-24 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:px-10 md:pb-28">
-				<div className="mx-auto w-full max-w-6xl">
+			<div className="relative z-10 px-5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] text-center md:px-10 md:pb-28">
+				<div className="hf-hero-copy mx-auto flex w-full max-w-xl flex-col items-center">
+					<p className="hf-hero-in hf-hero-eyebrow text-[13px] font-semibold tracking-[0.22em] text-white uppercase">North San Diego County</p>
 					<h1
-						className={`${homeDisplay.className} hf-hero-in hf-hero-title max-w-xl text-[36px] leading-[1.05] text-white md:text-6xl`}
-						style={{ textShadow: "0 2px 16px rgba(0,0,0,0.45)" }}
+						className={`${homeDisplay.className} hf-lux-slide hf-hero-title mt-4 max-w-md text-[40px] leading-[0.98] text-white md:text-6xl`}
+						style={{ textShadow: "0 2px 16px rgba(0, 0, 0, 0.55)" }}
 					>
 						{HOME_HEADLINE.split(". ").map((line, index, lines) => (
 							<span key={line}>
@@ -35,8 +36,8 @@ export default function HomeHero() {
 							</span>
 						))}
 					</h1>
-					<p className="hf-hero-in hf-hero-d1 mt-3 max-w-md text-base leading-snug text-white md:text-lg">{HOME_SUBTEXT}</p>
-					<p className="hf-hero-in hf-hero-d1 mt-2 max-w-md text-[13px] leading-snug text-white/90">{HOME_TRUST}</p>
+					<p className="hf-hero-in hf-hero-d1 mt-4 max-w-sm text-[15px] leading-relaxed text-white">{HOME_SUBTEXT}</p>
+					<p className="hf-hero-in hf-hero-d1 mt-3 max-w-sm text-[13px] leading-relaxed text-white">{HOME_TRUST}</p>
 					<HeroActions />
 				</div>
 			</div>

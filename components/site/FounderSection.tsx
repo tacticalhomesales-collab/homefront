@@ -14,7 +14,7 @@ const draft = SMS_DRAFTS.general;
 /** Homepage portrait. Facts are the ones already on /about. */
 export default function FounderSection() {
 	return (
-		<section aria-labelledby="founder-heading" className="mt-20 md:mt-28">
+		<section aria-labelledby="founder-heading" data-hf-contact-region="" className="mt-20 pb-8 md:mt-28 md:pb-0">
 			<h2 id="founder-heading" className={`${homeDisplay.className} hf-section-title`}>
 				Get to know me
 			</h2>
