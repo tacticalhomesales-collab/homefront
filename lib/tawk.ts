@@ -16,8 +16,12 @@ export const TAWK_PLAIN_Y_OFFSET = 16;
 export const TAWK_ABOVE_BAR_PX = 12;
 /** Fallback when the bar's CSS height cannot be measured. Matches 4rem. */
 export const TAWK_STICKY_FALLBACK_PX = 64;
-/** Launcher height reserved so the last controls can scroll above the bubble. */
-export const TAWK_BUBBLE_PX = 64;
+/** Our launcher height. The page spacer uses this so the last controls can scroll clear. */
+export const TAWK_PILL_PX = 44;
+
+export const CHAT_OBSTACLE_SELECTOR = "button, a[href^='tel:'], a[href^='sms:'], input[type='submit'], [data-hf-consent], [data-hf-cta]";
+
+export type Box = { top: number; right: number; bottom: number; left: number };
 
 const PRIVATE_PREFIXES = ["/admin", "/partner"];
 
@@ -31,8 +35,12 @@ export type TawkCustomStyle = {
 export type TawkApi = {
 	customStyle?: TawkCustomStyle;
 	onLoad?: () => void;
+	onChatMinimized?: () => void;
+	onChatMaximized?: () => void;
+	onChatEnded?: () => void;
 	showWidget?: () => void;
 	hideWidget?: () => void;
+	maximize?: () => void;
 };
 
 export type TawkHost = Window & {
@@ -42,6 +50,29 @@ export type TawkHost = Window & {
 };
 
 let widgetDesired = true;
+let tawkReady = false;
+let openWhenReady = false;
+
+const chatOpenListeners = new Set<(open: boolean) => void>();
+const statusListeners = new Set<(status: "ready" | "error") => void>();
+
+function emitChatOpen(open: boolean) {
+	for (const listener of chatOpenListeners) listener(open);
+}
+
+function emitStatus(status: "ready" | "error") {
+	for (const listener of statusListeners) listener(status);
+}
+
+export function subscribeTawkChatOpen(listener: (open: boolean) => void): () => void {
+	chatOpenListeners.add(listener);
+	return () => chatOpenListeners.delete(listener);
+}
+
+export function subscribeTawkStatus(listener: (status: "ready" | "error") => void): () => void {
+	statusListeners.add(listener);
+	return () => statusListeners.delete(listener);
+}
 
 export function tawkCustomStyle(offsets?: { desktopY?: number; mobileY?: number }): TawkCustomStyle {
 	return {
@@ -52,10 +83,9 @@ export function tawkCustomStyle(offsets?: { desktopY?: number; mobileY?: number 
 	};
 }
 
-/** Pages with a Text/Call sentinel get the sticky bar. Others stay at the plain offset. */
+/** True only while the phone Text/Call bar is actually showing. A hidden bar stays at 16px. */
 export function pageHasStickyContact(doc: Document): boolean {
-	if (typeof doc.querySelector !== "function") return false;
-	return doc.querySelector("[data-hf-contact-cta], .hf-sticky-contact-bar") != null;
+	return doc.body?.classList?.contains("hf-sticky-contact") === true;
 }
 
 /** Height of the phone bar, including the home-indicator inset baked into --hf-sticky-bar. */
@@ -80,20 +110,32 @@ export function tawkMobileYOffset(hasStickyBar: boolean, barHeight: number): num
 
 /** Space under the page content so the last controls can scroll above the launcher. */
 export function tawkBubbleZone(mobileY: number): number {
-	return mobileY + TAWK_BUBBLE_PX;
+	return mobileY + TAWK_PILL_PX;
 }
 
-export function applyTawkContentClearance(doc: Document, mobileY: number): void {
-	const root = doc.documentElement;
-	if (root && typeof root.style?.setProperty === "function") {
-		root.style.setProperty("--hf-tawk-zone", `${tawkBubbleZone(mobileY)}px`);
-		root.style.setProperty("--hf-tawk-bubble", `${TAWK_BUBBLE_PX}px`);
-	}
-	doc.body?.classList?.add("hf-tawk");
+export function rectsIntersect(a: Box, b: Box): boolean {
+	return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-export function setTawkContentClearance(doc: Document, enabled: boolean): void {
-	doc.body?.classList?.toggle("hf-tawk", enabled);
+/** Resting box from CSS bottom/right, ignoring the slide-out transform. */
+export function restingPillRect(input: {
+	viewportWidth: number;
+	viewportHeight: number;
+	bottom: number;
+	right: number;
+	width: number;
+	height: number;
+}): Box {
+	return {
+		left: input.viewportWidth - input.right - input.width,
+		right: input.viewportWidth - input.right,
+		top: input.viewportHeight - input.bottom - input.height,
+		bottom: input.viewportHeight - input.bottom,
+	};
+}
+
+export function pillHitsControl(pill: Box, controls: Box[]): boolean {
+	return controls.some((control) => rectsIntersect(pill, control));
 }
 
 /** Marketing and funnel pages. Admin and partner tools stay quiet. */
@@ -105,24 +147,71 @@ export function isPublicTawkPath(pathname: string): boolean {
 
 export function setTawkWidgetDesired(desired: boolean, win?: TawkHost): void {
 	widgetDesired = desired;
-	const api = win?.Tawk_API;
-	if (!api) return;
+	if (desired) return;
+	openWhenReady = false;
 	try {
-		if (desired) api.showWidget?.();
-		else api.hideWidget?.();
+		win?.Tawk_API?.hideWidget?.();
 	} catch {
-		// showWidget and hideWidget throw if the embed has not finished loading.
+		// hideWidget throws if the embed has not finished loading.
+	}
+}
+
+function hideDefaultBubble(api: TawkApi) {
+	try {
+		api.hideWidget?.();
+	} catch {
+		// The default bubble can reject hideWidget before it is ready.
 	}
 }
 
 /**
- * Position only. Does not set visitor fields, call setAttributes, or record chat events.
+ * Position and bubble suppression. Does not set visitor fields, call setAttributes, or record chat events.
+ * onLoad always hides Tawk's own launcher. A tap that arrived early opens the window after that hide.
  */
 export function configureTawkApi(api: TawkApi, offsets?: { desktopY?: number; mobileY?: number }): void {
 	api.customStyle = tawkCustomStyle(offsets);
 	api.onLoad = () => {
-		if (!widgetDesired) api.hideWidget?.();
+		tawkReady = true;
+		hideDefaultBubble(api);
+		emitStatus("ready");
+		if (!widgetDesired || !openWhenReady) return;
+		openWhenReady = false;
+		try {
+			api.showWidget?.();
+			api.maximize?.();
+		} catch {
+			// Opening can fail if the embed was torn down.
+		}
 	};
+	api.onChatMinimized = () => {
+		hideDefaultBubble(api);
+		emitChatOpen(false);
+	};
+	api.onChatMaximized = () => {
+		emitChatOpen(true);
+	};
+	api.onChatEnded = () => {
+		hideDefaultBubble(api);
+		emitChatOpen(false);
+	};
+}
+
+/** Open the chat. Starts the embed immediately when it has not loaded yet. */
+export function openTawkChat(win: TawkHost, doc: Document): "ready" | "loading" {
+	const api = win.Tawk_API;
+	if (tawkReady && api) {
+		try {
+			api.showWidget?.();
+			api.maximize?.();
+		} catch {
+			// Fall through to a fresh load if the embed rejected the call.
+		}
+		emitChatOpen(true);
+		return "ready";
+	}
+	openWhenReady = true;
+	installTawk(win, doc);
+	return "loading";
 }
 
 /** Create the embed tag. Globals are assigned before src is set and before the tag is inserted. */
@@ -133,7 +222,6 @@ export function installTawk(win: TawkHost, doc: Document): void {
 	const hasBar = pageHasStickyContact(doc);
 	const mobileY = tawkMobileYOffset(hasBar, hasBar ? readStickyBarHeight(doc) : 0);
 	configureTawkApi(api, { desktopY: TAWK_DESKTOP_Y_OFFSET, mobileY });
-	applyTawkContentClearance(doc, mobileY);
 	win.Tawk_LoadStart = new Date();
 	win.__hfTawkInstalled = true;
 
@@ -143,6 +231,12 @@ export function installTawk(win: TawkHost, doc: Document): void {
 	script.setAttribute("crossorigin", "*");
 	script.setAttribute("data-hf-tawk", "1");
 	script.src = TAWK_EMBED_SRC;
+	script.onerror = () => {
+		openWhenReady = false;
+		tawkReady = false;
+		emitStatus("error");
+		emitChatOpen(false);
+	};
 	(doc.body ?? doc.head ?? doc.documentElement).appendChild(script);
 }
 

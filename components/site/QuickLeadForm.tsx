@@ -159,7 +159,7 @@ export default function QuickLeadForm({
 						Email, optional
 						<input value={email} onChange={(event) => setEmail(event.target.value)} className={field} inputMode="email" autoComplete="email" />
 					</label>
-					<label className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
+					<label data-hf-consent="" className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
 						<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />
 						<span>{TCPA}</span>
 					</label>

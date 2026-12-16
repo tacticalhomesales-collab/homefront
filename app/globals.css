@@ -13,8 +13,7 @@ html, body {
 
 :root {
   --hf-sticky-bar: calc(4rem + env(safe-area-inset-bottom));
-  --hf-tawk-bubble: 64px;
-  --hf-tawk-zone: 80px;
+  --hf-chat-pill-h: 44px;
 }
 
 :focus-visible {
@@ -22,12 +21,28 @@ html, body {
   outline-offset: 2px;
 }
 
-/* Phone sticky Text/Call bar and the chat bubble zone.
+/* Launcher sits 16px off the corner. Only a visible sticky bar lifts it, and that lift is not animated. */
+.hf-chat-pill {
+  bottom: 16px;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.hf-chat-pill-away {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(100% + 24px));
+}
+
+/* Phone sticky Text/Call bar and the chat pill zone.
    height:100% on html/body would swallow padding, so the bar could cover the footer.
-   The bubble zone is an in-flow spacer so the last controls can scroll above the launcher. */
+   The pill zone is an in-flow spacer so the last controls can scroll above the launcher. */
 @media (max-width: 767px) {
+  body.hf-sticky-contact .hf-chat-pill {
+    bottom: calc(var(--hf-sticky-bar) + 12px);
+  }
+
   html:has(body.hf-sticky-contact),
-  html:has(body.hf-tawk) {
+  html:has(.hf-chat-pill) {
     height: auto;
     min-height: 100%;
   }
@@ -36,26 +51,26 @@ html, body {
     scroll-padding-bottom: calc(var(--hf-sticky-bar) + 12px);
   }
 
-  html:has(body.hf-tawk) {
-    scroll-padding-bottom: var(--hf-tawk-zone);
+  html:has(.hf-chat-pill) {
+    scroll-padding-bottom: calc(16px + var(--hf-chat-pill-h));
   }
 
-  html:has(body.hf-sticky-contact.hf-tawk) {
-    scroll-padding-bottom: calc(var(--hf-sticky-bar) + 12px + var(--hf-tawk-bubble));
+  html:has(body.hf-sticky-contact):has(.hf-chat-pill) {
+    scroll-padding-bottom: calc(var(--hf-sticky-bar) + 12px + var(--hf-chat-pill-h));
   }
 
   body.hf-sticky-contact,
-  body.hf-tawk {
+  body:has(.hf-chat-pill) {
     height: auto;
     min-height: 100%;
     overflow-anchor: none;
   }
 
   /* In-flow spacer. Body padding is not scrollable while overflow-x is hidden. */
-  body.hf-tawk::after {
+  body:has(.hf-chat-pill)::after {
     content: "";
     display: block;
-    height: var(--hf-tawk-zone);
+    height: calc(16px + var(--hf-chat-pill-h));
     background: transparent;
   }
 
@@ -67,8 +82,8 @@ html, body {
     background: #fff;
   }
 
-  body.hf-sticky-contact.hf-tawk::after {
-    height: calc(var(--hf-sticky-bar) + 12px + var(--hf-tawk-bubble));
+  body.hf-sticky-contact:has(.hf-chat-pill)::after {
+    height: calc(var(--hf-sticky-bar) + 12px + var(--hf-chat-pill-h));
     background: #fff;
   }
 }

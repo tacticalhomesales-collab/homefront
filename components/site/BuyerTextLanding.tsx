@@ -265,7 +265,7 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 			<button disabled={saving} className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-lg font-bold text-white disabled:opacity-60">
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
-			<p className="mt-1 text-center text-[12px] leading-[16px] text-[#5c6b7c]">{BUYER_SEND_DISCLOSURE}</p>
+			<p data-hf-consent="" className="mt-1 text-center text-[12px] leading-[16px] text-[#5c6b7c]">{BUYER_SEND_DISCLOSURE}</p>
 			<p className="mt-2 text-xs leading-snug text-[#3e5166]">{BUYER_BUTTON_NOTE}</p>
 		</form>
 	);

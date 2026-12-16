@@ -1,15 +1,19 @@
 import { strict as assert } from "node:assert";
 import {
 	TAWK_ABOVE_BAR_PX,
-	TAWK_BUBBLE_PX,
 	TAWK_DELAY_MS,
 	TAWK_DESKTOP_Y_OFFSET,
 	TAWK_EMBED_SRC,
+	TAWK_PILL_PX,
 	TAWK_PLAIN_Y_OFFSET,
 	TAWK_STICKY_FALLBACK_PX,
 	configureTawkApi,
 	installTawk,
 	isPublicTawkPath,
+	openTawkChat,
+	pageHasStickyContact,
+	pillHitsControl,
+	restingPillRect,
 	scheduleTawkLoad,
 	setTawkWidgetDesired,
 	tawkBubbleZone,
@@ -38,8 +42,19 @@ assert.equal(tawkMobileYOffset(false, 98), 16);
 assert.equal(tawkMobileYOffset(true, 64), 76);
 assert.equal(tawkMobileYOffset(true, 98), 110);
 assert.equal(tawkMobileYOffset(true, 0), TAWK_STICKY_FALLBACK_PX + TAWK_ABOVE_BAR_PX);
-assert.equal(tawkBubbleZone(76), 76 + TAWK_BUBBLE_PX);
-assert.equal(tawkBubbleZone(16), 80);
+assert.equal(tawkBubbleZone(76), 76 + TAWK_PILL_PX);
+assert.equal(tawkBubbleZone(16), 16 + TAWK_PILL_PX);
+assert.equal(pageHasStickyContact({ body: { classList: { contains: (name: string) => name === "hf-sticky-contact" } } } as Document), true);
+assert.equal(pageHasStickyContact({ body: { classList: { contains: () => false } } } as Document), false);
+assert.equal(pageHasStickyContact({} as Document), false);
+
+const pill = restingPillRect({ viewportWidth: 375, viewportHeight: 667, bottom: 16, right: 16, width: 160, height: 44 });
+assert.equal(pill.bottom, 651);
+assert.equal(pill.top, 607);
+assert.equal(pillHitsControl(pill, [{ top: 548, right: 359, bottom: 596, left: 16 }]), false);
+assert.equal(pillHitsControl(pill, [{ top: 600, right: 359, bottom: 632, left: 16 }]), true);
+const raised = restingPillRect({ viewportWidth: 390, viewportHeight: 844, bottom: 76, right: 16, width: 160, height: 44 });
+assert.equal(pillHitsControl(raised, [{ top: 716, right: 374, bottom: 768, left: 16 }]), true);
 
 assert.equal(isPublicTawkPath("/"), true);
 assert.equal(isPublicTawkPath("/consultation"), true);
@@ -51,22 +66,23 @@ assert.equal(isPublicTawkPath("/partner/signup"), false);
 assert.equal(isPublicTawkPath("/partners"), true);
 
 const api: TawkApi = {};
-configureTawkApi(api, { desktopY: 16, mobileY: 76 });
+configureTawkApi(api, { desktopY: 16, mobileY: 16 });
 assert.equal("setAttributes" in api, false);
 assert.equal("visitor" in api, false);
-assert.equal("onChatMaximized" in api, false);
 assert.equal("onChatStarted" in api, false);
-assert.equal(api.customStyle?.visibility.mobile.yOffset, 76);
+assert.equal(api.customStyle?.visibility.mobile.yOffset, 16);
 assert.equal(api.customStyle?.visibility.desktop.yOffset, 16);
 
 let hidden = 0;
 api.hideWidget = () => {
 	hidden += 1;
 };
-setTawkWidgetDesired(false);
-api.onLoad?.();
+api.onChatMinimized?.();
 assert.equal(hidden, 1);
-setTawkWidgetDesired(true);
+api.onChatEnded?.();
+assert.equal(hidden, 2);
+setTawkWidgetDesired(false);
+assert.equal(hidden, 2);
 
 type Listener = () => void;
 
@@ -182,7 +198,8 @@ const doc = {
 		appendChild(node: { src: string }) {
 			appendedSrc = node.src;
 			assert.ok(host.Tawk_LoadStart instanceof Date);
-			assert.equal("onChatMaximized" in (host.Tawk_API || {}), false);
+			assert.equal(typeof host.Tawk_API?.onLoad, "function");
+			assert.equal(typeof host.Tawk_API?.onChatMinimized, "function");
 			assert.equal("onChatStarted" in (host.Tawk_API || {}), false);
 			assert.equal(host.Tawk_API?.customStyle?.visibility.mobile.position, "br");
 			assert.equal(host.Tawk_API?.customStyle?.visibility.mobile.yOffset, 16);
@@ -208,5 +225,29 @@ assert.equal(attrs["data-hf-tawk"], "1");
 assert.equal("setAttributes" in (host.Tawk_API || {}), false);
 installTawk(host, doc);
 assert.equal(appendedSrc, TAWK_EMBED_SRC);
+
+let openedHidden = 0;
+let openedShown = 0;
+let openedMax = 0;
+host.Tawk_API!.hideWidget = () => {
+	openedHidden += 1;
+};
+host.Tawk_API!.showWidget = () => {
+	openedShown += 1;
+};
+host.Tawk_API!.maximize = () => {
+	openedMax += 1;
+};
+setTawkWidgetDesired(true);
+assert.equal(openTawkChat(host, doc), "loading");
+host.Tawk_API!.onLoad?.();
+assert.equal(openedHidden, 1);
+assert.equal(openedShown, 1);
+assert.equal(openedMax, 1);
+host.Tawk_API!.onChatMinimized?.();
+assert.equal(openedHidden, 2);
+assert.equal(openTawkChat(host, doc), "ready");
+assert.equal(openedShown, 2);
+assert.equal(openedMax, 2);
 
 console.log("tawk tests passed");

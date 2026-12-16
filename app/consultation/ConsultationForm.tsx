@@ -102,7 +102,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
           <option disabled value="">Choose one</option><option value="buyer">Buying</option><option value="seller">Selling</option><option value="both">Both</option>
         </select>
       </label>}
-      <label className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />{specific ? "I agree to receive a text from HomeFront about this request." : "I agree to be contacted by HomeFront about this consultation."}</label>
+      <label data-hf-consent="" className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />{specific ? "I agree to receive a text from HomeFront about this request." : "I agree to be contacted by HomeFront about this consultation."}</label>
       {error && <p role="alert">{error}</p>}
       <button disabled={state === "saving"} className="rounded-full bg-[#1f6fa8] px-5 py-3.5 text-base font-bold text-white hover:bg-[#1a6296] disabled:opacity-60">
         {state === "saving" ? "Sending request…" : button}
