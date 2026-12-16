@@ -7,12 +7,20 @@ export function pageMeta({
   title,
   description,
   path,
+  image,
 }: {
   title: string;
   description: string;
   path: string;
+  image?: { url: string; width: number; height: number; alt: string };
 }): Metadata {
   const url = `${ORIGIN}${path}`;
+  const photo = image ?? {
+    url: "/photos/hero-d3.jpg",
+    width: 1152,
+    height: 864,
+    alt: "Palm-lined street at sunset leading to the ocean",
+  };
   return {
     title,
     description,
@@ -23,20 +31,13 @@ export function pageMeta({
       url,
       siteName: "HomeFront",
       type: "website",
-      images: [
-        {
-          url: "/photos/hero-d3.jpg",
-          width: 1152,
-          height: 864,
-          alt: "Palm-lined street at sunset leading to the ocean",
-        },
-      ],
+      images: [photo],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/photos/hero-d3.jpg"],
+      images: [photo.url],
     },
   };
 }
