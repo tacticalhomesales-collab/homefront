@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import HeroDraftGate from "@/components/site/HeroDraftGate";
 import HomeHero from "@/components/site/HomeHero";
 import HomeScreen from "@/components/site/HomeScreen";
 import MarketingPage from "@/components/site/MarketingPage";
@@ -23,7 +24,9 @@ export default function HomePage() {
 		<MarketingPage overlay>
 			<main>
 				<ContactTrackingReady />
-				<HomeHero />
+				<HeroDraftGate>
+					<HomeHero />
+				</HeroDraftGate>
 				<div className="bg-[#f6f4f0]">
 					<HomeScreen />
 				</div>
