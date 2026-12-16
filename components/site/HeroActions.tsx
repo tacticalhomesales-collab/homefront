@@ -9,9 +9,9 @@ const NOTE_ID = "hf-hero-sms-note";
 const draft = SMS_DRAFTS.general;
 
 /** Outline offers plus the Text / Call row. Query params are copied on the tap, before navigation. */
-export default function HeroActions() {
+export default function HeroActions({ className = "" }: { className?: string }) {
 	return (
-		<div className="mt-5 max-w-md">
+		<div className={`mt-5 w-full max-w-md ${className}`}>
 			<div className="hf-hero-in hf-hero-d2 grid grid-cols-2 gap-2">
 				<a
 					href="/consultation?offer=seller"
