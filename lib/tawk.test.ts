@@ -1,36 +1,45 @@
 import { strict as assert } from "node:assert";
 import {
+	TAWK_ABOVE_BAR_PX,
 	TAWK_BUBBLE_PX,
-	TAWK_CLEARANCE_PX,
 	TAWK_DELAY_MS,
 	TAWK_DESKTOP_Y_OFFSET,
 	TAWK_EMBED_SRC,
-	TAWK_MOBILE_Y_OFFSET,
-	TAWK_X_OFFSET,
+	TAWK_PLAIN_Y_OFFSET,
+	TAWK_STICKY_FALLBACK_PX,
 	configureTawkApi,
 	installTawk,
 	isPublicTawkPath,
 	scheduleTawkLoad,
 	setTawkWidgetDesired,
+	tawkBubbleZone,
 	tawkCustomStyle,
-	tawkYOffset,
-	type ScreenRect,
+	tawkMobileYOffset,
 	type TawkApi,
 	type TawkHost,
 } from "./tawk";
 
 assert.equal(TAWK_EMBED_SRC, "https://embed.tawk.to/6b224aa509ad0043b3f7f0c8/1k9uv75eh");
 assert.equal(TAWK_DELAY_MS, 3000);
-assert.ok(TAWK_MOBILE_Y_OFFSET >= 112);
-assert.ok(TAWK_DESKTOP_Y_OFFSET > 0);
-assert.ok(TAWK_MOBILE_Y_OFFSET > TAWK_DESKTOP_Y_OFFSET);
+assert.equal(TAWK_PLAIN_Y_OFFSET, 16);
+assert.equal(TAWK_DESKTOP_Y_OFFSET, 16);
+assert.equal(TAWK_ABOVE_BAR_PX, 12);
+assert.equal(TAWK_STICKY_FALLBACK_PX, 64);
 
 const style = tawkCustomStyle();
 assert.equal(style.visibility.desktop.position, "br");
 assert.equal(style.visibility.mobile.position, "br");
-assert.equal(style.visibility.mobile.yOffset, TAWK_MOBILE_Y_OFFSET);
+assert.equal(style.visibility.desktop.yOffset, 16);
+assert.equal(style.visibility.mobile.yOffset, 16);
 assert.equal(JSON.stringify(style).includes("email"), false);
 assert.equal(JSON.stringify(style).includes("phone"), false);
+
+assert.equal(tawkMobileYOffset(false, 98), 16);
+assert.equal(tawkMobileYOffset(true, 64), 76);
+assert.equal(tawkMobileYOffset(true, 98), 110);
+assert.equal(tawkMobileYOffset(true, 0), TAWK_STICKY_FALLBACK_PX + TAWK_ABOVE_BAR_PX);
+assert.equal(tawkBubbleZone(76), 76 + TAWK_BUBBLE_PX);
+assert.equal(tawkBubbleZone(16), 80);
 
 assert.equal(isPublicTawkPath("/"), true);
 assert.equal(isPublicTawkPath("/consultation"), true);
@@ -41,14 +50,14 @@ assert.equal(isPublicTawkPath("/partner"), false);
 assert.equal(isPublicTawkPath("/partner/signup"), false);
 assert.equal(isPublicTawkPath("/partners"), true);
 
-const logged: string[] = [];
 const api: TawkApi = {};
-configureTawkApi(api, (event) => logged.push(event));
+configureTawkApi(api, { desktopY: 16, mobileY: 76 });
 assert.equal("setAttributes" in api, false);
 assert.equal("visitor" in api, false);
-api.onChatMaximized?.();
-api.onChatStarted?.();
-assert.deepEqual(logged, ["chat_open", "chat_started"]);
+assert.equal("onChatMaximized" in api, false);
+assert.equal("onChatStarted" in api, false);
+assert.equal(api.customStyle?.visibility.mobile.yOffset, 76);
+assert.equal(api.customStyle?.visibility.desktop.yOffset, 16);
 
 let hidden = 0;
 api.hideWidget = () => {
@@ -173,9 +182,11 @@ const doc = {
 		appendChild(node: { src: string }) {
 			appendedSrc = node.src;
 			assert.ok(host.Tawk_LoadStart instanceof Date);
-			assert.equal(typeof host.Tawk_API?.onChatMaximized, "function");
-			assert.equal(typeof host.Tawk_API?.onChatStarted, "function");
+			assert.equal("onChatMaximized" in (host.Tawk_API || {}), false);
+			assert.equal("onChatStarted" in (host.Tawk_API || {}), false);
 			assert.equal(host.Tawk_API?.customStyle?.visibility.mobile.position, "br");
+			assert.equal(host.Tawk_API?.customStyle?.visibility.mobile.yOffset, 16);
+			assert.equal(host.Tawk_API?.customStyle?.visibility.desktop.yOffset, 16);
 		},
 	},
 	createElement() {
@@ -189,54 +200,13 @@ const doc = {
 	},
 } as unknown as Document;
 
-const chatLog: string[] = [];
-installTawk(host, doc, (event) => chatLog.push(event));
+installTawk(host, doc);
 assert.equal(appendedSrc, TAWK_EMBED_SRC);
 assert.equal(attrs.charset, "UTF-8");
 assert.equal(attrs.crossorigin, "*");
 assert.equal(attrs["data-hf-tawk"], "1");
 assert.equal("setAttributes" in (host.Tawk_API || {}), false);
-host.Tawk_API?.onChatMaximized?.();
-host.Tawk_API?.onChatStarted?.();
-assert.deepEqual(chatLog, ["chat_open", "chat_started"]);
-installTawk(host, doc, () => chatLog.push("again"));
-assert.equal(chatLog.includes("again"), false);
-
-function band(top: number, bottom: number, left = 16, right = 374): ScreenRect {
-	return { top, bottom, left, right };
-}
-
-function bubbleClears(viewportWidth: number, viewportHeight: number, obstacles: ScreenRect[], stickyHeight = 0) {
-	const yOffset = tawkYOffset({ viewportWidth, viewportHeight, obstacles, stickyHeight });
-	const bubble: ScreenRect = {
-		left: viewportWidth - TAWK_X_OFFSET - TAWK_BUBBLE_PX,
-		right: viewportWidth - TAWK_X_OFFSET,
-		bottom: viewportHeight - yOffset,
-		top: viewportHeight - yOffset - TAWK_BUBBLE_PX,
-	};
-	for (const obstacle of obstacles) {
-		const hit = obstacle.left < bubble.right && obstacle.right > bubble.left && obstacle.top < bubble.bottom && obstacle.bottom > bubble.top;
-		assert.equal(hit, false, `overlap y=${obstacle.top} offset=${yOffset}`);
-	}
-	assert.ok(yOffset >= (viewportWidth <= 767 ? TAWK_MOBILE_Y_OFFSET : TAWK_DESKTOP_Y_OFFSET));
-	assert.ok(yOffset >= stickyHeight + TAWK_CLEARANCE_PX || yOffset >= TAWK_MOBILE_Y_OFFSET);
-	return yOffset;
-}
-
-const sellerButtons = [band(282, 338), band(376, 428)];
-assert.equal(bubbleClears(390, 844, sellerButtons), TAWK_MOBILE_Y_OFFSET);
-assert.equal(bubbleClears(375, 667, [band(302, 358, 16, 359), band(396, 448, 16, 359)]), TAWK_MOBILE_Y_OFFSET);
-
-const buyer = [band(444, 480), band(504, 540), band(548, 596), band(600, 632)];
-assert.equal(bubbleClears(390, 844, buyer), TAWK_MOBILE_Y_OFFSET);
-const buyerShort = bubbleClears(375, 667, buyer.map((item) => ({ ...item, right: 359 })));
-assert.ok(buyerShort > TAWK_MOBILE_Y_OFFSET);
-
-const home = [band(395, 443), band(546, 598), band(622, 678), band(716, 768)];
-const homeOffset = bubbleClears(390, 844, home);
-assert.ok(homeOffset > TAWK_MOBILE_Y_OFFSET);
-
-const sticky = bubbleClears(390, 844, [], 150);
-assert.ok(sticky >= 150 + TAWK_CLEARANCE_PX);
+installTawk(host, doc);
+assert.equal(appendedSrc, TAWK_EMBED_SRC);
 
 console.log("tawk tests passed");

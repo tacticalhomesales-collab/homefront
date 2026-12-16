@@ -140,40 +140,7 @@ const hidden = parseSiteEvent({
 });
 assert.equal(hidden.ok && hidden.skipped, true);
 
-const chat = siteEventFromLocation(
-	"chat_open",
-	"https://www.thehomefront.ai/consultation?offer=seller&utm_source=google&utm_medium=cpc&utm_campaign=seller&gclid=GCLID-1&name=Ada&phone=4425550100",
-	null,
-);
-assert.equal(chat?.event_type, "chat_open");
-assert.equal(chat?.path, "/consultation");
-assert.equal(chat?.utm_source, "google");
-assert.equal(chat?.utm_campaign, "seller");
-assert.equal(chat?.gclid, "GCLID-1");
-assert.equal(JSON.stringify(chat).includes("Ada"), false);
-assert.equal(JSON.stringify(chat).includes("4425550100"), false);
-
-const started = parseSiteEvent({
-	event_type: "chat_started",
-	path: "/consultation",
-	utm_source: "google",
-	metadata: { name: "Ada", phone: "4425550100", email: "ada@example.com", offer: "buyer" },
-});
-assert.equal(started.ok && !started.skipped && started.row.event_type, "chat_started");
-assert.equal(started.ok && !started.skipped && started.row.metadata.offer, "buyer");
-assert.equal(started.ok && !started.skipped && "name" in started.row.metadata, false);
-assert.equal(JSON.stringify(started).includes("Ada"), false);
-assert.equal(JSON.stringify(started).includes("442"), false);
-assert.equal(JSON.stringify(started).includes("ada@example.com"), false);
-
-const chatTest = siteEventFromLocation(
-	"chat_started",
-	"https://www.thehomefront.ai/consultation?offer=buyer&hf_test=1",
-	null,
-);
-assert.equal(chatTest, null);
-
-const chatSkipped = parseSiteEvent({ event_type: "chat_open", path: "/", hf_test: "1" });
-assert.equal(chatSkipped.ok && chatSkipped.skipped, true);
+const chatRejected = parseSiteEvent({ event_type: "chat_open", path: "/" });
+assert.equal(chatRejected.ok, false);
 
 console.log("siteEvent tests passed");

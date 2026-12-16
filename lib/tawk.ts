@@ -7,21 +7,19 @@ export const TAWK_DELAY_MS = 3000;
 
 export const TAWK_INTERACTION_EVENTS = ["scroll", "touchstart", "pointerdown"] as const;
 
-/**
- * Gap from the bottom edge to the bottom of the bubble.
- * The phone Text/Call bar is 4rem plus the home-indicator inset (about 64–112px).
- * 136px leaves that bar, and the Call button on its right, fully below the bubble.
- */
-export const TAWK_MOBILE_Y_OFFSET = 136;
-export const TAWK_DESKTOP_Y_OFFSET = 24;
+/** Small inset from the right edge. */
 export const TAWK_X_OFFSET = 16;
-/** Launcher size used to keep the bubble off protected controls. The real iframe is about this tall. */
+/** Desktop, and phones whose page has no sticky Text/Call bar. */
+export const TAWK_DESKTOP_Y_OFFSET = 16;
+export const TAWK_PLAIN_Y_OFFSET = 16;
+/** Gap between the top of the sticky bar and the bottom of the bubble. */
+export const TAWK_ABOVE_BAR_PX = 12;
+/** Fallback when the bar's CSS height cannot be measured. Matches 4rem. */
+export const TAWK_STICKY_FALLBACK_PX = 64;
+/** Launcher height reserved so the last controls can scroll above the bubble. */
 export const TAWK_BUBBLE_PX = 64;
-export const TAWK_CLEARANCE_PX = 12;
 
 const PRIVATE_PREFIXES = ["/admin", "/partner"];
-
-export type TawkChatEvent = "chat_open" | "chat_started";
 
 export type TawkCustomStyle = {
 	visibility: {
@@ -30,15 +28,9 @@ export type TawkCustomStyle = {
 	};
 };
 
-export type ScreenRect = { top: number; right: number; bottom: number; left: number };
-
-const CONSENT_TEXT = /by tapping send|agree to receive|i agree to/i;
-
 export type TawkApi = {
 	customStyle?: TawkCustomStyle;
 	onLoad?: () => void;
-	onChatMaximized?: () => void;
-	onChatStarted?: () => void;
 	showWidget?: () => void;
 	hideWidget?: () => void;
 };
@@ -55,97 +47,53 @@ export function tawkCustomStyle(offsets?: { desktopY?: number; mobileY?: number 
 	return {
 		visibility: {
 			desktop: { position: "br", xOffset: TAWK_X_OFFSET, yOffset: offsets?.desktopY ?? TAWK_DESKTOP_Y_OFFSET },
-			mobile: { position: "br", xOffset: TAWK_X_OFFSET, yOffset: offsets?.mobileY ?? TAWK_MOBILE_Y_OFFSET },
+			mobile: { position: "br", xOffset: TAWK_X_OFFSET, yOffset: offsets?.mobileY ?? TAWK_PLAIN_Y_OFFSET },
 		},
 	};
 }
 
-function intersects(a: ScreenRect, b: ScreenRect): boolean {
-	return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+/** Pages with a Text/Call sentinel get the sticky bar. Others stay at the plain offset. */
+export function pageHasStickyContact(doc: Document): boolean {
+	if (typeof doc.querySelector !== "function") return false;
+	return doc.querySelector("[data-hf-contact-cta], .hf-sticky-contact-bar") != null;
 }
 
-/**
- * Bottom gap for the bubble. Mobile never sits lower than the sticky Text/Call bar.
- * If that spot still covers a protected control, the bubble moves up until it clears it.
- */
-export function tawkYOffset(input: {
-	viewportWidth: number;
-	viewportHeight: number;
-	obstacles: ScreenRect[];
-	stickyHeight?: number;
-}): number {
-	const mobile = input.viewportWidth <= 767;
-	const floor = mobile ? TAWK_MOBILE_Y_OFFSET : TAWK_DESKTOP_Y_OFFSET;
-	const minimum = Math.max(floor, (input.stickyHeight ?? 0) + TAWK_CLEARANCE_PX);
-	const maxOffset = Math.max(minimum, input.viewportHeight - TAWK_BUBBLE_PX - 8);
-	let yOffset = Math.min(minimum, maxOffset);
-	for (let pass = 0; pass < 8; pass++) {
-		const bubble: ScreenRect = {
-			left: input.viewportWidth - TAWK_X_OFFSET - TAWK_BUBBLE_PX,
-			right: input.viewportWidth - TAWK_X_OFFSET,
-			bottom: input.viewportHeight - yOffset,
-			top: input.viewportHeight - yOffset - TAWK_BUBBLE_PX,
-		};
-		let raised = yOffset;
-		for (const obstacle of input.obstacles) {
-			if (!intersects(bubble, obstacle)) continue;
-			const needed = Math.ceil(input.viewportHeight - obstacle.top + TAWK_CLEARANCE_PX);
-			if (needed > raised) raised = needed;
-		}
-		if (raised === yOffset) return Math.ceil(yOffset);
-		yOffset = Math.min(raised, maxOffset);
-	}
-	return Math.ceil(yOffset);
-}
-
-export function tawkOffsetsForViewport(input: {
-	viewportWidth: number;
-	viewportHeight: number;
-	obstacles: ScreenRect[];
-	stickyHeight?: number;
-}): { desktopY: number; mobileY: number } {
-	const yOffset = tawkYOffset(input);
-	if (input.viewportWidth <= 767) return { desktopY: TAWK_DESKTOP_Y_OFFSET, mobileY: yOffset };
-	return { desktopY: yOffset, mobileY: TAWK_MOBILE_Y_OFFSET };
-}
-
-/** Text, Call, submit buttons, typed fields, consent lines, and a visible sticky bar. */
-export function collectTawkObstacles(doc: Document): ScreenRect[] {
-	if (typeof doc.querySelectorAll !== "function") return [];
-	const selectors = [
-		"[data-hf-text-us]",
-		"a[href^='tel:']",
-		"form button:not([type='button'])",
-		"form input:not([type='hidden']):not([type='checkbox']):not([type='radio'])",
-		"form textarea",
-		".hf-sticky-contact-bar",
-	];
-	const rects: ScreenRect[] = [];
-	const seen = new Set<Element>();
+/** Height of the phone bar, including the home-indicator inset baked into --hf-sticky-bar. */
+export function readStickyBarHeight(doc: Document): number {
+	const body = doc.body;
 	const view = doc.defaultView;
-	for (const el of doc.querySelectorAll(selectors.join(", "))) {
-		const rect = obstacleRect(el, view);
-		if (!rect) continue;
-		seen.add(el);
-		rects.push(rect);
-	}
-	for (const el of doc.querySelectorAll("p, label")) {
-		if (seen.has(el)) continue;
-		if (!(el instanceof HTMLElement) || !CONSENT_TEXT.test(el.innerText || "")) continue;
-		const rect = obstacleRect(el, view);
-		if (rect) rects.push(rect);
-	}
-	return rects;
+	if (!body || !view || typeof doc.createElement !== "function") return TAWK_STICKY_FALLBACK_PX;
+	const probe = doc.createElement("div");
+	probe.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;height:var(--hf-sticky-bar, 4rem);";
+	body.appendChild(probe);
+	const height = Math.ceil(probe.getBoundingClientRect().height);
+	probe.remove();
+	return height > 0 ? height : TAWK_STICKY_FALLBACK_PX;
 }
 
-function obstacleRect(el: Element, view: Window | null): ScreenRect | null {
-	if (!(el instanceof HTMLElement)) return null;
-	if (el.hidden) return null;
-	const style = view?.getComputedStyle(el);
-	if (style && (style.display === "none" || style.visibility === "hidden")) return null;
-	const rect = el.getBoundingClientRect();
-	if (rect.width < 2 || rect.height < 2) return null;
-	return { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left };
+/** Fixed mobile gap. Bar height plus 12px when the page has a sticky bar, otherwise 16px. */
+export function tawkMobileYOffset(hasStickyBar: boolean, barHeight: number): number {
+	if (!hasStickyBar) return TAWK_PLAIN_Y_OFFSET;
+	const bar = barHeight > 0 ? barHeight : TAWK_STICKY_FALLBACK_PX;
+	return bar + TAWK_ABOVE_BAR_PX;
+}
+
+/** Space under the page content so the last controls can scroll above the launcher. */
+export function tawkBubbleZone(mobileY: number): number {
+	return mobileY + TAWK_BUBBLE_PX;
+}
+
+export function applyTawkContentClearance(doc: Document, mobileY: number): void {
+	const root = doc.documentElement;
+	if (root && typeof root.style?.setProperty === "function") {
+		root.style.setProperty("--hf-tawk-zone", `${tawkBubbleZone(mobileY)}px`);
+		root.style.setProperty("--hf-tawk-bubble", `${TAWK_BUBBLE_PX}px`);
+	}
+	doc.body?.classList?.add("hf-tawk");
+}
+
+export function setTawkContentClearance(doc: Document, enabled: boolean): void {
+	doc.body?.classList?.toggle("hf-tawk", enabled);
 }
 
 /** Marketing and funnel pages. Admin and partner tools stay quiet. */
@@ -168,33 +116,24 @@ export function setTawkWidgetDesired(desired: boolean, win?: TawkHost): void {
 }
 
 /**
- * Styles and chat callbacks only. Does not set visitor fields or call setAttributes.
- * log receives the event name and nothing else.
+ * Position only. Does not set visitor fields, call setAttributes, or record chat events.
  */
-export function configureTawkApi(
-	api: TawkApi,
-	log: (event: TawkChatEvent) => void,
-	offsets?: { desktopY?: number; mobileY?: number },
-): void {
+export function configureTawkApi(api: TawkApi, offsets?: { desktopY?: number; mobileY?: number }): void {
 	api.customStyle = tawkCustomStyle(offsets);
-	api.onChatMaximized = () => log("chat_open");
-	api.onChatStarted = () => log("chat_started");
 	api.onLoad = () => {
 		if (!widgetDesired) api.hideWidget?.();
 	};
 }
 
 /** Create the embed tag. Globals are assigned before src is set and before the tag is inserted. */
-export function installTawk(win: TawkHost, doc: Document, log: (event: TawkChatEvent) => void): void {
+export function installTawk(win: TawkHost, doc: Document): void {
 	if (win.__hfTawkInstalled) return;
 	const api: TawkApi = win.Tawk_API ?? {};
 	win.Tawk_API = api;
-	const offsets = tawkOffsetsForViewport({
-		viewportWidth: win.innerWidth || 0,
-		viewportHeight: win.innerHeight || 0,
-		obstacles: collectTawkObstacles(doc),
-	});
-	configureTawkApi(api, log, offsets);
+	const hasBar = pageHasStickyContact(doc);
+	const mobileY = tawkMobileYOffset(hasBar, hasBar ? readStickyBarHeight(doc) : 0);
+	configureTawkApi(api, { desktopY: TAWK_DESKTOP_Y_OFFSET, mobileY });
+	applyTawkContentClearance(doc, mobileY);
 	win.Tawk_LoadStart = new Date();
 	win.__hfTawkInstalled = true;
 

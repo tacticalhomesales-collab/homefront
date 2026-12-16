@@ -13,8 +13,6 @@ export const SITE_EVENT_TYPES = [
 	"submit_error",
 	"scroll_depth",
 	"page_exit",
-	"chat_open",
-	"chat_started",
 ] as const;
 
 export type SiteEventType = (typeof SITE_EVENT_TYPES)[number];
