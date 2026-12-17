@@ -48,12 +48,12 @@ export default function HomeHero({ photo = null }: { photo?: HeroPhoto | null })
 	const src = photo?.src ?? "/photos/hero-luxury.jpg";
 	const alt = photo?.alt ?? "A modern glass house at dusk with warm interior light";
 	const focus = photo?.focus ?? "center";
-	if (photo?.id === "team") {
+	if (!photo || photo.id === "team") {
 		return (
-			<section className="hf-hero flex h-[100svh] max-h-[100svh] flex-col overflow-hidden bg-[#101c2e]">
-				<div className="relative shrink-0 pt-[max(4.75rem,calc(env(safe-area-inset-top)+3.5rem))]">
+			<section className="hf-hero flex flex-col overflow-hidden bg-[#101c2e] max-md:h-[100svh] max-md:max-h-[100svh]">
+				<div className="relative shrink-0 pt-[max(4.25rem,calc(env(safe-area-inset-top)+3rem))]">
 					<div className="relative aspect-[4/3] w-full">
-						<Image src={src} alt={alt} fill priority fetchPriority="high" quality={60} sizes="100vw" className="object-contain object-top" />
+						<Image src={photo?.src ?? "/photos/team-four.jpg"} alt={photo?.alt ?? "The four members of the HomeFront real estate team"} fill priority fetchPriority="high" quality={60} sizes="100vw" className="object-contain object-top" />
 					</div>
 				</div>
 				<div className="flex min-h-0 flex-1 flex-col items-center justify-start bg-[#101c2e] px-5 pt-2 pb-[calc(4.75rem+env(safe-area-inset-bottom))] text-center">

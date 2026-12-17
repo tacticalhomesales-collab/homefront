@@ -40,13 +40,8 @@ function HeaderLogo({ id }: { id: LogoId | null }) {
 			</span>
 		);
 	}
-	if (id === "b") {
-		return (
-			<span className="inline-flex items-center gap-2 text-white">
-				<Image src="/homefront-crest-white.png" alt="" aria-hidden width={955} height={473} sizes="56px" style={{ width: 56, height: 28 }} />
-				<span className={`${homeDisplay.className} text-[18px] leading-[1.2] tracking-[-0.03em]`}>HomeFront</span>
-			</span>
-		);
+	if (id === "b" || id === null) {
+		return <span className={`${homeDisplay.className} text-[22px] leading-none tracking-[-0.03em]`}>HomeFront</span>;
 	}
 	if (id === "c" || id === "d") {
 		return (
@@ -55,7 +50,7 @@ function HeaderLogo({ id }: { id: LogoId | null }) {
 			</span>
 		);
 	}
-	return <Image src="/homefront-badge-white.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={box} />;
+	return <span className={`${homeDisplay.className} text-[22px] leading-none tracking-[-0.03em]`}>HomeFront</span>;
 }
 
 export default function SiteHeader({ overlay = false, locked = false, dense = false }: { overlay?: boolean; locked?: boolean; dense?: boolean }) {
@@ -67,9 +62,12 @@ export default function SiteHeader({ overlay = false, locked = false, dense = fa
 		: overlay
 			? "absolute inset-x-0 top-0 z-30 overflow-visible text-white"
 			: "sticky top-0 z-30 border-b border-[rgba(20,35,58,0.14)] bg-white text-[#14233a]";
+	const tallLogo = logo === "c";
 	const pad = solidBar
 		? "min-h-[108px] px-4 pt-[max(1.35rem,env(safe-area-inset-top))] pb-4 md:px-8 md:py-5"
-		: overlay
+		: overlay && !tallLogo
+			? "px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 md:px-8 md:pt-8"
+			: overlay
 			? "min-h-[96px] px-4 pt-[max(1.75rem,env(safe-area-inset-top))] pb-3 md:px-8 md:pt-8"
 			: dense
 				? "px-4 py-1 md:px-8 md:py-3"
@@ -80,7 +78,7 @@ export default function SiteHeader({ overlay = false, locked = false, dense = fa
 		: "inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/40 md:hidden";
 	return (
 		<header className={bar}>
-			<div className={`mx-auto flex max-w-6xl items-center gap-3 ${pad}`}>
+			<div className={`mx-auto flex max-w-6xl items-center gap-2 ${pad}`}>
 				{locked ? null : (
 					<button
 						type="button"
@@ -96,7 +94,7 @@ export default function SiteHeader({ overlay = false, locked = false, dense = fa
 					locked ? (
 						<HeaderLogo id={logo} />
 					) : (
-						<Link href="/" className="inline-flex shrink-0 items-center" aria-label={logo === "a" || logo === "b" ? "HomeFront" : undefined}>
+						<Link href="/" className="inline-flex shrink-0 items-center" aria-label="HomeFront">
 							<HeaderLogo id={logo} />
 						</Link>
 					)
