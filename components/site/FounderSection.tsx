@@ -6,6 +6,7 @@ import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { FOUNDER_NAME, FOUNDER_PARAGRAPHS, FOUNDER_ROLE } from "@/lib/homeIntro";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { TEAM_LINE_DIGITS, telHref } from "@/lib/site/roster";
+import FounderCredentials from "./FounderCredentials";
 import { homeDisplay } from "./homeFont";
 
 const NOTE_ID = "hf-founder-sms-note";
@@ -32,6 +33,7 @@ export default function FounderSection() {
 				</div>
 				<h3 className="mt-8 text-[28px] leading-tight font-bold tracking-[-0.02em] text-[#14233a]">{FOUNDER_NAME}</h3>
 				<p className="mt-1 text-base font-semibold text-[#3e5166]">{FOUNDER_ROLE}</p>
+				<FounderCredentials />
 				<div className="mt-6 space-y-4 text-base leading-relaxed text-[#3e5166]">
 					{FOUNDER_PARAGRAPHS.map((paragraph) => (
 						<p key={paragraph}>{paragraph}</p>

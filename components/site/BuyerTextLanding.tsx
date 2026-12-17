@@ -15,10 +15,6 @@ import {
 	BUYER_SUBHEAD,
 	BUYER_SEND_DISCLOSURE,
 	BUYER_SUBMIT_LABEL,
-	BUYER_TEAM_PHOTO_HEIGHT,
-	BUYER_TEAM_PHOTO_JPEG,
-	BUYER_TEAM_PHOTO_WEBP,
-	BUYER_TEAM_PHOTO_WIDTH,
 	BUYER_TEXT_LABEL,
 	BUYER_THANKS,
 	BUYER_TRUST,
@@ -27,7 +23,9 @@ import {
 } from "@/lib/buyerLanding";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { smsHref } from "@/lib/smsLink";
+import { homeDisplay } from "./homeFont";
 import SiteHeader from "./SiteHeader";
+import TeamPhoto from "./TeamPhoto";
 
 const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-1.5 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 const chip = "min-h-8 rounded-full border px-2 text-xs leading-none font-bold";
@@ -40,10 +38,10 @@ export default function BuyerTextLanding({
 	initialAreas?: string[];
 }) {
 	return (
-		<div className="min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+		<div className="min-h-screen bg-[#f6f4f0] text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader locked dense />
 			<main className="mx-auto max-w-lg px-4 pb-10 pt-2">
-				<h1 className="text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-[#1f6fa8] sm:text-[32px] sm:leading-[1.15]">{headline}</h1>
+				<h1 className={`${homeDisplay.className} text-[28px] leading-[1.08] tracking-[-0.03em] text-[#14233a] sm:text-[32px] sm:leading-[1.15]`}>{headline}</h1>
 				<p className="mt-1 text-base leading-snug text-[#3e5166]">{BUYER_SUBHEAD}</p>
 				<div className="mt-2 grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={BUYER_ADDRESS_DRAFT}>
 					<a
@@ -271,18 +269,3 @@ function BuyerHomesForm({ initialAreas }: { initialAreas: string[] }) {
 	);
 }
 
-function TeamPhoto() {
-	return (
-		<picture>
-			<source srcSet={BUYER_TEAM_PHOTO_WEBP} type="image/webp" />
-			<img
-				src={BUYER_TEAM_PHOTO_JPEG}
-				alt="The four members of the HomeFront real estate team"
-				width={BUYER_TEAM_PHOTO_WIDTH}
-				height={BUYER_TEAM_PHOTO_HEIGHT}
-				decoding="async"
-				className="mt-6 h-auto w-full rounded-[18px]"
-			/>
-		</picture>
-	);
-}

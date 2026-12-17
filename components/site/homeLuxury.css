@@ -6,6 +6,14 @@
 	min-height: 100svh;
 }
 
+/* Size to the photo and the buttons. A fixed viewport height was clipping Text and Call. */
+.hf-hero-fit {
+	height: auto;
+	max-height: none;
+	min-height: 0;
+	overflow: visible;
+}
+
 .hf-hero-shade {
 	background: linear-gradient(
 		180deg,

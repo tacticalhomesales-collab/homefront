@@ -21,6 +21,13 @@ html, body {
   outline-offset: 2px;
 }
 
+/* Marketing pages share the homepage type. Photo headlines set their own color. */
+.hf-site :is(h1, h2):not(.text-white) {
+  font-family: var(--font-hf-display), "Segoe UI", sans-serif;
+  letter-spacing: -0.03em;
+  color: #14233a;
+}
+
 /* Launcher sits 16px off the corner. Only a visible sticky bar lifts it, and that lift is not animated.
    The entrance is CSS only: a 44px circle grows leftward. The right edge stays put. */
 .hf-chat-pill {
