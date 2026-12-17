@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { SMS_DRAFTS, SMS_PHONE, smsHref, type SmsOffer } from "@/lib/smsLink";
@@ -20,6 +21,8 @@ function readFocusedControl(): boolean {
  * of the page, so the two do not overlap. This one sits on the bottom edge.
  */
 export default function StickyContactBar() {
+	const pathname = usePathname() || "/";
+	const quiet = pathname === "/chat" || pathname.startsWith("/chat/");
 	const [offer, setOffer] = useState<SmsOffer>("general");
 	const [phone, setPhone] = useState(SMS_PHONE);
 	const [tel, setTel] = useState("tel:+14424368161");
@@ -36,6 +39,11 @@ export default function StickyContactBar() {
 
 		const read = () => {
 			if (!alive) return;
+			if (quiet) {
+				setVisible(false);
+				document.body.classList.remove("hf-sticky-contact");
+				return;
+			}
 			const textButtons = [...document.querySelectorAll<HTMLElement>("[data-hf-text-us]")];
 			const regions = [...document.querySelectorAll<HTMLElement>("[data-hf-contact-region]")];
 			const nextObserved = new Set<Element>([...textButtons, ...regions]);
@@ -111,7 +119,7 @@ export default function StickyContactBar() {
 			document.removeEventListener("focusout", onFocusOut);
 			document.body.classList.remove("hf-sticky-contact");
 		};
-	}, []);
+	}, [quiet]);
 
 	useEffect(() => {
 		if (!visible) return;
@@ -121,7 +129,7 @@ export default function StickyContactBar() {
 		if (height > 0) document.documentElement.style.setProperty("--hf-sticky-bar", `${height}px`);
 	}, [visible]);
 
-	if (!armed) return null;
+	if (quiet || !armed) return null;
 
 	const draft = customDraft && !/\b(homefront|kienan|wubs)\b/i.test(customDraft) ? customDraft : SMS_DRAFTS[offer];
 	return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ANDROID_PACKAGE_FALLBACK, appStoreUrl, isIphoneSafari, isPhoneUserAgent, playStoreUrl, resolveAndroidPackage, resolveIosAppStoreId } from "@/lib/appBar";
 
@@ -25,6 +25,7 @@ function storeLink(userAgent: string, preview: boolean): StoreLink | null {
 }
 
 export default function GetTheAppBar() {
+	const pathname = usePathname() || "/";
 	const params = useSearchParams();
 	const preview = params.get("hf_appbar") === "preview";
 	const [link, setLink] = useState<StoreLink | null>(null);
@@ -44,7 +45,7 @@ export default function GetTheAppBar() {
 		setLink(storeLink(userAgent, preview));
 	}, [preview]);
 
-	if (!link) return null;
+	if (!link || pathname === "/chat" || pathname.startsWith("/chat/")) return null;
 
 	return (
 		<div className="flex items-center gap-3 border-b border-[rgba(20,35,58,0.14)] bg-white px-3 py-2 text-[#14233a]">
