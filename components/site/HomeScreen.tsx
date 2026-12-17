@@ -91,9 +91,9 @@ export default function HomeScreen() {
 
 	return (
 		<>
-			<div className="relative z-10 mx-auto max-w-6xl px-4 pt-14 pb-28 md:px-8 md:pt-20 md:pb-36">
+			<div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-24 md:px-8 md:pt-16 md:pb-36">
 				<Reveal>
-					<section className="max-w-[440px] rounded-[18px] bg-white p-3 text-[#14233a] shadow-[0_14px_32px_rgba(20,35,58,0.12)] md:p-4">
+					<section className="max-w-[440px] rounded-[18px] border border-[rgba(20,35,58,0.08)] bg-white p-3 text-[#14233a] md:p-4">
 						{tab !== "qualify" && step !== "done" ? (
 							<p className="text-xs font-bold uppercase tracking-wide text-[#3e5166]">{step === "search" ? "Step 1 of 2" : "Step 2 of 2"}</p>
 						) : null}
@@ -222,22 +222,22 @@ export default function HomeScreen() {
 						) : null}
 					</section>
 				</Reveal>
-				<ContactTiles offer={smsOffer} className="mt-8" />
-				<div className="mt-8 grid grid-cols-3 gap-2">
+				<ContactTiles offer={smsOffer} className="mt-6" />
+				<div className="mt-5 grid grid-cols-3 gap-2">
 					<Tile href="/buying" label="Homes for sale" />
 					<Tile href="/sell" label="Home value" />
 					<Tile href="/market-report" label="Market report" />
 				</div>
-				<Reveal className="mt-16 md:mt-24">
-					<article className="rounded-[18px] bg-white p-6 shadow-[0_10px_28px_rgba(20,35,58,0.08)] md:p-8">
+				<Reveal className="mt-10 md:mt-16">
+					<article className="rounded-[18px] border border-[rgba(20,35,58,0.08)] bg-white p-6 md:p-8">
 						<h2 className={`${homeDisplay.className} hf-section-title`}>{HERO_SAVINGS_TITLE}</h2>
 						<p className="mt-4 max-w-xl text-base leading-relaxed text-[#3e5166]">{HERO_SAVINGS_BODY}</p>
 						<Link href="/find-programs" className="mt-6 flex min-h-[52px] max-w-md items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">See if you qualify</Link>
 						<p className="mt-4 max-w-xl text-xs leading-snug text-[#3e5166]">{HERO_SAVINGS_FINE}</p>
 					</article>
 				</Reveal>
-				<Reveal className="mt-16 md:mt-24">
-					<section className="rounded-[18px] bg-white p-6 shadow-[0_10px_28px_rgba(20,35,58,0.08)] md:p-8">
+				<Reveal className="mt-10 md:mt-16">
+					<section className="rounded-[18px] border border-[rgba(20,35,58,0.08)] bg-white p-6 md:p-8">
 						<h2 className={`${homeDisplay.className} hf-section-title`}>Areas we serve</h2>
 						<div className="mt-6 flex flex-wrap gap-2">
 							{QUALIFY_AREAS.map((city) => (

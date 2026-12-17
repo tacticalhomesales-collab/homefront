@@ -1,11 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-
-const LOGO_WIDTH = 72;
-const LOGO_HEIGHT = 66;
+import { homeDisplay } from "./homeFont";
 
 const LINKS = [
 	{ href: "/buying", label: "Buy" },
@@ -21,11 +18,11 @@ export default function SiteHeader({ overlay = false, locked = false, dense = fa
 	const bar = overlay
 		? "absolute inset-x-0 top-0 z-30 text-white"
 		: "sticky top-0 z-30 border-b border-[rgba(20,35,58,0.14)] bg-white text-[#14233a]";
-	const pad = dense ? "px-4 py-1 md:px-8 md:py-3" : "px-4 py-3 md:px-8";
+	const pad = dense ? "px-4 py-1 md:px-8 md:py-3" : overlay ? "px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 md:px-8 md:py-5" : "px-4 py-3 md:px-8";
 	const link = overlay ? "text-white/95 hover:text-white" : "text-[#14233a] hover:text-[#1f6fa8]";
 	return (
 		<header className={bar}>
-			<div className={`mx-auto flex max-w-6xl items-center gap-3 ${pad}`}>
+			<div className={`mx-auto flex max-w-6xl items-center gap-2 ${pad}`}>
 				{locked ? null : (
 					<button
 						type="button"
@@ -39,10 +36,10 @@ export default function SiteHeader({ overlay = false, locked = false, dense = fa
 				)}
 				{overlay ? (
 					locked ? (
-						<Image src="/homefront-badge-white.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }} />
+						<span className={`${homeDisplay.className} text-[22px] leading-none tracking-[-0.03em] text-white`}>HomeFront</span>
 					) : (
-						<Link href="/" className="inline-flex shrink-0 items-center">
-							<Image src="/homefront-badge-white.png" alt="HomeFront" width={1035} height={945} sizes={`${LOGO_WIDTH}px`} style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }} />
+						<Link href="/" aria-label="HomeFront" className={`${homeDisplay.className} inline-flex shrink-0 items-center text-[22px] leading-none tracking-[-0.03em] text-white`}>
+							HomeFront
 						</Link>
 					)
 				) : locked ? (

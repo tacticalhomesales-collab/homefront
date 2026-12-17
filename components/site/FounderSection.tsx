@@ -14,19 +14,22 @@ const draft = SMS_DRAFTS.general;
 /** Homepage portrait. Facts are the ones already on /about. */
 export default function FounderSection() {
 	return (
-		<section aria-labelledby="founder-heading" data-hf-contact-region="" className="mt-20 pb-8 md:mt-28 md:pb-0">
+		<section aria-labelledby="founder-heading" data-hf-contact-region="" className="mt-10 pb-8 md:mt-16 md:pb-0">
 			<h2 id="founder-heading" className={`${homeDisplay.className} hf-section-title`}>
 				Get to know me
 			</h2>
-			<div className="mt-10 max-w-xl md:mt-14">
-				<Image
-					src="/photos/team-kienan.jpg"
-					alt="Portrait of Kienan Wubs"
-					width={561}
-					height={748}
-					sizes="240px"
-					className="h-[280px] w-[220px] rounded-[20px] object-cover object-[center_18%]"
-				/>
+			<div className="mt-6 max-w-xl md:mt-8">
+				<div className="relative h-[300px] w-[196px] overflow-hidden rounded-[20px]">
+					<Image
+						src="/photos/team-kienan.jpg"
+						alt="Portrait of Kienan Wubs"
+						width={561}
+						height={748}
+						sizes="330px"
+						className="absolute left-0 max-w-none"
+						style={{ top: "-8%", width: "165%", height: "144%", maxWidth: "none" }}
+					/>
+				</div>
 				<h3 className="mt-8 text-[28px] leading-tight font-bold tracking-[-0.02em] text-[#14233a]">{FOUNDER_NAME}</h3>
 				<p className="mt-1 text-base font-semibold text-[#3e5166]">{FOUNDER_ROLE}</p>
 				<div className="mt-6 space-y-4 text-base leading-relaxed text-[#3e5166]">
