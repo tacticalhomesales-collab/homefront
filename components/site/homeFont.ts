@@ -8,4 +8,5 @@ export const homeDisplay = Inter({
 	adjustFontFallback: true,
 	preload: true,
 	fallback: ["Segoe UI", "sans-serif"],
+	variable: "--font-hf-display",
 });

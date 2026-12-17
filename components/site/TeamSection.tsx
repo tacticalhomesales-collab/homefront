@@ -17,7 +17,7 @@ export default function TeamSection() {
 				{ROSTER.map((member) => {
 					const showText = member.text !== false;
 					return (
-						<article key={member.id} className="rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
+						<article key={member.id} className="rounded-[18px] border border-[rgba(20,35,58,0.08)] bg-white p-4">
 							<Link href={`/team/${member.id}`} className="flex gap-3">
 								<Image
 									src={member.photo}

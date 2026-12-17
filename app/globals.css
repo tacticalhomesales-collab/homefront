@@ -20,6 +20,13 @@ html, body {
   outline-offset: 2px;
 }
 
+/* Marketing pages share the homepage type. Photo headlines set their own color. */
+.hf-site :is(h1, h2):not(.text-white) {
+  font-family: var(--font-hf-display), "Segoe UI", sans-serif;
+  letter-spacing: -0.03em;
+  color: #14233a;
+}
+
 /* Phone sticky Text/Call bar. Desktop never gets the offset.
    height:100% on html/body would swallow padding, so the bar could cover the footer. */
 @media (max-width: 767px) {

@@ -23,6 +23,7 @@ import {
 } from "@/lib/buyerLanding";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { smsHref } from "@/lib/smsLink";
+import { homeDisplay } from "./homeFont";
 import SiteHeader from "./SiteHeader";
 import TeamPhoto from "./TeamPhoto";
 
@@ -37,10 +38,10 @@ export default function BuyerTextLanding({
 	initialAreas?: string[];
 }) {
 	return (
-		<div className="min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+		<div className="min-h-screen bg-[#f6f4f0] text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader locked dense />
 			<main className="mx-auto max-w-lg px-4 pb-10 pt-2">
-				<h1 className="text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-[#1f6fa8] sm:text-[32px] sm:leading-[1.15]">{headline}</h1>
+				<h1 className={`${homeDisplay.className} text-[28px] leading-[1.08] tracking-[-0.03em] text-[#14233a] sm:text-[32px] sm:leading-[1.15]`}>{headline}</h1>
 				<p className="mt-1 text-base leading-snug text-[#3e5166]">{BUYER_SUBHEAD}</p>
 				<div className="mt-2 grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={BUYER_ADDRESS_DRAFT}>
 					<a

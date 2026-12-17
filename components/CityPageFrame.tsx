@@ -13,7 +13,7 @@ export default function CityPageFrame({
 	children: ReactNode;
 }) {
 	return (
-		<div className="relative min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+		<div className="relative min-h-screen bg-[#f6f4f0] text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader overlay locked />
 			<section className="relative h-[300px] md:h-[380px]">
 				<Image
@@ -36,7 +36,7 @@ export default function CityPageFrame({
 					</div>
 				</div>
 			</section>
-			<main className="relative z-10 mx-auto -mt-10 max-w-3xl px-4 pb-16 md:px-8">
+			<main className="hf-site relative z-10 mx-auto -mt-10 max-w-3xl px-4 pb-16 md:px-8">
 				{children}
 			</main>
 		</div>

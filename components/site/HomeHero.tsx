@@ -17,13 +17,13 @@ function TrustLine({ text }: { text: string }) {
 /** Team photo already on the site. It is not faded in, so it can paint immediately. */
 export default function HomeHero() {
 	return (
-		<section className="hf-hero flex flex-col overflow-hidden bg-[#101c2e] max-md:h-[100svh] max-md:max-h-[100svh]">
+		<section className="hf-hero hf-hero-fit flex flex-col bg-[#101c2e]">
 			<div className="relative shrink-0 pt-[max(4.25rem,calc(env(safe-area-inset-top)+3rem))]">
 				<div className="relative aspect-[4/3] w-full">
 					<Image src="/photos/team-four.jpg" alt="The four members of the HomeFront real estate team" fill priority fetchPriority="high" quality={60} sizes="100vw" className="object-contain object-top" />
 				</div>
 			</div>
-			<div className="flex min-h-0 flex-1 flex-col items-center justify-start bg-[#101c2e] px-5 pt-2 pb-[calc(4.75rem+env(safe-area-inset-bottom))] text-center md:px-10 md:pt-8 md:pb-28">
+			<div className="flex flex-col items-center justify-start bg-[#101c2e] px-5 pt-2 pb-10 text-center md:px-10 md:pt-8 md:pb-16">
 				<div className="mx-auto flex w-full max-w-xl flex-col items-center">
 					<p className="hf-hero-in hf-hero-eyebrow text-[12px] font-semibold tracking-[0.18em] text-white uppercase sm:text-[13px] sm:tracking-[0.22em]">North San Diego County</p>
 					<h1
