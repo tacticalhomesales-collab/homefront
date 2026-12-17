@@ -4,13 +4,12 @@ import HeroActions from "./HeroActions";
 import { homeDisplay } from "./homeFont";
 
 function TrustLine({ text }: { text: string }) {
-	const parts = text.split("★★★★★");
-	if (parts.length < 2) return text;
 	return (
 		<>
-			{parts[0]}
-			<span className="hf-trust-stars">★★★★★</span>
-			{parts[1]}
+			<span className="hf-trust-stars mb-1 block text-[15px] leading-none tracking-[0.18em]" role="img" aria-label="5 star reviews">
+				★★★★★
+			</span>
+			{text}
 		</>
 	);
 }
