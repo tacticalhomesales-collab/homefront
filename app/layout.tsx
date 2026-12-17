@@ -97,18 +97,23 @@ export default function RootLayout({
       <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=AW-18483340182"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         <Script id="google-ads-base-tag" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-// Do not send legacy URLs containing customer contact details to analytics.
-if (!Array.from(new URLSearchParams(window.location.search).keys()).some(key => /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i.test(key))) {
+// ?hf_test=1 skips Ads config, conversion pings, and remarketing. A real visit still configures the tag.
+var hfTest = false;
+try { hfTest = new URLSearchParams(location.search).get('hf_test') === '1'; } catch (e) { hfTest = false; }
+if (hfTest) { try { sessionStorage.setItem('hf_test', '1'); } catch (e) {} }
+else { try { hfTest = sessionStorage.getItem('hf_test') === '1'; } catch (e) { hfTest = false; } }
+var sensitive = Array.from(new URLSearchParams(window.location.search).keys()).some(key => /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i.test(key));
+if (!hfTest && !sensitive) {
   gtag('config', 'AW-18483340182');
 }`}
         </Script>
-        <Script id="meta-pixel" strategy="afterInteractive">
+        <Script id="meta-pixel" strategy="lazyOnload">
           {metaPixelSnippet(metaPixelId)}
         </Script>
       </head>
