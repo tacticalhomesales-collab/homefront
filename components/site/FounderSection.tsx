@@ -13,7 +13,7 @@ const NOTE_ID = "hf-founder-sms-note";
 const draft = SMS_DRAFTS.general;
 
 /** Homepage portrait. Facts are the ones already on /about. */
-export default function FounderSection() {
+export default function FounderSection({ credentials }: { credentials: readonly string[] }) {
 	return (
 		<section aria-labelledby="founder-heading" data-hf-contact-region="" className="mt-10 pb-8 md:mt-16 md:pb-0">
 			<h2 id="founder-heading" className={`${homeDisplay.className} hf-section-title`}>
@@ -33,7 +33,7 @@ export default function FounderSection() {
 				</div>
 				<h3 className="mt-8 text-[28px] leading-tight font-bold tracking-[-0.02em] text-[#14233a]">{FOUNDER_NAME}</h3>
 				<p className="mt-1 text-base font-semibold text-[#3e5166]">{FOUNDER_ROLE}</p>
-				<FounderCredentials />
+				<FounderCredentials items={credentials} />
 				<div className="mt-6 space-y-4 text-base leading-relaxed text-[#3e5166]">
 					{FOUNDER_PARAGRAPHS.map((paragraph) => (
 						<p key={paragraph}>{paragraph}</p>

@@ -5,6 +5,7 @@ import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import TeamSection from "@/components/site/TeamSection";
+import { founderCredentialLines } from "@/lib/founderCredentials";
 import { pageMeta } from "@/lib/pageMeta";
 
 const description =
@@ -49,7 +50,7 @@ export default function AboutPage() {
 					The mission of TheHomeFront.ai is to build a nationwide home buyer network.
 				</p>
 				<div className="mt-8">
-					<TeamSection />
+					<TeamSection founderCredentials={founderCredentialLines()} />
 				</div>
 				<p className="mt-6 text-sm">
 					<Link href="/consultation" className="font-bold text-[#1f6fa8] underline">Request a free consultation</Link>

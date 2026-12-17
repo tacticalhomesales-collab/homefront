@@ -19,7 +19,7 @@ const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text
 
 type Tab = "buy" | "sell" | "qualify";
 
-export default function HomeScreen() {
+export default function HomeScreen({ founderCredentials }: { founderCredentials: readonly string[] }) {
 	const [tab, setTab] = useState<Tab>("buy");
 	const [area, setArea] = useState("");
 	const [address, setAddress] = useState("");
@@ -249,7 +249,7 @@ export default function HomeScreen() {
 					</section>
 				</Reveal>
 				<Reveal>
-					<FounderSection />
+					<FounderSection credentials={founderCredentials} />
 				</Reveal>
 			</div>
 		</>

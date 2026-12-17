@@ -19,7 +19,7 @@ type PanelProps = {
 };
 
 /**
- * Ask a question pill. The panel code loads on the first tap.
+ * Chat now pill. The panel code loads on the first tap.
  * No Tawk script and no greeting popup.
  */
 export default function ChatLauncher() {
@@ -125,7 +125,7 @@ export default function ChatLauncher() {
 		pill.hidden = open;
 		pill.classList.remove("hf-chat-pill-away");
 		pill.classList.toggle("hf-chat-has-unread", unread && !open);
-		pill.setAttribute("aria-label", unread ? "Ask a question, new reply" : "Ask a question");
+		pill.setAttribute("aria-label", unread ? "Chat now, new reply" : "Chat now");
 		pill.dataset.away = "false";
 		if (!open) pill.removeAttribute("aria-busy");
 	}, [allowed, open, unread]);

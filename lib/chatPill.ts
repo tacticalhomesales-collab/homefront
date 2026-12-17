@@ -1,8 +1,8 @@
 /** Launcher placement ported from the Ask a question pill. No third-party chat script. */
 
-export const CHAT_PILL_PX = 44;
-export const CHAT_PILL_WIDTH = 168;
-export const CHAT_CIRCLE = 44;
+export const CHAT_PILL_PX = 54;
+export const CHAT_PILL_WIDTH = 156;
+export const CHAT_CIRCLE = 54;
 export const CHAT_PLACE_STEP = 8;
 export const CHAT_PLAIN_Y_OFFSET = 16;
 export const CHAT_ABOVE_BAR_PX = 12;

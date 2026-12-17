@@ -3,6 +3,7 @@ import HomeHero from "@/components/site/HomeHero";
 import HomeScreen from "@/components/site/HomeScreen";
 import MarketingPage from "@/components/site/MarketingPage";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import { founderCredentialLines } from "@/lib/founderCredentials";
 import { pageMeta } from "@/lib/pageMeta";
 import "@/components/site/homeLuxury.css";
 
@@ -25,7 +26,7 @@ export default function HomePage() {
 				<ContactTrackingReady />
 				<HomeHero />
 				<div className="bg-[#f6f4f0]">
-					<HomeScreen />
+					<HomeScreen founderCredentials={founderCredentialLines()} />
 				</div>
 			</main>
 		</MarketingPage>
