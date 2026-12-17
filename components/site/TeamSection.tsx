@@ -5,6 +5,7 @@ import Link from "next/link";
 import { trackContactAction } from "@/lib/contactTracking";
 import { detectSmsPlatform, smsHref, SMS_DRAFTS } from "@/lib/smsLink";
 import { ROSTER, formatPhone, telHref } from "@/lib/site/roster";
+import FounderCredentials from "./FounderCredentials";
 
 export default function TeamSection() {
 	return (
@@ -30,6 +31,7 @@ export default function TeamSection() {
 									<h3 className="text-lg font-bold text-[#14233a] underline decoration-[#1f6fa8] underline-offset-2">{member.name}</h3>
 									<p className="text-sm font-semibold text-[#3e5166]">{member.title}</p>
 									<p className="text-sm text-[#3e5166]">{member.license}</p>
+									{member.id === "kienan" ? <FounderCredentials /> : null}
 									<p className="text-sm font-semibold text-[#14233a]">{formatPhone(member.phone)}</p>
 								</div>
 							</Link>
