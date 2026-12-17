@@ -1,3 +1,5 @@
+import type { LandingAttribution } from "@/lib/landingAttribution";
+
 export const LEAD_ATTRIBUTION_KEYS = [
 	"utm_source",
 	"utm_medium",
@@ -21,4 +23,16 @@ export function attributionFromSearch(search: string): Record<string, string> {
 	}
 	if (query.get("hf_test") === "1") attribution.hf_test = "1";
 	return attribution;
+}
+
+/** Live URL wins. First-touch values fill keys this page dropped. lid stays off the lead row. */
+export function attributionWithLanding(search: string, stored: LandingAttribution | null): Record<string, string> {
+	const live = attributionFromSearch(search);
+	if (!stored) return live;
+	const prior: Record<string, string> = {};
+	for (const key of LEAD_ATTRIBUTION_KEYS) {
+		const value = stored[key as keyof LandingAttribution];
+		if (typeof value === "string" && value) prior[key] = value;
+	}
+	return { ...prior, ...live };
 }
