@@ -24,7 +24,15 @@ export type LeadAlertInput = {
 type AlertEnv = {
 	RESEND_API_KEY?: string;
 	RESEND_FROM?: string;
+	LEAD_ALERT_SMS_TO?: string;
 };
+
+const SMS_MAX = 160;
+const SMS_TAIL = "Text back in 5 min.";
+/** Resend requires a subject. One character keeps it off the text. */
+const SMS_SUBJECT = ".";
+
+export type LeadAlertSmsTransport = (url: string, init: RequestInit) => Promise<Response>;
 
 export function planLeadAlert(
 	input: LeadAlertInput,
@@ -54,13 +62,8 @@ export function isLeadAlertSuppressed(input: LeadAlertInput): boolean {
 export function buildLeadAlertMessage(input: LeadAlertInput): LeadAlertMessage {
 	const journey = input.journey || {};
 	const showing = isShowingRequest(journey);
-	const notes = text(journey.notes);
-	const area =
-		text(journey.area) ||
-		text(journey.neighborhood) ||
-		areaFromNotes(notes) ||
-		propertyFromNotes(notes);
-	const budget = text(journey.budget) || budgetFromNotes(notes);
+	const area = alertArea(journey);
+	const budget = alertBudget(journey);
 	const page = text(journey.page_path) || text(journey.path);
 	const offer = showing ? "Showing request" : text(journey.offer) || text(journey.intent);
 	const name = clip(text(input.lead_name));
@@ -114,19 +117,41 @@ export function leadAlertSendBody(message: LeadAlertMessage, from = process.env.
 	};
 }
 
-/** Wait for the provider call. after() only keeps the function alive when this promise is returned. */
+/** Wait for the email and the texts. after() keeps the function alive only when this task's promise is returned. */
 export function scheduleLeadAlert(
 	message: LeadAlertMessage,
 	schedule: (task: () => Promise<void>) => void,
 	deliver: (message: LeadAlertMessage) => Promise<void> = deliverLeadAlert,
+	sms?: {
+		input: LeadAlertInput;
+		deliver?: (input: LeadAlertInput) => Promise<void>;
+	},
 ): void {
 	console.log("[lead-alert] queued");
 	schedule(async () => {
+		const tasks: Promise<void>[] = [];
 		try {
-			await deliver(message);
+			tasks.push(
+				Promise.resolve(deliver(message)).catch((error: unknown) => {
+					console.error("[lead-alert] failed", error instanceof Error ? error.name : "Error");
+				}),
+			);
 		} catch (error) {
 			console.error("[lead-alert] failed", error instanceof Error ? error.name : "Error");
 		}
+		if (sms) {
+			const sendSms = sms.deliver ?? deliverLeadAlertSms;
+			try {
+				tasks.push(
+					Promise.resolve(sendSms(sms.input)).catch((error: unknown) => {
+						console.error("[lead-alert] sms failed", error instanceof Error ? error.name : "Error");
+					}),
+				);
+			} catch (error) {
+				console.error("[lead-alert] sms failed", error instanceof Error ? error.name : "Error");
+			}
+		}
+		await Promise.allSettled(tasks);
 	});
 }
 
@@ -158,6 +183,75 @@ export async function deliverLeadAlert(message: LeadAlertMessage): Promise<void>
 	}
 }
 
+export function parseLeadAlertSmsRecipients(raw: string | null | undefined): string[] {
+	if (!raw) return [];
+	return raw
+		.split(",")
+		.map((part) => part.trim())
+		.filter((part) => part.length > 0);
+}
+
+/** Short plain-text body for the office phones. Area and budget match the email alert. */
+export function buildLeadAlertSmsText(input: LeadAlertInput): string {
+	const journey = input.journey || {};
+	const label = isShowingRequest(journey) ? "New showing request" : "New lead";
+	const name = smsSafe(text(input.lead_name));
+	const phone = formatSmsPhone(text(input.lead_phone));
+	const area = smsSafe(alertArea(journey));
+	const budget = smsSafe(alertBudget(journey));
+	return fitSmsText(label, name, phone, area, budget);
+}
+
+/** Email-to-SMS for LEAD_ALERT_SMS_TO only. Never texts the lead. Never throws. */
+export async function deliverLeadAlertSms(
+	input: LeadAlertInput,
+	env?: AlertEnv,
+	transport?: LeadAlertSmsTransport,
+): Promise<void> {
+	try {
+		if (isLeadAlertSuppressed(input)) return;
+		const resolved = env ?? {
+			LEAD_ALERT_SMS_TO: process.env.LEAD_ALERT_SMS_TO,
+			RESEND_API_KEY: process.env.RESEND_API_KEY,
+			RESEND_FROM: process.env.RESEND_FROM,
+		};
+		const recipients = parseLeadAlertSmsRecipients(resolved.LEAD_ALERT_SMS_TO);
+		if (recipients.length === 0) {
+			console.error("[lead-alert] sms not configured");
+			return;
+		}
+		const apiKey = resolved.RESEND_API_KEY?.trim();
+		if (!apiKey) {
+			console.error("[lead-alert] not sent reason=missing_RESEND_API_KEY");
+			return;
+		}
+		const from = resolved.RESEND_FROM?.trim() || DEFAULT_FROM;
+		const textBody = buildLeadAlertSmsText(input);
+		const send = transport ?? fetch;
+		const response = await send("https://api.resend.com/emails", {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${apiKey}`,
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({
+				from,
+				to: recipients,
+				subject: SMS_SUBJECT,
+				text: textBody,
+			}),
+			signal: AbortSignal.timeout(8000),
+		});
+		if (!response.ok) {
+			console.error(`[lead-alert] sms provider rejected status=${response.status}`);
+			return;
+		}
+		console.log(`[lead-alert] sms sent count=${recipients.length}`);
+	} catch (error) {
+		console.error("[lead-alert] sms failed", error instanceof Error ? error.name : "Error");
+	}
+}
+
 export function areaFromNotes(notes: string): string {
 	return notes.match(/Preferred area:\s*([^;\n]+)/i)?.[1]?.trim() || "";
 }
@@ -168,6 +262,67 @@ export function budgetFromNotes(notes: string): string {
 
 function propertyFromNotes(notes: string): string {
 	return notes.match(/Property for market analysis:\s*(.+)$/i)?.[1]?.trim() || "";
+}
+
+function alertArea(journey: Record<string, unknown>): string {
+	const notes = text(journey.notes);
+	return text(journey.area) || text(journey.neighborhood) || areaFromNotes(notes) || propertyFromNotes(notes);
+}
+
+function alertBudget(journey: Record<string, unknown>): string {
+	return text(journey.budget) || budgetFromNotes(text(journey.notes));
+}
+
+function smsSafe(value: string): string {
+	return value
+		.replace(/[\u2010-\u2015\u2212]/g, "-")
+		.replace(/[\u201C\u201D]/g, '"')
+		.replace(/[\u2018\u2019]/g, "'")
+		.replace(/\s+/g, " ")
+		.replace(/[^\x20-\x7E]/g, "")
+		.trim();
+}
+
+function formatSmsPhone(raw: string): string {
+	const digits = raw.replace(/\D/g, "");
+	const national = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+	if (national.length === 10) return `${national.slice(0, 3)}-${national.slice(3, 6)}-${national.slice(6)}`;
+	const compact = smsSafe(raw);
+	return compact.length > 20 ? compact.slice(0, 20).trimEnd() : compact;
+}
+
+function smsLine(label: string, name: string, phone: string, area: string, budget: string): string {
+	const who = [name, phone].filter(Boolean).join(" ");
+	const place = [area, budget].filter(Boolean).join(", ");
+	const detail = [who, place].filter(Boolean).join(". ");
+	return detail ? `${label}: ${detail}. ${SMS_TAIL}` : `${label}. ${SMS_TAIL}`;
+}
+
+function shrinkSmsField(bodyLength: number, value: string): string {
+	const over = bodyLength - SMS_MAX;
+	if (over <= 0 || !value) return value;
+	if (value.length <= over) return "";
+	return value.slice(0, value.length - over).trimEnd();
+}
+
+function fitSmsText(label: string, name: string, phone: string, area: string, budget: string): string {
+	let nextArea = area;
+	let nextName = name;
+	let nextBudget = budget;
+	let body = smsLine(label, nextName, phone, nextArea, nextBudget);
+	if (body.length > SMS_MAX) {
+		nextArea = shrinkSmsField(body.length, nextArea);
+		body = smsLine(label, nextName, phone, nextArea, nextBudget);
+	}
+	if (body.length > SMS_MAX) {
+		nextName = shrinkSmsField(body.length, nextName);
+		body = smsLine(label, nextName, phone, nextArea, nextBudget);
+	}
+	if (body.length > SMS_MAX) {
+		nextBudget = shrinkSmsField(body.length, nextBudget);
+		body = smsLine(label, nextName, phone, nextArea, nextBudget);
+	}
+	return body.length > SMS_MAX ? body.slice(0, SMS_MAX) : body;
 }
 
 function isShowingRequest(journey: Record<string, unknown>): boolean {
