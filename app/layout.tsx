@@ -4,6 +4,8 @@ import Script from "next/script";
 import "./globals.css";
 import PWARegister from "./pwa-register";
 import SiteEventTracker from "@/components/SiteEventTracker";
+import ChatMount from "@/components/ChatMount";
+import ChatPillStatic from "@/components/ChatPillStatic";
 import GetTheAppBar from "@/components/GetTheAppBar";
 import StickyContactBar from "@/components/site/StickyContactBar";
 import { resolveIosAppStoreId } from "@/lib/appBar";
@@ -137,7 +139,9 @@ if (!hfTest && !sensitive) {
         </Suspense>
         <StickyContactBar />
         <PWARegister />
+        <ChatPillStatic />
         <Suspense fallback={null}>
+          <ChatMount />
           <SiteEventTracker />
           <MetaPixelPageViews />
         </Suspense>

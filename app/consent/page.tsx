@@ -15,7 +15,7 @@ function CheckboxRow({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex items-start gap-3 cursor-pointer select-none">
+    <label data-hf-consent="" className="flex items-start gap-3 cursor-pointer select-none">
       {/* Real checkbox (accessible), hidden */}
       <input
         type="checkbox"

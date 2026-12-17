@@ -1,0 +1,140 @@
+/* Homepage motion. Content stays visible when this file's classes are absent.
+   The hero image is not animated, so it can paint as the LCP element immediately. */
+
+.hf-hero {
+	min-height: 100vh;
+	min-height: 100svh;
+}
+
+/* Size to the photo and the buttons. A fixed viewport height was clipping Text and Call. */
+.hf-hero-fit {
+	height: auto;
+	max-height: none;
+	min-height: 0;
+	overflow: visible;
+}
+
+.hf-hero-shade {
+	background: linear-gradient(
+		180deg,
+		rgba(8, 12, 18, 0.45) 0%,
+		rgba(8, 12, 18, 0.2) 28%,
+		rgba(8, 12, 18, 0.62) 55%,
+		rgba(8, 12, 18, 0.88) 80%,
+		rgba(8, 12, 18, 0.94) 100%
+	);
+}
+
+/* Extra dark field behind the type, so the eyebrow stays readable on the lit windows. */
+.hf-hero-copy {
+	position: relative;
+}
+
+.hf-hero-copy::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	left: -1.25rem;
+	right: -1.25rem;
+	top: -2.75rem;
+	bottom: -0.5rem;
+	background: linear-gradient(180deg, rgba(8, 12, 18, 0) 0%, rgba(8, 12, 18, 0.72) 30%, rgba(8, 12, 18, 0.84) 100%);
+	pointer-events: none;
+}
+
+.hf-hero-eyebrow {
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 16px rgba(0, 0, 0, 0.75);
+}
+
+.hf-trust-stars {
+	color: #f3d48a;
+	letter-spacing: 0.12em;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.hf-hero-title,
+.hf-section-title {
+	font-weight: 800;
+	letter-spacing: -0.04em;
+}
+
+.hf-section-title {
+	font-size: 32px;
+	line-height: 1.12;
+	color: #14233a;
+}
+
+@media (min-width: 768px) {
+	.hf-section-title {
+		font-size: 48px;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.hf-hero-in {
+		animation: hf-hero-in 400ms ease-out both;
+	}
+
+	.hf-hero-d1 {
+		animation-delay: 80ms;
+	}
+
+	.hf-hero-d2 {
+		animation-delay: 160ms;
+	}
+
+	.hf-hero-d3 {
+		animation-delay: 240ms;
+	}
+
+	.hf-lux-slide {
+		animation: hf-lux-slide 900ms ease both;
+	}
+
+	.hf-reveal {
+		transition: opacity 560ms ease, transform 560ms ease;
+	}
+}
+
+@keyframes hf-hero-in {
+	from {
+		opacity: 0.01;
+		transform: translateY(16px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes hf-lux-slide {
+	from {
+		transform: translateY(14px);
+	}
+	to {
+		transform: none;
+	}
+}
+
+/* Added in the browser only, and only when motion is allowed. */
+.hf-reveal {
+	opacity: 0.01;
+	transform: translateY(18px);
+}
+
+.hf-reveal.hf-reveal-in {
+	opacity: 1;
+	transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hf-hero-in,
+	.hf-lux-slide,
+	.hf-reveal,
+	.hf-reveal.hf-reveal-in {
+		animation: none !important;
+		transition: none !important;
+		opacity: 1 !important;
+		transform: none !important;
+	}
+}

@@ -13,6 +13,7 @@ html, body {
 
 :root {
   --hf-sticky-bar: calc(4rem + env(safe-area-inset-bottom));
+  --hf-chat-pill-h: 54px;
 }
 
 :focus-visible {
@@ -20,27 +21,207 @@ html, body {
   outline-offset: 2px;
 }
 
-/* Phone sticky Text/Call bar. Desktop never gets the offset.
-   height:100% on html/body would swallow padding, so the bar could cover the footer. */
+/* Marketing pages share the homepage type. Photo headlines set their own color. */
+.hf-site :is(h1, h2):not(.text-white) {
+  font-family: var(--font-hf-display), "Segoe UI", sans-serif;
+  letter-spacing: -0.03em;
+  color: #14233a;
+}
+
+/* Launcher sits 16px off the corner. Only a visible sticky bar lifts it, and that lift is not animated.
+   The entrance is CSS only: a 44px circle grows leftward. The right edge stays put. */
+.hf-chat-pill {
+  right: var(--hf-chat-right, 16px);
+  bottom: var(--hf-chat-bottom, 16px);
+  box-sizing: border-box;
+  height: 54px;
+  width: 156px;
+  max-width: 168px;
+  justify-content: flex-start;
+  gap: 0;
+  overflow: hidden;
+  padding-left: 16px;
+  padding-right: 18px;
+  opacity: 1;
+  font-size: 16px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.92), 0 8px 18px rgba(8, 16, 28, 0.28);
+  transition: bottom 150ms ease, right 150ms ease, width 150ms ease;
+}
+
+.hf-chat-label {
+  margin-left: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.hf-chat-unread {
+  display: none;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #f3d48a;
+  box-shadow: 0 0 0 2px #1f6fa8;
+}
+
+.hf-chat-pill.hf-chat-has-unread .hf-chat-unread {
+  display: block;
+}
+
+/* A control under the pill shrinks it to the circle. It stays visible. */
+.hf-chat-pill.hf-chat-pill-circle {
+  width: 54px !important;
+  max-width: 54px !important;
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.hf-chat-pill.hf-chat-pill-circle .hf-chat-label {
+  max-width: 0 !important;
+  margin-left: 0 !important;
+  opacity: 0 !important;
+}
+
+.hf-chat-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(20, 35, 58, 0.28);
+}
+
+.hf-chat-panel {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #14233a;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(92dvh, 100dvh);
+  max-height: 100dvh;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -8px 32px rgba(20, 35, 58, 0.18);
+}
+
+.hf-chat-composer {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+.hf-chat-panel[data-keyboard="open"] .hf-chat-composer {
+  padding-bottom: 12px;
+}
+
+@media (min-width: 768px) {
+  .hf-chat-backdrop {
+    display: none;
+  }
+
+  .hf-chat-panel {
+    left: auto;
+    top: auto;
+    width: 380px;
+    height: min(560px, calc(100dvh - 32px));
+    right: 16px;
+    bottom: 16px;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(20, 35, 58, 0.24);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hf-chat-pill {
+    animation: hf-chat-expand 0.3s ease-out 2.2s both;
+  }
+
+  .hf-chat-label {
+    animation: hf-chat-label 0.3s ease-out 2.2s both;
+  }
+}
+
+@keyframes hf-chat-expand {
+  from {
+    width: 54px;
+    max-width: 54px;
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  to {
+    width: 156px;
+    max-width: 168px;
+    justify-content: flex-start;
+    padding-left: 16px;
+    padding-right: 18px;
+  }
+}
+
+@keyframes hf-chat-label {
+  from {
+    opacity: 0;
+    max-width: 0;
+    margin-left: 0;
+  }
+  to {
+    opacity: 1;
+    max-width: 130px;
+    margin-left: 8px;
+  }
+}
+
+/* Phone sticky Text/Call bar and the chat pill zone.
+   height:100% on html/body would swallow padding, so the bar could cover the footer.
+   The pill zone is an in-flow spacer so the last controls can scroll above the launcher. */
 @media (max-width: 767px) {
-  html:has(body.hf-sticky-contact) {
+  body.hf-sticky-contact {
+    --hf-chat-bottom: calc(var(--hf-sticky-bar) + 12px);
+  }
+
+  html:has(body.hf-sticky-contact),
+  html:has(.hf-chat-pill) {
     height: auto;
     min-height: 100%;
+  }
+
+  html:has(body.hf-sticky-contact) {
     scroll-padding-bottom: calc(var(--hf-sticky-bar) + 12px);
   }
 
-  body.hf-sticky-contact {
+  html:has(.hf-chat-pill) {
+    scroll-padding-bottom: calc(16px + var(--hf-chat-pill-h));
+  }
+
+  html:has(body.hf-sticky-contact):has(.hf-chat-pill) {
+    scroll-padding-bottom: calc(var(--hf-sticky-bar) + 12px + var(--hf-chat-pill-h));
+  }
+
+  body.hf-sticky-contact,
+  body:has(.hf-chat-pill) {
     height: auto;
     min-height: 100%;
     overflow-anchor: none;
   }
 
-  /* In-flow spacer. Body padding is not scrollable while overflow-x is hidden.
-     Match the white footer so the extra 12px is not the dark body color. */
+  body:has(.hf-chat-pill)::after {
+    content: "";
+    display: block;
+    height: calc(16px + var(--hf-chat-pill-h));
+    background: transparent;
+  }
+
   body.hf-sticky-contact::after {
     content: "";
     display: block;
     height: calc(var(--hf-sticky-bar) + 12px);
+    background: #fff;
+  }
+
+  body.hf-sticky-contact:has(.hf-chat-pill)::after {
+    height: calc(var(--hf-sticky-bar) + 12px + var(--hf-chat-pill-h));
     background: #fff;
   }
 }

@@ -16,6 +16,8 @@ export type TextButtonRect = { top: number; bottom: number };
  */
 export function stickyContactVisible(input: {
 	buttons: TextButtonRect[];
+	/** Sections that already contain their own contact actions, such as the founder bio. */
+	regions?: TextButtonRect[];
 	viewportHeight: number;
 	inputFocused: boolean;
 	viewportWidth: number;
@@ -23,7 +25,8 @@ export function stickyContactVisible(input: {
 	if (input.viewportWidth > STICKY_CONTACT_MAX_WIDTH) return false;
 	if (input.inputFocused) return false;
 	if (input.viewportHeight <= 0 || input.buttons.length === 0) return false;
-	const anyOnScreen = input.buttons.some((button) => button.bottom > 0 && button.top < input.viewportHeight);
+	const zones = [...input.buttons, ...(input.regions ?? [])];
+	const anyOnScreen = zones.some((zone) => zone.bottom > 0 && zone.top < input.viewportHeight);
 	return !anyOnScreen;
 }
 

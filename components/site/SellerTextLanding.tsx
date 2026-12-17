@@ -7,11 +7,11 @@ import TeamPhoto from "./TeamPhoto";
 /** Seller ads page. Text and Call stay above the fold. */
 export default function SellerTextLanding({ headline = SELLER_HEADLINE }: { headline?: string }) {
 	return (
-		<div className="min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+		<div className="min-h-screen bg-[#f6f4f0] text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader locked />
 			<main className="mx-auto max-w-xl px-4 pb-8 pt-4">
 				<h1
-					className="max-w-full font-bold leading-tight tracking-tight whitespace-normal text-[#1f6fa8] min-[375px]:whitespace-nowrap"
+					className="max-w-full font-bold leading-tight tracking-tight whitespace-normal text-[#14233a] min-[375px]:whitespace-nowrap"
 					style={{ fontSize: "clamp(20px, calc((100vw - 2rem) / 16.5), 30px)" }}
 				>
 					{headline}

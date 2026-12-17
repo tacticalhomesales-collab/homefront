@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/admin/", "/api/", "/partner/"] },
+      { userAgent: "*", allow: "/", disallow: ["/admin/", "/api/", "/partner/", "/chat/"] },
       { userAgent: "OAI-SearchBot", allow: "/" },
       { userAgent: "OAI-AdsBot", allow: "/" },
     ],

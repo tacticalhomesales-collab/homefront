@@ -1,0 +1,148 @@
+/** Launcher placement ported from the Ask a question pill. No third-party chat script. */
+
+export const CHAT_PILL_PX = 54;
+export const CHAT_PILL_WIDTH = 156;
+export const CHAT_CIRCLE = 54;
+export const CHAT_PLACE_STEP = 8;
+export const CHAT_PLAIN_Y_OFFSET = 16;
+export const CHAT_ABOVE_BAR_PX = 12;
+export const CHAT_STICKY_FALLBACK_PX = 64;
+export const PILL_OVERLAP_MIN_PX = 8;
+
+export const CHAT_OBSTACLE_SELECTOR = "button, a, input[type='submit'], [data-hf-consent], [data-hf-cta]";
+
+const PRIVATE_PREFIXES = ["/admin", "/partner", "/chat"];
+
+export type Box = { top: number; right: number; bottom: number; left: number };
+
+export type LinkButtonStyle = {
+	fontWeight: string;
+	display: string;
+	borderTopWidth: string;
+	backgroundColor: string;
+	borderRadius: string;
+	paddingTop: string;
+	paddingBottom: string;
+	height: number;
+	inChrome: boolean;
+};
+
+export function isPublicChatPath(pathname: string): boolean {
+	const raw = pathname.split("?")[0]?.split("#")[0] || "/";
+	const path = raw.startsWith("/") ? raw : `/${raw}`;
+	return !PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+export function pageHasStickyContact(doc: Document): boolean {
+	return doc.body?.classList?.contains("hf-sticky-contact") === true;
+}
+
+export function chatMobileYOffset(hasStickyBar: boolean, barHeight: number): number {
+	if (!hasStickyBar) return CHAT_PLAIN_Y_OFFSET;
+	const bar = barHeight > 0 ? barHeight : CHAT_STICKY_FALLBACK_PX;
+	return bar + CHAT_ABOVE_BAR_PX;
+}
+
+export function chatBubbleZone(mobileY: number): number {
+	return mobileY + CHAT_PILL_PX;
+}
+
+export function restingPillRect(input: {
+	viewportWidth: number;
+	viewportHeight: number;
+	bottom: number;
+	right: number;
+	width: number;
+	height: number;
+}): Box {
+	return {
+		left: input.viewportWidth - input.right - input.width,
+		right: input.viewportWidth - input.right,
+		top: input.viewportHeight - input.bottom - input.height,
+		bottom: input.viewportHeight - input.bottom,
+	};
+}
+
+export function pillHitsControl(pill: Box, controls: Box[]): boolean {
+	return controls.some((control) => {
+		const overlapX = Math.min(pill.right, control.right) - Math.max(pill.left, control.left);
+		const overlapY = Math.min(pill.bottom, control.bottom) - Math.max(pill.top, control.top);
+		return overlapX >= PILL_OVERLAP_MIN_PX && overlapY >= PILL_OVERLAP_MIN_PX;
+	});
+}
+
+export type PillPlace = { bottom: number; right: number; circle: boolean };
+
+/**
+ * Keep the launcher on screen. Prefer the full pill in the corner, then the circle
+ * in the corner, then a higher or further-left spot. Never a hidden position.
+ */
+export function placeChatPill(input: {
+	viewportWidth: number;
+	viewportHeight: number;
+	baseBottom: number;
+	baseRight: number;
+	obstacles: Box[];
+	pillWidth?: number;
+	pillHeight?: number;
+	circle?: number;
+}): PillPlace {
+	const height = input.pillHeight ?? CHAT_PILL_PX;
+	const pillWidth = input.pillWidth ?? CHAT_PILL_WIDTH;
+	const circle = input.circle ?? CHAT_CIRCLE;
+	const gap = 8;
+	const maxBottom = Math.max(input.baseBottom, input.viewportHeight - height - gap);
+	const maxRight = Math.max(input.baseRight, input.viewportWidth - circle - gap);
+	const cleared = input.obstacles.map((box) => ({
+		top: box.top - gap,
+		right: box.right + gap,
+		bottom: box.bottom + gap,
+		left: box.left - gap,
+	}));
+	const fits = (bottom: number, right: number, width: number) => {
+		if (bottom < 0 || right < 0) return false;
+		const pill = restingPillRect({
+			viewportWidth: input.viewportWidth,
+			viewportHeight: input.viewportHeight,
+			bottom,
+			right,
+			width,
+			height,
+		});
+		return !cleared.some((control) => {
+			const overlapX = Math.min(pill.right, control.right) - Math.max(pill.left, control.left);
+			const overlapY = Math.min(pill.bottom, control.bottom) - Math.max(pill.top, control.top);
+			return overlapX > 0 && overlapY > 0;
+		});
+	};
+
+	if (fits(input.baseBottom, input.baseRight, pillWidth)) {
+		return { bottom: input.baseBottom, right: input.baseRight, circle: false };
+	}
+	if (fits(input.baseBottom, input.baseRight, circle)) {
+		return { bottom: input.baseBottom, right: input.baseRight, circle: true };
+	}
+	for (let bottom = input.baseBottom + CHAT_PLACE_STEP; bottom <= maxBottom; bottom += CHAT_PLACE_STEP) {
+		if (fits(bottom, input.baseRight, pillWidth)) return { bottom, right: input.baseRight, circle: false };
+		if (fits(bottom, input.baseRight, circle)) return { bottom, right: input.baseRight, circle: true };
+	}
+	for (let right = input.baseRight + CHAT_PLACE_STEP; right <= maxRight; right += CHAT_PLACE_STEP) {
+		if (fits(input.baseBottom, right, circle)) return { bottom: input.baseBottom, right, circle: true };
+		if (fits(maxBottom, right, circle)) return { bottom: maxBottom, right, circle: true };
+	}
+	return { bottom: input.baseBottom, right: input.baseRight, circle: true };
+}
+
+export function isLinkStyledButton(input: LinkButtonStyle): boolean {
+	if (input.inChrome) return false;
+	const weight = Number.parseInt(input.fontWeight, 10);
+	const bold = input.fontWeight === "bold" || (Number.isFinite(weight) && weight >= 600);
+	if (!bold) return false;
+	const padding = (Number.parseFloat(input.paddingTop) || 0) + (Number.parseFloat(input.paddingBottom) || 0);
+	const radius = Number.parseFloat(input.borderRadius) || 0;
+	const border = Number.parseFloat(input.borderTopWidth) || 0;
+	const background = input.backgroundColor;
+	const painted = border >= 1 || radius >= 8 || (background !== "" && background !== "transparent" && background !== "rgba(0, 0, 0, 0)");
+	const blockish = input.display === "flex" || input.display === "inline-flex" || input.display === "block" || input.display === "grid";
+	return painted && (blockish || padding >= 8 || input.height >= 40);
+}

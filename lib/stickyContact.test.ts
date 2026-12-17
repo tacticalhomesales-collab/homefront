@@ -29,6 +29,14 @@ assert.equal(
 	false,
 );
 assert.equal(stickyContactVisible({ ...phone, buttons: [] }), false);
+assert.equal(
+	stickyContactVisible({ ...phone, buttons: [{ top: -180, bottom: -8 }], regions: [{ top: 200, bottom: 520 }] }),
+	false,
+);
+assert.equal(
+	stickyContactVisible({ ...phone, buttons: [{ top: -180, bottom: -8 }], regions: [{ top: 900, bottom: 1400 }] }),
+	true,
+);
 
 assert.equal(resolveStickyOffer("seller"), "seller");
 assert.equal(resolveStickyOffer("buyer"), "buyer");

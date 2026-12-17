@@ -1,16 +1,46 @@
 import Image from "next/image";
+import { HOME_HEADLINE, HOME_SUBTEXT, HOME_TRUST } from "@/lib/homeIntro";
+import HeroActions from "./HeroActions";
+import { homeDisplay } from "./homeFont";
 
-/** Server-rendered hero so the LCP photo is not recreated when the form hydrates. */
+function TrustLine({ text }: { text: string }) {
+	return (
+		<>
+			<span className="hf-trust-stars mb-1 block text-[15px] leading-none tracking-[0.18em]" role="img" aria-label="5 star reviews">
+				★★★★★
+			</span>
+			{text}
+		</>
+	);
+}
+
+/** Team photo already on the site. It is not faded in, so it can paint immediately. */
 export default function HomeHero() {
 	return (
-		<section className="relative h-[220px] md:h-[420px]">
-			<Image src="/photos/hero-d3.jpg" alt="" fill priority sizes="100vw" className="object-cover object-[center_68%]" />
-			<div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[rgba(14,28,51,0.38)] to-transparent md:h-24" />
-			<div className="absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent to-[rgba(8,12,20,0.84)] px-4 pb-12 pt-8 md:px-8 md:pb-20 md:pt-16">
-				<div className="mx-auto max-w-6xl">
-					<h1 className="max-w-xl text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-white md:text-5xl" style={{ textShadow: "0 1px 2px rgba(0,0,0,0.9)" }}>
-						Your Home Plan Starts Here
+		<section className="hf-hero hf-hero-fit flex flex-col bg-[#101c2e]">
+			<div className="relative shrink-0 pt-[max(4.25rem,calc(env(safe-area-inset-top)+3rem))]">
+				<div className="relative aspect-[4/3] w-full">
+					<Image src="/photos/team-four.jpg" alt="The four members of the HomeFront real estate team" fill priority fetchPriority="high" quality={60} sizes="100vw" className="object-contain object-top" />
+				</div>
+			</div>
+			<div className="flex flex-col items-center justify-start bg-[#101c2e] px-5 pt-2 pb-10 text-center md:px-10 md:pt-8 md:pb-16">
+				<div className="mx-auto flex w-full max-w-xl flex-col items-center">
+					<p className="hf-hero-in hf-hero-eyebrow text-[12px] font-semibold tracking-[0.18em] text-white uppercase sm:text-[13px] sm:tracking-[0.22em]">North San Diego County</p>
+					<h1
+						className={`${homeDisplay.className} hf-lux-slide hf-hero-title mt-2 max-w-[22rem] text-[34px] leading-[1.02] text-white md:mt-4 md:max-w-md md:text-6xl md:leading-[0.98]`}
+					>
+						{HOME_HEADLINE.split(". ").map((line, index, lines) => (
+							<span key={line}>
+								{index === 0 ? `${line}.` : line}
+								{index < lines.length - 1 ? <br /> : null}
+							</span>
+						))}
 					</h1>
+					<p className="hf-hero-in hf-hero-d1 mt-2 max-w-sm text-[14px] leading-snug text-white md:mt-4 md:text-[15px] md:leading-relaxed">{HOME_SUBTEXT}</p>
+					<p className="hf-hero-in hf-hero-d1 mt-1.5 max-w-sm text-[12px] leading-snug text-white sm:text-[13px] md:mt-3">
+						<TrustLine text={HOME_TRUST} />
+					</p>
+					<HeroActions />
 				</div>
 			</div>
 		</section>
