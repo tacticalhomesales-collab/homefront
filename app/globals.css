@@ -24,7 +24,8 @@ html, body {
 /* Launcher sits 16px off the corner. Only a visible sticky bar lifts it, and that lift is not animated.
    The entrance is CSS only: a 44px circle grows leftward. The right edge stays put. */
 .hf-chat-pill {
-  bottom: 16px;
+  right: var(--hf-chat-right, 16px);
+  bottom: var(--hf-chat-bottom, 16px);
   box-sizing: border-box;
   width: 168px;
   max-width: 170px;
@@ -33,7 +34,8 @@ html, body {
   overflow: hidden;
   padding-left: 13px;
   padding-right: 14px;
-  transition: opacity 150ms ease, transform 150ms ease;
+  opacity: 1;
+  transition: bottom 150ms ease, right 150ms ease, width 150ms ease;
 }
 
 .hf-chat-label {
@@ -58,10 +60,19 @@ html, body {
   display: block;
 }
 
-.hf-chat-pill-away {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(calc(100% + 24px));
+/* A control under the pill shrinks it to the circle. It stays visible. */
+.hf-chat-pill.hf-chat-pill-circle {
+  width: 44px !important;
+  max-width: 44px !important;
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.hf-chat-pill.hf-chat-pill-circle .hf-chat-label {
+  max-width: 0 !important;
+  margin-left: 0 !important;
+  opacity: 0 !important;
 }
 
 .hf-chat-backdrop {
@@ -156,8 +167,8 @@ html, body {
    height:100% on html/body would swallow padding, so the bar could cover the footer.
    The pill zone is an in-flow spacer so the last controls can scroll above the launcher. */
 @media (max-width: 767px) {
-  body.hf-sticky-contact .hf-chat-pill {
-    bottom: calc(var(--hf-sticky-bar) + 12px);
+  body.hf-sticky-contact {
+    --hf-chat-bottom: calc(var(--hf-sticky-bar) + 12px);
   }
 
   html:has(body.hf-sticky-contact),

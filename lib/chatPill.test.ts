@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import {
 	CHAT_ABOVE_BAR_PX,
 	CHAT_PILL_PX,
+	CHAT_PILL_WIDTH,
 	CHAT_PLAIN_Y_OFFSET,
 	CHAT_STICKY_FALLBACK_PX,
 	chatBubbleZone,
@@ -9,6 +10,7 @@ import {
 	isLinkStyledButton,
 	isPublicChatPath,
 	pillHitsControl,
+	placeChatPill,
 	restingPillRect,
 } from "./chatPill";
 
@@ -67,5 +69,48 @@ assert.equal(isPublicChatPath("/partner/signup"), false);
 assert.equal(isPublicChatPath("/chat"), false);
 assert.equal(isPublicChatPath("/chat/inbox"), false);
 assert.equal(isPublicChatPath("/chat/reply/abc"), false);
+
+const openCorner = placeChatPill({
+	viewportWidth: 384,
+	viewportHeight: 700,
+	baseBottom: 16,
+	baseRight: 16,
+	obstacles: [],
+});
+assert.equal(openCorner.circle, false);
+assert.equal(openCorner.bottom, 16);
+assert.equal(openCorner.right, 16);
+
+const wideButton = { top: 620, right: 368, bottom: 684, left: 16 };
+const shrunk = placeChatPill({
+	viewportWidth: 384,
+	viewportHeight: 700,
+	baseBottom: 16,
+	baseRight: 16,
+	obstacles: [{ top: 630, right: 300, bottom: 674, left: 180 }],
+});
+assert.equal(shrunk.circle, true);
+assert.equal(shrunk.bottom, 16);
+assert.equal(shrunk.right, 16);
+
+const lifted = placeChatPill({
+	viewportWidth: 384,
+	viewportHeight: 700,
+	baseBottom: 16,
+	baseRight: 16,
+	obstacles: [wideButton],
+});
+assert.equal(lifted.bottom > 16, true);
+const liftedBox = restingPillRect({
+	viewportWidth: 384,
+	viewportHeight: 700,
+	bottom: lifted.bottom,
+	right: lifted.right,
+	width: lifted.circle ? CHAT_PILL_PX : CHAT_PILL_WIDTH,
+	height: CHAT_PILL_PX,
+});
+assert.equal(pillHitsControl(liftedBox, [wideButton]), false);
+assert.equal(liftedBox.top >= 0, true);
+assert.equal(liftedBox.bottom <= 700, true);
 
 console.log("chat pill tests passed");

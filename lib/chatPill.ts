@@ -1,6 +1,9 @@
 /** Launcher placement ported from the Ask a question pill. No third-party chat script. */
 
 export const CHAT_PILL_PX = 44;
+export const CHAT_PILL_WIDTH = 168;
+export const CHAT_CIRCLE = 44;
+export const CHAT_PLACE_STEP = 8;
 export const CHAT_PLAIN_Y_OFFSET = 16;
 export const CHAT_ABOVE_BAR_PX = 12;
 export const CHAT_STICKY_FALLBACK_PX = 64;
@@ -66,6 +69,68 @@ export function pillHitsControl(pill: Box, controls: Box[]): boolean {
 		const overlapY = Math.min(pill.bottom, control.bottom) - Math.max(pill.top, control.top);
 		return overlapX >= PILL_OVERLAP_MIN_PX && overlapY >= PILL_OVERLAP_MIN_PX;
 	});
+}
+
+export type PillPlace = { bottom: number; right: number; circle: boolean };
+
+/**
+ * Keep the launcher on screen. Prefer the full pill in the corner, then the circle
+ * in the corner, then a higher or further-left spot. Never a hidden position.
+ */
+export function placeChatPill(input: {
+	viewportWidth: number;
+	viewportHeight: number;
+	baseBottom: number;
+	baseRight: number;
+	obstacles: Box[];
+	pillWidth?: number;
+	pillHeight?: number;
+	circle?: number;
+}): PillPlace {
+	const height = input.pillHeight ?? CHAT_PILL_PX;
+	const pillWidth = input.pillWidth ?? CHAT_PILL_WIDTH;
+	const circle = input.circle ?? CHAT_CIRCLE;
+	const gap = 8;
+	const maxBottom = Math.max(input.baseBottom, input.viewportHeight - height - gap);
+	const maxRight = Math.max(input.baseRight, input.viewportWidth - circle - gap);
+	const cleared = input.obstacles.map((box) => ({
+		top: box.top - gap,
+		right: box.right + gap,
+		bottom: box.bottom + gap,
+		left: box.left - gap,
+	}));
+	const fits = (bottom: number, right: number, width: number) => {
+		if (bottom < 0 || right < 0) return false;
+		const pill = restingPillRect({
+			viewportWidth: input.viewportWidth,
+			viewportHeight: input.viewportHeight,
+			bottom,
+			right,
+			width,
+			height,
+		});
+		return !cleared.some((control) => {
+			const overlapX = Math.min(pill.right, control.right) - Math.max(pill.left, control.left);
+			const overlapY = Math.min(pill.bottom, control.bottom) - Math.max(pill.top, control.top);
+			return overlapX > 0 && overlapY > 0;
+		});
+	};
+
+	if (fits(input.baseBottom, input.baseRight, pillWidth)) {
+		return { bottom: input.baseBottom, right: input.baseRight, circle: false };
+	}
+	if (fits(input.baseBottom, input.baseRight, circle)) {
+		return { bottom: input.baseBottom, right: input.baseRight, circle: true };
+	}
+	for (let bottom = input.baseBottom + CHAT_PLACE_STEP; bottom <= maxBottom; bottom += CHAT_PLACE_STEP) {
+		if (fits(bottom, input.baseRight, pillWidth)) return { bottom, right: input.baseRight, circle: false };
+		if (fits(bottom, input.baseRight, circle)) return { bottom, right: input.baseRight, circle: true };
+	}
+	for (let right = input.baseRight + CHAT_PLACE_STEP; right <= maxRight; right += CHAT_PLACE_STEP) {
+		if (fits(input.baseBottom, right, circle)) return { bottom: input.baseBottom, right, circle: true };
+		if (fits(maxBottom, right, circle)) return { bottom: maxBottom, right, circle: true };
+	}
+	return { bottom: input.baseBottom, right: input.baseRight, circle: true };
 }
 
 export function isLinkStyledButton(input: LinkButtonStyle): boolean {

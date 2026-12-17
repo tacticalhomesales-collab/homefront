@@ -3,11 +3,12 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import {
+	CHAT_CIRCLE,
 	CHAT_OBSTACLE_SELECTOR,
-	isLinkStyledButton,
+	CHAT_PILL_PX,
+	CHAT_PILL_WIDTH,
 	isPublicChatPath,
-	pillHitsControl,
-	restingPillRect,
+	placeChatPill,
 	type Box,
 } from "@/lib/chatPill";
 import { readChatSession, writeChatSession } from "@/lib/chatSession";
@@ -24,7 +25,6 @@ type PanelProps = {
 export default function ChatLauncher() {
 	const pathname = usePathname() || "/";
 	const allowed = isPublicChatPath(pathname);
-	const [away, setAway] = useState(false);
 	const [open, setOpen] = useState(false);
 	const [unread, setUnread] = useState(false);
 	const [Panel, setPanel] = useState<ComponentType<PanelProps> | null>(null);
@@ -76,16 +76,22 @@ export default function ChatLauncher() {
 		const check = () => {
 			frame = 0;
 			if (stopped) return;
-			const style = getComputedStyle(pill);
-			const pillBox = restingPillRect({
+			const place = placeChatPill({
 				viewportWidth: window.innerWidth,
 				viewportHeight: window.innerHeight,
-				bottom: Number.parseFloat(style.bottom) || 0,
-				right: Number.parseFloat(style.right) || 0,
-				width: pill.offsetWidth,
-				height: pill.offsetHeight,
+				baseBottom: launcherBaseBottom(),
+				baseRight: 16,
+				obstacles: obstacleBoxes(pill),
+				pillWidth: CHAT_PILL_WIDTH,
+				pillHeight: CHAT_PILL_PX,
+				circle: CHAT_CIRCLE,
 			});
-			setAway(pillHitsControl(pillBox, visibleObstacleBoxes(pill)));
+			pill.style.setProperty("--hf-chat-bottom", `${place.bottom}px`);
+			pill.style.setProperty("--hf-chat-right", `${place.right}px`);
+			pill.classList.toggle("hf-chat-pill-circle", place.circle);
+			pill.classList.remove("hf-chat-pill-away");
+			pill.dataset.circle = place.circle ? "true" : "false";
+			pill.dataset.away = "false";
 		};
 		const schedule = () => {
 			if (frame || stopped) return;
@@ -117,12 +123,12 @@ export default function ChatLauncher() {
 			return;
 		}
 		pill.hidden = open;
-		pill.classList.toggle("hf-chat-pill-away", away && !open);
+		pill.classList.remove("hf-chat-pill-away");
 		pill.classList.toggle("hf-chat-has-unread", unread && !open);
 		pill.setAttribute("aria-label", unread ? "Ask a question, new reply" : "Ask a question");
-		pill.setAttribute("data-away", away ? "true" : "false");
+		pill.dataset.away = "false";
 		if (!open) pill.removeAttribute("aria-busy");
-	}, [allowed, away, open, unread]);
+	}, [allowed, open, unread]);
 
 	useEffect(() => {
 		if (!allowed) return;
@@ -155,35 +161,31 @@ export default function ChatLauncher() {
 	return <Panel onClose={() => setOpen(false)} onSeen={onSeen} />;
 }
 
-function visibleObstacleBoxes(pill: HTMLElement): Box[] {
+const TEXT_SELECTOR = "h1, h2, h3, p, label";
+
+function launcherBaseBottom(): number {
+	if (!document.body.classList.contains("hf-sticky-contact")) return 16;
+	const bar = document.querySelector<HTMLElement>(".hf-sticky-contact-bar");
+	const height = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+	return (height > 0 ? height : 64) + 12;
+}
+
+function obstacleBoxes(pill: HTMLElement): Box[] {
 	const boxes: Box[] = [];
-	for (const node of document.querySelectorAll<HTMLElement>(CHAT_OBSTACLE_SELECTOR)) {
-		if (node === pill || pill.contains(node) || node.closest("[data-hf-chat-pill]")) continue;
-		if (node.closest(".hf-sticky-contact-bar, .hf-chat-panel")) continue;
+	for (const node of document.querySelectorAll<HTMLElement>(`${CHAT_OBSTACLE_SELECTOR}, ${TEXT_SELECTOR}, input, textarea, select`)) {
+		if (node === pill || pill.contains(node) || node.closest("[data-hf-chat-pill], .hf-chat-panel, .hf-chat-backdrop")) continue;
+		if (node.closest(".hf-sticky-contact-bar, header, nav")) continue;
 		if (!controlIsVisible(node)) continue;
-		if (node.tagName === "A" && !anchorCounts(node)) continue;
-		if (node.tagName === "INPUT" && (node as HTMLInputElement).type !== "submit") continue;
+		const rect = node.getBoundingClientRect();
+		if (rect.width < 8 || rect.height < 8) continue;
+		boxes.push({ top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left });
+	}
+	for (const node of document.querySelectorAll<HTMLElement>("[data-vercel-toolbar], #vercel-toolbar, vercel-live-feedback")) {
+		if (!controlIsVisible(node)) continue;
 		const rect = node.getBoundingClientRect();
 		boxes.push({ top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left });
 	}
 	return boxes;
-}
-
-function anchorCounts(el: HTMLElement): boolean {
-	const href = el.getAttribute("href") || "";
-	if (href.startsWith("tel:") || href.startsWith("sms:") || el.hasAttribute("data-hf-text-us") || el.hasAttribute("data-hf-cta")) return true;
-	const style = getComputedStyle(el);
-	return isLinkStyledButton({
-		fontWeight: style.fontWeight,
-		display: style.display,
-		borderTopWidth: style.borderTopWidth,
-		backgroundColor: style.backgroundColor,
-		borderRadius: style.borderTopLeftRadius,
-		paddingTop: style.paddingTop,
-		paddingBottom: style.paddingBottom,
-		height: el.getBoundingClientRect().height,
-		inChrome: el.closest("header, nav, footer") != null,
-	});
 }
 
 function controlIsVisible(el: HTMLElement): boolean {

@@ -10,7 +10,7 @@ export default function ChatPillStatic() {
 				type="button"
 				data-hf-chat-pill=""
 				aria-label="Ask a question"
-				className="hf-chat-pill fixed right-4 z-[45] inline-flex h-11 items-center rounded-full bg-[#1f6fa8] text-sm font-bold leading-none text-white shadow-[0_6px_16px_rgba(20,35,58,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
+				className="hf-chat-pill fixed z-[45] inline-flex h-11 items-center rounded-full bg-[#1f6fa8] text-sm font-bold leading-none text-white shadow-[0_6px_16px_rgba(20,35,58,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
 			>
 				<span className="hf-chat-unread" aria-hidden="true" />
 				<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="shrink-0">
