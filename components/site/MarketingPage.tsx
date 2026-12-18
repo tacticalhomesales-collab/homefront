@@ -7,13 +7,16 @@ export default function MarketingPage({
 	children,
 	overlay = false,
 	locked = false,
+	surface = "paper",
 }: {
 	children: ReactNode;
 	overlay?: boolean;
 	locked?: boolean;
+	surface?: "paper" | "navy";
 }) {
+	const shell = surface === "navy" ? "bg-[#101c2e]" : "bg-[#f6f4f0]";
 	return (
-		<div className={`${homeDisplay.variable} hf-site relative min-h-screen bg-[#f6f4f0] text-[#14233a]`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+		<div className={`${homeDisplay.variable} hf-site relative min-h-screen ${shell} text-[#14233a]`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader overlay={overlay} locked={locked} />
 			{children}
 			<SiteFooter />

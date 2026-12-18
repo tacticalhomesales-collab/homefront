@@ -4,7 +4,7 @@ import { useId } from "react";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { smsHref, SMS_DRAFTS, type SmsOffer } from "@/lib/smsLink";
 
-export default function ContactTiles({ offer, className = "mt-6", layout = "stack" }: { offer: SmsOffer; className?: string; layout?: "stack" | "row" }) {
+export default function ContactTiles({ offer, className = "mt-6", layout = "stack", onNavy = false }: { offer: SmsOffer; className?: string; layout?: "stack" | "row"; onNavy?: boolean }) {
 	const draft = SMS_DRAFTS[offer];
 	const noteId = useId();
 	const text = (
@@ -39,7 +39,7 @@ export default function ContactTiles({ offer, className = "mt-6", layout = "stac
 	return (
 		<div className={className} data-hf-contact-cta="" data-sms-offer={offer}>
 			{layout === "row" ? <div className="grid grid-cols-2 gap-2">{text}{call}</div> : text}
-			<p id={noteId} className={layout === "row" ? "sr-only" : "mt-2 text-center text-[13px] leading-snug text-[#3e5166]"}>
+			<p id={noteId} className={layout === "row" ? "sr-only" : `mt-2 text-center text-[13px] leading-snug ${onNavy ? "text-white/80" : "text-[#3e5166]"}`}>
 				Opens your Messages app with a draft you can edit.
 			</p>
 			{layout === "row" ? null : call}
