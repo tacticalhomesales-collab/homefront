@@ -224,6 +224,12 @@ html, body {
     height: calc(var(--hf-sticky-bar) + 12px + var(--hf-chat-pill-h));
     background: #fff;
   }
+
+  body.hf-navy-page:has(.hf-chat-pill)::after,
+  body.hf-navy-page.hf-sticky-contact::after,
+  body.hf-navy-page.hf-sticky-contact:has(.hf-chat-pill)::after {
+    background: #101c2e;
+  }
 }
 
 .hf-sticky-contact-bar {

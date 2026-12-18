@@ -16,8 +16,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
     formats: ["image/webp", "image/avif"],
-    // 75 is the default for the rest of the site. 60 keeps the homepage hero under ~80 KB on a phone.
-    qualities: [60, 75],
+    // 75 is the default for the rest of the site. 60 stays available for smaller assets.
+    // 85 is the homepage team and founder portraits so a desktop downscale stays sharp.
+    qualities: [60, 75, 85],
   },
   // Removed invalid keys: swcMinify and experimental.turbopack
   async redirects() {

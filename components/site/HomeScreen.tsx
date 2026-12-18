@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
@@ -14,6 +14,10 @@ import FounderSection from "./FounderSection";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
 import SuccessNext from "./SuccessNext";
+import TeamSection from "./TeamSection";
+
+const HOME_TEAM = ["kienan", "leo", "levi", "michael"] as const;
+const CARD = "rounded-[18px] border border-white/10 bg-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
 
@@ -31,6 +35,11 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 	const [consent, setConsent] = useState(false);
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
+
+	useEffect(() => {
+		document.body.classList.add("hf-navy-page");
+		return () => document.body.classList.remove("hf-navy-page");
+	}, []);
 
 	function switchTab(next: Tab) {
 		setTab(next);
@@ -91,9 +100,10 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 
 	return (
 		<>
-			<div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-24 md:px-8 md:pt-16 md:pb-36">
+			<div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-24 md:px-8 md:pt-12 md:pb-28 lg:pt-16">
+				<div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
 				<Reveal>
-					<section className="max-w-[440px] rounded-[18px] border border-[rgba(20,35,58,0.08)] bg-white p-3 text-[#14233a] md:p-4">
+					<section className={`${CARD} w-full p-3 text-[#14233a] md:p-4`}>
 						{tab !== "qualify" && step !== "done" ? (
 							<p className="text-xs font-bold uppercase tracking-wide text-[#3e5166]">{step === "search" ? "Step 1 of 2" : "Step 2 of 2"}</p>
 						) : null}
@@ -222,26 +232,29 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 						) : null}
 					</section>
 				</Reveal>
-				<ContactTiles offer={smsOffer} className="mt-6" />
+				<div>
+				<ContactTiles offer={smsOffer} onNavy className="mt-6 lg:mt-0" />
 				<div className="mt-5 grid grid-cols-3 gap-2">
 					<Tile href="/buying" label="Homes for sale" />
 					<Tile href="/sell" label="Home value" />
 					<Tile href="/market-report" label="Market report" />
 				</div>
+				</div>
+				</div>
 				<Reveal className="mt-10 md:mt-16">
-					<article className="rounded-[18px] border border-[rgba(20,35,58,0.08)] bg-white p-6 md:p-8">
+					<article className={`${CARD} p-6 md:p-8`}>
 						<h2 className={`${homeDisplay.className} hf-section-title`}>{HERO_SAVINGS_TITLE}</h2>
-						<p className="mt-4 max-w-xl text-base leading-relaxed text-[#3e5166]">{HERO_SAVINGS_BODY}</p>
+						<p className="mt-4 max-w-3xl text-base leading-relaxed text-[#3e5166]">{HERO_SAVINGS_BODY}</p>
 						<Link href="/find-programs" className="mt-6 flex min-h-[52px] max-w-md items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">See if you qualify</Link>
-						<p className="mt-4 max-w-xl text-xs leading-snug text-[#3e5166]">{HERO_SAVINGS_FINE}</p>
+						<p className="mt-4 max-w-3xl text-xs leading-snug text-[#3e5166]">{HERO_SAVINGS_FINE}</p>
 					</article>
 				</Reveal>
-				<Reveal className="mt-10 md:mt-16">
-					<section className="rounded-[18px] border border-[rgba(20,35,58,0.08)] bg-white p-6 md:p-8">
+				<Reveal className="mt-20 md:mt-24">
+					<section className={`${CARD} p-6 md:p-8`}>
 						<h2 className={`${homeDisplay.className} hf-section-title`}>Areas we serve</h2>
 						<div className="mt-6 flex flex-wrap gap-2">
 							{QUALIFY_AREAS.map((city) => (
-								<Link key={city.id} href={city.path} className="inline-flex min-h-11 items-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-4 text-sm font-bold">
+								<Link key={city.id} href={city.path} className="inline-flex min-h-11 items-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-4 text-sm font-bold text-[#14233a]">
 									{city.name}
 								</Link>
 							))}
@@ -251,6 +264,9 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 				<Reveal>
 					<FounderSection credentials={founderCredentials} />
 				</Reveal>
+				<Reveal className="mt-8 md:mt-12">
+					<TeamSection founderCredentials={founderCredentials} onNavy memberIds={HOME_TEAM} />
+				</Reveal>
 			</div>
 		</>
 	);
@@ -258,7 +274,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 
 function Tile({ href, label }: { href: string; label: string }) {
 	return (
-		<Link href={href} className="flex min-h-11 items-center justify-center rounded-[14px] border border-[rgba(20,35,58,0.14)] bg-white px-1.5 text-center text-[13px] font-bold leading-tight text-[#14233a]">
+		<Link href={href} className="flex min-h-11 items-center justify-center rounded-[14px] border border-white/10 bg-white px-1.5 text-center text-[13px] font-bold leading-tight text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)]">
 			{label}
 		</Link>
 	);

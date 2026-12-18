@@ -21,13 +21,11 @@ export const metadata: Metadata = pageMeta({
 
 export default function HomePage() {
 	return (
-		<MarketingPage overlay>
-			<main>
+		<MarketingPage overlay surface="navy">
+			<main className="bg-[#101c2e]">
 				<ContactTrackingReady />
 				<HomeHero />
-				<div className="bg-[#f6f4f0]">
-					<HomeScreen founderCredentials={founderCredentialLines()} />
-				</div>
+				<HomeScreen founderCredentials={founderCredentialLines()} />
 			</main>
 		</MarketingPage>
 	);

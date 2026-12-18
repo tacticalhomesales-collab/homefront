@@ -14,6 +14,20 @@
 	overflow: visible;
 }
 
+/* Desktop hero fills the first screen. Phones stay content-sized so Text and Call are not clipped. */
+@media (min-width: 1024px) {
+	.hf-hero-fit {
+		min-height: 100svh;
+		justify-content: center;
+	}
+}
+
+/* Headings on the navy field. Beats the sitewide h2 color. */
+.hf-site.hf-site h2.hf-on-navy,
+.hf-site.hf-site a.hf-on-navy {
+	color: #ffffff;
+}
+
 .hf-hero-shade {
 	background: linear-gradient(
 		180deg,
