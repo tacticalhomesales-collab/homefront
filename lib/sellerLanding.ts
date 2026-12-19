@@ -19,7 +19,7 @@ export const SELLER_CMA_BADGE_SUFFIX = "IN-DEPTH MARKET ANALYSIS";
 export const SELLER_CMA_REVEAL_SUBHEAD = "Want your real price + net sheet?";
 export const SELLER_CMA_POINTS = [
 	"8+ page custom CMA from real nearby sales",
-	"Custom seller net sheet — what you'd actually walk away with",
+	"Custom seller net sheet — what you'd walk away with",
 	"Built by our team, not an automated algorithm",
 ] as const;
 export const SELLER_LOADING_LABEL = "Looking up your home...";

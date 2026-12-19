@@ -27,16 +27,28 @@ import {
 	sellerAddressOk,
 } from "@/lib/sellerLanding";
 
-const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const field = "mt-0.5 w-full rounded-full border border-[#d7e0ea] bg-[#f1f5f9] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const addressField = "w-full rounded-full border-0 bg-white px-3 py-1 pl-9 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 const card = "rounded-[18px] border border-white/10 bg-white text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 type Step = "address" | "loading" | "result";
 
 type HomeValueEstimate = { low: number; high: number; mid: number };
 
+type HomeValueSpecs = {
+	beds: number | null;
+	baths: number | null;
+	sqft: number | null;
+	lotAcres: number | null;
+	yearBuilt: number | null;
+	lastSoldYear: number | null;
+	lastSoldValue: number | null;
+};
+
 type HomeValuePayload = {
 	ok?: boolean;
 	estimate?: HomeValueEstimate | null;
+	specs?: HomeValueSpecs | null;
 	specsLine?: string | null;
 	preview?: boolean;
 	label?: string | null;
@@ -51,6 +63,106 @@ type AddressSuggestion = {
 
 function money(value: number): string {
 	return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+}
+
+function compactMoney(value: number): string {
+	if (value >= 1_000_000) return `$${(Math.round((value / 1_000_000) * 100) / 100).toString()}M`;
+	if (value >= 1000) return `$${Math.round(value / 1000)}K`;
+	return money(value);
+}
+
+function formatAcres(value: number): string {
+	const rounded = Math.round(value * 100) / 100;
+	return `${rounded} ${rounded === 1 ? "Acre" : "Acres"}`;
+}
+
+function lastSaleLabel(specs: HomeValueSpecs): string | null {
+	if (specs.lastSoldValue != null) return `Sold ${compactMoney(specs.lastSoldValue)}`;
+	if (specs.lastSoldYear != null) return `Sold ${specs.lastSoldYear}`;
+	return null;
+}
+
+function PinIcon() {
+	return (
+		<svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="#1d6fa5" strokeWidth="1.8" aria-hidden="true">
+			<path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" />
+			<circle cx="12" cy="11" r="2.2" />
+		</svg>
+	);
+}
+
+function StatIcon({ name }: { name: "bed" | "bath" | "ruler" | "calendar" | "land" | "tag" }) {
+	const common = { viewBox: "0 0 24 24", className: "h-4 w-4", fill: "none", stroke: "#8ec8f0", strokeWidth: 1.8, "aria-hidden": true as const };
+	if (name === "bed") {
+		return (
+			<svg {...common}>
+				<path d="M3 18V9.5A2.5 2.5 0 0 1 5.5 7H11v6H3Zm8-6h7.5A2.5 2.5 0 0 1 21 14.5V18" />
+				<path d="M3 18h18" />
+			</svg>
+		);
+	}
+	if (name === "bath") {
+		return (
+			<svg {...common}>
+				<path d="M5 12h14v3a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-3Z" />
+				<path d="M7 12V7.5A2.5 2.5 0 0 1 9.5 5H11" />
+			</svg>
+		);
+	}
+	if (name === "ruler") {
+		return (
+			<svg {...common}>
+				<path d="M4 16 16 4l4 4L8 20 4 16Z" />
+				<path d="m9 11 1.5 1.5M12 8l1.5 1.5" />
+			</svg>
+		);
+	}
+	if (name === "calendar") {
+		return (
+			<svg {...common}>
+				<rect x="4" y="5" width="16" height="15" rx="2" />
+				<path d="M8 3v4M16 3v4M4 10h16" />
+			</svg>
+		);
+	}
+	if (name === "land") {
+		return (
+			<svg {...common}>
+				<path d="M4 18 9 8l4 6 2-3 5 7H4Z" />
+			</svg>
+		);
+	}
+	return (
+		<svg {...common}>
+			<path d="M4 12V5h7l9 9-7 7-9-9Z" />
+			<circle cx="8.5" cy="8.5" r="1.2" />
+		</svg>
+	);
+}
+
+function OfferIcon({ name }: { name: "chart" | "calc" | "shield" }) {
+	const common = { viewBox: "0 0 24 24", className: "h-4 w-4", fill: "none", stroke: "#1d6fa5", strokeWidth: 1.8, "aria-hidden": true as const };
+	if (name === "chart") {
+		return (
+			<svg {...common}>
+				<path d="M5 19V10M12 19V5M19 19v-7" />
+			</svg>
+		);
+	}
+	if (name === "calc") {
+		return (
+			<svg {...common}>
+				<rect x="5" y="3" width="14" height="18" rx="2" />
+				<path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0" />
+			</svg>
+		);
+	}
+	return (
+		<svg {...common}>
+			<path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 8.5 4.2-1.3 7-4.3 7-8.5V6l-7-3Z" />
+			<path d="m9 12 2 2 4-4" />
+		</svg>
+	);
 }
 
 function contactFromSingleField(raw: string) {
@@ -82,6 +194,7 @@ export default function SellerLeadForm() {
 	const [done, setDone] = useState(false);
 	const [estimate, setEstimate] = useState<HomeValueEstimate | null>(null);
 	const [specsLine, setSpecsLine] = useState<string | null>(null);
+	const [specs, setSpecs] = useState<HomeValueSpecs | null>(null);
 	const [preview, setPreview] = useState(false);
 	const [label, setLabel] = useState<string | null>(null);
 	const [fallback, setFallback] = useState<string | null>(null);
@@ -177,6 +290,7 @@ export default function SellerLeadForm() {
 			if (!response.ok || payload?.ok !== true) throw new Error("lookup");
 			setEstimate(payload.estimate ?? null);
 			setSpecsLine(payload.estimate ? payload.specsLine ?? null : null);
+			setSpecs(payload.estimate ? payload.specs ?? null : null);
 			setPreview(payload.preview === true);
 			setLabel(payload.label ?? (payload.preview ? SELLER_PREVIEW_LABEL : null));
 			setFallback(payload.estimate ? null : payload.fallback || SELLER_ESTIMATE_FALLBACK);
@@ -186,6 +300,7 @@ export default function SellerLeadForm() {
 		} catch {
 			setEstimate(null);
 			setSpecsLine(null);
+			setSpecs(null);
 			setPreview(false);
 			setLabel(null);
 			setFallback(SELLER_ESTIMATE_FALLBACK);
@@ -282,8 +397,12 @@ export default function SellerLeadForm() {
 				<div className="relative" ref={suggestBox}>
 					<label className="block text-[13px] font-bold leading-tight text-white">
 						Property address
+						<span className="relative mt-0.5 block">
+							<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
+								<PinIcon />
+							</span>
 						<input
-							className={field}
+							className={addressField}
 							value={address}
 							onChange={(event) => {
 								pickedAddress.current = "";
@@ -316,6 +435,7 @@ export default function SellerLeadForm() {
 							maxLength={200}
 							placeholder="Street address, city or ZIP"
 						/>
+						</span>
 					</label>
 					{suggestOpen && suggestions.length ? (
 						<ul
@@ -369,49 +489,109 @@ export default function SellerLeadForm() {
 			{step === "result" ? (
 				<div className="mt-1.5">
 					{estimate ? (
-						<section className={`${card} px-3 py-1.5`} data-hf-estimate="">
-							{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#1d6fa5]">{label}</p> : null}
-							<p className="text-[12px] font-bold leading-tight text-[#3e5166]">Estimated Home Value</p>
-							<p className="mt-0.5 text-[30px] font-extrabold leading-none tracking-tight text-[#1d6fa5] sm:text-[40px]">
+						<section
+							className="rounded-[16px] border border-[#2b4568] border-l-4 border-l-[#38bdf8] bg-[#172840] px-3 py-2.5 text-white"
+							data-hf-estimate=""
+						>
+							{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#94b8db]">{label}</p> : null}
+							<p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#94b8db]">
+								<span className="inline-block h-1.5 w-1.5 rounded-full bg-[#38bdf8]" aria-hidden="true" />
+								Estimated Home Value
+							</p>
+							<p className="mt-1 text-[32px] font-extrabold leading-none tracking-tight text-white sm:text-[40px]">
 								{money(estimate.mid)}
 							</p>
-							<p className="mt-1 text-sm font-bold leading-tight text-[#1d6fa5]">
-								{money(estimate.low)} – {money(estimate.high)}
-							</p>
-							{specsLine ? (
-								<p className="mt-1 text-[12px] font-medium leading-snug text-[#3e5166]" data-hf-specs="">
+							<div className="relative mt-2 h-1.5 rounded-full bg-[#233b5c]" aria-hidden="true">
+								<div className="absolute inset-y-0 left-[8%] right-[8%] rounded-full bg-[#38bdf8]" />
+								<span className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#172840] bg-white" />
+							</div>
+							<div className="mt-1 flex items-start justify-between gap-2 text-[11px] leading-tight text-[#94b8db]">
+								<span>{money(estimate.low)}</span>
+								<span className="text-[#8aa8c7]">Estimated range</span>
+								<span>{money(estimate.high)}</span>
+							</div>
+							{specs ? (
+								<div className="mt-2 grid grid-cols-3 gap-1.5" data-hf-specs="">
+									{specs.beds != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="bed" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{specs.beds} Beds</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Bedrooms</p>
+										</div>
+									) : null}
+									{specs.baths != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="bath" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{specs.baths} Baths</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Bathrooms</p>
+										</div>
+									) : null}
+									{specs.sqft != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="ruler" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{Math.round(specs.sqft).toLocaleString("en-US")} Sq Ft</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Living Area</p>
+										</div>
+									) : null}
+									{specs.yearBuilt != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="calendar" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">Built {specs.yearBuilt}</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Year Built</p>
+										</div>
+									) : null}
+									{specs.lotAcres != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="land" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{formatAcres(specs.lotAcres)}</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Lot Size</p>
+										</div>
+									) : null}
+									{lastSaleLabel(specs) ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="tag" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{lastSaleLabel(specs)}</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Last Sale</p>
+										</div>
+									) : null}
+								</div>
+							) : specsLine ? (
+								<p className="mt-2 text-[12px] font-medium leading-snug text-[#94b8db]" data-hf-specs="">
 									{specsLine}
 								</p>
 							) : null}
-							<p className="mt-1 text-[11px] leading-[14px] text-[#5c6b7c] max-[390px]:hidden">{SELLER_ESTIMATE_NOTE}</p>
+							<p className="mt-2 text-[11px] leading-[14px] text-[#8aa8c7]">{SELLER_ESTIMATE_NOTE}</p>
 						</section>
 					) : (
 						<p className={`${card} px-3 py-3 text-sm leading-snug`}>{fallback || SELLER_ESTIMATE_FALLBACK}</p>
 					)}
 
 					<details
-						className={`${card} mt-1.5 px-3 py-1.5`}
+						className="mt-2 rounded-[18px] bg-white px-3 py-2.5 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
 						open={revealOpen}
 						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 					>
 						<summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-							<span className="inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-full bg-[#fff4d6] px-2 py-0.5 text-[10px] font-bold leading-none tracking-tight text-[#7a4e00] min-[390px]:text-[11px]">
-								<s className="font-semibold text-[#8a6a2f]">{SELLER_CMA_VALUE}</s>
-								<span className="text-[#14233a]">{SELLER_CMA_REVEAL_TITLE}</span>
-								<span aria-hidden="true">·</span>
-								<span>{SELLER_CMA_BADGE_SUFFIX}</span>
+							<span className="block rounded-[12px] border-[1.5px] border-[#f59e0b] bg-[#fef3c7] px-3 py-2.5">
+								<span className="flex items-baseline gap-2">
+									<s className="text-[17px] font-bold leading-none text-[#92400e]">{SELLER_CMA_VALUE} Value</s>
+									<span className="text-[24px] font-extrabold leading-none text-[#101c2e]">{SELLER_CMA_REVEAL_TITLE}</span>
+								</span>
+								<span className="mt-1 block text-[13px] font-bold uppercase tracking-[0.06em] text-[#78350f]">
+									{SELLER_CMA_BADGE_SUFFIX}
+								</span>
 							</span>
-							<span className="mt-1 block text-[16px] font-extrabold leading-tight text-[#14233a]">
+							<span className="mt-2 block text-[17px] font-extrabold leading-tight text-[#101c2e]">
 								{SELLER_CMA_REVEAL_SUBHEAD}
 							</span>
 						</summary>
-						<ul className="mt-1 space-y-0.5">
-							{SELLER_CMA_POINTS.map((point) => (
-								<li key={point} className="flex items-start gap-1.5 text-[12px] font-medium leading-[15px] text-[#14233a]">
-									<span className="mt-px font-extrabold text-[#1d6fa5]" aria-hidden="true">
-										✓
+						<ul className="mt-2 space-y-1.5">
+							{SELLER_CMA_POINTS.map((point, index) => (
+								<li key={point} className="flex items-start gap-2 text-[12px] font-medium leading-[15px] text-[#14233a]">
+									<span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#eff6ff]">
+										<OfferIcon name={index === 0 ? "chart" : index === 1 ? "calc" : "shield"} />
 									</span>
-									<span>{point}</span>
+									<span className="pt-1">{point}</span>
 								</li>
 							))}
 						</ul>

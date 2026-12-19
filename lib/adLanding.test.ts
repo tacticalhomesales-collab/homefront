@@ -54,7 +54,7 @@ assert.equal(SELLER_CMA_BADGE_SUFFIX, "IN-DEPTH MARKET ANALYSIS");
 assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "Want your real price + net sheet?");
 assert.deepEqual([...SELLER_CMA_POINTS], [
 	"8+ page custom CMA from real nearby sales",
-	"Custom seller net sheet — what you'd actually walk away with",
+	"Custom seller net sheet — what you'd walk away with",
 	"Built by our team, not an automated algorithm",
 ]);
 assert.equal(SELLER_ESTIMATE_FALLBACK.includes("8+ page"), true);
