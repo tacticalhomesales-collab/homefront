@@ -12,14 +12,14 @@ const draft = SMS_DRAFTS.general;
 /** Outline offers plus the Text / Call row. Query params are copied on the tap, before navigation. */
 export default function HeroActions() {
 	return (
-		<div className="mt-3 w-full max-w-md md:mt-6">
+		<div className="mt-2.5 w-full max-w-md md:mt-6">
 			<div className="hf-hero-in hf-hero-d2 grid grid-cols-2 gap-3">
 				<a
 					href="/consultation?offer=seller"
 					onClick={(event) => {
 						event.currentTarget.href = consultationOfferHref("seller", window.location.search);
 					}}
-					className="relative flex min-h-[72px] items-center gap-2 overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840] px-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+					className="relative flex min-h-[60px] items-center gap-2 overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840] px-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:min-h-[72px]"
 				>
 					<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
 					<IconBadge>
@@ -32,7 +32,7 @@ export default function HeroActions() {
 					onClick={(event) => {
 						event.currentTarget.href = consultationOfferHref("buyer", window.location.search);
 					}}
-					className="relative flex min-h-[72px] items-center gap-2 overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840] px-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+					className="relative flex min-h-[60px] items-center gap-2 overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840] px-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:min-h-[72px]"
 				>
 					<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
 					<IconBadge>
@@ -41,7 +41,23 @@ export default function HeroActions() {
 					<span className="text-[13px] font-bold leading-tight">Buy with us</span>
 				</a>
 			</div>
-			<div className="hf-hero-in hf-hero-d3 mt-2.5 grid grid-cols-2 gap-3 md:mt-3">
+			<a
+				href="/consultation?offer=seller"
+				onClick={(event) => {
+					event.currentTarget.href = consultationOfferHref("seller", window.location.search);
+				}}
+				className="hf-hero-in hf-hero-d3 relative mt-2 flex min-h-12 w-full items-center gap-2.5 overflow-hidden rounded-[16px] border border-[rgba(56,189,248,0.35)] bg-[#172840] px-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:mt-3"
+			>
+				<span className="absolute inset-y-0 left-0 w-[3px] bg-[#38bdf8]" aria-hidden="true" />
+				<IconBadge>
+					<TrendIcon />
+				</IconBadge>
+				<span className="min-w-0 flex-1 text-left text-[13px] font-bold leading-tight sm:text-[14px]">Get your free instant home estimate</span>
+				<span className="shrink-0 text-lg leading-none text-[#38bdf8]" aria-hidden="true">
+					→
+				</span>
+			</a>
+			<div className="hf-hero-in hf-hero-d3 mt-2 grid grid-cols-2 gap-3 md:mt-3">
 				<a
 					href={smsHref(draft)}
 					data-hf-text-us=""

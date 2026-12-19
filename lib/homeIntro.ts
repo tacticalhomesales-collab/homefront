@@ -4,9 +4,10 @@
  * the about page (founder, retired U.S. Marine, MBA, REALTOR®, North County),
  * and the roster note shown on /about (Marine Corps engineer, clients since 2016, Fallbrook).
  */
+export const HOME_EYEBROW = "HOMEFRONT REALTY GROUP";
 export const HOME_HEADLINE = "Sell with confidence. Buy with a plan.";
-export const HOME_SUBTEXT = "For buyers and sellers in North San Diego County.";
-export const HOME_TRUST = "Marine veteran-led team · Serving North County since 2016";
+export const HOME_HEADLINE_ACCENT = "Nationwide.";
+export const HOME_TRUST = "Marine veteran-led team · Trusted since 2016";
 
 export const FOUNDER_NAME = "Kienan Wubs";
 export const FOUNDER_ROLE = "Team Lead, DRE #02044387";

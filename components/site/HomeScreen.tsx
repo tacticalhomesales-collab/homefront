@@ -12,7 +12,7 @@ import { QUALIFY_AREAS } from "@/lib/qualify/match";
 import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
 import type { SmsOffer } from "@/lib/smsLink";
 import ContactTiles from "./ContactTiles";
-import { ChartIcon, FlagWatermark, IconBadge, KeyHomeIcon, PinIcon, ShieldStarIcon, TrendIcon } from "./HomeIcons";
+import { ChartIcon, FlagWatermark, IconBadge, KeyHomeIcon, ShieldStarIcon, TrendIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
 import SuccessNext from "./SuccessNext";
@@ -243,7 +243,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 					<OfferCard href="/buying" label="Homes for sale" icon={<KeyHomeIcon />} />
 					<OfferCard
 						href="/consultation?offer=seller"
-						label="Home value"
+						label="Free home estimate"
 						icon={<TrendIcon />}
 						onClick={(event) => {
 							event.currentTarget.href = consultationOfferHref("seller", window.location.search);
@@ -269,25 +269,6 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 							<p className="mt-4 max-w-3xl text-xs leading-snug text-[#cbd5e1]">{HERO_SAVINGS_FINE}</p>
 						</div>
 					</article>
-				</Reveal>
-				<Reveal className="mt-20 md:mt-24">
-					<section className={`${OPTION3_CARD} p-6 md:p-8`}>
-						<span className="absolute inset-x-0 top-0 h-1 bg-[#38bdf8]" aria-hidden="true" />
-						<div className="flex items-start gap-3">
-							<IconBadge>
-								<PinIcon className="h-5 w-5" />
-							</IconBadge>
-							<h2 className={`${homeDisplay.className} hf-section-title hf-on-navy`}>Areas we serve</h2>
-						</div>
-						<div className="mt-6 flex flex-wrap gap-2">
-							{QUALIFY_AREAS.map((city) => (
-								<Link key={city.id} href={city.path} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#2b4568] bg-[#1f3554] px-4 text-sm font-bold text-white">
-									<PinIcon />
-									{city.name}
-								</Link>
-							))}
-						</div>
-					</section>
 				</Reveal>
 				<Reveal className="mt-10 md:mt-16">
 					<TeamSection founderCredentials={founderCredentials} notes={HOME_TEAM_NOTES} onNavy memberIds={HOME_TEAM} />
