@@ -150,6 +150,26 @@ assert.equal(buyer.text.includes("gclid: no"), true);
 assert.equal(buyer.text.includes("Offer: home_shortlist"), true);
 assert.equal(buyer.text.includes("Email:"), true);
 assert.equal(buyer.text.includes("Send by:"), false);
+assert.equal(buyer.text.includes("Notes: Preferred area: Fallbrook; budget: $650,000–$750,000"), true);
+
+const pcs = buildLeadAlertMessage({
+	lead_name: "Riley",
+	lead_phone: "4425550199",
+	journey: {
+		source: "pcs_move_form",
+		offer: "pcs",
+		area: "Camp Pendleton",
+		timing: "June 2027",
+		intent: "buy",
+		notes: "PCS move; arrival: June 2027; location: Camp Pendleton; looking to: buy",
+		page_path: "/consultation",
+	},
+});
+assert.equal(pcs.text.includes("Area: Camp Pendleton"), true);
+assert.equal(pcs.text.includes("Arrival: June 2027"), true);
+assert.equal(pcs.text.includes("Looking to: buy"), true);
+assert.equal(pcs.text.includes("Notes: PCS move; arrival: June 2027; location: Camp Pendleton; looking to: buy"), true);
+assert.equal(pcs.text.includes("Offer: pcs"), true);
 
 const called = buildLeadAlertMessage({
 	lead_name: "Ada",

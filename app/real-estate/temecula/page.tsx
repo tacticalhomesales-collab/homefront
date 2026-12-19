@@ -33,15 +33,15 @@ export default async function TemeculaPage({
     >
       <ContactTrackingReady />
       <ShowingRequest key={initialNeighborhood} pagePath="/real-estate/temecula" initialNeighborhood={initialNeighborhood} smsOffer="general" />
-      <h2 className="mt-8 text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]">Buying and selling</h2>
-      <ul className="mt-2 grid gap-1.5 text-[15px] leading-relaxed text-[#3e5166]">
-        <li><span className="font-semibold text-[#14233a]">Selling.</span> Prepare the home, set a price, and plan the listing.</li>
-        <li><span className="font-semibold text-[#14233a]">Buying.</span> Compare the home, the location, and the offer terms before you write.</li>
+      <h2 className="mt-8 text-[26px] font-semibold tracking-[-0.02em] text-white">Buying and selling</h2>
+      <ul className="mt-2 grid gap-1.5 text-[15px] leading-relaxed text-white/80">
+        <li><span className="font-semibold text-white">Selling.</span> Prepare the home, set a price, and plan the listing.</li>
+        <li><span className="font-semibold text-white">Buying.</span> Compare the home, the location, and the offer terms before you write.</li>
       </ul>
       <CityGuide slug="temecula" />
-      <AreasWeServe tone="light" />
+      <AreasWeServe />
       <CityOffer city="Temecula" />
-      <ComplianceFooter tone="light" />
+      <ComplianceFooter />
     </CityPageFrame>
   );
 }

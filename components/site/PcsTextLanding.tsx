@@ -4,53 +4,43 @@ import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
-import { normalizeMobilePhone } from "@/lib/phone";
+import { CONTACT_EITHER_MESSAGE, resolveLeadContact } from "@/lib/leadContact";
 import {
+	PCS_ARRIVAL_PLACEHOLDER,
 	PCS_CONSENT,
 	PCS_HEADLINE,
+	PCS_LOCATION_PLACEHOLDER,
 	PCS_SMS,
-	PCS_SUBHEAD,
 	PCS_SUBMIT_LABEL,
 	PCS_THANKS,
+	pcsLeadNotes,
+	type PcsIntent,
 } from "@/lib/pcsLanding";
 import { buildApiUrl } from "@/lib/publicApp";
-import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
-import { smsHref } from "@/lib/smsLink";
+import ContactTiles from "./ContactTiles";
 import { homeDisplay } from "./homeFont";
+import NavyPageClass from "./NavyPageClass";
 import SiteHeader from "./SiteHeader";
 import TeamPhoto from "./TeamPhoto";
 
-const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-1.5 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const field =
+	"mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const pill =
+	"flex min-h-8 flex-1 items-center justify-center rounded-full border px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]";
+const card = "mt-2 rounded-[18px] border border-[#2b4568] bg-[#172840] p-2.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 export default function PcsTextLanding({ headline = PCS_HEADLINE }: { headline?: string }) {
 	return (
-		<div className="min-h-screen bg-[#f6f4f0] text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+		<div className="min-h-screen bg-[#101c2e] text-white" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+			<NavyPageClass />
 			<SiteHeader locked dense homeLink />
-			<main className="mx-auto max-w-lg px-4 pb-10 pt-2">
-				<h1 className={`${homeDisplay.className} text-[28px] leading-[1.08] tracking-[-0.03em] text-[#14233a] sm:text-[32px] sm:leading-[1.15]`}>{headline}</h1>
-				<p className="mt-1 text-base leading-snug text-[#3e5166]">{PCS_SUBHEAD}</p>
-				<div className="mt-2 grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="general" data-sms-body={PCS_SMS}>
-					<a
-						href={smsHref(PCS_SMS)}
-						data-hf-text-us=""
-						onClick={(event) => onTextUsClick(PCS_SMS, event)}
-						className="flex min-h-12 items-center justify-center rounded-full bg-[#1f6fa8] px-3 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
-					>
-						Text us
-					</a>
-					<a
-						href="tel:+14424368161"
-						onClick={onCallUsClick}
-						aria-label="Call (442) 436-8161"
-						className="flex min-h-12 items-center justify-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 text-base font-bold text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8]"
-					>
-						Call
-					</a>
-				</div>
+			<main className="mx-auto max-w-lg px-4 pb-4 pt-2">
+				<h1 className={`${homeDisplay.className} text-[26px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[36px]`}>{headline}</h1>
 				<PcsForm />
-				<TeamPhoto />
+				<TeamPhoto className="mt-4 block" />
+				<ContactTiles offer="general" className="mt-3" layout="row" onNavy draft={PCS_SMS} />
 			</main>
-			<footer className="px-4 pb-8 text-center text-xs leading-relaxed text-[#3e5166]">
+			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
 				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
 			</footer>
 		</div>
@@ -60,7 +50,12 @@ export default function PcsTextLanding({ headline = PCS_HEADLINE }: { headline?:
 function PcsForm() {
 	const sent = useRef(false);
 	const [name, setName] = useState("");
+	const [arrival, setArrival] = useState("");
+	const [location, setLocation] = useState("");
+	const [intent, setIntent] = useState<PcsIntent | "">("");
 	const [phone, setPhone] = useState("");
+	const [email, setEmail] = useState("");
+	const [consent, setConsent] = useState(false);
 	const [company, setCompany] = useState("");
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -69,18 +64,34 @@ function PcsForm() {
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (sent.current || saving) return;
-		const consentedAt = new Date().toISOString();
 		logSiteEvent("submit_clicked");
 		const leadName = name.trim();
-		const digits = normalizeMobilePhone(phone);
+		const arrivalDate = arrival.trim();
+		const place = location.trim();
 		if (leadName.length < 2) {
 			setError("Enter your name.");
 			logSiteEvent("submit_error", { error: "invalid_name" });
 			return;
 		}
-		if (!digits) {
-			setError("Enter a mobile number including the area code.");
-			logSiteEvent("submit_error", { error: "invalid_phone" });
+		if (!arrivalDate) {
+			setError("Enter an approximate arrival date.");
+			logSiteEvent("submit_error", { error: "invalid_arrival" });
+			return;
+		}
+		if (!place) {
+			setError("Enter a base, city, or area.");
+			logSiteEvent("submit_error", { error: "invalid_location" });
+			return;
+		}
+		if (intent !== "buy" && intent !== "rent") {
+			setError("Choose buy or rent.");
+			logSiteEvent("submit_error", { error: "invalid_intent" });
+			return;
+		}
+		const contact = resolveLeadContact(phone, email);
+		if (!contact.ok) {
+			setError(contact.message === CONTACT_EITHER_MESSAGE ? "Add a mobile phone or email so we can reply." : contact.message);
+			logSiteEvent("submit_error", { error: "invalid_contact" });
 			return;
 		}
 		setSaving(true);
@@ -88,25 +99,32 @@ function PcsForm() {
 		rememberLandingAttribution(window.location.href);
 		const live = attributionFromSearch(window.location.search);
 		const stored = readLandingAttribution() || {};
+		const notes = pcsLeadNotes(arrivalDate, place, intent);
+		const consentedAt = consent ? new Date().toISOString() : "";
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					lead_name: leadName,
-					lead_phone: digits,
-					sms_consent: true,
+					lead_phone: contact.phone,
+					lead_email: contact.email,
+					sms_consent: consent,
 					company,
 					ref_code: new URLSearchParams(window.location.search).get("ref"),
 					page_url: window.location.href,
+					notes,
 					journey: {
 						...stored,
 						...live,
 						source: "pcs_move_form",
 						offer: "pcs",
-						notes: "PCS move / military relocation",
+						area: place,
+						timing: arrivalDate,
+						intent,
+						notes,
 						page_path: window.location.pathname,
-						sms_consent: true,
+						sms_consent: consent,
 						consent_text: PCS_CONSENT,
 						consented_at: consentedAt,
 					},
@@ -128,22 +146,63 @@ function PcsForm() {
 	}
 
 	if (done) {
-		return <p className="mt-4 text-lg font-bold text-[#14233a]">{PCS_THANKS}</p>;
+		return (
+			<p className={`${card} text-base font-bold text-white`} role="status">
+				{PCS_THANKS}
+			</p>
+		);
 	}
 
 	return (
-		<form className="mt-2" onSubmit={(event) => void submit(event)}>
-			<label className="block text-sm font-bold leading-none">
+		<form className={card} onSubmit={(event) => void submit(event)}>
+			<label className="block text-[13px] font-bold leading-none text-white">
 				Name
+				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+			</label>
+			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
+				Approximate arrival date
 				<input
 					className={field}
-					value={name}
-					onChange={(event) => setName(event.target.value)}
-					autoComplete="name"
-					maxLength={100}
+					value={arrival}
+					onChange={(event) => setArrival(event.target.value)}
+					placeholder={PCS_ARRIVAL_PLACEHOLDER}
+					maxLength={40}
 				/>
 			</label>
-			<label className="mt-2 block text-sm font-bold leading-none">
+			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
+				Location
+				<input
+					className={field}
+					value={location}
+					onChange={(event) => setLocation(event.target.value)}
+					placeholder={PCS_LOCATION_PLACEHOLDER}
+					maxLength={80}
+				/>
+			</label>
+			<fieldset className="mt-1">
+				<legend className="text-[13px] font-bold leading-none text-white">Looking to buy or rent?</legend>
+				<div className="mt-1 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Looking to buy or rent?">
+					<button
+						type="button"
+						role="radio"
+						aria-checked={intent === "buy"}
+						onClick={() => setIntent("buy")}
+						className={`${pill} ${intent === "buy" ? "border-[#38bdf8] bg-[#38bdf8] text-[#101c2e]" : "border-[#2b4568] bg-[#0f1b2d] text-white"}`}
+					>
+						Buy
+					</button>
+					<button
+						type="button"
+						role="radio"
+						aria-checked={intent === "rent"}
+						onClick={() => setIntent("rent")}
+						className={`${pill} ${intent === "rent" ? "border-[#38bdf8] bg-[#38bdf8] text-[#101c2e]" : "border-[#2b4568] bg-[#0f1b2d] text-white"}`}
+					>
+						Rent
+					</button>
+				</div>
+			</fieldset>
+			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
 				Mobile phone
 				<input
 					className={field}
@@ -154,21 +213,41 @@ function PcsForm() {
 					maxLength={24}
 				/>
 			</label>
+			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
+				Email <span className="font-normal text-slate-400">(optional)</span>
+				<input
+					className={field}
+					value={email}
+					onChange={(event) => setEmail(event.target.value)}
+					inputMode="email"
+					autoComplete="email"
+					maxLength={120}
+				/>
+			</label>
 			<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 				Company
 				<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
 			</label>
+			<label data-hf-consent="" className="mt-1.5 flex items-start gap-2 text-[11px] font-normal leading-[14px] text-white/80">
+				<input
+					type="checkbox"
+					checked={consent}
+					onChange={(event) => setConsent(event.target.checked)}
+					className="mt-0.5 accent-[#38bdf8]"
+				/>
+				<span>{PCS_CONSENT}</span>
+			</label>
 			{error ? (
-				<p role="alert" className="mt-2 text-sm">
+				<p role="alert" className="mt-1.5 text-sm text-[#fbbf24]">
 					{error}
 				</p>
 			) : null}
-			<button disabled={saving} className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-lg font-bold text-white disabled:opacity-60">
+			<button
+				disabled={saving}
+				className="mt-1.5 flex min-h-10 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
+			>
 				{saving ? "Sending…" : PCS_SUBMIT_LABEL}
 			</button>
-			<p data-hf-consent="" className="mt-1 text-center text-[12px] leading-[16px] text-[#5c6b7c]">
-				{PCS_CONSENT}
-			</p>
 		</form>
 	);
 }

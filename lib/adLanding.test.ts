@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 import { matchAdKeyword, normalizeAdKeyword } from "./adKeyword";
 import {
@@ -6,10 +7,12 @@ import {
 	PCS_KEYWORD_HEADLINES,
 	PCS_META_DESCRIPTION,
 	PCS_PAGE_TITLE,
+	PCS_ARRIVAL_PLACEHOLDER,
+	PCS_LOCATION_PLACEHOLDER,
 	PCS_SMS,
-	PCS_SUBHEAD,
 	PCS_SUBMIT_LABEL,
 	PCS_THANKS,
+	pcsLeadNotes,
 	pcsPageHeadline,
 } from "./pcsLanding";
 import { SELLER_ADDRESS_ERROR, SELLER_ADDRESS_LABEL, SELLER_CALL_NOW, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_LOOKUP_NOTE, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_PAGE_TITLE, SELLER_SUBMIT_LABEL, SELLER_TALK_PROMPT, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
@@ -77,19 +80,23 @@ assert.equal(SELLER_TEXT_NOW, "Text us");
 assert.equal(SELLER_CALL_NOW, "Call us");
 
 assert.equal(pcsPageHeadline(undefined), PCS_HEADLINE);
-assert.equal(pcsPageHeadline("military relocation"), "Military relocation in North County");
-assert.equal(pcsPageHeadline("PCS move"), "PCS move in North County");
-assert.equal(pcsPageHeadline(undefined, "pcs"), "PCS move in North County");
+assert.equal(pcsPageHeadline("military relocation"), "Military relocation");
+assert.equal(pcsPageHeadline("PCS move"), "PCS moves and military relocation");
+assert.equal(pcsPageHeadline(undefined, "pcs"), "PCS moves and military relocation");
 assert.equal(pcsPageHeadline("gunnery sergeant"), PCS_HEADLINE);
+assert.equal(PCS_HEADLINE, "PCS moves and military relocation");
 assert.equal(PCS_HEADLINE.toLowerCase().includes("pcs"), true);
 assert.equal(PCS_HEADLINE.toLowerCase().includes("military relocation"), true);
-assert.equal(PCS_SUBHEAD.includes("Fallbrook"), true);
-assert.equal(PCS_SUBHEAD.includes("Bonsall"), true);
-assert.equal(PCS_SUBHEAD.includes("Oceanside"), true);
+assert.equal(PCS_HEADLINE.includes("North County"), false);
 assert.equal(PCS_PAGE_TITLE.toLowerCase().includes("pcs move"), true);
 assert.equal(PCS_META_DESCRIPTION.toLowerCase().includes("military relocation"), true);
+assert.equal(PCS_SUBMIT_LABEL, "Send my PCS info");
+assert.equal(PCS_ARRIVAL_PLACEHOLDER, "e.g. June 2027");
+assert.equal(PCS_LOCATION_PLACEHOLDER, "Base, city, or area");
+assert.equal(pcsLeadNotes("June 2027", "Camp Pendleton", "buy"), "PCS move; arrival: June 2027; location: Camp Pendleton; looking to: buy");
+assert.equal(pcsLeadNotes(" August ", " Oceanside ", "rent"), "PCS move; arrival: August; location: Oceanside; looking to: rent");
 
-const pcsCopy = [PCS_HEADLINE, PCS_SUBHEAD, PCS_PAGE_TITLE, PCS_META_DESCRIPTION, PCS_SMS, PCS_SUBMIT_LABEL, PCS_CONSENT, PCS_THANKS, ...Object.values(PCS_KEYWORD_HEADLINES)].join("\n");
+const pcsCopy = [PCS_HEADLINE, PCS_PAGE_TITLE, PCS_META_DESCRIPTION, PCS_SMS, PCS_SUBMIT_LABEL, PCS_CONSENT, PCS_THANKS, PCS_LOCATION_PLACEHOLDER, ...Object.values(PCS_KEYWORD_HEADLINES)].join("\n");
 assert.equal(/\bfree\b|no[- ]obligation|local realtor|\bmortgage\b|\bloan\b|\bnmls\b|\bva\b|contractor|gunnery|gunny|gysgt/i.test(pcsCopy), false);
 assert.equal(/\b(kienan|wubs)\b/i.test(PCS_SMS), false);
 assert.equal(PCS_SMS.startsWith("Hi HomeFront"), false);
@@ -102,5 +109,79 @@ assert.equal(sellerCopy.includes("Enter any US address"), false);
 assert.equal(sellerCopy.includes("10+ page"), false);
 assert.equal(/\bmortgage\b|\bloan\b|\bnmls\b|\blien\b|contractor|gunnery|gunny|gysgt|local realtor/i.test(sellerCopy), false);
 assert.equal(/\b20\d\d\b/.test(sellerCopy + "\n" + pcsCopy), false);
+
+const buyerPage = readFileSync(new URL("../components/site/BuyerTextLanding.tsx", import.meta.url), "utf8");
+const pcsPage = readFileSync(new URL("../components/site/PcsTextLanding.tsx", import.meta.url), "utf8");
+const contactPage = readFileSync(new URL("../app/contact/AdContactView.tsx", import.meta.url), "utf8");
+const consultPage = readFileSync(new URL("../app/consultation/page.tsx", import.meta.url), "utf8");
+const footer = readFileSync(new URL("../components/site/SiteFooter.tsx", import.meta.url), "utf8");
+const header = readFileSync(new URL("../components/site/SiteHeader.tsx", import.meta.url), "utf8");
+const cityFrame = readFileSync(new URL("../components/CityPageFrame.tsx", import.meta.url), "utf8");
+const tiles = readFileSync(new URL("../components/site/ContactTiles.tsx", import.meta.url), "utf8");
+const sellerPage = readFileSync(new URL("../components/site/SellerTextLanding.tsx", import.meta.url), "utf8");
+const complianceFooter = readFileSync(new URL("../app/consultation/ComplianceFooter.tsx", import.meta.url), "utf8");
+const appShell = readFileSync(new URL("../components/AppShell.tsx", import.meta.url), "utf8");
+const stickyBar = readFileSync(new URL("../components/site/StickyContactBar.tsx", import.meta.url), "utf8");
+const homeScreen = readFileSync(new URL("../components/site/HomeScreen.tsx", import.meta.url), "utf8");
+const teamSection = readFileSync(new URL("../components/site/TeamSection.tsx", import.meta.url), "utf8");
+const teamPage = readFileSync(new URL("../app/team/page.tsx", import.meta.url), "utf8");
+
+assert.equal(/\bfree\b|no[- ]obligation/i.test(buyerPage), false);
+assert.equal(/The conversation is free|Free, no-obligation|VA loan/i.test(contactPage), false);
+assert.equal(/Coming in 2027: mortgage services/.test(footer), true);
+assert.equal(footer.includes("/consultation"), true);
+assert.equal(footer.includes("/contact/realtor"), true);
+assert.equal(header.includes("← Home"), true);
+assert.equal(header.includes("homeLink"), true);
+assert.equal(cityFrame.includes("homeLink"), true);
+assert.equal(cityFrame.includes("#101c2e"), true);
+assert.equal(buyerPage.includes("#101c2e"), true);
+assert.equal(pcsPage.includes("#101c2e"), true);
+assert.equal(buyerPage.includes("Send Me Matching Homes"), false);
+assert.equal(buyerPage.includes("BUYER_SUBHEAD"), false);
+assert.equal(buyerPage.includes("BUYER_SUBMIT_LABEL"), true);
+assert.equal(buyerPage.includes("PHONE_OR_EMAIL_LABEL"), true);
+assert.equal(buyerPage.includes("SavingsCard"), true);
+assert.equal(buyerPage.includes("BUYER_AREAS"), false);
+assert.equal(buyerPage.includes("BUYER_BUDGETS"), false);
+assert.equal(buyerPage.includes("useState(false)"), true);
+assert.equal(buyerPage.indexOf("<SavingsCard") < buyerPage.indexOf("<TeamPhoto"), true);
+assert.equal(buyerPage.indexOf("<TeamPhoto") < buyerPage.indexOf("<ContactTiles"), true);
+assert.equal(pcsPage.includes("Send my timing"), false);
+assert.equal(pcsPage.includes("PCS_SUBHEAD"), false);
+assert.equal(pcsPage.includes("PCS_SUBMIT_LABEL"), true);
+assert.equal(pcsPage.includes("Approximate arrival date"), true);
+assert.equal(pcsPage.includes("Looking to buy or rent?"), true);
+assert.equal(pcsPage.includes("pcsLeadNotes"), true);
+assert.equal(pcsPage.includes("useState(false)"), true);
+assert.equal(pcsPage.indexOf("<TeamPhoto") < pcsPage.indexOf("<ContactTiles"), true);
+assert.equal(buyerPage.includes("pb-28"), true);
+assert.equal(pcsPage.includes("pb-28"), true);
+assert.equal(sellerPage.includes("pb-28"), true);
+assert.equal(footer.includes("pb-28"), true);
+assert.equal(complianceFooter.includes("pb-28"), true);
+assert.equal(footer.includes("GiveBackNote"), false);
+assert.equal(buyerPage.includes("GiveBackNote"), false);
+assert.equal(pcsPage.includes("GiveBackNote"), false);
+assert.equal(sellerPage.includes("GiveBackNote"), false);
+assert.equal(complianceFooter.includes("GiveBackNote"), false);
+assert.equal(appShell.includes("GiveBackNote"), false);
+assert.equal(footer.includes("10% of all proceeds"), false);
+assert.equal(buyerPage.includes("#172840"), true);
+assert.equal(pcsPage.includes("#172840"), true);
+assert.equal(buyerPage.includes("#0f1b2d"), true);
+assert.equal(pcsPage.includes("#0f1b2d"), true);
+assert.equal(stickyBar.includes('offer === "buyer" || offer === "pcs"'), true);
+assert.equal(homeScreen.includes("showTeamLink={false}"), true);
+assert.equal(teamSection.includes("formatPhone"), false);
+assert.equal(teamSection.includes(">Text<"), false);
+assert.equal(teamSection.includes(">Call<"), false);
+assert.equal(teamPage.includes("formatPhone"), false);
+assert.equal(footer.includes("w-[156px]"), true);
+assert.equal(consultPage.includes('surface="navy"'), true);
+assert.equal(tiles.includes("ChatBubbleIcon"), true);
+assert.equal(tiles.includes("Call us"), true);
+assert.equal(/\bmortgage\b|\bloan\b|\blien\b|contractor|gunnery|gunny|gysgt/i.test(buyerPage + pcsPage + contactPage + consultPage), false);
+assert.equal(/\bfree\b|no[- ]obligation/i.test(buyerPage), false);
 
 console.log("ad landing tests passed");

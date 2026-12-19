@@ -28,6 +28,10 @@ html, body {
   color: #14233a;
 }
 
+.hf-navy-site :is(h1, h2) {
+  color: #ffffff;
+}
+
 /* Launcher sits 16px off the corner. Only a visible sticky bar lifts it, and that lift is not animated.
    The entrance is CSS only: a 44px circle grows leftward. The right edge stays put. */
 .hf-chat-pill {

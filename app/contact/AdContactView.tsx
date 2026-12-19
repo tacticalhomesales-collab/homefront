@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/react";
 import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
+import NavyPageClass from "@/components/site/NavyPageClass";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
 import { contactQueryKeys, type ContactQuery } from "@/lib/contactQuery";
@@ -14,7 +15,7 @@ type ContactIntent = "buyer" | "seller" | "generic";
 const contactCopy = {
 	generic: {
 		heading: "Talk or text a local Realtor",
-		intro: "Buying or selling in North County? Text or call HomeFront's veteran-led team. The conversation is free.",
+		intro: "Buying or selling in North County? Text or call HomeFront's veteran-led team.",
 	},
 	buyer: {
 		heading: "Talk or text a local buyer's agent",
@@ -48,14 +49,15 @@ export default function AdContactView({
 	if (intent === "buyer" || intent === "seller") formParams.set("offer", intent);
 	const formHref = `/consultation?${formParams.toString()}`;
 	return (
-		<div className="relative min-h-screen bg-white text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
-			<SiteHeader />
+		<div className="relative min-h-screen bg-[#101c2e] text-white" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+			<NavyPageClass />
+			<SiteHeader locked homeLink />
 			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
 				<ContactTrackingReady />
-				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">{message.heading}</h1>
-				<p className="mt-3 text-base leading-relaxed text-[#3e5166]">{message.intro}</p>
-				<ContactTiles offer={smsOffer} />
-				<Link href={formHref} className="mt-3 flex min-h-[52px] items-center justify-center rounded-full border border-[rgba(20,35,58,0.16)] px-4 text-base font-bold text-[#14233a]">
+				<h1 className="text-[32px] font-bold tracking-tight text-white">{message.heading}</h1>
+				<p className="mt-3 text-base leading-relaxed text-white/80">{message.intro}</p>
+				<ContactTiles offer={smsOffer} className="mt-4" layout="row" onNavy />
+				<Link href={formHref} className="mt-3 flex min-h-[52px] items-center justify-center rounded-full border border-[#2b4568] bg-[#172840] px-4 text-base font-bold text-white">
 					Prefer a callback? Request a consultation
 				</Link>
 				<ul className="mt-6 grid gap-2 sm:grid-cols-2">
@@ -65,9 +67,6 @@ export default function AdContactView({
 					<NavLink href="/team" label="Team" />
 					<NavLink href="/military-va" label="Military / VA" />
 				</ul>
-				<p className="mt-4 text-xs leading-relaxed text-[#3e5166]">
-					Free, no-obligation conversation. VA loan eligibility and approval are determined by the VA and participating lenders.
-				</p>
 			</main>
 			<SiteFooter />
 			<Analytics />
@@ -78,7 +77,7 @@ export default function AdContactView({
 function NavLink({ href, label }: { href: string; label: string }) {
 	return (
 		<li>
-			<Link href={href} className="flex min-h-11 items-center justify-center rounded-full border border-[rgba(20,35,58,0.16)] px-4 text-sm font-bold text-[#14233a]">
+			<Link href={href} className="flex min-h-11 items-center justify-center rounded-full border border-[#2b4568] bg-[#172840] px-4 text-sm font-bold text-white">
 				{label}
 			</Link>
 		</li>

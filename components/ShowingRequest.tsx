@@ -130,7 +130,7 @@ export default function ShowingRequest({
 
 	return (
 		<div id="showing-request" className="scroll-mt-4">
-			{smsOffer ? <ContactTiles offer={smsOffer} className="mb-3" /> : null}
+			{smsOffer ? <ContactTiles offer={smsOffer} className="mb-3" layout="row" onNavy /> : null}
 			<section className="min-w-0 max-w-full rounded-[18px] bg-white p-4 text-[#14233a] shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
 				<p className="text-2xl font-bold tracking-[-0.02em] text-[#14233a]">I want to see a house</p>
 				{saved && !savedConsent ? (
@@ -256,7 +256,7 @@ export default function ShowingRequest({
 								onChange={(event) => setNeighborhood(event.target.value)}
 							/>
 						</label>
-						<label data-hf-consent="" className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
+						<label data-hf-consent="" className="flex items-start gap-3 pr-12 text-xs font-normal leading-snug text-[#3e5166]">
 							<input
 								className="mt-1"
 								type="checkbox"
