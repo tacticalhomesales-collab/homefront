@@ -10,7 +10,7 @@ export const SELLER_TALK_PROMPT = "Prefer to talk with our team directly?";
 export const SELLER_PAGE_TITLE = "What Is My Home Worth? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =
 	"What is my home worth? Get an instant home-value estimate, then request an in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
-export const SELLER_SUBMIT_LABEL = "Send My Free Report";
+export const SELLER_SUBMIT_LABEL = "Send My Free Report →";
 export const SELLER_CONSENT = EITHER_CHANNEL_CONSENT;
 export const SELLER_THANKS = "Thank you — we received your request";
 export const SELLER_THANKS_BODY =

@@ -41,7 +41,7 @@ import {
 	sellerAddressOk,
 } from "@/lib/sellerLanding";
 
-const field = "mt-0.5 w-full rounded-full border border-[#d7e0ea] bg-[#f1f5f9] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const field = "mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal leading-tight text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const addressField = "h-14 min-h-[56px] w-full rounded-full border-2 border-[#2b4568] bg-white py-4 pl-12 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const resultAddressField = "h-11 min-h-[44px] w-full rounded-full border-2 border-[#2b4568] bg-white py-2 pl-11 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const step1AddressField = "h-[54px] w-full rounded-[13px] border border-[#d7e0ea] bg-white py-3 pl-11 pr-4 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
@@ -108,7 +108,7 @@ function PinIcon({ className = "h-4 w-4" }: { className?: string }) {
 }
 
 function OfferIcon({ name }: { name: "chart" | "calc" | "shield" }) {
-	const common = { viewBox: "0 0 24 24", className: "h-4 w-4", fill: "none", stroke: "#1d6fa5", strokeWidth: 1.8, "aria-hidden": true as const };
+	const common = { viewBox: "0 0 24 24", className: "h-3.5 w-3.5", fill: "none", stroke: "#38bdf8", strokeWidth: 1.8, "aria-hidden": true as const };
 	if (name === "chart") {
 		return (
 			<svg {...common}>
@@ -616,28 +616,26 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 						<SellerConfirmCard address={confirmedAddress} />
 					) : (
 					<details
-						className="mt-1.5 rounded-[18px] bg-white px-3 py-2 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
+						className="relative mt-1.5 overflow-hidden rounded-[16px] border border-[#2b4568] border-l-4 border-l-[#38bdf8] bg-[#172840] px-3 py-2 text-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
 						open={revealOpen}
 						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 					>
+						<span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#38bdf8] via-[#fbbf24] to-[#38bdf8]" aria-hidden="true" />
 						<summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-							<span data-hf-cta="" className="block rounded-[12px] border-[1.5px] border-[#f59e0b] bg-[#fef3c7] px-3 py-2">
-								<span className="flex items-baseline gap-2">
-									<s className="text-[17px] font-bold leading-none text-[#92400e]">{SELLER_CMA_VALUE} Value</s>
-									<span className="text-[24px] font-extrabold leading-none text-[#101c2e]">{SELLER_CMA_REVEAL_TITLE}</span>
-								</span>
-								<span className="mt-1 block text-[13px] font-bold uppercase tracking-[0.06em] text-[#78350f]">
-									{SELLER_CMA_BADGE_SUFFIX}
+							<span data-hf-cta="" className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border border-[#fbbf24] bg-[#fbbf24]/15 px-3 py-1.5">
+								<s className="text-[12px] font-bold leading-none text-[#fbbf24]/70">{SELLER_CMA_VALUE} Value</s>
+								<span className="text-[12px] font-extrabold uppercase tracking-[0.04em] text-[#fbbf24]">
+									{SELLER_CMA_REVEAL_TITLE} · {SELLER_CMA_BADGE_SUFFIX}
 								</span>
 							</span>
-							<p className="mt-1.5 text-[16px] font-extrabold leading-tight text-[#101c2e]">
+							<p className="mt-1.5 text-[16px] font-extrabold leading-tight text-white">
 								{SELLER_CMA_REVEAL_SUBHEAD}
 							</p>
 						</summary>
 						<ul className="mt-1.5 space-y-1">
 							{SELLER_CMA_POINTS.map((point, index) => (
-								<li key={point} className="flex items-start gap-2 text-[12px] font-medium leading-[15px] text-[#14233a]">
-									<span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-[#eff6ff]">
+								<li key={point} className="flex items-start gap-2 text-[12px] font-medium leading-[15px] text-slate-100">
+									<span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-[#0f1b2d]">
 										<OfferIcon name={index === 0 ? "chart" : index === 1 ? "calc" : "shield"} />
 									</span>
 									<p className="pt-0.5">{point}</p>
@@ -645,11 +643,11 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 							))}
 						</ul>
 						<form className="mt-1.5" onSubmit={(event) => void submit(event)}>
-							<label className="block text-[13px] font-bold leading-tight">
+							<label className="block text-[13px] font-bold leading-tight text-white">
 								Name
 								<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
 							</label>
-							<label className="mt-1 block text-[13px] font-bold leading-tight">
+							<label className="mt-1 block text-[13px] font-bold leading-tight text-white">
 								{SELLER_CONTACT_LABEL}
 								<input
 									className={field}
@@ -664,7 +662,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 								<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
 							</label>
 							{error && !showLookup ? (
-								<p role="alert" className="mt-1 text-sm">
+								<p role="alert" className="mt-1 text-sm text-[#fbbf24]">
 									{error}
 								</p>
 							) : null}
@@ -672,11 +670,11 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 								disabled={saving}
 								aria-describedby="seller-lead-consent"
 								data-hf-cta=""
-								className="mt-1 flex min-h-11 w-[calc(100%-4.5rem)] items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+								className="mt-1.5 flex min-h-11 w-full items-center justify-center rounded-full bg-[#fbbf24] px-4 text-base font-extrabold text-[#101c2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
 							>
 								{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
 							</button>
-							<p id="seller-lead-consent" data-hf-consent="" className="mt-1 pr-14 text-center text-[11px] leading-[14px] text-slate-400">
+							<p id="seller-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
 								{SELLER_CONSENT}
 							</p>
 						</form>
