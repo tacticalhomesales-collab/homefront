@@ -6,6 +6,7 @@ import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
+import ContactTiles from "./ContactTiles";
 import {
 	SELLER_ADDRESS_ERROR,
 	SELLER_CMA_REVEAL_BODY,
@@ -17,12 +18,14 @@ import {
 	SELLER_ESTIMATE_NOTE,
 	SELLER_LOADING_LABEL,
 	SELLER_PREVIEW_LABEL,
+	SELLER_SUBHEAD,
 	SELLER_SUBMIT_LABEL,
 	SELLER_THANKS,
 	sellerAddressOk,
 } from "@/lib/sellerLanding";
 
-const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1.5 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const card = "rounded-[18px] border border-white/10 bg-white text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 type Step = "address" | "loading" | "result";
 
@@ -52,6 +55,7 @@ export default function SellerLeadForm() {
 	const looking = useRef(false);
 	const [step, setStep] = useState<Step>("address");
 	const [address, setAddress] = useState("");
+	const [lookedUpAddress, setLookedUpAddress] = useState("");
 	const [name, setName] = useState("");
 	const [contact, setContact] = useState("");
 	const [company, setCompany] = useState("");
@@ -66,12 +70,17 @@ export default function SellerLeadForm() {
 	const [fallback, setFallback] = useState<string | null>(null);
 
 	useEffect(() => {
+		document.body.classList.add("hf-navy-page");
+		return () => document.body.classList.remove("hf-navy-page");
+	}, []);
+
+	useEffect(() => {
 		if (step !== "result") return;
 		window.dispatchEvent(new Event("resize"));
 	}, [step, revealOpen, estimate]);
 
-	async function lookup(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
+	async function lookup(event?: FormEvent<HTMLFormElement>) {
+		event?.preventDefault();
 		if (looking.current) return;
 		const propertyAddress = address.trim();
 		if (!sellerAddressOk(propertyAddress)) {
@@ -79,6 +88,7 @@ export default function SellerLeadForm() {
 			return;
 		}
 		if (company.trim()) {
+			setLookedUpAddress(propertyAddress);
 			setStep("result");
 			setFallback(SELLER_ESTIMATE_FALLBACK);
 			return;
@@ -106,6 +116,7 @@ export default function SellerLeadForm() {
 			setPreview(payload.preview === true);
 			setLabel(payload.label ?? (payload.preview ? SELLER_PREVIEW_LABEL : null));
 			setFallback(payload.estimate ? null : payload.fallback || SELLER_ESTIMATE_FALLBACK);
+			setLookedUpAddress(propertyAddress);
 			setRevealOpen(true);
 			setStep("result");
 		} catch {
@@ -113,6 +124,7 @@ export default function SellerLeadForm() {
 			setPreview(false);
 			setLabel(null);
 			setFallback(SELLER_ESTIMATE_FALLBACK);
+			setLookedUpAddress(propertyAddress);
 			setRevealOpen(true);
 			setStep("result");
 		} finally {
@@ -191,13 +203,18 @@ export default function SellerLeadForm() {
 	}
 
 	if (done) {
-		return <p className="mt-3 text-base font-bold text-[#14233a]">{SELLER_THANKS}</p>;
+		return <p className="mt-3 text-base font-bold text-white">{SELLER_THANKS}</p>;
 	}
 
-	if (step === "address" || step === "loading") {
-		return (
-			<form className="mt-3" onSubmit={(event) => void lookup(event)}>
-				<label className="block text-[13px] font-bold leading-tight">
+	const addressChanged = step === "result" && address.trim() !== lookedUpAddress;
+	const showLookup = step === "address" || step === "loading" || addressChanged;
+
+	return (
+		<div className="mt-2">
+			{step !== "result" ? <p className="text-base leading-snug text-white/80">{SELLER_SUBHEAD}</p> : null}
+			<ContactTiles offer="seller" className="mt-2" layout="row" onNavy />
+			<form className="mt-2" onSubmit={(event) => void lookup(event)}>
+				<label className="block text-[13px] font-bold leading-tight text-white">
 					Property address
 					<input
 						className={field}
@@ -212,95 +229,95 @@ export default function SellerLeadForm() {
 					Company
 					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
 				</label>
-				{error ? (
-					<p role="alert" className="mt-1 text-sm">
+				{error && showLookup ? (
+					<p role="alert" className="mt-1 text-sm text-white">
 						{error}
 					</p>
 				) : null}
-				<button
-					disabled={step === "loading"}
-					data-hf-cta=""
-					className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
-				>
-					{step === "loading" ? SELLER_LOADING_LABEL : SELLER_ESTIMATE_LABEL}
-				</button>
-			</form>
-		);
-	}
-
-	return (
-		<div className="mt-2">
-			{estimate ? (
-				<section className="rounded-[16px] bg-white px-3 py-2 shadow-[0_8px_20px_rgba(20,35,58,0.08)]" data-hf-estimate="">
-					{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#1f6fa8]">{label}</p> : null}
-					<p className="text-[12px] font-bold leading-tight text-[#3e5166]">Estimated value range</p>
-					<p className="text-lg font-bold leading-tight text-[#14233a]">
-						{money(estimate.low)} – {money(estimate.high)}
-					</p>
-					<p className="text-[13px] leading-tight text-[#14233a]">Midpoint {money(estimate.mid)}</p>
-					<p className="mt-0.5 text-[11px] leading-[14px] text-[#5c6b7c]">{SELLER_ESTIMATE_NOTE}</p>
-				</section>
-			) : (
-				<p className="rounded-[16px] bg-white px-3 py-2 text-sm leading-snug text-[#14233a] shadow-[0_8px_20px_rgba(20,35,58,0.08)]">
-					{fallback || SELLER_ESTIMATE_FALLBACK}
-				</p>
-			)}
-
-			<details
-				className="mt-1.5 rounded-[16px] bg-white px-3 py-1.5 shadow-[0_8px_20px_rgba(20,35,58,0.08)]"
-				open={revealOpen}
-				onToggle={(event) => setRevealOpen(event.currentTarget.open)}
-			>
-				<summary className="cursor-pointer list-none text-[15px] font-bold leading-tight text-[#14233a] [&::-webkit-details-marker]:hidden">
-					{SELLER_CMA_REVEAL_TITLE}
-					<span className="mt-0.5 block text-[12px] font-medium leading-snug text-[#3e5166]">
-						Free, in-depth 8+ page detailed Comparative Market Analysis
-					</span>
-				</summary>
-				<p className="mt-1 text-[12px] leading-[15px] text-[#3e5166]">{SELLER_CMA_REVEAL_BODY}</p>
-				<form className="mt-1.5" onSubmit={(event) => void submit(event)}>
-					<label className="block text-[13px] font-bold leading-tight">
-						Name
-						<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
-					</label>
-					<label className="mt-1 block text-[13px] font-bold leading-tight">
-						{SELLER_CONTACT_LABEL}
-						<input
-							className={field}
-							value={contact}
-							onChange={(event) => setContact(event.target.value)}
-							autoComplete="tel"
-							maxLength={200}
-						/>
-					</label>
-					<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
-						Company
-						<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
-					</label>
-					{error ? (
-						<p role="alert" className="mt-1 text-sm">
-							{error}
-						</p>
-					) : null}
+				{showLookup ? (
 					<button
-						disabled={saving}
-						aria-describedby="seller-lead-consent"
+						disabled={step === "loading"}
 						data-hf-cta=""
-						className="mt-1.5 flex min-h-11 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+						className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
 					>
-						{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
+						{step === "loading" ? SELLER_LOADING_LABEL : addressChanged ? "Update estimate" : SELLER_ESTIMATE_LABEL}
 					</button>
-					<label id="seller-lead-consent" data-hf-consent="" className="mt-1 flex items-start gap-2 pr-[4.75rem] text-[11px] font-normal leading-[14px] text-[#5c6b7c]">
-						<input
-							className="mt-0.5"
-							type="checkbox"
-							checked={consent}
-							onChange={(event) => setConsent(event.target.checked)}
-						/>
-						<span>{SELLER_CONSENT}</span>
-					</label>
-				</form>
-			</details>
+				) : null}
+			</form>
+
+			{step === "result" ? (
+				<div className="mt-2">
+					{estimate ? (
+						<section className={`${card} px-3 py-3`} data-hf-estimate="">
+							{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#1f6fa8]">{label}</p> : null}
+							<p className="text-[12px] font-bold leading-tight text-[#3e5166]">Estimated value range</p>
+							<p className="mt-0.5 text-3xl font-extrabold leading-none tracking-tight text-[#14233a] sm:text-4xl">
+								{money(estimate.low)} – {money(estimate.high)}
+							</p>
+							<p className="mt-1 text-sm font-bold leading-tight text-[#14233a]">Midpoint {money(estimate.mid)}</p>
+							<p className="mt-1 text-[11px] leading-[14px] text-[#5c6b7c]">{SELLER_ESTIMATE_NOTE}</p>
+						</section>
+					) : (
+						<p className={`${card} px-3 py-3 text-sm leading-snug`}>{fallback || SELLER_ESTIMATE_FALLBACK}</p>
+					)}
+
+					<details
+						className={`${card} mt-2 px-3 py-2`}
+						open={revealOpen}
+						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
+					>
+						<summary className="cursor-pointer list-none text-[15px] font-bold leading-tight text-[#14233a] [&::-webkit-details-marker]:hidden">
+							{SELLER_CMA_REVEAL_TITLE}
+							<span className="mt-0.5 block text-[12px] font-medium leading-snug text-[#3e5166]">
+								Free, in-depth 8+ page detailed Comparative Market Analysis
+							</span>
+						</summary>
+						<p className="mt-1 text-[12px] leading-[15px] text-[#3e5166] max-[390px]:hidden">{SELLER_CMA_REVEAL_BODY}</p>
+						<form className="mt-1.5" onSubmit={(event) => void submit(event)}>
+							<label className="block text-[13px] font-bold leading-tight">
+								Name
+								<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+							</label>
+							<label className="mt-1 block text-[13px] font-bold leading-tight">
+								{SELLER_CONTACT_LABEL}
+								<input
+									className={field}
+									value={contact}
+									onChange={(event) => setContact(event.target.value)}
+									autoComplete="tel"
+									maxLength={200}
+								/>
+							</label>
+							<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+								Company
+								<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
+							</label>
+							{error && !showLookup ? (
+								<p role="alert" className="mt-1 text-sm">
+									{error}
+								</p>
+							) : null}
+							<button
+								disabled={saving}
+								aria-describedby="seller-lead-consent"
+								data-hf-cta=""
+								className="mt-1.5 flex min-h-11 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+							>
+								{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
+							</button>
+							<label id="seller-lead-consent" data-hf-consent="" className="mt-1 flex max-w-[calc(100%-5.25rem)] items-start gap-2 text-[11px] font-normal leading-[14px] text-[#5c6b7c]">
+								<input
+									className="mt-0.5"
+									type="checkbox"
+									checked={consent}
+									onChange={(event) => setConsent(event.target.checked)}
+								/>
+								<span>{SELLER_CONSENT}</span>
+							</label>
+						</form>
+					</details>
+				</div>
+			) : null}
 		</div>
 	);
 }
