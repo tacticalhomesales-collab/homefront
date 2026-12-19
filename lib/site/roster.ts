@@ -75,7 +75,7 @@ export const ROSTER: readonly RosterMember[] = [
 	{
 		id: "krista",
 		name: "Krista Stemmerman",
-		title: "Broker/Owner, Stemmerman Realty Group",
+		title: "Broker, Stemmerman Realty Group",
 		phone: "7608157415",
 		text: false,
 		photo: "/photos/team-krista.jpg",
