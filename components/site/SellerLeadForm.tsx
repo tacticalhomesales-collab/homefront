@@ -4,44 +4,137 @@ import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
-import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
+import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
-import { SELLER_ADDRESS_ERROR, SELLER_CONSENT, SELLER_SUBMIT_LABEL, SELLER_THANKS, sellerAddressOk } from "@/lib/sellerLanding";
+import {
+	SELLER_ADDRESS_ERROR,
+	SELLER_CMA_REVEAL_BODY,
+	SELLER_CMA_REVEAL_TITLE,
+	SELLER_CONSENT,
+	SELLER_CONTACT_LABEL,
+	SELLER_ESTIMATE_FALLBACK,
+	SELLER_ESTIMATE_LABEL,
+	SELLER_ESTIMATE_NOTE,
+	SELLER_LOADING_LABEL,
+	SELLER_PREVIEW_LABEL,
+	SELLER_SUBMIT_LABEL,
+	SELLER_THANKS,
+	sellerAddressOk,
+} from "@/lib/sellerLanding";
 
 const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1.5 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 
+type Step = "address" | "loading" | "result";
+
+type HomeValueEstimate = { low: number; high: number; mid: number };
+
+type HomeValuePayload = {
+	ok?: boolean;
+	estimate?: HomeValueEstimate | null;
+	preview?: boolean;
+	label?: string | null;
+	note?: string | null;
+	fallback?: string | null;
+};
+
+function money(value: number): string {
+	return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+}
+
+function contactFromSingleField(raw: string) {
+	const value = raw.trim();
+	if (value.includes("@")) return resolveLeadContact("", value);
+	return resolveLeadContact(value, "");
+}
+
 export default function SellerLeadForm() {
 	const sent = useRef(false);
-	const [name, setName] = useState("");
+	const looking = useRef(false);
+	const [step, setStep] = useState<Step>("address");
 	const [address, setAddress] = useState("");
-	const [phone, setPhone] = useState("");
-	const [email, setEmail] = useState("");
+	const [name, setName] = useState("");
+	const [contact, setContact] = useState("");
 	const [company, setCompany] = useState("");
+	const [consent, setConsent] = useState(false);
+	const [revealOpen, setRevealOpen] = useState(false);
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [done, setDone] = useState(false);
+	const [estimate, setEstimate] = useState<HomeValueEstimate | null>(null);
+	const [preview, setPreview] = useState(false);
+	const [label, setLabel] = useState<string | null>(null);
+	const [fallback, setFallback] = useState<string | null>(null);
+
+	async function lookup(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (looking.current) return;
+		const propertyAddress = address.trim();
+		if (!sellerAddressOk(propertyAddress)) {
+			setError(SELLER_ADDRESS_ERROR);
+			return;
+		}
+		if (company.trim()) {
+			setStep("result");
+			setFallback(SELLER_ESTIMATE_FALLBACK);
+			return;
+		}
+		looking.current = true;
+		setStep("loading");
+		setError("");
+		rememberLandingAttribution(window.location.href);
+		const stored = readLandingAttribution();
+		const attribution = attributionWithLanding(window.location.search, stored);
+		try {
+			const response = await fetch(buildApiUrl("/api/home-value"), {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					property_address: propertyAddress,
+					company,
+					page_url: window.location.href,
+					...attribution,
+				}),
+			});
+			const payload = (await response.json().catch(() => null)) as HomeValuePayload | null;
+			if (!response.ok || payload?.ok !== true) throw new Error("lookup");
+			setEstimate(payload.estimate ?? null);
+			setPreview(payload.preview === true);
+			setLabel(payload.label ?? (payload.preview ? SELLER_PREVIEW_LABEL : null));
+			setFallback(payload.estimate ? null : payload.fallback || SELLER_ESTIMATE_FALLBACK);
+			setRevealOpen(true);
+			setStep("result");
+		} catch {
+			setEstimate(null);
+			setPreview(false);
+			setLabel(null);
+			setFallback(SELLER_ESTIMATE_FALLBACK);
+			setRevealOpen(true);
+			setStep("result");
+		} finally {
+			looking.current = false;
+		}
+	}
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (sent.current || saving) return;
 		const consentedAt = new Date().toISOString();
 		logSiteEvent("submit_clicked");
-		const leadName = name.trim();
 		const propertyAddress = address.trim();
-		if (leadName.length < 2) {
-			setError("Enter your name.");
-			logSiteEvent("submit_error", { error: "invalid_name" });
-			return;
-		}
 		if (!sellerAddressOk(propertyAddress)) {
 			setError(SELLER_ADDRESS_ERROR);
 			logSiteEvent("submit_error", { error: "missing_address" });
 			return;
 		}
-		const contact = resolveLeadContact(phone, email);
-		if (!contact.ok) {
-			setError(contact.message);
-			logSiteEvent("submit_error", { error: contact.message === "Add a phone number or email so we can reply." ? "missing_contact" : "invalid_contact" });
+		const resolved = contactFromSingleField(contact);
+		if (!resolved.ok) {
+			setError(resolved.message);
+			logSiteEvent("submit_error", { error: resolved.message === "Add a phone number or email so we can reply." ? "missing_contact" : "invalid_contact" });
+			return;
+		}
+		if (!consent) {
+			setError("Please confirm you agree to be contacted about this request.");
+			logSiteEvent("submit_error", { error: "missing_consent" });
 			return;
 		}
 		if (company.trim()) {
@@ -57,9 +150,9 @@ export default function SellerLeadForm() {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
-					lead_name: leadName,
-					lead_phone: contact.phone,
-					lead_email: contact.email,
+					lead_name: name.trim() || "Homeowner",
+					lead_phone: resolved.phone,
+					lead_email: resolved.email,
 					sms_consent: true,
 					company,
 					ref_code: new URLSearchParams(window.location.search).get("ref"),
@@ -77,7 +170,7 @@ export default function SellerLeadForm() {
 					},
 				}),
 			});
-			const payload = (await response.json().catch(() => null)) as { ok?: boolean; lead?: { id?: string } } | null;
+			const payload = (await response.json().catch(() => null)) as { ok?: boolean } | null;
 			if (!response.ok || payload?.ok !== true) throw new Error("save");
 		} catch {
 			setSaving(false);
@@ -96,43 +189,113 @@ export default function SellerLeadForm() {
 		return <p className="mt-3 text-base font-bold text-[#14233a]">{SELLER_THANKS}</p>;
 	}
 
+	if (step === "address" || step === "loading") {
+		return (
+			<form className="mt-3" onSubmit={(event) => void lookup(event)}>
+				<label className="block text-[13px] font-bold leading-tight">
+					Property address
+					<input
+						className={field}
+						value={address}
+						onChange={(event) => setAddress(event.target.value)}
+						autoComplete="street-address"
+						maxLength={200}
+						placeholder="Street address, city or ZIP"
+					/>
+				</label>
+				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+					Company
+					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
+				</label>
+				{error ? (
+					<p role="alert" className="mt-1 text-sm">
+						{error}
+					</p>
+				) : null}
+				<button
+					disabled={step === "loading"}
+					data-hf-cta=""
+					className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+				>
+					{step === "loading" ? SELLER_LOADING_LABEL : SELLER_ESTIMATE_LABEL}
+				</button>
+			</form>
+		);
+	}
+
 	return (
-		<form className="mt-3" onSubmit={(event) => void submit(event)}>
-			<label className="block text-[13px] font-bold leading-tight">
-				Name
-				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
-			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-tight">
-				Property address
-				<input className={field} value={address} onChange={(event) => setAddress(event.target.value)} autoComplete="street-address" maxLength={200} />
-			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-tight">
-				{PHONE_OR_EMAIL_LABEL}
-				<input className={field} value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" autoComplete="tel" maxLength={24} />
-			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-tight">
-				Email
-				<input className={field} value={email} onChange={(event) => setEmail(event.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={200} />
-			</label>
-			<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
-				Company
-				<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
-			</label>
-			{error ? (
-				<p role="alert" className="mt-1 text-sm">
-					{error}
+		<div className="mt-3">
+			{estimate ? (
+				<section className="rounded-[16px] bg-white px-3 py-2.5 shadow-[0_8px_20px_rgba(20,35,58,0.08)]" data-hf-estimate="">
+					{preview && label ? <p className="text-[12px] font-bold leading-tight text-[#1f6fa8]">{label}</p> : null}
+					<p className="text-[13px] font-bold leading-tight text-[#3e5166]">Estimated value range</p>
+					<p className="mt-0.5 text-xl font-bold leading-tight text-[#14233a]">
+						{money(estimate.low)} – {money(estimate.high)}
+					</p>
+					<p className="text-sm leading-tight text-[#14233a]">Midpoint {money(estimate.mid)}</p>
+					<p className="mt-1 text-[12px] leading-[16px] text-[#5c6b7c]">{SELLER_ESTIMATE_NOTE}</p>
+				</section>
+			) : (
+				<p className="rounded-[16px] bg-white px-3 py-2.5 text-sm leading-snug text-[#14233a] shadow-[0_8px_20px_rgba(20,35,58,0.08)]">
+					{fallback || SELLER_ESTIMATE_FALLBACK}
 				</p>
-			) : null}
-			<button
-				disabled={saving}
-				aria-describedby="seller-lead-consent"
-				className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+			)}
+
+			<details
+				className="mt-2 rounded-[16px] bg-white px-3 py-2 shadow-[0_8px_20px_rgba(20,35,58,0.08)]"
+				open={revealOpen}
+				onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 			>
-				{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
-			</button>
-			<p id="seller-lead-consent" data-hf-consent="" className="mt-1 text-center text-[12px] leading-[16px] text-[#5c6b7c]">
-				{SELLER_CONSENT}
-			</p>
-		</form>
+				<summary className="cursor-pointer list-none text-[15px] font-bold leading-tight text-[#14233a] [&::-webkit-details-marker]:hidden">
+					{SELLER_CMA_REVEAL_TITLE}
+					<span className="mt-0.5 block text-[13px] font-medium leading-snug text-[#3e5166]">
+						Free, in-depth 8+ page detailed Comparative Market Analysis
+					</span>
+				</summary>
+				<p className="mt-1.5 text-[13px] leading-snug text-[#3e5166]">{SELLER_CMA_REVEAL_BODY}</p>
+				<form className="mt-2" onSubmit={(event) => void submit(event)}>
+					<label className="block text-[13px] font-bold leading-tight">
+						Name
+						<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+					</label>
+					<label className="mt-1.5 block text-[13px] font-bold leading-tight">
+						{SELLER_CONTACT_LABEL}
+						<input
+							className={field}
+							value={contact}
+							onChange={(event) => setContact(event.target.value)}
+							autoComplete="tel"
+							maxLength={200}
+						/>
+					</label>
+					<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+						Company
+						<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
+					</label>
+					{error ? (
+						<p role="alert" className="mt-1 text-sm">
+							{error}
+						</p>
+					) : null}
+					<button
+						disabled={saving}
+						aria-describedby="seller-lead-consent"
+						data-hf-cta=""
+						className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+					>
+						{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
+					</button>
+					<label id="seller-lead-consent" data-hf-consent="" className="mt-1 flex items-start gap-2 text-[12px] font-normal leading-[16px] text-[#5c6b7c]">
+						<input
+							className="mt-0.5"
+							type="checkbox"
+							checked={consent}
+							onChange={(event) => setConsent(event.target.checked)}
+						/>
+						<span>{SELLER_CONSENT}</span>
+					</label>
+				</form>
+			</details>
+		</div>
 	);
 }
