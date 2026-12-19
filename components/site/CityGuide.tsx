@@ -76,6 +76,12 @@ export default function CityGuide({ slug }: { slug: string }) {
 				</ul>
 			</nav>
 			<ContactTiles offer="general" layout="row" onNavy />
+			<Link
+				href="/consultation?offer=seller"
+				className="mt-4 flex min-h-11 items-center justify-center rounded-full border border-[#2b4568] bg-[#172840] px-4 text-sm font-bold text-white"
+			>
+				What&apos;s My Home Worth?
+			</Link>
 		</section>
 	);
 }

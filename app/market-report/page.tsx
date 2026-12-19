@@ -3,9 +3,10 @@ import { headers } from "next/headers";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import MarketReportView from "@/components/site/MarketReportView";
 import MarketingPage from "@/components/site/MarketingPage";
-import { resolveLocalListingsPlace } from "@/lib/localListings";
+import { consultationOfferHref } from "@/lib/consultationOffer";
 import { MARKET_REPORT_PERIOD, MARKET_REPORT_TITLE } from "@/lib/marketReport";
 import { pageMeta } from "@/lib/pageMeta";
+import { isSearchCrawler, visitorLocationFromHeaders } from "@/lib/visitorLocation";
 import "@/components/site/homeLuxury.css";
 
 export const metadata: Metadata = pageMeta({
@@ -14,25 +15,28 @@ export const metadata: Metadata = pageMeta({
 	path: "/market-report",
 });
 
+function searchFromParams(params: Record<string, string | string[] | undefined>): string {
+	const search = new URLSearchParams();
+	for (const [key, value] of Object.entries(params)) {
+		if (typeof value === "string" && value) search.set(key, value);
+		else if (Array.isArray(value) && value[0]) search.set(key, value[0]);
+	}
+	const query = search.toString();
+	return query ? `?${query}` : "";
+}
+
 export default async function MarketReportPage({
 	searchParams,
 }: {
-	searchParams: Promise<{ city?: string | string[]; state?: string | string[] }>;
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
 	const headerList = await headers();
 	const params = await searchParams;
-	const place = resolveLocalListingsPlace({
-		queryCity: typeof params.city === "string" ? params.city : null,
-		queryState: typeof params.state === "string" ? params.state : null,
-		ipCity: headerList.get("x-vercel-ip-city"),
-		ipState: headerList.get("x-vercel-ip-country-region"),
-		fallback: false,
-	});
-
+	const visitor = isSearchCrawler(headerList.get("user-agent")) ? null : visitorLocationFromHeaders(headerList, params);
 	return (
 		<MarketingPage overlay surface="navy">
 			<ContactTrackingReady />
-			<MarketReportView visitorCity={place?.city ?? null} visitorState={place?.state ?? null} />
+			<MarketReportView visitor={visitor} estimateHref={consultationOfferHref("seller", searchFromParams(params))} />
 		</MarketingPage>
 	);
 }

@@ -24,6 +24,30 @@ export const MARKET_REPORT_COMMENTARY = [
 ] as const;
 
 export const MARKET_REPORT_ESTIMATE_LABEL = "Get your free instant home estimate";
+export const MARKET_REPORT_YOUR_AREA = "Your area";
+export const MARKET_REPORT_CUSTOM_SUBMIT = "Get my report";
+export const MARKET_REPORT_CUSTOM_THANKS = "Got it. We'll be in touch soon.";
+export const MARKET_REPORT_SNAPSHOT_NOTE = "View our verified North County snapshot";
+export const MARKET_REPORT_CUSTOM_SOURCE = "market_report_custom";
+export const MARKET_REPORT_EXAMPLE_HEADING = "Recent Example: North County Market Update";
+
+export function customMarketAnalysisTitle(city: string): string {
+	return `${city} Market Analysis`;
+}
+
+export function customMarketAnalysisSubtitle(city: string, state: string): string {
+	return `Custom market report for ${city}, ${state} — prepared by our team.`;
+}
+
+export function orderedMarketReportCities(visitorCity?: string | null) {
+	const cities = [...MARKET_REPORT_CITIES];
+	if (!visitorCity) return cities;
+	const key = visitorCity.trim().toLowerCase();
+	const index = cities.findIndex((city) => city.name.toLowerCase() === key);
+	if (index <= 0) return cities;
+	const [match] = cities.splice(index, 1);
+	return [match, ...cities];
+}
 
 export function marketReportCopy(): string {
 	return [
@@ -34,6 +58,11 @@ export function marketReportCopy(): string {
 		MARKET_REPORT_COMMENTARY_TITLE,
 		...MARKET_REPORT_COMMENTARY,
 		MARKET_REPORT_ESTIMATE_LABEL,
+		MARKET_REPORT_YOUR_AREA,
+		MARKET_REPORT_CUSTOM_SUBMIT,
+		MARKET_REPORT_CUSTOM_THANKS,
+		MARKET_REPORT_SNAPSHOT_NOTE,
+		MARKET_REPORT_EXAMPLE_HEADING,
 		...MARKET_REPORT_CITIES.flatMap((city) => [city.name, city.medianSalePrice, String(city.homesSold)]),
 	].join("\n");
 }
