@@ -2,9 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { trackContactAction } from "@/lib/contactTracking";
-import { detectSmsPlatform, smsHref, SMS_DRAFTS } from "@/lib/smsLink";
-import { ROSTER, formatPhone, telHref } from "@/lib/site/roster";
+import { ROSTER } from "@/lib/site/roster";
 import FounderCredentials from "./FounderCredentials";
 
 export default function TeamSection({
@@ -39,7 +37,6 @@ export default function TeamSection({
 			</h2>
 			<div className="mt-4 grid gap-3 sm:grid-cols-2">
 				{members.map((member, index) => {
-					const showText = member.text !== false;
 					const lastAlone = members.length % 2 === 1 && index === members.length - 1;
 					return (
 						<article
@@ -72,31 +69,9 @@ export default function TeamSection({
 									<p className="text-sm font-semibold text-[#3e5166]">{member.title}</p>
 									<p className="text-sm text-[#3e5166]">{member.license}</p>
 									{member.id === "kienan" ? <FounderCredentials items={founderCredentials} /> : null}
-									<p className="text-sm font-semibold text-[#14233a]">{formatPhone(member.phone)}</p>
 								</div>
 							</Link>
 							<p className="mt-3 text-sm leading-relaxed text-[#3e5166]">{notes?.[member.id] ?? member.note}</p>
-							<div className={showText ? "mt-3 grid grid-cols-2 gap-2" : "mt-3"}>
-								{showText ? (
-									<a
-										href={smsHref(SMS_DRAFTS.general, "ios", `+1${member.phone}`)}
-										onClick={(event) => {
-											event.currentTarget.href = smsHref(SMS_DRAFTS.general, detectSmsPlatform(), `+1${member.phone}`);
-											trackContactAction("sms");
-										}}
-										className="flex min-h-11 items-center justify-center rounded-[14px] border border-[rgba(20,35,58,0.14)] text-sm font-bold text-[#14233a]"
-									>
-										Text
-									</a>
-								) : null}
-								<a
-									href={telHref(member.phone)}
-									onClick={() => trackContactAction("call")}
-									className="flex min-h-11 items-center justify-center rounded-[14px] border border-[rgba(20,35,58,0.14)] text-sm font-bold text-[#14233a]"
-								>
-									Call
-								</a>
-							</div>
 						</article>
 					);
 				})}

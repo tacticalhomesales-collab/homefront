@@ -5,7 +5,7 @@ import ContactTrackingReady from "@/components/ContactTrackingReady";
 import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
 import { pageMeta } from "@/lib/pageMeta";
-import { ROSTER, formatPhone } from "@/lib/site/roster";
+import { ROSTER } from "@/lib/site/roster";
 
 export const metadata: Metadata = pageMeta({
 	title: "The HomeFront team | North County San Diego",
@@ -45,7 +45,6 @@ export default function TeamPage() {
 										<h2 className="text-lg font-bold text-[#14233a]">{member.name}</h2>
 										<p className="text-sm font-semibold text-[#3e5166]">{member.title}</p>
 										<p className="text-sm text-[#3e5166]">{member.license}</p>
-										<p className="text-sm font-semibold text-[#14233a]">{formatPhone(member.phone)}</p>
 									</div>
 								</div>
 								<p className="mt-3 text-sm leading-relaxed text-[#3e5166]">{member.note}</p>

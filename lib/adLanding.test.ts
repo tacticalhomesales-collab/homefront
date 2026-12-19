@@ -123,6 +123,8 @@ const complianceFooter = readFileSync(new URL("../app/consultation/ComplianceFoo
 const appShell = readFileSync(new URL("../components/AppShell.tsx", import.meta.url), "utf8");
 const stickyBar = readFileSync(new URL("../components/site/StickyContactBar.tsx", import.meta.url), "utf8");
 const homeScreen = readFileSync(new URL("../components/site/HomeScreen.tsx", import.meta.url), "utf8");
+const teamSection = readFileSync(new URL("../components/site/TeamSection.tsx", import.meta.url), "utf8");
+const teamPage = readFileSync(new URL("../app/team/page.tsx", import.meta.url), "utf8");
 
 assert.equal(/\bfree\b|no[- ]obligation/i.test(buyerPage), false);
 assert.equal(/The conversation is free|Free, no-obligation|VA loan/i.test(contactPage), false);
@@ -171,6 +173,10 @@ assert.equal(buyerPage.includes("#0f1b2d"), true);
 assert.equal(pcsPage.includes("#0f1b2d"), true);
 assert.equal(stickyBar.includes('offer === "buyer" || offer === "pcs"'), true);
 assert.equal(homeScreen.includes("showTeamLink={false}"), true);
+assert.equal(teamSection.includes("formatPhone"), false);
+assert.equal(teamSection.includes(">Text<"), false);
+assert.equal(teamSection.includes(">Call<"), false);
+assert.equal(teamPage.includes("formatPhone"), false);
 assert.equal(footer.includes("w-[156px]"), true);
 assert.equal(consultPage.includes('surface="navy"'), true);
 assert.equal(tiles.includes("ChatBubbleIcon"), true);
