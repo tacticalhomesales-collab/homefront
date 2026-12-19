@@ -6,17 +6,18 @@ import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
 import { buildApiUrl } from "@/lib/publicApp";
+import { HOME_KIENAN_NOTE } from "@/lib/homeIntro";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
 import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
 import type { SmsOffer } from "@/lib/smsLink";
 import ContactTiles from "./ContactTiles";
-import FounderSection from "./FounderSection";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
 import SuccessNext from "./SuccessNext";
 import TeamSection from "./TeamSection";
 
-const HOME_TEAM = ["kienan", "leo", "levi", "michael"] as const;
+const HOME_TEAM = ["kienan", "leo", "levi", "michael", "krista"] as const;
+const HOME_TEAM_NOTES = { kienan: HOME_KIENAN_NOTE } as const;
 const CARD = "rounded-[18px] border border-white/10 bg-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
@@ -261,11 +262,8 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 						</div>
 					</section>
 				</Reveal>
-				<Reveal>
-					<FounderSection credentials={founderCredentials} />
-				</Reveal>
-				<Reveal className="mt-8 md:mt-12">
-					<TeamSection founderCredentials={founderCredentials} onNavy memberIds={HOME_TEAM} />
+				<Reveal className="mt-10 md:mt-16">
+					<TeamSection founderCredentials={founderCredentials} notes={HOME_TEAM_NOTES} onNavy memberIds={HOME_TEAM} />
 				</Reveal>
 			</div>
 		</>

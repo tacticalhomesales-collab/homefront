@@ -1,4 +1,4 @@
-/** Quiet credential line. Used only on the homepage bio and the /about team card. */
+/** Quiet credential line. Used on Kienan's homepage and /about team cards. */
 export default function FounderCredentials({ items }: { items: readonly string[] }) {
 	if (items.length === 0) return null;
 	return (
