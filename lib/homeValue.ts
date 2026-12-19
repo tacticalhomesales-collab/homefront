@@ -215,6 +215,23 @@ export function buildHomeValueAlertMessage(address: string, attribution: HomeVal
 	};
 }
 
+/** SiteAddress is an output field. Search with Address, City, State, and ZIP. */
+export function propertyRadarCriteria(address: string): { name: string; value: string[] }[] {
+	const criteria: { name: string; value: string[] }[] = [];
+	const zip = address.match(/\b(\d{5})(?:-\d{4})?\b/);
+	const state = address.match(/\b([A-Z]{2})\b(?:\s+\d{5}(?:-\d{4})?)?\s*$/);
+	const parts = address.split(",").map((part) => part.trim()).filter(Boolean);
+	const street = parts[0] || address;
+	criteria.push({ name: "Address", value: [street] });
+	if (parts.length >= 2) {
+		const city = parts[1].replace(/\b[A-Z]{2}\b/, "").replace(/\b\d{5}(?:-\d{4})?\b/, "").trim();
+		if (city) criteria.push({ name: "City", value: [city] });
+	}
+	if (state) criteria.push({ name: "State", value: [state[1]] });
+	if (zip) criteria.push({ name: "ZipFive", value: [zip[1]] });
+	return criteria;
+}
+
 export async function fetchPropertyRadarEstimate(
 	address: string,
 	apiKey: string,
@@ -230,7 +247,7 @@ export async function fetchPropertyRadarEstimate(
 				Accept: "application/json",
 			},
 			body: JSON.stringify({
-				Criteria: [{ name: "SiteAddress", value: [address] }],
+				Criteria: propertyRadarCriteria(address),
 			}),
 			signal: AbortSignal.timeout(8000),
 		});

@@ -8,6 +8,7 @@ import {
 	homeValueResponse,
 	parseHomeValueRequest,
 	parsePropertyRadarAvm,
+	propertyRadarCriteria,
 	planHomeValueAlert,
 	previewSampleEstimate,
 	rangeFromAvm,
@@ -90,6 +91,13 @@ assert.equal(rangeFromAvm(12), null);
 assert.equal(parsePropertyRadarAvm({ results: [{ AVM: 910000 }] }), 910000);
 assert.equal(parsePropertyRadarAvm({ results: [{ AVM: "$905,000" }] }), 905000);
 assert.equal(parsePropertyRadarAvm({ results: [{}] }), null);
+assert.deepEqual(propertyRadarCriteria("123 Main Street, Fallbrook, CA 92028"), [
+	{ name: "Address", value: ["123 Main Street"] },
+	{ name: "City", value: ["Fallbrook"] },
+	{ name: "State", value: ["CA"] },
+	{ name: "ZipFive", value: ["92028"] },
+]);
+assert.equal(propertyRadarCriteria("123 Main Street, Fallbrook, CA 92028").some((item) => item.name === "SiteAddress"), false);
 
 assert.equal(parsed.ok && !parsed.honeypot, true);
 if (parsed.ok && !parsed.honeypot) {
