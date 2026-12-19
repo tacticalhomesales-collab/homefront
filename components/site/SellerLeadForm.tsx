@@ -1,47 +1,404 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
-import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
+import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
-import { SELLER_ADDRESS_ERROR, SELLER_CONSENT, SELLER_SUBMIT_LABEL, SELLER_THANKS, sellerAddressOk } from "@/lib/sellerLanding";
+import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
+import ContactTiles from "./ContactTiles";
+import {
+	SELLER_ADDRESS_ERROR,
+	SELLER_CALL_NOW,
+	SELLER_CMA_BADGE_SUFFIX,
+	SELLER_CMA_POINTS,
+	SELLER_CMA_REVEAL_SUBHEAD,
+	SELLER_CMA_REVEAL_TITLE,
+	SELLER_CMA_VALUE,
+	SELLER_CONSENT,
+	SELLER_CONTACT_LABEL,
+	SELLER_ESTIMATE_FALLBACK,
+	SELLER_ESTIMATE_LABEL,
+	SELLER_ESTIMATE_NOTE,
+	SELLER_LOADING_LABEL,
+	SELLER_NEXT_LABEL,
+	SELLER_NEXT_STEPS,
+	SELLER_PREVIEW_LABEL,
+	SELLER_SUBHEAD,
+	SELLER_SUBMIT_LABEL,
+	SELLER_TEXT_NOW,
+	SELLER_THANKS,
+	SELLER_THANKS_BODY,
+	sellerAddressOk,
+} from "@/lib/sellerLanding";
 
-const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1.5 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const field = "mt-0.5 w-full rounded-full border border-[#d7e0ea] bg-[#f1f5f9] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const addressField = "w-full rounded-full border-0 bg-white px-3 py-1 pl-9 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const card = "rounded-[18px] border border-white/10 bg-white text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
+
+type Step = "address" | "loading" | "result";
+
+type HomeValueEstimate = { low: number; high: number; mid: number };
+
+type HomeValueSpecs = {
+	beds: number | null;
+	baths: number | null;
+	sqft: number | null;
+	lotAcres: number | null;
+	yearBuilt: number | null;
+	lastSoldYear: number | null;
+	lastSoldValue: number | null;
+};
+
+type HomeValuePayload = {
+	ok?: boolean;
+	estimate?: HomeValueEstimate | null;
+	specs?: HomeValueSpecs | null;
+	specsLine?: string | null;
+	preview?: boolean;
+	label?: string | null;
+	note?: string | null;
+	fallback?: string | null;
+};
+
+type AddressSuggestion = {
+	address: string;
+	radarId?: string | null;
+};
+
+function money(value: number): string {
+	return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+}
+
+function compactMoney(value: number): string {
+	if (value >= 1_000_000) return `$${(Math.round((value / 1_000_000) * 100) / 100).toString()}M`;
+	if (value >= 1000) return `$${Math.round(value / 1000)}K`;
+	return money(value);
+}
+
+function formatAcres(value: number): string {
+	const rounded = Math.round(value * 100) / 100;
+	return `${rounded} ${rounded === 1 ? "Acre" : "Acres"}`;
+}
+
+function lastSaleLabel(specs: HomeValueSpecs): string | null {
+	if (specs.lastSoldValue != null) return `Sold ${compactMoney(specs.lastSoldValue)}`;
+	if (specs.lastSoldYear != null) return `Sold ${specs.lastSoldYear}`;
+	return null;
+}
+
+function PinIcon() {
+	return (
+		<svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="#1d6fa5" strokeWidth="1.8" aria-hidden="true">
+			<path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" />
+			<circle cx="12" cy="11" r="2.2" />
+		</svg>
+	);
+}
+
+function StatIcon({ name }: { name: "bed" | "bath" | "ruler" | "calendar" | "land" | "tag" }) {
+	const common = { viewBox: "0 0 24 24", className: "h-4 w-4", fill: "none", stroke: "#8ec8f0", strokeWidth: 1.8, "aria-hidden": true as const };
+	if (name === "bed") {
+		return (
+			<svg {...common}>
+				<path d="M3 18V9.5A2.5 2.5 0 0 1 5.5 7H11v6H3Zm8-6h7.5A2.5 2.5 0 0 1 21 14.5V18" />
+				<path d="M3 18h18" />
+			</svg>
+		);
+	}
+	if (name === "bath") {
+		return (
+			<svg {...common}>
+				<path d="M5 12h14v3a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-3Z" />
+				<path d="M7 12V7.5A2.5 2.5 0 0 1 9.5 5H11" />
+			</svg>
+		);
+	}
+	if (name === "ruler") {
+		return (
+			<svg {...common}>
+				<path d="M4 16 16 4l4 4L8 20 4 16Z" />
+				<path d="m9 11 1.5 1.5M12 8l1.5 1.5" />
+			</svg>
+		);
+	}
+	if (name === "calendar") {
+		return (
+			<svg {...common}>
+				<rect x="4" y="5" width="16" height="15" rx="2" />
+				<path d="M8 3v4M16 3v4M4 10h16" />
+			</svg>
+		);
+	}
+	if (name === "land") {
+		return (
+			<svg {...common}>
+				<path d="M4 18 9 8l4 6 2-3 5 7H4Z" />
+			</svg>
+		);
+	}
+	return (
+		<svg {...common}>
+			<path d="M4 12V5h7l9 9-7 7-9-9Z" />
+			<circle cx="8.5" cy="8.5" r="1.2" />
+		</svg>
+	);
+}
+
+function OfferIcon({ name }: { name: "chart" | "calc" | "shield" }) {
+	const common = { viewBox: "0 0 24 24", className: "h-4 w-4", fill: "none", stroke: "#1d6fa5", strokeWidth: 1.8, "aria-hidden": true as const };
+	if (name === "chart") {
+		return (
+			<svg {...common}>
+				<path d="M5 19V10M12 19V5M19 19v-7" />
+			</svg>
+		);
+	}
+	if (name === "calc") {
+		return (
+			<svg {...common}>
+				<rect x="5" y="3" width="14" height="18" rx="2" />
+				<path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0" />
+			</svg>
+		);
+	}
+	return (
+		<svg {...common}>
+			<path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 8.5 4.2-1.3 7-4.3 7-8.5V6l-7-3Z" />
+			<path d="m9 12 2 2 4-4" />
+		</svg>
+	);
+}
+
+function ConfirmCheckIcon() {
+	return (
+		<span className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#0284c7] bg-[#e0f2fe]">
+			<svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="#0284c7" strokeWidth="2.4" aria-hidden="true">
+				<path d="m6.5 12.5 3.5 3.5 7.5-8" />
+			</svg>
+		</span>
+	);
+}
+
+function SellerConfirmCard({ address }: { address: string }) {
+	const draft = SMS_DRAFTS.seller;
+	return (
+		<section className="mt-2 rounded-[18px] bg-white px-3 py-4 text-center text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]" data-hf-confirm="">
+			<ConfirmCheckIcon />
+			<h2 className="mt-2 text-[20px] font-extrabold leading-tight text-[#101c2e]">{SELLER_THANKS}</h2>
+			<p className="mt-2 text-[13px] leading-[18px] text-[#3e5166]">{SELLER_THANKS_BODY}</p>
+			{address ? (
+				<p className="mx-auto mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#f1f5f9] px-3 py-1.5 text-[12px] font-bold leading-tight text-[#14233a]">
+					<PinIcon />
+					<span className="truncate">{address}</span>
+				</p>
+			) : null}
+			<div className="mt-3 rounded-[12px] bg-[#f8fafc] px-3 py-2.5 text-left">
+				<p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748b]">{SELLER_NEXT_LABEL}</p>
+				<ul className="mt-1.5 max-w-[calc(100%-4.75rem)] space-y-1">
+					{SELLER_NEXT_STEPS.map((step) => (
+						<li key={step} className="flex items-start gap-1.5 text-[12px] font-medium leading-[16px] text-[#14233a]">
+							<span className="mt-px font-extrabold text-[#1d6fa5]" aria-hidden="true">
+								✓
+							</span>
+							<p>{step}</p>
+						</li>
+					))}
+				</ul>
+			</div>
+			<div className="mt-3 grid grid-cols-2 gap-2">
+				<a
+					href={smsHref(draft)}
+					data-hf-cta=""
+					data-hf-text-us=""
+					onClick={(event) => onTextUsClick(draft, event)}
+					className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-full bg-[#1d6fa5] px-3 text-[15px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
+				>
+					{SELLER_TEXT_NOW}
+				</a>
+				<a
+					href="tel:+14424368161"
+					data-hf-cta=""
+					onClick={onCallUsClick}
+					aria-label="Call (442) 436-8161"
+					className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-[#d7e0ea] bg-white px-3 text-[15px] font-bold text-[#101c2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d6fa5]"
+				>
+					{SELLER_CALL_NOW}
+				</a>
+			</div>
+		</section>
+	);
+}
+
+function contactFromSingleField(raw: string) {
+	const value = raw.trim();
+	if (value.includes("@")) return resolveLeadContact("", value);
+	return resolveLeadContact(value, "");
+}
 
 export default function SellerLeadForm() {
 	const sent = useRef(false);
-	const [name, setName] = useState("");
+	const looking = useRef(false);
+	const [step, setStep] = useState<Step>("address");
 	const [address, setAddress] = useState("");
-	const [phone, setPhone] = useState("");
-	const [email, setEmail] = useState("");
+	const [radarId, setRadarId] = useState<string | null>(null);
+	const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
+	const [suggestOpen, setSuggestOpen] = useState(false);
+	const [activeSuggestion, setActiveSuggestion] = useState(-1);
+	const suggestBox = useRef<HTMLDivElement>(null);
+	const pickedAddress = useRef("");
+	const suggestSeq = useRef(0);
+	const [lookedUpAddress, setLookedUpAddress] = useState("");
+	const [name, setName] = useState("");
+	const [contact, setContact] = useState("");
 	const [company, setCompany] = useState("");
+	const [consent, setConsent] = useState(false);
+	const [revealOpen, setRevealOpen] = useState(false);
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [done, setDone] = useState(false);
+	const [estimate, setEstimate] = useState<HomeValueEstimate | null>(null);
+	const [specsLine, setSpecsLine] = useState<string | null>(null);
+	const [specs, setSpecs] = useState<HomeValueSpecs | null>(null);
+	const [preview, setPreview] = useState(false);
+	const [label, setLabel] = useState<string | null>(null);
+	const [fallback, setFallback] = useState<string | null>(null);
+
+	useEffect(() => {
+		document.body.classList.add("hf-navy-page");
+		return () => document.body.classList.remove("hf-navy-page");
+	}, []);
+
+	useEffect(() => {
+		if (step !== "result") return;
+		window.dispatchEvent(new Event("resize"));
+	}, [step, revealOpen, estimate]);
+
+	useEffect(() => {
+		const query = address.trim();
+		if (query.length < 4 || step === "loading" || (step === "result" && query === lookedUpAddress) || query === pickedAddress.current) {
+			setSuggestions([]);
+			setSuggestOpen(false);
+			return;
+		}
+		const seq = ++suggestSeq.current;
+		const handle = window.setTimeout(() => {
+			void fetch(buildApiUrl(`/api/address-suggest?q=${encodeURIComponent(query)}`))
+				.then((response) => response.json())
+				.then((payload: { suggestions?: AddressSuggestion[] }) => {
+					if (seq !== suggestSeq.current) return;
+					const next = Array.isArray(payload.suggestions) ? payload.suggestions.filter((item) => item.address) : [];
+					setSuggestions(next.slice(0, 5));
+					setSuggestOpen(next.length > 0);
+					setActiveSuggestion(-1);
+				})
+				.catch(() => {
+					if (seq !== suggestSeq.current) return;
+					setSuggestions([]);
+					setSuggestOpen(false);
+				});
+		}, 275);
+		return () => window.clearTimeout(handle);
+	}, [address, step, lookedUpAddress]);
+
+	useEffect(() => {
+		function closeOnOutside(event: PointerEvent) {
+			if (!suggestBox.current?.contains(event.target as Node)) setSuggestOpen(false);
+		}
+		document.addEventListener("pointerdown", closeOnOutside);
+		return () => document.removeEventListener("pointerdown", closeOnOutside);
+	}, []);
+
+	function pickSuggestion(suggestion: AddressSuggestion) {
+		suggestSeq.current += 1;
+		pickedAddress.current = suggestion.address;
+		setAddress(suggestion.address);
+		setRadarId(suggestion.radarId || null);
+		setSuggestions([]);
+		setSuggestOpen(false);
+		setActiveSuggestion(-1);
+	}
+
+	async function lookup(event?: FormEvent<HTMLFormElement>) {
+		event?.preventDefault();
+		if (looking.current) return;
+		const propertyAddress = address.trim();
+		if (!sellerAddressOk(propertyAddress)) {
+			setError(SELLER_ADDRESS_ERROR);
+			return;
+		}
+		if (company.trim()) {
+			setLookedUpAddress(propertyAddress);
+			setStep("result");
+			setFallback(SELLER_ESTIMATE_FALLBACK);
+			return;
+		}
+		looking.current = true;
+		setStep("loading");
+		setError("");
+		rememberLandingAttribution(window.location.href);
+		const stored = readLandingAttribution();
+		const attribution = attributionWithLanding(window.location.search, stored);
+		try {
+			const response = await fetch(buildApiUrl("/api/home-value"), {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					property_address: propertyAddress,
+					radar_id: radarId,
+					company,
+					page_url: window.location.href,
+					...attribution,
+				}),
+			});
+			const payload = (await response.json().catch(() => null)) as HomeValuePayload | null;
+			if (!response.ok || payload?.ok !== true) throw new Error("lookup");
+			setEstimate(payload.estimate ?? null);
+			setSpecsLine(payload.estimate ? payload.specsLine ?? null : null);
+			setSpecs(payload.estimate ? payload.specs ?? null : null);
+			setPreview(payload.preview === true);
+			setLabel(payload.label ?? (payload.preview ? SELLER_PREVIEW_LABEL : null));
+			setFallback(payload.estimate ? null : payload.fallback || SELLER_ESTIMATE_FALLBACK);
+			setLookedUpAddress(propertyAddress);
+			setRevealOpen(true);
+			setStep("result");
+		} catch {
+			setEstimate(null);
+			setSpecsLine(null);
+			setSpecs(null);
+			setPreview(false);
+			setLabel(null);
+			setFallback(SELLER_ESTIMATE_FALLBACK);
+			setLookedUpAddress(propertyAddress);
+			setRevealOpen(true);
+			setStep("result");
+		} finally {
+			looking.current = false;
+		}
+	}
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (sent.current || saving) return;
 		const consentedAt = new Date().toISOString();
 		logSiteEvent("submit_clicked");
-		const leadName = name.trim();
 		const propertyAddress = address.trim();
-		if (leadName.length < 2) {
-			setError("Enter your name.");
-			logSiteEvent("submit_error", { error: "invalid_name" });
-			return;
-		}
 		if (!sellerAddressOk(propertyAddress)) {
 			setError(SELLER_ADDRESS_ERROR);
 			logSiteEvent("submit_error", { error: "missing_address" });
 			return;
 		}
-		const contact = resolveLeadContact(phone, email);
-		if (!contact.ok) {
-			setError(contact.message);
-			logSiteEvent("submit_error", { error: contact.message === "Add a phone number or email so we can reply." ? "missing_contact" : "invalid_contact" });
+		const resolved = contactFromSingleField(contact);
+		if (!resolved.ok) {
+			setError(resolved.message);
+			logSiteEvent("submit_error", { error: resolved.message === "Add a phone number or email so we can reply." ? "missing_contact" : "invalid_contact" });
+			return;
+		}
+		if (!consent) {
+			setError("Please confirm you agree to be contacted about this request.");
+			logSiteEvent("submit_error", { error: "missing_consent" });
 			return;
 		}
 		if (company.trim()) {
@@ -57,9 +414,9 @@ export default function SellerLeadForm() {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
-					lead_name: leadName,
-					lead_phone: contact.phone,
-					lead_email: contact.email,
+					lead_name: name.trim() || "Homeowner",
+					lead_phone: resolved.phone,
+					lead_email: resolved.email,
 					sms_consent: true,
 					company,
 					ref_code: new URLSearchParams(window.location.search).get("ref"),
@@ -77,7 +434,7 @@ export default function SellerLeadForm() {
 					},
 				}),
 			});
-			const payload = (await response.json().catch(() => null)) as { ok?: boolean; lead?: { id?: string } } | null;
+			const payload = (await response.json().catch(() => null)) as { ok?: boolean } | null;
 			if (!response.ok || payload?.ok !== true) throw new Error("save");
 		} catch {
 			setSaving(false);
@@ -92,47 +449,266 @@ export default function SellerLeadForm() {
 		trackContactAction("lead");
 	}
 
-	if (done) {
-		return <p className="mt-3 text-base font-bold text-[#14233a]">{SELLER_THANKS}</p>;
-	}
+	const addressChanged = step === "result" && address.trim() !== lookedUpAddress;
+	const showLookup = !done && (step === "address" || step === "loading" || addressChanged);
+	const confirmedAddress = (lookedUpAddress || address).trim();
 
 	return (
-		<form className="mt-3" onSubmit={(event) => void submit(event)}>
-			<label className="block text-[13px] font-bold leading-tight">
-				Name
-				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
-			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-tight">
-				Property address
-				<input className={field} value={address} onChange={(event) => setAddress(event.target.value)} autoComplete="street-address" maxLength={200} />
-			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-tight">
-				{PHONE_OR_EMAIL_LABEL}
-				<input className={field} value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" autoComplete="tel" maxLength={24} />
-			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-tight">
-				Email
-				<input className={field} value={email} onChange={(event) => setEmail(event.target.value)} type="email" inputMode="email" autoComplete="email" maxLength={200} />
-			</label>
-			<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
-				Company
-				<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
-			</label>
-			{error ? (
-				<p role="alert" className="mt-1 text-sm">
-					{error}
-				</p>
+		<div className="mt-2">
+			{step !== "result" && !done ? <p className="text-base leading-snug text-white/80">{SELLER_SUBHEAD}</p> : null}
+			{done ? null : <ContactTiles offer="seller" className="mt-2" layout="row" onNavy />}
+			<form className="mt-2" onSubmit={(event) => void lookup(event)}>
+				<div className="relative" ref={suggestBox}>
+					<label className="block text-[13px] font-bold leading-tight text-white">
+						Property address
+						<span className="relative mt-0.5 block">
+							<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
+								<PinIcon />
+							</span>
+						<input
+							className={addressField}
+							value={address}
+							readOnly={done}
+							onChange={(event) => {
+								pickedAddress.current = "";
+								setAddress(event.target.value);
+								setRadarId(null);
+							}}
+							onFocus={() => {
+								if (suggestions.length) setSuggestOpen(true);
+							}}
+							onKeyDown={(event) => {
+								if (!suggestOpen || !suggestions.length) return;
+								if (event.key === "ArrowDown") {
+									event.preventDefault();
+									setActiveSuggestion((current) => (current + 1) % suggestions.length);
+								} else if (event.key === "ArrowUp") {
+									event.preventDefault();
+									setActiveSuggestion((current) => (current <= 0 ? suggestions.length - 1 : current - 1));
+								} else if (event.key === "Enter" && activeSuggestion >= 0) {
+									event.preventDefault();
+									pickSuggestion(suggestions[activeSuggestion]);
+								} else if (event.key === "Escape") {
+									setSuggestOpen(false);
+								}
+							}}
+							role="combobox"
+							aria-expanded={suggestOpen}
+							aria-controls="seller-address-suggest"
+							aria-autocomplete="list"
+							autoComplete="off"
+							maxLength={200}
+							placeholder="Street address, city or ZIP"
+						/>
+						</span>
+					</label>
+					{suggestOpen && suggestions.length ? (
+						<ul
+							id="seller-address-suggest"
+							role="listbox"
+							className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-[18px] border border-white/10 bg-white py-1 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
+						>
+							{suggestions.map((suggestion, index) => (
+								<li key={`${suggestion.radarId || suggestion.address}-${index}`} role="option" aria-selected={index === activeSuggestion}>
+									<button
+										type="button"
+										className={`flex min-h-11 w-full items-center px-3 text-left text-sm font-medium ${index === activeSuggestion ? "bg-[#f3f6fa]" : "bg-white"}`}
+										onClick={() => pickSuggestion(suggestion)}
+									>
+										{suggestion.address}
+									</button>
+								</li>
+							))}
+						</ul>
+					) : null}
+				</div>
+				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+					Company
+					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
+				</label>
+				{error && showLookup ? (
+					<p role="alert" className="mt-1 text-sm text-white">
+						{error}
+					</p>
+				) : null}
+				{showLookup ? (
+					<button
+						disabled={step === "loading"}
+						data-hf-cta=""
+						className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+					>
+						{step === "loading" ? (
+							<>
+								<span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" aria-hidden="true" />
+								{SELLER_LOADING_LABEL}
+							</>
+						) : addressChanged ? (
+							"Update estimate"
+						) : (
+							SELLER_ESTIMATE_LABEL
+						)}
+					</button>
+				) : null}
+			</form>
+
+			{step === "result" ? (
+				<div className="mt-1.5">
+					{estimate ? (
+						<section
+							className="rounded-[16px] border border-[#2b4568] border-l-4 border-l-[#38bdf8] bg-[#172840] px-3 py-2.5 text-white"
+							data-hf-estimate=""
+						>
+							{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#94b8db]">{label}</p> : null}
+							<p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#94b8db]">
+								<span className="inline-block h-1.5 w-1.5 rounded-full bg-[#38bdf8]" aria-hidden="true" />
+								Estimated Home Value
+							</p>
+							<p className="mt-1 text-[32px] font-extrabold leading-none tracking-tight text-white sm:text-[40px]">
+								{money(estimate.mid)}
+							</p>
+							<div className="relative mt-2 h-1.5 rounded-full bg-[#233b5c]" aria-hidden="true">
+								<div className="absolute inset-y-0 left-[8%] right-[8%] rounded-full bg-[#38bdf8]" />
+								<span className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#172840] bg-white" />
+							</div>
+							<div className="mt-1 flex items-start justify-between gap-2 text-[11px] leading-tight text-[#94b8db]">
+								<span>{money(estimate.low)}</span>
+								<span className="text-[#8aa8c7]">Estimated range</span>
+								<span>{money(estimate.high)}</span>
+							</div>
+							{specs ? (
+								<div className="mt-2 grid grid-cols-3 gap-1.5" data-hf-specs="">
+									{specs.beds != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="bed" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{specs.beds} Beds</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Bedrooms</p>
+										</div>
+									) : null}
+									{specs.baths != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="bath" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{specs.baths} Baths</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Bathrooms</p>
+										</div>
+									) : null}
+									{specs.sqft != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="ruler" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{Math.round(specs.sqft).toLocaleString("en-US")} Sq Ft</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Living Area</p>
+										</div>
+									) : null}
+									{specs.yearBuilt != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="calendar" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">Built {specs.yearBuilt}</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Year Built</p>
+										</div>
+									) : null}
+									{specs.lotAcres != null ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="land" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{formatAcres(specs.lotAcres)}</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Lot Size</p>
+										</div>
+									) : null}
+									{lastSaleLabel(specs) ? (
+										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
+											<StatIcon name="tag" />
+											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{lastSaleLabel(specs)}</p>
+											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Last Sale</p>
+										</div>
+									) : null}
+								</div>
+							) : specsLine ? (
+								<p className="mt-2 text-[12px] font-medium leading-snug text-[#94b8db]" data-hf-specs="">
+									{specsLine}
+								</p>
+							) : null}
+							<p className="mt-2 text-[10px] leading-[13px] text-[#8aa8c7]">{SELLER_ESTIMATE_NOTE}</p>
+						</section>
+					) : (
+						<p className={`${card} px-3 py-3 text-sm leading-snug`}>{fallback || SELLER_ESTIMATE_FALLBACK}</p>
+					)}
+
+					{done ? (
+						<SellerConfirmCard address={confirmedAddress} />
+					) : (
+					<details
+						className="mt-2 rounded-[18px] bg-white px-3 py-2.5 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
+						open={revealOpen}
+						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
+					>
+						<summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+							<span className="block rounded-[12px] border-[1.5px] border-[#f59e0b] bg-[#fef3c7] px-3 py-2.5">
+								<span className="flex items-baseline gap-2">
+									<s className="text-[17px] font-bold leading-none text-[#92400e]">{SELLER_CMA_VALUE} Value</s>
+									<span className="text-[24px] font-extrabold leading-none text-[#101c2e]">{SELLER_CMA_REVEAL_TITLE}</span>
+								</span>
+								<span className="mt-1 block text-[13px] font-bold uppercase tracking-[0.06em] text-[#78350f]">
+									{SELLER_CMA_BADGE_SUFFIX}
+								</span>
+							</span>
+							<p className="mt-2 text-[17px] font-extrabold leading-tight text-[#101c2e]">
+								{SELLER_CMA_REVEAL_SUBHEAD}
+							</p>
+						</summary>
+						<ul className="mt-2 max-w-[calc(100%-4.75rem)] space-y-1.5">
+							{SELLER_CMA_POINTS.map((point, index) => (
+								<li key={point} className="flex items-start gap-2 text-[12px] font-medium leading-[15px] text-[#14233a]">
+									<span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#eff6ff]">
+										<OfferIcon name={index === 0 ? "chart" : index === 1 ? "calc" : "shield"} />
+									</span>
+									<p className="pt-1">{point}</p>
+								</li>
+							))}
+						</ul>
+						<form className="mt-1" onSubmit={(event) => void submit(event)}>
+							<label className="block text-[13px] font-bold leading-tight">
+								Name
+								<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+							</label>
+							<label className="mt-1 block text-[13px] font-bold leading-tight">
+								{SELLER_CONTACT_LABEL}
+								<input
+									className={field}
+									value={contact}
+									onChange={(event) => setContact(event.target.value)}
+									autoComplete="tel"
+									maxLength={200}
+								/>
+							</label>
+							<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+								Company
+								<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
+							</label>
+							{error && !showLookup ? (
+								<p role="alert" className="mt-1 text-sm">
+									{error}
+								</p>
+							) : null}
+							<button
+								disabled={saving}
+								aria-describedby="seller-lead-consent"
+								data-hf-cta=""
+								className="mt-1 flex min-h-11 w-[calc(100%-4.5rem)] items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+							>
+								{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
+							</button>
+							<label id="seller-lead-consent" data-hf-consent="" className="mt-1 flex max-w-[calc(100%-4.75rem)] items-start gap-2 pr-1 text-[11px] font-normal leading-[13px] text-[#5c6b7c]">
+								<input
+									className="mt-0.5"
+									type="checkbox"
+									checked={consent}
+									onChange={(event) => setConsent(event.target.checked)}
+								/>
+								<span>{SELLER_CONSENT}</span>
+							</label>
+						</form>
+					</details>
+					)}
+				</div>
 			) : null}
-			<button
-				disabled={saving}
-				aria-describedby="seller-lead-consent"
-				className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
-			>
-				{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
-			</button>
-			<p id="seller-lead-consent" data-hf-consent="" className="mt-1 text-center text-[12px] leading-[16px] text-[#5c6b7c]">
-				{SELLER_CONSENT}
-			</p>
-		</form>
+		</div>
 	);
 }
