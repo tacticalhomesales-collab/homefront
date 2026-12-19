@@ -560,7 +560,7 @@ export default function SellerLeadForm() {
 									{specsLine}
 								</p>
 							) : null}
-							<p className="mt-2 text-[11px] leading-[14px] text-[#8aa8c7]">{SELLER_ESTIMATE_NOTE}</p>
+							<p className="mt-2 text-[10px] leading-[13px] text-[#8aa8c7]">{SELLER_ESTIMATE_NOTE}</p>
 						</section>
 					) : (
 						<p className={`${card} px-3 py-3 text-sm leading-snug`}>{fallback || SELLER_ESTIMATE_FALLBACK}</p>
@@ -581,17 +581,17 @@ export default function SellerLeadForm() {
 									{SELLER_CMA_BADGE_SUFFIX}
 								</span>
 							</span>
-							<span className="mt-2 block text-[17px] font-extrabold leading-tight text-[#101c2e]">
+							<p className="mt-2 text-[17px] font-extrabold leading-tight text-[#101c2e]">
 								{SELLER_CMA_REVEAL_SUBHEAD}
-							</span>
+							</p>
 						</summary>
-						<ul className="mt-2 space-y-1.5">
+						<ul className="mt-2 max-w-[calc(100%-4.75rem)] space-y-1.5">
 							{SELLER_CMA_POINTS.map((point, index) => (
 								<li key={point} className="flex items-start gap-2 text-[12px] font-medium leading-[15px] text-[#14233a]">
 									<span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#eff6ff]">
 										<OfferIcon name={index === 0 ? "chart" : index === 1 ? "calc" : "shield"} />
 									</span>
-									<span className="pt-1">{point}</span>
+									<p className="pt-1">{point}</p>
 								</li>
 							))}
 						</ul>
