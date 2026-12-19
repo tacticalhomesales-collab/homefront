@@ -49,6 +49,7 @@ assert.equal(buyingLanding.includes("type=\"checkbox\""), false);
 assert.equal(buyingLanding.includes("BUYING_CONSENT"), true);
 assert.equal(buyingLanding.lastIndexOf("BUYING_SUBMIT_LABEL") < buyingLanding.lastIndexOf("BUYING_CONSENT"), true);
 assert.equal(buyingLanding.includes("sms_consent: true"), true);
+assert.equal(buyingLanding.includes("max-md:pr-[10.75rem]"), true);
 assert.equal(/\bfree\b|no[- ]obligation|\bmortgage\b|\bloan\b|VA loan|contractor|gunnery|gunny|gysgt/i.test(buyingLanding), false);
 
 console.log("buying page tests passed");

@@ -40,21 +40,21 @@ export default function BuyingLanding({ visitor = null }: { visitor?: VisitorLoc
 		<div className={`${homeDisplay.variable} hf-site min-h-screen bg-[#101c2e] text-white`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<NavyPageClass />
 			<SiteHeader locked dense homeLink />
-			<main className="mx-auto max-w-lg px-4 pb-4 pt-2 md:max-w-3xl">
+			<main className="mx-auto max-w-lg px-4 pb-6 pt-2 md:max-w-3xl">
 				<h1 className={`${homeDisplay.className} text-[30px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>
 					{BUYING_HEADLINE}
 				</h1>
 				{badge ? (
-					<p className="mt-2 inline-flex rounded-full border border-[#38bdf8]/40 bg-[#172840] px-3 py-1 text-[12px] font-bold tracking-[0.02em] text-[#38bdf8]">
+					<p className="mt-1.5 inline-flex rounded-full border border-[#38bdf8]/40 bg-[#172840] px-3 py-1 text-[12px] font-bold tracking-[0.02em] text-[#38bdf8]">
 						{badge}
 					</p>
 				) : null}
-				<div className="mt-3 grid gap-3 md:grid-cols-2 md:items-start">
+				<div className={`${badge ? "mt-2" : "mt-3"} grid gap-3 md:grid-cols-2 md:items-start`}>
 					<SavingsCard compact className="!p-4" />
 					<BuyingForm visitor={visitor} />
 				</div>
 			</main>
-			<footer className="px-4 pb-28 pr-20 text-center text-xs leading-relaxed text-white/80">
+			<footer className="px-4 pb-32 text-center text-xs leading-relaxed text-white/80 max-md:pr-[10.75rem]">
 				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
 			</footer>
 		</div>
