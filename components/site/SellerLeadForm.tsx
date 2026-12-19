@@ -9,9 +9,11 @@ import { buildApiUrl } from "@/lib/publicApp";
 import ContactTiles from "./ContactTiles";
 import {
 	SELLER_ADDRESS_ERROR,
-	SELLER_CMA_REVEAL_BODY,
+	SELLER_CMA_BADGE_SUFFIX,
+	SELLER_CMA_POINTS,
 	SELLER_CMA_REVEAL_SUBHEAD,
 	SELLER_CMA_REVEAL_TITLE,
+	SELLER_CMA_VALUE,
 	SELLER_CONSENT,
 	SELLER_CONTACT_LABEL,
 	SELLER_ESTIMATE_FALLBACK,
@@ -392,13 +394,27 @@ export default function SellerLeadForm() {
 						open={revealOpen}
 						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 					>
-						<summary className="cursor-pointer list-none text-[15px] font-bold leading-tight text-[#14233a] [&::-webkit-details-marker]:hidden">
-							{SELLER_CMA_REVEAL_TITLE}
-							<span className="mt-0.5 block text-[12px] font-medium leading-snug text-[#3e5166]">
+						<summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+							<span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4d6] px-2 py-0.5 text-[11px] font-bold leading-none text-[#7a4e00]">
+								<s className="font-semibold text-[#8a6a2f]">{SELLER_CMA_VALUE}</s>
+								<span className="text-[#14233a]">{SELLER_CMA_REVEAL_TITLE}</span>
+								<span aria-hidden="true">·</span>
+								<span>{SELLER_CMA_BADGE_SUFFIX}</span>
+							</span>
+							<span className="mt-1 block text-[16px] font-extrabold leading-tight text-[#14233a]">
 								{SELLER_CMA_REVEAL_SUBHEAD}
 							</span>
 						</summary>
-						<p className="mt-1 text-[11px] leading-[14px] text-[#3e5166]">{SELLER_CMA_REVEAL_BODY}</p>
+						<ul className="mt-1 space-y-0.5">
+							{SELLER_CMA_POINTS.map((point) => (
+								<li key={point} className="flex items-start gap-1.5 text-[12px] font-medium leading-[15px] text-[#14233a]">
+									<span className="mt-px font-extrabold text-[#1d6fa5]" aria-hidden="true">
+										✓
+									</span>
+									<span>{point}</span>
+								</li>
+							))}
+						</ul>
 						<form className="mt-1" onSubmit={(event) => void submit(event)}>
 							<label className="block text-[13px] font-bold leading-tight">
 								Name

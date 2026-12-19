@@ -13,10 +13,15 @@ export const SELLER_THANKS = "Got it. We'll send your free Comparative Market An
 export const SELLER_ADDRESS_ERROR = "Enter the property address.";
 export const SELLER_ESTIMATE_LABEL = "Get Instant Estimate";
 export const SELLER_CONTACT_LABEL = "Phone or email";
-export const SELLER_CMA_REVEAL_TITLE = "Free ($250 value)";
-export const SELLER_CMA_REVEAL_SUBHEAD = "In-depth 8+ page detailed Comparative Market Analysis";
-export const SELLER_CMA_REVEAL_BODY =
-	"HomeFront is offering you a free, one-time, in-depth 8+ page Comparative Market Analysis and custom seller net-sheet built from real nearby sales — completely free.";
+export const SELLER_CMA_REVEAL_TITLE = "FREE";
+export const SELLER_CMA_VALUE = "$250";
+export const SELLER_CMA_BADGE_SUFFIX = "CUSTOM REPORT";
+export const SELLER_CMA_REVEAL_SUBHEAD = "Want your real price + net sheet?";
+export const SELLER_CMA_POINTS = [
+	"8+ page custom CMA from real nearby sales",
+	"Custom seller net sheet — what you'd actually walk away with",
+	"Built by our team, not an automated algorithm",
+] as const;
 export const SELLER_LOADING_LABEL = "Looking up your home...";
 export const SELLER_PREVIEW_LABEL =
 	"Example preview estimate (live data activates once API key is connected)";
