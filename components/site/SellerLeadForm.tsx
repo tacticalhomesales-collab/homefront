@@ -8,7 +8,7 @@ import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landin
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
-import ContactTiles from "./ContactTiles";
+import { ChatBubbleIcon, PhoneHandsetIcon } from "./HomeIcons";
 import {
 	SELLER_ADDRESS_ERROR,
 	SELLER_CALL_NOW,
@@ -26,6 +26,7 @@ import {
 	SELLER_NEXT_LABEL,
 	SELLER_NEXT_STEPS,
 	SELLER_PREVIEW_LABEL,
+	SELLER_HEADLINE,
 	SELLER_SUBHEAD,
 	SELLER_SUBMIT_LABEL,
 	SELLER_TEXT_NOW,
@@ -183,7 +184,6 @@ function ConfirmCheckIcon() {
 }
 
 function SellerConfirmCard({ address }: { address: string }) {
-	const draft = SMS_DRAFTS.seller;
 	return (
 		<section className="mt-2 rounded-[18px] bg-white px-3 py-4 text-center text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]" data-hf-confirm="">
 			<ConfirmCheckIcon />
@@ -208,27 +208,42 @@ function SellerConfirmCard({ address }: { address: string }) {
 					))}
 				</ul>
 			</div>
-			<div className="mt-3 grid grid-cols-2 gap-2">
-				<a
-					href={smsHref(draft)}
-					data-hf-cta=""
-					data-hf-text-us=""
-					onClick={(event) => onTextUsClick(draft, event)}
-					className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-full bg-[#1d6fa5] px-3 text-[15px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
-				>
-					{SELLER_TEXT_NOW}
-				</a>
-				<a
-					href="tel:+14424368161"
-					data-hf-cta=""
-					onClick={onCallUsClick}
-					aria-label="Call (442) 436-8161"
-					className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-[#d7e0ea] bg-white px-3 text-[15px] font-bold text-[#101c2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d6fa5]"
-				>
-					{SELLER_CALL_NOW}
-				</a>
+			<div className="mt-3">
+				<SellerContactButtons tone="light" />
 			</div>
 		</section>
+	);
+}
+
+function SellerContactButtons({ tone }: { tone: "navy" | "light" }) {
+	const draft = SMS_DRAFTS.seller;
+	const callClass =
+		tone === "navy"
+			? "flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-bold whitespace-nowrap text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+			: "flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-[#d7e0ea] bg-white px-3 text-[15px] font-bold whitespace-nowrap text-[#101c2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d6fa5]";
+	return (
+		<div className="grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="seller" data-sms-body={draft}>
+			<a
+				href={smsHref(draft)}
+				data-hf-cta=""
+				data-hf-text-us=""
+				onClick={(event) => onTextUsClick(draft, event)}
+				className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#1d6fa5] px-3 text-[13px] font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+			>
+				<ChatBubbleIcon />
+				{SELLER_TEXT_NOW}
+			</a>
+			<a
+				href="tel:+14424368161"
+				data-hf-cta=""
+				onClick={onCallUsClick}
+				aria-label="Call (442) 436-8161"
+				className={callClass}
+			>
+				<PhoneHandsetIcon />
+				{SELLER_CALL_NOW}
+			</a>
+		</div>
 	);
 }
 
@@ -238,7 +253,7 @@ function contactFromSingleField(raw: string) {
 	return resolveLeadContact(value, "");
 }
 
-export default function SellerLeadForm() {
+export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headline?: string }) {
 	const sent = useRef(false);
 	const looking = useRef(false);
 	const [step, setStep] = useState<Step>("address");
@@ -455,8 +470,15 @@ export default function SellerLeadForm() {
 
 	return (
 		<div className="mt-2">
-			{step !== "result" && !done ? <p className="text-base leading-snug text-white/80">{SELLER_SUBHEAD}</p> : null}
-			{done ? null : <ContactTiles offer="seller" className="mt-2" layout="row" onNavy />}
+			{step === "result" && !done ? null : (
+				<h1
+					className="max-w-full font-bold leading-tight tracking-tight whitespace-normal text-white min-[375px]:whitespace-nowrap"
+					style={{ fontSize: "clamp(20px, calc((100vw - 2rem) / 16.5), 30px)" }}
+				>
+					{headline}
+				</h1>
+			)}
+			{step !== "result" && !done ? <p className="mt-2 text-base leading-snug text-white/80">{SELLER_SUBHEAD}</p> : null}
 			<form className="mt-2" onSubmit={(event) => void lookup(event)}>
 				<div className="relative" ref={suggestBox}>
 					<label className="block text-[13px] font-bold leading-tight text-white">
@@ -709,6 +731,9 @@ export default function SellerLeadForm() {
 					)}
 				</div>
 			) : null}
+			<div className="mt-4">
+				<SellerContactButtons tone="navy" />
+			</div>
 		</div>
 	);
 }

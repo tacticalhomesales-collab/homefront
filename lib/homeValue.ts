@@ -364,6 +364,35 @@ const CITY_FIXES: Record<string, string> = {
 	fallbrook: "Fallbrook",
 };
 
+const US_STATES = new Set([
+	"AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL",
+	"GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME",
+	"MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH",
+	"NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI",
+	"SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI",
+	"WY",
+]);
+
+const STREET_SUFFIX_VALUES = new Set(Object.values(STREET_SUFFIXES));
+const STREET_DIRECTION_VALUES = new Set(Object.values(STREET_DIRECTIONS));
+
+/** US state from a normalized address, using a real state code rather than a street suffix. */
+export function usStateFromAddress(raw: string): string | null {
+	const normalized = normalizeSellerAddress(raw);
+	const withZip = normalized.match(/\b([A-Z]{2})\s+\d{5}$/);
+	if (withZip && US_STATES.has(withZip[1])) return withZip[1];
+	const atEnd = normalized.match(/\b([A-Z]{2})$/);
+	if (atEnd && US_STATES.has(atEnd[1])) return atEnd[1];
+	return null;
+}
+
+function suggestionState(suggestion: AddressSuggestion): string | null {
+	const criteriaState = suggestion.criteria?.find((entry) => entry.name === "State")?.value;
+	const fromCriteria = Array.isArray(criteriaState) ? String(criteriaState[0] || "").toUpperCase() : "";
+	if (US_STATES.has(fromCriteria)) return fromCriteria;
+	return usStateFromAddress(suggestion.label || suggestion.address);
+}
+
 export function normalizeSellerAddress(raw: string): string {
 	return raw
 		.trim()
@@ -385,15 +414,22 @@ export function normalizeSellerAddress(raw: string): string {
 
 export function extractSellerStreet(raw: string): { withSuffix: string; withoutSuffix: string } {
 	const tokens = normalizeSellerAddress(raw).split(" ").filter(Boolean);
+	let strippedRegion = false;
 	while (tokens.length > 2) {
 		const last = tokens[tokens.length - 1] || "";
-		if (/^\d{5}$/.test(last) || last === "CA" || CITY_FIXES[last.toLowerCase()] || last === "Fallbrook") tokens.pop();
-		else break;
+		if (/^\d{5}$/.test(last) || US_STATES.has(last) || CITY_FIXES[last.toLowerCase()] || last === "Fallbrook") {
+			tokens.pop();
+			strippedRegion = true;
+		} else break;
 	}
-	const suffixIndex = tokens.findIndex((token, index) => index > 0 && Object.values(STREET_SUFFIXES).includes(token));
+	if (strippedRegion && tokens.length > 2) {
+		const last = tokens[tokens.length - 1] || "";
+		if (!STREET_SUFFIX_VALUES.has(last) && !STREET_DIRECTION_VALUES.has(last) && !/^\d/.test(last)) tokens.pop();
+	}
+	const suffixIndex = tokens.findIndex((token, index) => index > 0 && STREET_SUFFIX_VALUES.has(token));
 	const streetTokens = suffixIndex >= 0 ? tokens.slice(0, suffixIndex + 1) : tokens;
 	const withSuffix = streetTokens.join(" ");
-	const withoutSuffix = Object.values(STREET_SUFFIXES).includes(streetTokens[streetTokens.length - 1] || "")
+	const withoutSuffix = STREET_SUFFIX_VALUES.has(streetTokens[streetTokens.length - 1] || "")
 		? streetTokens.slice(0, -1).join(" ")
 		: withSuffix;
 	return { withSuffix, withoutSuffix };
@@ -405,8 +441,8 @@ export function propertyRadarStreetInput(address: string): string {
 }
 
 export function propertyRadarSuggestionCriteria(address: string): { name: string; value: string[] }[] {
-	const state = address.match(/\b([A-Z]{2})\b(?:\s+\d{5}(?:-\d{4})?)?\s*$/);
-	return [{ name: "State", value: [state ? state[1] : "CA"] }];
+	const state = usStateFromAddress(address);
+	return state ? [{ name: "State", value: [state] }] : [];
 }
 
 export type PropertyRadarSuggestion = {
@@ -474,7 +510,7 @@ export function formatSuggestionAddress(label: string): string {
 export function propertyRadarCriteria(address: string): { name: string; value: string[] }[] {
 	const criteria: { name: string; value: string[] }[] = [];
 	const zip = address.match(/\b(\d{5})(?:-\d{4})?\b/);
-	const state = address.match(/\b([A-Z]{2})\b(?:\s+\d{5}(?:-\d{4})?)?\s*$/);
+	const state = usStateFromAddress(address);
 	const parts = address.split(",").map((part) => part.trim()).filter(Boolean);
 	const street = address.includes(",") ? parts[0] || address : extractSellerStreet(address).withSuffix || parts[0] || address;
 	criteria.push({ name: "Address", value: [street] });
@@ -482,7 +518,7 @@ export function propertyRadarCriteria(address: string): { name: string; value: s
 		const city = parts[1].replace(/\b[A-Z]{2}\b/, "").replace(/\b\d{5}(?:-\d{4})?\b/, "").trim();
 		if (city) criteria.push({ name: "City", value: [city] });
 	}
-	if (state) criteria.push({ name: "State", value: [state[1]] });
+	if (state) criteria.push({ name: "State", value: [state] });
 	if (zip) criteria.push({ name: "ZipFive", value: [zip[1]] });
 	return criteria;
 }
@@ -503,7 +539,7 @@ export async function fetchPropertyRadarSuggestions(
 		if (attempt.length < 4 || seen.has(key)) continue;
 		seen.add(key);
 		const payload = await requestPropertyRadarSuggestionPayload(attempt, propertyRadarSuggestionCriteria(input), apiKey, fetchImpl);
-		const suggestions = rankAddressSuggestions(californiaSuggestions(listPropertyRadarSuggestions(payload), input), input);
+		const suggestions = rankAddressSuggestions(usAddressSuggestions(listPropertyRadarSuggestions(payload)), input);
 		const exact = house ? suggestions.filter((item) => houseNumber(item.address) === house) : suggestions;
 		if (exact.length) return exact;
 		if (!house && suggestions.length) return suggestions;
@@ -521,26 +557,26 @@ function streetNameQuery(withoutSuffix: string): string {
 	return withoutSuffix.replace(/^\d+[A-Za-z]?\s+/, "").trim();
 }
 
-function californiaSuggestions(suggestions: AddressSuggestion[], query: string): AddressSuggestion[] {
-	const state = propertyRadarSuggestionCriteria(query)[0]?.value[0] || "CA";
+function usAddressSuggestions(suggestions: AddressSuggestion[]): AddressSuggestion[] {
 	return suggestions.filter((item) => {
-		const label = `${item.label || ""} ${item.address}`.toUpperCase();
-		const criteriaState = item.criteria?.find((entry) => entry.name === "State")?.value;
-		const fromCriteria = Array.isArray(criteriaState) ? String(criteriaState[0] || "").toUpperCase() : "";
-		return fromCriteria === state || label.includes(` ${state} `) || label.includes(`, ${state} `) || label.endsWith(` ${state}`);
+		const state = suggestionState(item);
+		return state == null || US_STATES.has(state);
 	});
 }
 
 export function rankAddressSuggestions(suggestions: AddressSuggestion[], query: string): AddressSuggestion[] {
+	const queryState = usStateFromAddress(query);
 	const normalized = normalizeSellerAddress(query).toUpperCase();
-	const wantsFallbrook = normalized.includes("FALLBROOK") || normalized.includes("FALBROOK") || !/\b[A-Z]{2}\b/.test(query.toUpperCase());
-	return [...suggestions].sort((a, b) => suggestionScore(b, wantsFallbrook) - suggestionScore(a, wantsFallbrook)).slice(0, 5);
+	const wantsFallbrook = normalized.includes("FALLBROOK") || normalized.includes("FALBROOK") || queryState == null || queryState === "CA";
+	return [...suggestions].sort((a, b) => suggestionScore(b, queryState, wantsFallbrook) - suggestionScore(a, queryState, wantsFallbrook)).slice(0, 5);
 }
 
-function suggestionScore(suggestion: AddressSuggestion, wantsFallbrook: boolean): number {
+function suggestionScore(suggestion: AddressSuggestion, queryState: string | null, wantsFallbrook: boolean): number {
 	const label = (suggestion.label || suggestion.address).toUpperCase();
+	const itemState = suggestionState(suggestion);
 	let score = 0;
-	if (label.includes(" CA ") || label.endsWith(" CA") || /\bCA\b/.test(label)) score += 2;
+	if (queryState && itemState === queryState) score += 6;
+	else if (!queryState && itemState === "CA") score += 2;
 	if (wantsFallbrook && label.includes("FALLBROOK")) score += 4;
 	if (suggestion.radarId) score += 1;
 	return score;
@@ -549,10 +585,15 @@ function suggestionScore(suggestion: AddressSuggestion, wantsFallbrook: boolean)
 export function pickBestAddressSuggestion(suggestions: AddressSuggestion[], query: string): AddressSuggestion | null {
 	const ranked = rankAddressSuggestions(suggestions, query);
 	if (!ranked.length) return null;
-	const fallbrook = ranked.filter((item) => (item.label || item.address).toUpperCase().includes("FALLBROOK"));
-	if (fallbrook.length === 1) return fallbrook[0];
-	if (ranked.length === 1) return ranked[0];
-	return fallbrook[0] || ranked[0];
+	const queryState = usStateFromAddress(query);
+	const wantsFallbrook = normalizeSellerAddress(query).toUpperCase().includes("FALLBROOK") || queryState == null || queryState === "CA";
+	if (wantsFallbrook) {
+		const fallbrook = ranked.filter((item) => (item.label || item.address).toUpperCase().includes("FALLBROOK"));
+		if (fallbrook.length === 1) return fallbrook[0];
+		if (ranked.length === 1) return ranked[0];
+		return fallbrook[0] || ranked[0];
+	}
+	return ranked[0];
 }
 
 export async function fetchPropertyRadarLookup(
@@ -612,7 +653,7 @@ async function fetchPropertyRadarSuggestion(
 		seen.add(key);
 		const payload = await requestPropertyRadarSuggestionPayload(attempt, propertyRadarSuggestionCriteria(normalized), apiKey, fetchImpl);
 		const house = houseNumber(normalized);
-		const matches = californiaSuggestions(listPropertyRadarSuggestions(payload), normalized).filter((item) => !house || houseNumber(item.address) === house);
+		const matches = usAddressSuggestions(listPropertyRadarSuggestions(payload)).filter((item) => !house || houseNumber(item.address) === house);
 		const best = pickBestAddressSuggestion(matches, normalized);
 		if (best) return { radarId: best.radarId, criteria: best.criteria, label: best.label };
 	}

@@ -17,6 +17,7 @@ import {
 	parsePropertyRadarSpecs,
 	parsePropertyRadarSuggestion,
 	extractSellerStreet,
+	fetchPropertyRadarSuggestions,
 	normalizeSellerAddress,
 	propertyRadarCriteria,
 	propertyRadarPropertyUrl,
@@ -30,7 +31,9 @@ import {
 	resolveHomeValueEstimate,
 	selectHomeValueProvider,
 	shouldWriteHomeValueLead,
+	usStateFromAddress,
 } from "./homeValue";
+import { sellerAddressOk } from "./sellerLanding";
 
 const empty = parseHomeValueRequest({ property_address: "   " });
 assert.equal(empty.ok, false);
@@ -163,8 +166,27 @@ assert.deepEqual(extractSellerStreet("4655 silent knoll drive falbrook ca"), {
 	withoutSuffix: "4655 Silent Knoll",
 });
 assert.equal(propertyRadarStreetInput("4655 silent knoll drive falbrook ca"), "4655 Silent Knoll Dr");
+assert.deepEqual(extractSellerStreet("350 Congress Ave, Austin, TX 78701"), {
+	withSuffix: "350 Congress Ave",
+	withoutSuffix: "350 Congress",
+});
+assert.equal(usStateFromAddress("4657 Silent Knoll Dr, Fallbrook, CA 92028"), "CA");
+assert.equal(usStateFromAddress("350 Congress Ave, Austin, TX 78701"), "TX");
+assert.equal(usStateFromAddress("420 E Fig St, Fallbrook"), null);
+assert.equal(usStateFromAddress("123 Main St"), null);
 assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook, CA 92028"), [{ name: "State", value: ["CA"] }]);
-assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook"), [{ name: "State", value: ["CA"] }]);
+assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook"), []);
+assert.deepEqual(propertyRadarSuggestionCriteria("350 Congress Ave, Austin, TX 78701"), [{ name: "State", value: ["TX"] }]);
+assert.deepEqual(propertyRadarCriteria("350 Congress Ave, Austin, TX 78701"), [
+	{ name: "Address", value: ["350 Congress Ave"] },
+	{ name: "City", value: ["Austin"] },
+	{ name: "State", value: ["TX"] },
+	{ name: "ZipFive", value: ["78701"] },
+]);
+assert.equal(sellerAddressOk("4657 Silent Knoll Dr, Fallbrook, CA 92028"), true);
+assert.equal(sellerAddressOk("350 Congress Ave, Austin, TX 78701"), true);
+assert.equal(parseHomeValueRequest({ property_address: "4657 Silent Knoll Dr, Fallbrook, CA 92028" }).ok, true);
+assert.equal(parseHomeValueRequest({ property_address: "350 Congress Ave, Austin, TX 78701" }).ok, true);
 assert.equal(propertyRadarPropertyUrl("P8A0E18D"), "https://api.propertyradar.com/v1/properties/P8A0E18D?Fields=Overview&Purchase=1");
 assert.deepEqual(
 	parsePropertyRadarSuggestion(
@@ -368,6 +390,95 @@ async function assertProviders() {
 	});
 	assert.equal(failed, null);
 
+	clearHomeValueLookupCache();
+	const caSuggest = await fetchPropertyRadarSuggestions(
+		"4657 Silent Knoll Dr, Fallbrook, CA 92028",
+		"radar-key",
+		async (input, init) => {
+			assert.equal(String(input).includes("/v1/suggestions/SiteAddress"), true);
+			const body = JSON.parse(String(init?.body || "{}")) as { Criteria?: { name: string; value: string[] }[] };
+			assert.deepEqual(body.Criteria, [{ name: "State", value: ["CA"] }]);
+			return new Response(
+				JSON.stringify({
+					results: [{ Label: "4657 SILENT KNOLL DR, FALLBROOK, CA 92028", RadarIDs: ["PSILENT57"], Criteria: [{ name: "City", value: ["FALLBROOK"] }] }],
+				}),
+				{ status: 200 },
+			);
+		},
+	);
+	assert.equal(caSuggest[0]?.address, "4657 Silent Knoll Dr, Fallbrook, CA 92028");
+	assert.equal(caSuggest[0]?.radarId, "PSILENT57");
+
+	const txSuggest = await fetchPropertyRadarSuggestions(
+		"350 Congress Ave, Austin, TX 78701",
+		"radar-key",
+		async (input, init) => {
+			assert.equal(String(input).includes("/v1/suggestions/SiteAddress"), true);
+			const body = JSON.parse(String(init?.body || "{}")) as { Criteria?: { name: string; value: string[] }[] };
+			assert.deepEqual(body.Criteria, [{ name: "State", value: ["TX"] }]);
+			assert.equal(JSON.stringify(body).includes('"CA"'), false);
+			return new Response(
+				JSON.stringify({
+					results: [{ Label: "350 CONGRESS AVE, AUSTIN, TX 78701", RadarIDs: ["PAUSTIN350"], Criteria: [{ name: "State", value: ["TX"] }] }],
+				}),
+				{ status: 200 },
+			);
+		},
+	);
+	assert.equal(txSuggest[0]?.address.includes("Austin"), true);
+	assert.equal(txSuggest[0]?.address.includes("TX"), true);
+	assert.equal(txSuggest[0]?.radarId, "PAUSTIN350");
+
+	const nationwideSuggest = await fetchPropertyRadarSuggestions("4657 Silent Knoll", "radar-key", async (_input, init) => {
+		const body = JSON.parse(String(init?.body || "{}")) as { Criteria?: unknown };
+		assert.equal(body.Criteria, undefined);
+		return new Response(
+			JSON.stringify({
+				results: [
+					{ Label: "4657 SILENT KNOLL DR, FALLBROOK, CA 92028", RadarIDs: ["PSILENT57"] },
+					{ Label: "4657 SILENT KNOLL DR, AUSTIN, TX 78701", RadarIDs: ["PTXKNOLL"] },
+				],
+			}),
+			{ status: 200 },
+		);
+	});
+	assert.equal(nationwideSuggest.some((item) => item.radarId === "PSILENT57"), true);
+	assert.equal(nationwideSuggest.some((item) => item.radarId === "PTXKNOLL"), true);
+
+	clearHomeValueLookupCache();
+	const caLookup = await fetchPropertyRadarLookup(
+		"4657 Silent Knoll Dr, Fallbrook, CA 92028",
+		"radar-key",
+		async (input) => {
+			if (String(input).includes("/suggestions/SiteAddress")) {
+				return new Response(
+					JSON.stringify({ results: [{ Label: "4657 SILENT KNOLL DR, FALLBROOK, CA 92028", RadarIDs: ["PSILENT57"] }] }),
+					{ status: 200 },
+				);
+			}
+			assert.equal(String(input).includes("/v1/properties/PSILENT57"), true);
+			return new Response(JSON.stringify({ results: [{ AVM: 910000, Beds: 3, Baths: 2, SqFt: 1850 }] }), { status: 200 });
+		},
+	);
+	assert.equal(caLookup.estimate?.mid, 910000);
+
+	clearHomeValueLookupCache();
+	const txLookup = await fetchPropertyRadarLookup(
+		"350 Congress Ave, Austin, TX 78701",
+		"radar-key",
+		async (input) => {
+			if (String(input).includes("/suggestions/SiteAddress")) {
+				return new Response(
+					JSON.stringify({ results: [{ Label: "350 CONGRESS AVE, AUSTIN, TX 78701", RadarIDs: ["PAUSTIN350"] }] }),
+					{ status: 200 },
+				);
+			}
+			assert.equal(String(input).includes("/v1/properties/PAUSTIN350"), true);
+			return new Response(JSON.stringify({ results: [{ AVM: 640000, Beds: 2, Baths: 2, SqFt: 1100 }] }), { status: 200 });
+		},
+	);
+	assert.equal(txLookup.estimate?.mid, 640000);
+
 	const source = await import("node:fs").then((fs) => fs.readFileSync(new URL("./homeValue.ts", import.meta.url), "utf8"));
 	assert.equal(source.includes("RENTCAST"), false);
 	assert.equal(source.toLowerCase().includes("rentcast"), false);
@@ -375,6 +486,8 @@ async function assertProviders() {
 	assert.equal(source.includes("Purchase=0"), false);
 	assert.equal(source.includes("Purchase=1"), true);
 	assert.equal(source.includes("/v1/suggestions/SiteAddress"), true);
+	assert.equal(source.includes('state ? state[1] : "CA"'), false);
+	assert.equal(source.includes("californiaSuggestions"), false);
 }
 
 assertProviders()

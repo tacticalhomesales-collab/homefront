@@ -22,21 +22,20 @@ assert.equal(matchAdKeyword("nope", { realtor: "Realtor" }), null);
 assert.equal(matchAdKeyword("realtor", { realtor: "Realtor" }), "Realtor");
 
 assert.equal(sellerPageHeadline(undefined, undefined), SELLER_HEADLINE);
-assert.equal(sellerPageHeadline("home value"), "North County home value");
-assert.equal(sellerPageHeadline("what is my house worth?"), "What is my house worth in North County?");
+assert.equal(sellerPageHeadline("home value"), "What is my home worth?");
+assert.equal(sellerPageHeadline("what is my house worth?"), "What is my house worth?");
 assert.equal(sellerPageHeadline("sell my house"), "Sell my house in North County");
 assert.equal(sellerPageHeadline(undefined, "listing agent"), "A North County listing agent");
-assert.equal(sellerPageHeadline("not a keyword", "home value"), "North County home value");
+assert.equal(sellerPageHeadline("not a keyword", "home value"), "What is my home worth?");
 assert.equal(sellerPageHeadline("<img src=x>", "sell my house"), "Sell my house in North County");
-assert.equal(SELLER_HEADLINE, "What is my home worth in North County?");
-assert.equal(SELLER_SUBHEAD.includes("Comparative Market Analysis"), true);
-assert.equal(SELLER_SUBHEAD.includes("8+ page"), true);
-assert.equal(SELLER_SUBHEAD.includes("10+ page"), false);
-assert.equal(SELLER_SUBHEAD.includes("real nearby sales"), true);
-assert.equal(SELLER_SUBHEAD.includes("automated guess"), true);
-assert.equal(SELLER_SUBHEAD.toLowerCase().includes("free"), true);
-assert.equal(SELLER_SUBHEAD.toLowerCase().includes("in-depth"), true);
-assert.equal(SELLER_PAGE_TITLE.includes("North County"), true);
+assert.equal(SELLER_HEADLINE, "What is my home worth?");
+assert.equal(SELLER_HEADLINE.includes("North County"), false);
+assert.equal(SELLER_SUBHEAD, "Enter your property address for an instant estimate.");
+assert.equal(SELLER_SUBHEAD.toLowerCase().includes("free"), false);
+assert.equal(SELLER_SUBHEAD.toLowerCase().includes("in-depth"), false);
+assert.equal(SELLER_SUBHEAD.includes("$250"), false);
+assert.equal(SELLER_PAGE_TITLE.includes("North County"), false);
+assert.equal(SELLER_PAGE_TITLE.includes("What Is My Home Worth?"), true);
 assert.equal(SELLER_META_DESCRIPTION.includes("Comparative Market Analysis"), true);
 assert.equal(SELLER_SUBMIT_LABEL, "Send My Free Report");
 assert.equal(SELLER_CONSENT, "By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.");
@@ -44,6 +43,8 @@ assert.equal(sellerAddressOk("1"), false);
 assert.equal(sellerAddressOk("Fallbrook CA"), false);
 assert.equal(sellerAddressOk("12 Main Street, Fallbrook"), true);
 assert.equal(sellerAddressOk("420 E Fig St, Fallbrook, CA 92028"), true);
+assert.equal(sellerAddressOk("4657 Silent Knoll Dr, Fallbrook, CA 92028"), true);
+assert.equal(sellerAddressOk("350 Congress Ave, Austin, TX 78701"), true);
 assert.equal(SELLER_ADDRESS_ERROR, "Enter the property address.");
 assert.equal(SELLER_ESTIMATE_LABEL, "Get Instant Estimate");
 assert.equal(SELLER_LOADING_LABEL, "Looking up your home...");
@@ -71,8 +72,8 @@ assert.deepEqual([...SELLER_NEXT_STEPS], [
 	"We build your 8+ page custom CMA & seller net sheet",
 	"A team member sends it over and answers any questions",
 ]);
-assert.equal(SELLER_TEXT_NOW, "Text us now");
-assert.equal(SELLER_CALL_NOW, "Call us now");
+assert.equal(SELLER_TEXT_NOW, "Text us");
+assert.equal(SELLER_CALL_NOW, "Call us");
 
 assert.equal(pcsPageHeadline(undefined), PCS_HEADLINE);
 assert.equal(pcsPageHeadline("military relocation"), "Military relocation in North County");

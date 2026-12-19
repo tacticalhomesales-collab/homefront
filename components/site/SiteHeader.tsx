@@ -13,7 +13,17 @@ const LINKS = [
 	{ href: "/about", label: "About" },
 ];
 
-export default function SiteHeader({ overlay = false, locked = false, dense = false }: { overlay?: boolean; locked?: boolean; dense?: boolean }) {
+export default function SiteHeader({
+	overlay = false,
+	locked = false,
+	dense = false,
+	homeLink = false,
+}: {
+	overlay?: boolean;
+	locked?: boolean;
+	dense?: boolean;
+	homeLink?: boolean;
+}) {
 	const [open, setOpen] = useState(false);
 	const bar = overlay
 		? "absolute inset-x-0 top-0 z-30 text-white"
@@ -35,14 +45,18 @@ export default function SiteHeader({ overlay = false, locked = false, dense = fa
 						<span aria-hidden="true">{open ? "×" : "☰"}</span>
 					</button>
 				)}
-				{locked ? (
+				{locked && !homeLink ? (
 					<span className={wordmark}>HomeFront</span>
 				) : (
-					<Link href="/" aria-label="HomeFront" className={wordmark}>
+					<Link href="/" aria-label="HomeFront home" className={wordmark}>
 						HomeFront
 					</Link>
 				)}
-				{locked ? null : (
+				{homeLink ? (
+					<Link href="/" className="ml-auto text-sm font-bold text-white/80 hover:text-white">
+						← Home
+					</Link>
+				) : locked ? null : (
 					<nav aria-label="Primary" className="ml-auto hidden items-center gap-5 md:flex">
 						{LINKS.map((item) => (
 							<Link key={item.href} href={item.href} className={`text-sm font-bold ${link}`}>
