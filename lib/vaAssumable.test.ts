@@ -1,5 +1,4 @@
 import { strict as assert } from "node:assert";
-import { BUYER_SEND_DISCLOSURE } from "./buyerLanding";
 import { smsHref } from "./smsLink";
 import {
 	VA_AREAS,
@@ -16,7 +15,6 @@ import {
 	vaAssumableVisibleCopy,
 } from "./vaAssumable";
 
-assert.equal(VA_SEND_DISCLOSURE, BUYER_SEND_DISCLOSURE);
 assert.equal(
 	VA_SEND_DISCLOSURE,
 	"By tapping Send, you agree HomeFront Realty Group may text or call you about homes. Msg & data rates may apply. Reply STOP anytime.",

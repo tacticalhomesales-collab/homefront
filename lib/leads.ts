@@ -12,13 +12,19 @@ import { CA_PROGRAMS_STATEWIDE_V0 } from "@/lib/programs/ca_statewide_v0";
 import { resolveLeadContact } from "@/lib/leadContact";
 
 export type LeadPayload = {
-	lead_name: string;
+	lead_name?: string | null;
 	lead_phone: string;
 	lead_email?: string | null;
 	ref_code?: string | null;
   journey?: Record<string, any> | null;
   notes?: string | null;
 };
+
+/** Leads.NAME is required. A blank or missing name still inserts. */
+export function normalizeStoredLeadName(value: unknown): string {
+	const name = typeof value === "string" ? value.trim() : "";
+	return name || "Website lead";
+}
 
 function buildContactHash(phone: string | null | undefined, email: string | null | undefined): string | null {
 	const normalizedEmail = (email || "").trim().toLowerCase();
@@ -46,7 +52,8 @@ function isCaliforniaLocation(raw: string | null | undefined): boolean {
 }
 
 export async function createSupabaseLead(payload: LeadPayload) {
-	const { lead_name, ref_code = null, journey = null, notes = null } = payload;
+	const { ref_code = null, journey = null, notes = null } = payload;
+	const lead_name = normalizeStoredLeadName(payload.lead_name);
 	const contact = resolveLeadContact(payload.lead_phone, payload.lead_email);
 	if (!contact.ok) return { ok: false as const, error: contact.message };
 	const lead_phone = contact.phone;

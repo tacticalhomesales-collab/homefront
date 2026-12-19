@@ -1,7 +1,8 @@
-import { BUYER_SEND_DISCLOSURE, buyerTapConsent } from "@/lib/buyerLanding";
+import { buyerTapConsent } from "@/lib/buyerLanding";
 
-/** Same disclosure the buyer page prints under its button. */
-export const VA_SEND_DISCLOSURE = BUYER_SEND_DISCLOSURE;
+/** Phone is still required on this form, so the line stays text-or-call. */
+export const VA_SEND_DISCLOSURE =
+	"By tapping Send, you agree HomeFront Realty Group may text or call you about homes. Msg & data rates may apply. Reply STOP anytime.";
 
 export const VA_ASSUMABLE_PATH = "/va-assumable-loans";
 export const VA_ASSUMABLE_SOURCE = "va_assumable";
@@ -121,7 +122,7 @@ export function vaAssumableLeadRequest(input: {
 	consentedAt: string;
 	attribution: Record<string, string>;
 }) {
-	const consent = buyerTapConsent(input.consentedAt);
+	const consent = buyerTapConsent(input.consentedAt, VA_SEND_DISCLOSURE);
 	const body: {
 		lead_name: string;
 		lead_phone: string;

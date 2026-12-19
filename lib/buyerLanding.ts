@@ -25,16 +25,17 @@ export const BUYER_KEYWORD_HEADLINES: Record<string, string> = {
 export const BUYER_THANKS = "Got it. We'll send homes that match your area and budget soon.";
 export const BUYER_SUBMIT_LABEL = "Send Me Matching Homes";
 export const BUYER_SEND_DISCLOSURE =
-	"By tapping Send, you agree HomeFront Realty Group may text or call you about homes. Msg & data rates may apply. Reply STOP anytime.";
+	"By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.";
+export const BUYER_NAME_FALLBACK = "Website lead";
 
-export function buyerTapConsent(consentedAt: string): {
+export function buyerTapConsent(consentedAt: string, consentText = BUYER_SEND_DISCLOSURE): {
 	sms_consent: true;
 	consent_text: string;
 	consented_at: string;
 } {
 	return {
 		sms_consent: true,
-		consent_text: BUYER_SEND_DISCLOSURE,
+		consent_text: consentText,
 		consented_at: consentedAt,
 	};
 }
@@ -56,6 +57,39 @@ export const BUYER_BUDGETS = ["Under $500K", "$500K–$700K", "$700K–$900K", "
 
 export function buyerRequestNotes(areas: string[], budget: string): string {
 	return `Preferred area: ${areas.join(", ")}; budget: ${budget}`;
+}
+
+/** Blank names still save. The Leads.NAME column is required, so a generic label is stored. */
+export function buyerLeadName(raw: string): string {
+	const name = raw.trim();
+	return name || BUYER_NAME_FALLBACK;
+}
+
+/**
+ * Text-us draft. Chosen areas and budget go in the body.
+ * Never a person's name, and never "Hi HomeFront".
+ */
+export function buyerSmsDraft(areas: string[], budget: string): string {
+	const places = areas.map((area) => area.trim()).filter(Boolean);
+	const areaText = joinBuyerAreas(places);
+	const price = budget.trim();
+	let draft = BUYER_ADDRESS_DRAFT;
+	if (areaText && price) {
+		draft = `Hi, I'm looking for homes in ${areaText} (${price}). Can you text me a few options?`;
+	} else if (areaText) {
+		draft = `Hi, I'm looking for homes in ${areaText}. Can you text me a few options?`;
+	} else if (price) {
+		draft = `Hi, I'm looking for homes around ${price}. Can you text me a few options?`;
+	}
+	if (/\b(homefront|kienan|wubs)\b/i.test(draft) || /^hi homefront\b/i.test(draft)) return BUYER_ADDRESS_DRAFT;
+	return draft;
+}
+
+function joinBuyerAreas(areas: string[]): string {
+	if (areas.length === 0) return "";
+	if (areas.length === 1) return areas[0];
+	if (areas.length === 2) return `${areas[0]} and ${areas[1]}`;
+	return `${areas.slice(0, -1).join(", ")}, and ${areas[areas.length - 1]}`;
 }
 
 /** True only for an exact area=fallbrook query value, ignoring case and surrounding space. */

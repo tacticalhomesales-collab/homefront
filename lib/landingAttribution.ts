@@ -1,6 +1,6 @@
 export const LANDING_ATTR_KEY = "hf_landing_attr";
 
-const KEYS = ["gclid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+const KEYS = ["gclid", "gbraid", "wbraid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
 export type LandingAttribution = Partial<Record<(typeof KEYS)[number], string>>;
 
@@ -14,6 +14,10 @@ export function landingAttributionFromSearch(search: string): LandingAttribution
 	return attribution;
 }
 
+export function hasLandingSignal(attribution: LandingAttribution): boolean {
+	return Boolean(attribution.gclid || attribution.gbraid || attribution.wbraid || attribution.utm_source);
+}
+
 export function rememberLandingAttribution(href: string, storage: Storage | null = landingStorage()): void {
 	if (!storage) return;
 	let url: URL;
@@ -23,15 +27,21 @@ export function rememberLandingAttribution(href: string, storage: Storage | null
 		return;
 	}
 	const fresh = landingAttributionFromSearch(url.search);
-	if (!fresh.gclid && !fresh.utm_source) return;
+	if (!hasLandingSignal(fresh)) return;
 	const existing = readLandingAttribution(storage);
 	if (!existing) {
 		writeLandingAttribution(storage, JSON.stringify(fresh));
 		return;
 	}
-	if (!existing.gclid && fresh.gclid) {
-		writeLandingAttribution(storage, JSON.stringify({ ...existing, gclid: fresh.gclid }));
+	const next = { ...existing };
+	let changed = false;
+	for (const key of KEYS) {
+		if (!next[key] && fresh[key]) {
+			next[key] = fresh[key];
+			changed = true;
+		}
 	}
+	if (changed) writeLandingAttribution(storage, JSON.stringify(next));
 }
 
 function writeLandingAttribution(storage: Storage, value: string) {
@@ -59,7 +69,7 @@ export function readLandingAttribution(storage: Storage | null = landingStorage(
 	}
 }
 
-/** Fill click ids the current URL lost after the first landing view. A live gclid always wins. */
+/** Fill click ids the current URL lost after the first landing view. A live click id always wins. */
 export function mergeLandingAttribution<T extends object>(row: T, stored: LandingAttribution | null): T {
 	if (!stored) return row;
 	const next = { ...row } as T & LandingAttribution;

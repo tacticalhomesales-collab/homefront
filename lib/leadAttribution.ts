@@ -25,7 +25,7 @@ export function attributionFromSearch(search: string): Record<string, string> {
 	return attribution;
 }
 
-/** Live URL wins. First-touch values fill keys this page dropped. lid stays off the lead row. */
+/** Live URL wins. First-touch gclid, gbraid, wbraid, and utm_* fill keys this page dropped. lid stays off the lead row. */
 export function attributionWithLanding(search: string, stored: LandingAttribution | null): Record<string, string> {
 	const live = attributionFromSearch(search);
 	if (!stored) return live;
