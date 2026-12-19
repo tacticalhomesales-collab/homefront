@@ -4,7 +4,7 @@ import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { consultationOfferHref } from "@/lib/consultationOffer";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { TEAM_LINE_DIGITS, telHref } from "@/lib/site/roster";
-import { IconBadge, KeyHomeIcon, TrendIcon } from "./HomeIcons";
+import { ChatBubbleIcon, DollarIcon, IconBadge, KeyHomeIcon, PhoneHandsetIcon, TrendIcon } from "./HomeIcons";
 
 const NOTE_ID = "hf-hero-sms-note";
 const draft = SMS_DRAFTS.general;
@@ -46,14 +46,15 @@ export default function HeroActions() {
 				onClick={(event) => {
 					event.currentTarget.href = consultationOfferHref("seller", window.location.search);
 				}}
-				className="hf-hero-in hf-hero-d3 relative mt-2 flex min-h-12 w-full items-center gap-2.5 overflow-hidden rounded-[16px] border border-[rgba(56,189,248,0.35)] bg-[#172840] px-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:mt-3"
+				className="hf-hero-in hf-hero-d3 relative mt-2 flex min-h-12 w-full items-center gap-2.5 overflow-hidden rounded-[16px] border border-[rgba(251,191,36,0.6)] px-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:mt-3"
+				style={{ background: "linear-gradient(135deg, #2b2a26 0%, #172840 60%)" }}
 			>
-				<span className="absolute inset-y-0 left-0 w-[3px] bg-[#38bdf8]" aria-hidden="true" />
-				<IconBadge>
-					<TrendIcon />
+				<span className="absolute inset-y-0 left-0 w-[3.5px] bg-[#fbbf24]" aria-hidden="true" />
+				<IconBadge tone="amber">
+					<DollarIcon />
 				</IconBadge>
 				<span className="min-w-0 flex-1 text-left text-[13px] font-bold leading-tight sm:text-[14px]">Get your free instant home estimate</span>
-				<span className="shrink-0 text-lg leading-none text-[#38bdf8]" aria-hidden="true">
+				<span className="shrink-0 text-lg leading-none text-[#fbbf24]" aria-hidden="true">
 					→
 				</span>
 			</a>
@@ -63,17 +64,19 @@ export default function HeroActions() {
 					data-hf-text-us=""
 					aria-describedby={NOTE_ID}
 					onClick={(event) => onTextUsClick(draft, event)}
-					className="flex min-h-11 items-center justify-center rounded-full bg-[#1d6fa5] px-3 text-[13px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+					className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#1d6fa5] px-3 text-[13px] font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 				>
+					<ChatBubbleIcon />
 					Text us
 				</a>
 				<a
 					href={telHref(TEAM_LINE_DIGITS)}
 					onClick={onCallUsClick}
 					aria-label="Call (442) 436-8161"
-					className="flex min-h-11 items-center justify-center rounded-full bg-white px-2 text-[13px] font-bold whitespace-nowrap text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+					className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-bold whitespace-nowrap text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 				>
-					Call (442) 436-8161
+					<PhoneHandsetIcon />
+					Call us
 				</a>
 			</div>
 			<p id={NOTE_ID} className="sr-only">
