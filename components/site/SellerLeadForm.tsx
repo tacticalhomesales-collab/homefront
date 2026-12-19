@@ -98,7 +98,7 @@ export default function SellerLeadForm() {
 
 	useEffect(() => {
 		const query = address.trim();
-		if (query.length < 4 || step === "loading" || query === pickedAddress.current) {
+		if (query.length < 4 || step === "loading" || (step === "result" && query === lookedUpAddress) || query === pickedAddress.current) {
 			setSuggestions([]);
 			setSuggestOpen(false);
 			return;
@@ -121,7 +121,7 @@ export default function SellerLeadForm() {
 				});
 		}, 275);
 		return () => window.clearTimeout(handle);
-	}, [address, step]);
+	}, [address, step, lookedUpAddress]);
 
 	useEffect(() => {
 		function closeOnOutside(event: PointerEvent) {
@@ -367,12 +367,12 @@ export default function SellerLeadForm() {
 			</form>
 
 			{step === "result" ? (
-				<div className="mt-2">
+				<div className="mt-1.5">
 					{estimate ? (
-						<section className={`${card} px-3 py-2`} data-hf-estimate="">
+						<section className={`${card} px-3 py-1.5`} data-hf-estimate="">
 							{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#1d6fa5]">{label}</p> : null}
 							<p className="text-[12px] font-bold leading-tight text-[#3e5166]">Estimated Home Value</p>
-							<p className="mt-0.5 text-[32px] font-extrabold leading-none tracking-tight text-[#1d6fa5] sm:text-[40px]">
+							<p className="mt-0.5 text-[30px] font-extrabold leading-none tracking-tight text-[#1d6fa5] sm:text-[40px]">
 								{money(estimate.mid)}
 							</p>
 							<p className="mt-1 text-sm font-bold leading-tight text-[#1d6fa5]">
@@ -390,7 +390,7 @@ export default function SellerLeadForm() {
 					)}
 
 					<details
-						className={`${card} mt-2 px-3 py-2`}
+						className={`${card} mt-1.5 px-3 py-1.5`}
 						open={revealOpen}
 						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 					>
@@ -443,7 +443,7 @@ export default function SellerLeadForm() {
 								disabled={saving}
 								aria-describedby="seller-lead-consent"
 								data-hf-cta=""
-								className="mt-1.5 flex min-h-11 w-[calc(100%-4.5rem)] items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+								className="mt-1 flex min-h-11 w-[calc(100%-4.5rem)] items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
 							>
 								{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
 							</button>
