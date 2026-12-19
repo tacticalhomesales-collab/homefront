@@ -99,55 +99,6 @@ function PinIcon({ className = "h-4 w-4" }: { className?: string }) {
 	);
 }
 
-function StatIcon({ name }: { name: "bed" | "bath" | "ruler" | "calendar" | "land" | "tag" }) {
-	const common = { viewBox: "0 0 24 24", className: "h-4 w-4", fill: "none", stroke: "#8ec8f0", strokeWidth: 1.8, "aria-hidden": true as const };
-	if (name === "bed") {
-		return (
-			<svg {...common}>
-				<path d="M3 18V9.5A2.5 2.5 0 0 1 5.5 7H11v6H3Zm8-6h7.5A2.5 2.5 0 0 1 21 14.5V18" />
-				<path d="M3 18h18" />
-			</svg>
-		);
-	}
-	if (name === "bath") {
-		return (
-			<svg {...common}>
-				<path d="M5 12h14v3a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-3Z" />
-				<path d="M7 12V7.5A2.5 2.5 0 0 1 9.5 5H11" />
-			</svg>
-		);
-	}
-	if (name === "ruler") {
-		return (
-			<svg {...common}>
-				<path d="M4 16 16 4l4 4L8 20 4 16Z" />
-				<path d="m9 11 1.5 1.5M12 8l1.5 1.5" />
-			</svg>
-		);
-	}
-	if (name === "calendar") {
-		return (
-			<svg {...common}>
-				<rect x="4" y="5" width="16" height="15" rx="2" />
-				<path d="M8 3v4M16 3v4M4 10h16" />
-			</svg>
-		);
-	}
-	if (name === "land") {
-		return (
-			<svg {...common}>
-				<path d="M4 18 9 8l4 6 2-3 5 7H4Z" />
-			</svg>
-		);
-	}
-	return (
-		<svg {...common}>
-			<path d="M4 12V5h7l9 9-7 7-9-9Z" />
-			<circle cx="8.5" cy="8.5" r="1.2" />
-		</svg>
-	);
-}
-
 function OfferIcon({ name }: { name: "chart" | "calc" | "shield" }) {
 	const common = { viewBox: "0 0 24 24", className: "h-4 w-4", fill: "none", stroke: "#1d6fa5", strokeWidth: 1.8, "aria-hidden": true as const };
 	if (name === "chart") {
@@ -469,7 +420,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 	const confirmedAddress = (lookedUpAddress || address).trim();
 
 	return (
-		<div className="mt-2">
+		<div className="mt-2 pb-16">
 			{step === "result" && !done ? null : (
 				<h1
 					className="max-w-full font-bold leading-tight tracking-tight whitespace-normal text-white min-[375px]:whitespace-nowrap"
@@ -482,8 +433,8 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 			<form className="mt-2" onSubmit={(event) => void lookup(event)}>
 				<div className="relative" ref={suggestBox}>
 					<label className="block text-sm font-bold leading-tight text-white">
-						Property address
-						<span className="relative mt-1.5 block">
+						{step === "result" && !done ? <span className="sr-only">Property address</span> : "Property address"}
+						<span className={`relative block ${step === "result" && !done ? "" : "mt-1.5"}`}>
 							<span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
 								<PinIcon className="h-5 w-5" />
 							</span>
@@ -598,47 +549,35 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 								<span>{money(estimate.high)}</span>
 							</div>
 							{specs ? (
-								<div className="mt-2 grid grid-cols-3 gap-1.5" data-hf-specs="">
+								<div className="mt-2 grid grid-cols-3 gap-1" data-hf-specs="">
 									{specs.beds != null ? (
-										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
-											<StatIcon name="bed" />
-											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{specs.beds} Beds</p>
-											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Bedrooms</p>
+										<div className="rounded-[8px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1">
+											<p className="text-[11px] font-bold leading-tight text-white">{specs.beds} Beds</p>
 										</div>
 									) : null}
 									{specs.baths != null ? (
-										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
-											<StatIcon name="bath" />
-											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{specs.baths} Baths</p>
-											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Bathrooms</p>
+										<div className="rounded-[8px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1">
+											<p className="text-[11px] font-bold leading-tight text-white">{specs.baths} Baths</p>
 										</div>
 									) : null}
 									{specs.sqft != null ? (
-										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
-											<StatIcon name="ruler" />
-											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{Math.round(specs.sqft).toLocaleString("en-US")} Sq Ft</p>
-											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Living Area</p>
+										<div className="rounded-[8px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1">
+											<p className="text-[11px] font-bold leading-tight text-white">{Math.round(specs.sqft).toLocaleString("en-US")} Sq Ft</p>
 										</div>
 									) : null}
 									{specs.yearBuilt != null ? (
-										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
-											<StatIcon name="calendar" />
-											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">Built {specs.yearBuilt}</p>
-											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Year Built</p>
+										<div className="rounded-[8px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1">
+											<p className="text-[11px] font-bold leading-tight text-white">Built {specs.yearBuilt}</p>
 										</div>
 									) : null}
 									{specs.lotAcres != null ? (
-										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
-											<StatIcon name="land" />
-											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{formatAcres(specs.lotAcres)}</p>
-											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Lot Size</p>
+										<div className="rounded-[8px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1">
+											<p className="text-[11px] font-bold leading-tight text-white">{formatAcres(specs.lotAcres)}</p>
 										</div>
 									) : null}
 									{lastSaleLabel(specs) ? (
-										<div className="rounded-[10px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1.5">
-											<StatIcon name="tag" />
-											<p className="mt-0.5 text-[12px] font-bold leading-tight text-white">{lastSaleLabel(specs)}</p>
-											<p className="text-[9px] font-bold uppercase tracking-wide text-[#94b8db]">Last Sale</p>
+										<div className="rounded-[8px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1">
+											<p className="text-[11px] font-bold leading-tight text-white">{lastSaleLabel(specs)}</p>
 										</div>
 									) : null}
 								</div>
