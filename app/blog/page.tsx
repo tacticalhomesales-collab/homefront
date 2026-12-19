@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import ContactTrackingReady from "@/components/ContactTrackingReady";
+import BlogCtas from "@/components/site/BlogCtas";
+import OrganicPage from "@/components/site/OrganicPage";
+import { homeDisplay } from "@/components/site/homeFont";
+import { BLOG_POSTS, blogPostPath } from "@/lib/blogPosts";
+import { pageMeta } from "@/lib/pageMeta";
+
+const title = "North County home questions | HomeFront Blog";
+const description =
+	"Question-style notes on buying, selling, and PCS moves in Fallbrook, Bonsall, Oceanside, Temecula, and near Camp Pendleton.";
+
+export const metadata: Metadata = pageMeta({ title, description, path: "/blog" });
+
+export default function BlogIndexPage() {
+	return (
+		<OrganicPage>
+			<ContactTrackingReady />
+			<main className="mx-auto max-w-3xl px-4 pb-8 pt-4 md:px-8 md:pt-8">
+				<p className="text-[12px] font-semibold tracking-[0.16em] text-[#38bdf8] uppercase">HomeFront Realty Group</p>
+				<h1 className={`${homeDisplay.className} mt-2 text-[32px] leading-[1.08] font-extrabold tracking-[-0.04em] text-white md:text-[42px]`}>
+					North County home questions
+				</h1>
+				<p className="mt-3 max-w-2xl text-base leading-relaxed text-[#cbd5e1]">
+					Short answers on selling, buying, and choosing a town for a Camp Pendleton move. New notes land here as they are written.
+				</p>
+				<ul className="mt-6 grid gap-3">
+					{BLOG_POSTS.map((post) => (
+						<li key={post.slug}>
+							<Link
+								href={blogPostPath(post.slug)}
+								className="relative block overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840] p-4 md:p-5"
+							>
+								<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
+								<p className="text-[12px] font-semibold tracking-[0.16em] text-[#38bdf8] uppercase">{post.eyebrow}</p>
+								<h2 className="mt-2 text-[22px] font-bold leading-snug tracking-[-0.02em] text-white">{post.title}</h2>
+								<p className="mt-2 text-[15px] leading-relaxed text-[#cbd5e1]">{post.description}</p>
+								<p className="mt-3 text-sm font-bold text-[#fbbf24]">Read the answer →</p>
+							</Link>
+						</li>
+					))}
+				</ul>
+				<BlogCtas />
+			</main>
+		</OrganicPage>
+	);
+}
