@@ -487,7 +487,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 							aria-autocomplete="list"
 							autoComplete="off"
 							maxLength={200}
-							placeholder="Street address, city or ZIP"
+							placeholder="Start typing your address..."
 						/>
 						</span>
 					</label>
