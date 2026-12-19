@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import HomeHero from "@/components/site/HomeHero";
 import HomeScreen from "@/components/site/HomeScreen";
 import MarketingPage from "@/components/site/MarketingPage";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import { founderCredentialLines } from "@/lib/founderCredentials";
 import { pageMeta } from "@/lib/pageMeta";
+import { visitorLocationFromHeaders } from "@/lib/visitorLocation";
 import "@/components/site/homeLuxury.css";
 
 export const metadata: Metadata = pageMeta({
@@ -19,13 +21,18 @@ export const metadata: Metadata = pageMeta({
 	},
 });
 
-export default function HomePage() {
+export default async function HomePage({
+	searchParams,
+}: {
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+	const visitor = visitorLocationFromHeaders(await headers(), await searchParams);
 	return (
 		<MarketingPage overlay surface="navy">
 			<main className="bg-[#101c2e]">
 				<ContactTrackingReady />
 				<HomeHero />
-				<HomeScreen founderCredentials={founderCredentialLines()} />
+				<HomeScreen founderCredentials={founderCredentialLines()} visitor={visitor} />
 			</main>
 		</MarketingPage>
 	);

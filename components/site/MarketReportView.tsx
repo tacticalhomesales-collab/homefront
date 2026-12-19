@@ -5,17 +5,25 @@ import { useEffect } from "react";
 import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { consultationOfferHref } from "@/lib/consultationOffer";
 import {
-	MARKET_REPORT_CITIES,
 	MARKET_REPORT_COMMENTARY,
 	MARKET_REPORT_COMMENTARY_TITLE,
 	MARKET_REPORT_ESTIMATE_LABEL,
 	MARKET_REPORT_EYEBROW,
 	MARKET_REPORT_PERIOD,
+	MARKET_REPORT_SNAPSHOT_NOTE,
 	MARKET_REPORT_SOURCE_NOTE,
 	MARKET_REPORT_TITLE,
+	MARKET_REPORT_YOUR_AREA,
+	orderedMarketReportCities,
 } from "@/lib/marketReport";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { TEAM_LINE_DIGITS, telHref } from "@/lib/site/roster";
+import {
+	customMarketReportHeading,
+	isMarketReportCity,
+	type VisitorLocation,
+} from "@/lib/visitorLocation";
+import CustomMarketReportForm from "./CustomMarketReportForm";
 import { ChartIcon, ChatBubbleIcon, DollarIcon, IconBadge, PhoneHandsetIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 
@@ -23,11 +31,15 @@ const NOTE_ID = "hf-market-sms-note";
 const CARD = "relative overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840]";
 const draft = SMS_DRAFTS.general;
 
-export default function MarketReportView() {
+export default function MarketReportView({ visitor = null }: { visitor?: VisitorLocation | null }) {
 	useEffect(() => {
 		document.body.classList.add("hf-navy-page");
 		return () => document.body.classList.remove("hf-navy-page");
 	}, []);
+
+	const localCity = visitor && isMarketReportCity(visitor.city) ? visitor.city : null;
+	const customCity = visitor && !localCity ? visitor : null;
+	const cities = orderedMarketReportCities(localCity);
 
 	return (
 		<main className="bg-[#101c2e] px-4 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.75rem))] pb-28 text-white max-md:pr-[5.5rem] md:px-8 md:pt-28 md:pb-28">
@@ -51,16 +63,41 @@ export default function MarketReportView() {
 				</div>
 				<p className="mt-4 max-w-2xl text-base leading-relaxed text-[#cbd5e1]">{MARKET_REPORT_SOURCE_NOTE}</p>
 
-				<ul className="mt-6 grid gap-3">
-					{MARKET_REPORT_CITIES.map((city) => (
-						<li key={city.id} className={`${CARD} p-4 md:p-5`}>
-							<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
-							<p className="text-lg font-bold text-white">{city.name}</p>
-							<p className="mt-2 text-[28px] leading-none font-extrabold tracking-[-0.03em] text-[#fbbf24]">{city.medianSalePrice}</p>
-							<p className="mt-1 text-sm text-[#cbd5e1]">Median sale price</p>
-							<p className="mt-3 text-base font-semibold text-white">{city.homesSold} homes sold</p>
-						</li>
-					))}
+				{customCity ? (
+					<section className={`${CARD} mt-6 p-4 md:p-5`} aria-labelledby="custom-market-report-heading">
+						<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
+						<h2 id="custom-market-report-heading" className={`${homeDisplay.className} text-[22px] leading-tight font-extrabold tracking-[-0.03em] text-white md:text-[26px]`}>
+							{customMarketReportHeading(customCity)}
+						</h2>
+						<CustomMarketReportForm location={customCity} />
+						<p className="mt-3 text-sm text-[#cbd5e1]">
+							<a href="#north-county-snapshot" className="font-bold text-[#38bdf8] underline underline-offset-2">
+								{MARKET_REPORT_SNAPSHOT_NOTE}
+							</a>
+						</p>
+					</section>
+				) : null}
+
+				<ul id="north-county-snapshot" className="mt-6 grid gap-3">
+					{cities.map((city) => {
+						const yours = localCity != null && city.name.toLowerCase() === localCity.toLowerCase();
+						return (
+							<li key={city.id} className={`${CARD} p-4 md:p-5 ${yours ? "ring-1 ring-[#38bdf8]/70" : ""}`}>
+								<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
+								<div className="flex items-start justify-between gap-3">
+									<p className="text-lg font-bold text-white">{city.name}</p>
+									{yours ? (
+										<span className="rounded-full border border-[#38bdf8]/50 bg-[#38bdf8]/15 px-2.5 py-0.5 text-[11px] font-bold tracking-[0.04em] text-[#38bdf8]">
+											{MARKET_REPORT_YOUR_AREA}
+										</span>
+									) : null}
+								</div>
+								<p className="mt-2 text-[28px] leading-none font-extrabold tracking-[-0.03em] text-[#fbbf24]">{city.medianSalePrice}</p>
+								<p className="mt-1 text-sm text-[#cbd5e1]">Median sale price</p>
+								<p className="mt-3 text-base font-semibold text-white">{city.homesSold} homes sold</p>
+							</li>
+						);
+					})}
 				</ul>
 
 				<section className={`${CARD} mt-6 p-5 md:p-6`} aria-labelledby="market-commentary-heading">

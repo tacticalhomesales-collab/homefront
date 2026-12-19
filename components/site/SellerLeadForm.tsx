@@ -40,6 +40,7 @@ import {
 	SELLER_THANKS_BODY,
 	sellerAddressOk,
 } from "@/lib/sellerLanding";
+import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation";
 
 const field = "mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal leading-tight text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const addressField = "h-14 min-h-[56px] w-full rounded-full border-2 border-[#2b4568] bg-white py-4 pl-12 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
@@ -217,7 +218,13 @@ function contactFromSingleField(raw: string) {
 	return resolveLeadContact(value, "");
 }
 
-export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headline?: string }) {
+export default function SellerLeadForm({
+	headline = SELLER_HEADLINE,
+	visitor = null,
+}: {
+	headline?: string;
+	visitor?: VisitorLocation | null;
+}) {
 	const sent = useRef(false);
 	const looking = useRef(false);
 	const [step, setStep] = useState<Step>("address");
@@ -540,7 +547,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 						)}
 					</button>
 				) : null}
-				{step1 ? <p className="mt-3 text-center text-xs text-slate-400">{SELLER_LOOKUP_NOTE}</p> : null}
+				{step1 ? <p className="mt-3 text-center text-xs text-slate-400">{sellerLookupNoteFor(visitor, SELLER_LOOKUP_NOTE)}</p> : null}
 				</div>
 			</form>
 

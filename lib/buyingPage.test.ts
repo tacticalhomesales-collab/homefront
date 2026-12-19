@@ -35,6 +35,10 @@ const buyingPage = readFileSync(new URL("../app/buying/page.tsx", import.meta.ur
 const buyingLanding = readFileSync(new URL("../components/site/BuyingLanding.tsx", import.meta.url), "utf8");
 assert.equal(buyingPage.includes("BuyingLanding"), true);
 assert.equal(buyingPage.includes("QuickLeadForm"), false);
+assert.equal(buyingPage.includes("visitorLocationFromHeaders"), true);
+assert.equal(buyingLanding.includes("buyingServingBadge"), true);
+assert.equal(buyingLanding.includes("formatVisitorPlace"), true);
+assert.equal(buyingLanding.includes("Serving buyers in"), false);
 assert.equal(buyingLanding.includes("#101c2e"), true);
 assert.equal(buyingLanding.includes("#172840"), true);
 assert.equal(buyingLanding.includes("#2b4568"), true);

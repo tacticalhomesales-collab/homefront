@@ -18,6 +18,7 @@ import {
 } from "@/lib/buyingPage";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
+import { buyingServingBadge, formatVisitorPlace, type VisitorLocation } from "@/lib/visitorLocation";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
 import SavingsCard from "./SavingsCard";
@@ -33,7 +34,8 @@ function contactFromSingleField(raw: string) {
 	return resolveLeadContact(value, "");
 }
 
-export default function BuyingLanding() {
+export default function BuyingLanding({ visitor = null }: { visitor?: VisitorLocation | null }) {
+	const badge = buyingServingBadge(visitor);
 	return (
 		<div className={`${homeDisplay.variable} hf-site min-h-screen bg-[#101c2e] text-white`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<NavyPageClass />
@@ -42,9 +44,14 @@ export default function BuyingLanding() {
 				<h1 className={`${homeDisplay.className} text-[30px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>
 					{BUYING_HEADLINE}
 				</h1>
+				{badge ? (
+					<p className="mt-2 inline-flex rounded-full border border-[#38bdf8]/40 bg-[#172840] px-3 py-1 text-[12px] font-bold tracking-[0.02em] text-[#38bdf8]">
+						{badge}
+					</p>
+				) : null}
 				<div className="mt-3 grid gap-3 md:grid-cols-2 md:items-start">
 					<SavingsCard compact className="!p-4" />
-					<BuyingForm />
+					<BuyingForm visitor={visitor} />
 				</div>
 			</main>
 			<footer className="px-4 pb-28 pr-20 text-center text-xs leading-relaxed text-white/80">
@@ -54,11 +61,11 @@ export default function BuyingLanding() {
 	);
 }
 
-function BuyingForm() {
+function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 	const sent = useRef(false);
 	const [name, setName] = useState("");
 	const [contact, setContact] = useState("");
-	const [area, setArea] = useState("");
+	const [area, setArea] = useState(visitor ? formatVisitorPlace(visitor) : "");
 	const [company, setCompany] = useState("");
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
