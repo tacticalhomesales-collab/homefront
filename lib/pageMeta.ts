@@ -8,11 +8,13 @@ export function pageMeta({
   description,
   path,
   image,
+  type = "website",
 }: {
   title: string;
   description: string;
   path: string;
   image?: { url: string; width: number; height: number; alt: string };
+  type?: "website" | "article";
 }): Metadata {
   const url = `${ORIGIN}${path}`;
   const photo = image ?? {
@@ -30,7 +32,7 @@ export function pageMeta({
       description,
       url,
       siteName: "HomeFront",
-      type: "website",
+      type,
       images: [photo],
     },
     twitter: {
