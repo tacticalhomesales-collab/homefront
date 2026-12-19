@@ -36,7 +36,7 @@ import {
 } from "@/lib/sellerLanding";
 
 const field = "mt-0.5 w-full rounded-full border border-[#d7e0ea] bg-[#f1f5f9] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
-const addressField = "w-full rounded-full border-0 bg-white px-3 py-1 pl-9 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const addressField = "h-14 min-h-[56px] w-full rounded-full border-2 border-[#2b4568] bg-white py-4 pl-12 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const card = "rounded-[18px] border border-white/10 bg-white text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 type Step = "address" | "loading" | "result";
@@ -90,9 +90,9 @@ function lastSaleLabel(specs: HomeValueSpecs): string | null {
 	return null;
 }
 
-function PinIcon() {
+function PinIcon({ className = "h-4 w-4" }: { className?: string }) {
 	return (
-		<svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="#1d6fa5" strokeWidth="1.8" aria-hidden="true">
+		<svg viewBox="0 0 24 24" className={className} fill="none" stroke="#1d6fa5" strokeWidth="1.8" aria-hidden="true">
 			<path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" />
 			<circle cx="12" cy="11" r="2.2" />
 		</svg>
@@ -481,11 +481,11 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 			{step !== "result" && !done ? <p className="mt-2 text-base leading-snug text-white/80">{SELLER_SUBHEAD}</p> : null}
 			<form className="mt-2" onSubmit={(event) => void lookup(event)}>
 				<div className="relative" ref={suggestBox}>
-					<label className="block text-[13px] font-bold leading-tight text-white">
+					<label className="block text-sm font-bold leading-tight text-white">
 						Property address
-						<span className="relative mt-0.5 block">
-							<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
-								<PinIcon />
+						<span className="relative mt-1.5 block">
+							<span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
+								<PinIcon className="h-5 w-5" />
 							</span>
 						<input
 							className={addressField}
