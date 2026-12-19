@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import ContactTrackingReady from "@/components/ContactTrackingReady";
+import BlogCtas from "@/components/site/BlogCtas";
+import OrganicPage from "@/components/site/OrganicPage";
+import { homeDisplay } from "@/components/site/homeFont";
+import { BLOG_POSTS, blogArticleJsonLd, blogFaqJsonLd, blogPostBySlug, blogPostPath } from "@/lib/blogPosts";
+import { pageMeta } from "@/lib/pageMeta";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+	return BLOG_POSTS.map((post) => ({ slug: post.slug }));
+}
+
+export async function generateMetadata({
+	params,
+}: {
+	params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+	const { slug } = await params;
+	const post = blogPostBySlug(slug);
+	if (!post) return { title: "Article not found | HomeFront", robots: { index: false, follow: false } };
+	return pageMeta({
+		title: `${post.title} | HomeFront`,
+		description: post.description,
+		path: blogPostPath(post.slug),
+		type: "article",
+	});
+}
+
+export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+	const { slug } = await params;
+	const post = blogPostBySlug(slug);
+	if (!post) notFound();
+	const faqLd = blogFaqJsonLd(post);
+	return (
+		<OrganicPage>
+			<ContactTrackingReady />
+			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogArticleJsonLd(post)) }} />
+			{faqLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} /> : null}
+			<article className="mx-auto max-w-3xl px-4 pb-8 pt-4 md:px-8 md:pt-8">
+				<p className="text-sm font-bold">
+					<Link href="/blog" className="inline-flex min-h-11 items-center text-white underline underline-offset-2">
+						← Blog
+					</Link>
+				</p>
+				<p className="text-[12px] font-semibold tracking-[0.16em] text-[#38bdf8] uppercase">{post.eyebrow}</p>
+				<h1 className={`${homeDisplay.className} mt-2 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-white md:text-[40px]`}>
+					{post.title}
+				</h1>
+				<p className="mt-4 text-base leading-relaxed text-[#e2e8f0]">{post.lede}</p>
+				{post.sections.map((section) => (
+					<section key={section.heading} className="mt-8">
+						<h2 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-white">{section.heading}</h2>
+						<div className="mt-3 space-y-3 text-base leading-relaxed text-[#e2e8f0]">
+							{section.paragraphs.map((paragraph) => (
+								<p key={paragraph.slice(0, 64)}>{paragraph}</p>
+							))}
+						</div>
+					</section>
+				))}
+				<section className="mt-10 border-t border-[#2b4568] pt-6" aria-labelledby="blog-faq-heading">
+					<h2 id="blog-faq-heading" className="text-[24px] font-semibold tracking-[-0.02em] text-white">
+						Questions
+					</h2>
+					{post.faqs.map((faq) => (
+						<details key={faq.question} className="border-b border-[#2b4568] py-3">
+							<summary className="cursor-pointer text-[16px] font-semibold leading-snug text-white">{faq.question}</summary>
+							<p className="mt-1.5 text-[15px] leading-relaxed text-[#cbd5e1]">{faq.answer}</p>
+						</details>
+					))}
+				</section>
+				<BlogCtas />
+			</article>
+		</OrganicPage>
+	);
+}
