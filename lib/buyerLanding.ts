@@ -1,5 +1,3 @@
-import { matchedAdHeadline } from "./adKeyword";
-
 /** Precompressed 1080px team photo. WebP is the LCP file; JPEG is the fallback. */
 export const BUYER_TEAM_PHOTO_WEBP = "/photos/team-four-1080.webp";
 export const BUYER_TEAM_PHOTO_JPEG = "/photos/team-four-1080.jpg";
@@ -7,21 +5,9 @@ export const BUYER_TEAM_PHOTO_WIDTH = 1080;
 export const BUYER_TEAM_PHOTO_HEIGHT = 810;
 
 export const BUYER_ADDRESS_DRAFT = "Hi, I'd like homes that match my area and budget.";
-export const BUYER_HEADLINE = "Fallbrook, Bonsall and Oceanside homes for sale";
-export const BUYER_FALLBROOK_HEADLINE = "Fallbrook homes for sale";
-export const BUYER_SUBHEAD = "A HomeFront Realtor texts homes that match your area and budget.";
-export const BUYER_BUTTON_NOTE = "Marine Corps veteran-led team of four agents. Rated 5.0 on Google.";
-export const BUYER_PAGE_TITLE = "Fallbrook, Bonsall and Oceanside Homes for Sale | HomeFront Realty Group";
-export const BUYER_META_DESCRIPTION =
-	"Homes for sale in Fallbrook, Bonsall, and Oceanside. A HomeFront Realtor will text matches for your area and budget.";
-
-/** Shown only when utm_term or kw is exactly one of these. The default H1 stays in the HTML otherwise. */
-export const BUYER_KEYWORD_HEADLINES: Record<string, string> = {
-	"fallbrook homes for sale": "Fallbrook homes for sale",
-	"bonsall homes for sale": "Bonsall homes for sale",
-	"oceanside homes for sale": "Oceanside homes for sale",
-	realtor: "A Realtor for Fallbrook, Bonsall and Oceanside homes for sale",
-};
+export const BUYER_HEADLINE = "Buy with a plan.";
+export const BUYER_PAGE_TITLE = "Buy with a plan | HomeFront Realty Group";
+export const BUYER_META_DESCRIPTION = "Text or call HomeFront to talk through buying your next home.";
 export const BUYER_THANKS = "Got it. We'll send homes that match your area and budget soon.";
 export const BUYER_SUBMIT_LABEL = "Send Me Matching Homes";
 export const BUYER_SEND_DISCLOSURE =
@@ -39,7 +25,6 @@ export function buyerTapConsent(consentedAt: string, consentText = BUYER_SEND_DI
 		consented_at: consentedAt,
 	};
 }
-export const BUYER_TRUST = "Led by Kienan Wubs: retired Marine and MBA. HomeFront Realty Group.";
 export const BUYER_TEXT_LABEL = "Text us";
 
 export const BUYER_AREAS = [
@@ -98,17 +83,16 @@ export function buyerAreaIsFallbrook(area: string | string[] | undefined): boole
 	return values.some((value) => value.trim().toLowerCase() === "fallbrook");
 }
 
-/**
- * Buyer H1. A known utm_term or kw wins. Otherwise Fallbrook ads get the short headline,
- * and every other area value keeps the default. The chosen line is rendered on the server.
- */
+/** Buyer ad H1 stays nationwide. Area and keyword params do not change the line. */
 export function buyerPageHeadline(
-	area: string | string[] | undefined,
+	area?: string | string[] | undefined,
 	term?: string | string[] | undefined,
 	kw?: string | string[] | undefined,
 ): string {
-	const fallback = buyerAreaIsFallbrook(area) ? BUYER_FALLBROOK_HEADLINE : BUYER_HEADLINE;
-	return matchedAdHeadline(BUYER_KEYWORD_HEADLINES, fallback, term, kw);
+	void area;
+	void term;
+	void kw;
+	return BUYER_HEADLINE;
 }
 
 /** Preselect a chip when the ad names a listed area, or when area=fallbrook. */

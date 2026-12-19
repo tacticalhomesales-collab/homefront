@@ -7,7 +7,7 @@ import BuyerTextLanding from "@/components/site/BuyerTextLanding";
 import MarketingPage from "@/components/site/MarketingPage";
 import NavyPageClass from "@/components/site/NavyPageClass";
 import SellerTextLanding from "@/components/site/SellerTextLanding";
-import { BUYER_META_DESCRIPTION, BUYER_PAGE_TITLE, buyerInitialAreas, buyerPageHeadline } from "@/lib/buyerLanding";
+import { BUYER_META_DESCRIPTION, BUYER_PAGE_TITLE, buyerPageHeadline } from "@/lib/buyerLanding";
 import { pcsPageHeadline, PCS_META_DESCRIPTION, PCS_PAGE_TITLE } from "@/lib/pcsLanding";
 import { sellerPageHeadline, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE } from "@/lib/sellerLanding";
 import PcsTextLanding from "@/components/site/PcsTextLanding";
@@ -68,10 +68,7 @@ export default async function ConsultationPage({ searchParams }: {
     return (
       <>
         <ContactTrackingReady />
-        <BuyerTextLanding
-          headline={buyerPageHeadline(params.area, params.utm_term, params.kw)}
-          initialAreas={buyerInitialAreas(params.city, params.utm_content, params.area)}
-        />
+        <BuyerTextLanding headline={buyerPageHeadline(params.area, params.utm_term, params.kw)} />
       </>
     );
   }

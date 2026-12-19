@@ -8,7 +8,6 @@ import {
 	PCS_META_DESCRIPTION,
 	PCS_PAGE_TITLE,
 	PCS_SMS,
-	PCS_SUBHEAD,
 	PCS_SUBMIT_LABEL,
 	PCS_THANKS,
 	pcsPageHeadline,
@@ -78,19 +77,18 @@ assert.equal(SELLER_TEXT_NOW, "Text us");
 assert.equal(SELLER_CALL_NOW, "Call us");
 
 assert.equal(pcsPageHeadline(undefined), PCS_HEADLINE);
-assert.equal(pcsPageHeadline("military relocation"), "Military relocation in North County");
-assert.equal(pcsPageHeadline("PCS move"), "PCS move in North County");
-assert.equal(pcsPageHeadline(undefined, "pcs"), "PCS move in North County");
+assert.equal(pcsPageHeadline("military relocation"), "Military relocation");
+assert.equal(pcsPageHeadline("PCS move"), "PCS moves and military relocation");
+assert.equal(pcsPageHeadline(undefined, "pcs"), "PCS moves and military relocation");
 assert.equal(pcsPageHeadline("gunnery sergeant"), PCS_HEADLINE);
+assert.equal(PCS_HEADLINE, "PCS moves and military relocation");
 assert.equal(PCS_HEADLINE.toLowerCase().includes("pcs"), true);
 assert.equal(PCS_HEADLINE.toLowerCase().includes("military relocation"), true);
-assert.equal(PCS_SUBHEAD.includes("Fallbrook"), true);
-assert.equal(PCS_SUBHEAD.includes("Bonsall"), true);
-assert.equal(PCS_SUBHEAD.includes("Oceanside"), true);
+assert.equal(PCS_HEADLINE.includes("North County"), false);
 assert.equal(PCS_PAGE_TITLE.toLowerCase().includes("pcs move"), true);
 assert.equal(PCS_META_DESCRIPTION.toLowerCase().includes("military relocation"), true);
 
-const pcsCopy = [PCS_HEADLINE, PCS_SUBHEAD, PCS_PAGE_TITLE, PCS_META_DESCRIPTION, PCS_SMS, PCS_SUBMIT_LABEL, PCS_CONSENT, PCS_THANKS, ...Object.values(PCS_KEYWORD_HEADLINES)].join("\n");
+const pcsCopy = [PCS_HEADLINE, PCS_PAGE_TITLE, PCS_META_DESCRIPTION, PCS_SMS, PCS_SUBMIT_LABEL, PCS_CONSENT, PCS_THANKS, ...Object.values(PCS_KEYWORD_HEADLINES)].join("\n");
 assert.equal(/\bfree\b|no[- ]obligation|local realtor|\bmortgage\b|\bloan\b|\bnmls\b|\bva\b|contractor|gunnery|gunny|gysgt/i.test(pcsCopy), false);
 assert.equal(/\b(kienan|wubs)\b/i.test(PCS_SMS), false);
 assert.equal(PCS_SMS.startsWith("Hi HomeFront"), false);
@@ -124,6 +122,12 @@ assert.equal(cityFrame.includes("homeLink"), true);
 assert.equal(cityFrame.includes("#101c2e"), true);
 assert.equal(buyerPage.includes("#101c2e"), true);
 assert.equal(pcsPage.includes("#101c2e"), true);
+assert.equal(buyerPage.includes("Send Me Matching Homes"), false);
+assert.equal(buyerPage.includes("BUYER_SUBHEAD"), false);
+assert.equal(pcsPage.includes("Send my timing"), false);
+assert.equal(pcsPage.includes("PCS_SUBHEAD"), false);
+assert.equal(buyerPage.includes("pb-28"), true);
+assert.equal(pcsPage.includes("pb-28"), true);
 assert.equal(consultPage.includes('surface="navy"'), true);
 assert.equal(tiles.includes("ChatBubbleIcon"), true);
 assert.equal(tiles.includes("Call us"), true);
