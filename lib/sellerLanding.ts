@@ -2,7 +2,8 @@ import { matchedAdHeadline } from "@/lib/adKeyword";
 import { EITHER_CHANNEL_CONSENT } from "@/lib/leadContact";
 
 export const SELLER_HEADLINE = "What is my home worth?";
-export const SELLER_EYEBROW = "INSTANT HOME ESTIMATE";
+export const SELLER_HERO_LINE_ONE = "Instant Home";
+export const SELLER_HERO_LINE_TWO = "Estimate.";
 export const SELLER_ADDRESS_LABEL = "PROPERTY ADDRESS";
 export const SELLER_LOOKUP_NOTE = "Nationwide data · Takes 5 seconds";
 export const SELLER_TALK_PROMPT = "Prefer to talk with our team directly?";

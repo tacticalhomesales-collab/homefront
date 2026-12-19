@@ -9,6 +9,7 @@ import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { ChatBubbleIcon, PhoneHandsetIcon } from "./HomeIcons";
+import { homeDisplay } from "./homeFont";
 import TeamPhoto from "./TeamPhoto";
 import {
 	SELLER_ADDRESS_ERROR,
@@ -28,8 +29,9 @@ import {
 	SELLER_NEXT_STEPS,
 	SELLER_PREVIEW_LABEL,
 	SELLER_ADDRESS_LABEL,
-	SELLER_EYEBROW,
 	SELLER_HEADLINE,
+	SELLER_HERO_LINE_ONE,
+	SELLER_HERO_LINE_TWO,
 	SELLER_LOOKUP_NOTE,
 	SELLER_SUBMIT_LABEL,
 	SELLER_TALK_PROMPT,
@@ -433,10 +435,11 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 	return (
 		<div className="mt-2 pb-16">
 			{step1 ? (
-				<div className="text-center">
-					<p className="text-[11px] font-bold tracking-[0.14em] text-[#38bdf8]">{SELLER_EYEBROW}</p>
-					<h1 className="mt-2 text-[32px] leading-[1.1] font-extrabold tracking-tight text-white">{headline}</h1>
-				</div>
+				<h1 className={`${homeDisplay.className} text-center text-[32px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
+					{SELLER_HERO_LINE_ONE}
+					<br />
+					<span className="text-[#38bdf8]">{SELLER_HERO_LINE_TWO}</span>
+				</h1>
 			) : step === "result" && !done ? null : (
 				<h1
 					className="max-w-full font-bold leading-tight tracking-tight whitespace-normal text-white min-[375px]:whitespace-nowrap"
