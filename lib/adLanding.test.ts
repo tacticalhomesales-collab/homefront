@@ -169,7 +169,7 @@ assert.equal(buyerPage.includes("#172840"), true);
 assert.equal(pcsPage.includes("#172840"), true);
 assert.equal(buyerPage.includes("#0f1b2d"), true);
 assert.equal(pcsPage.includes("#0f1b2d"), true);
-assert.equal(stickyBar.includes('get("offer") === "buyer"'), true);
+assert.equal(stickyBar.includes('offer === "buyer" || offer === "pcs"'), true);
 assert.equal(homeScreen.includes("showTeamLink={false}"), true);
 assert.equal(footer.includes("w-[156px]"), true);
 assert.equal(consultPage.includes('surface="navy"'), true);

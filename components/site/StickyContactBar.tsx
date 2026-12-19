@@ -24,7 +24,7 @@ export default function StickyContactBar() {
 	const pathname = usePathname() || "/";
 	const quiet = pathname === "/chat" || pathname.startsWith("/chat/");
 	const [offer, setOffer] = useState<SmsOffer>("general");
-	const [buyerAd, setBuyerAd] = useState(false);
+	const [hideAdSticky, setHideAdSticky] = useState(false);
 	const [phone, setPhone] = useState(SMS_PHONE);
 	const [tel, setTel] = useState("tel:+14424368161");
 	const [customDraft, setCustomDraft] = useState<string | null>(null);
@@ -40,10 +40,10 @@ export default function StickyContactBar() {
 
 		const read = () => {
 			if (!alive) return;
-			const hideBuyerSticky =
-				pathname === "/consultation" && new URLSearchParams(window.location.search).get("offer") === "buyer";
-			setBuyerAd(hideBuyerSticky);
-			if (quiet || hideBuyerSticky) {
+			const offer = new URLSearchParams(window.location.search).get("offer");
+			const hideSticky = pathname === "/consultation" && (offer === "buyer" || offer === "pcs");
+			setHideAdSticky(hideSticky);
+			if (quiet || hideSticky) {
 				setVisible(false);
 				document.body.classList.remove("hf-sticky-contact");
 				return;
@@ -133,7 +133,7 @@ export default function StickyContactBar() {
 		if (height > 0) document.documentElement.style.setProperty("--hf-sticky-bar", `${height}px`);
 	}, [visible]);
 
-	if (quiet || buyerAd || !armed) return null;
+	if (quiet || hideAdSticky || !armed) return null;
 
 	const draft = customDraft && !/\b(homefront|kienan|wubs)\b/i.test(customDraft) ? customDraft : SMS_DRAFTS[offer];
 	return (
