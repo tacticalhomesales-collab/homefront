@@ -5,16 +5,15 @@ import { useEffect, type MouseEvent, type ReactNode } from "react";
 import { consultationOfferHref } from "@/lib/consultationOffer";
 import { HOME_KIENAN_NOTE } from "@/lib/homeIntro";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_TITLE } from "@/lib/marketReport";
-import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
-import { ChartIcon, FlagWatermark, IconBadge, KeyHomeIcon, ShieldStarIcon, TrendIcon } from "./HomeIcons";
+import { ChartIcon, IconBadge, KeyHomeIcon, TrendIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
+import SavingsCard from "./SavingsCard";
 import TeamSection from "./TeamSection";
 
 const HOME_TEAM = ["kienan", "leo", "levi", "michael", "krista"] as const;
 const HOME_TEAM_NOTES = { kienan: HOME_KIENAN_NOTE } as const;
 const OPTION3_CARD = "relative overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840]";
-const OPTION3_CTA = "flex min-h-[52px] items-center justify-center rounded-full bg-[#1d6fa5] text-base font-bold text-white";
 
 export default function HomeScreen({ founderCredentials }: { founderCredentials: readonly string[] }) {
 	useEffect(() => {
@@ -24,7 +23,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 
 	return (
 		<>
-			<div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-28 max-md:pr-[5.5rem] md:px-8 md:pt-12 md:pb-28 lg:pt-16">
+			<div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-6 max-md:pr-[5.5rem] md:px-8 md:pt-12 md:pb-8 lg:pt-16">
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
 					<OfferCard href="/buying" label="Homes for sale" icon={<KeyHomeIcon />} />
 					<OfferCard
@@ -62,24 +61,10 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 					</Link>
 				</Reveal>
 				<Reveal className="mt-10 md:mt-16">
-					<article className={`${OPTION3_CARD} p-6 md:p-8`}>
-						<FlagWatermark />
-						<span className="absolute inset-y-0 left-0 z-10 w-1 bg-[#38bdf8]" aria-hidden="true" />
-						<div className="relative z-10">
-							<div className="flex items-start gap-3">
-								<IconBadge tone="gold">
-									<ShieldStarIcon />
-								</IconBadge>
-								<h2 className={`${homeDisplay.className} hf-section-title hf-on-navy`}>{HERO_SAVINGS_TITLE}</h2>
-							</div>
-							<p className="mt-4 max-w-3xl text-base leading-relaxed text-white">{HERO_SAVINGS_BODY}</p>
-							<Link href="/find-programs" className={`mt-6 max-w-md ${OPTION3_CTA}`}>See if you qualify</Link>
-							<p className="mt-4 max-w-3xl text-xs leading-snug text-[#cbd5e1]">{HERO_SAVINGS_FINE}</p>
-						</div>
-					</article>
+					<SavingsCard />
 				</Reveal>
 				<Reveal className="mt-10 md:mt-16">
-					<TeamSection founderCredentials={founderCredentials} notes={HOME_TEAM_NOTES} onNavy memberIds={HOME_TEAM} showFullTeamLink={false} />
+					<TeamSection founderCredentials={founderCredentials} notes={HOME_TEAM_NOTES} onNavy memberIds={HOME_TEAM} showTeamLink={false} />
 				</Reveal>
 			</div>
 		</>

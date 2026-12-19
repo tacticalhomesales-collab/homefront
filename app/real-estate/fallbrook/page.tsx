@@ -31,14 +31,14 @@ export default async function FallbrookPage({
     >
       <ContactTrackingReady />
       <ShowingRequest key={initialNeighborhood} pagePath="/real-estate/fallbrook" initialNeighborhood={initialNeighborhood} smsOffer="general" />
-      <h2 className="mt-8 text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]">Buying and selling</h2>
-      <ul className="mt-2 grid gap-1.5 text-[15px] leading-relaxed text-[#3e5166]">
-        <li><span className="font-semibold text-[#14233a]">Selling.</span> A local price, which repairs are worth doing, and a listing plan.</li>
-        <li><span className="font-semibold text-[#14233a]">Buying.</span> Compare location, condition, and offer terms before you write.</li>
+      <h2 className="mt-8 text-[26px] font-semibold tracking-[-0.02em] text-white">Buying and selling</h2>
+      <ul className="mt-2 grid gap-1.5 text-[15px] leading-relaxed text-white/80">
+        <li><span className="font-semibold text-white">Selling.</span> A local price, which repairs are worth doing, and a listing plan.</li>
+        <li><span className="font-semibold text-white">Buying.</span> Compare location, condition, and offer terms before you write.</li>
       </ul>
       <CityGuide slug="fallbrook" />
-      <AreasWeServe tone="light" />
-      <ComplianceFooter tone="light" />
+      <AreasWeServe />
+      <ComplianceFooter />
     </CityPageFrame>
   );
 }

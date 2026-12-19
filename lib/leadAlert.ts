@@ -94,6 +94,9 @@ export function buildLeadAlertMessage(input: LeadAlertInput): LeadAlertMessage {
 	if (preference) lines.push(`Send by: ${preference}`);
 	if (showing && text(journey.timing)) lines.push(`Timing: ${clip(text(journey.timing))}`);
 	if (showing && text(journey.neighborhood)) lines.push(`Neighborhood: ${clip(text(journey.neighborhood))}`);
+	if (!showing && text(journey.timing)) lines.push(`Arrival: ${clip(text(journey.timing))}`);
+	if (!showing && text(journey.intent)) lines.push(`Looking to: ${clip(text(journey.intent))}`);
+	if (notes) lines.push(`Notes: ${clip(notes)}`);
 	const textBody = lines.join("\n");
 	return {
 		to: LEAD_ALERT_TO,

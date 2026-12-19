@@ -25,15 +25,15 @@ export default function ShortCityPage({
 		<CityPageFrame headline={headline} lede={lede}>
 			<ContactTrackingReady />
 			<ShowingRequest pagePath={path} initialNeighborhood="" smsOffer="general" />
-			<h2 className="mt-8 text-[26px] font-semibold tracking-[-0.02em] text-[#1f6fa8]">Buying and selling</h2>
-			<ul className="mt-2 grid gap-1.5 text-[15px] leading-relaxed text-[#3e5166]">
-				<li><span className="font-semibold text-[#14233a]">Selling.</span> {selling}</li>
-				<li><span className="font-semibold text-[#14233a]">Buying.</span> {buying}</li>
+			<h2 className="mt-8 text-[26px] font-semibold tracking-[-0.02em] text-white">Buying and selling</h2>
+			<ul className="mt-2 grid gap-1.5 text-[15px] leading-relaxed text-white/80">
+				<li><span className="font-semibold text-white">Selling.</span> {selling}</li>
+				<li><span className="font-semibold text-white">Buying.</span> {buying}</li>
 			</ul>
 			<CityGuide slug={slug} />
-			<AreasWeServe tone="light" />
+			<AreasWeServe />
 			<CityOffer city={city} />
-			<ComplianceFooter tone="light" />
+			<ComplianceFooter />
 		</CityPageFrame>
 	);
 }

@@ -174,7 +174,7 @@ function obstacleBoxes(pill: HTMLElement): Box[] {
 	const boxes: Box[] = [];
 	for (const node of document.querySelectorAll<HTMLElement>(`${CHAT_OBSTACLE_SELECTOR}, ${TEXT_SELECTOR}, input, textarea, select`)) {
 		if (node === pill || pill.contains(node) || node.closest("[data-hf-chat-pill], .hf-chat-panel, .hf-chat-backdrop")) continue;
-		if (node.closest(".hf-sticky-contact-bar, header, nav")) continue;
+		if (node.closest(".hf-sticky-contact-bar")) continue;
 		if (!controlIsVisible(node)) continue;
 		const rect = node.getBoundingClientRect();
 		if (rect.width < 8 || rect.height < 8) continue;
