@@ -35,6 +35,9 @@ export type SiteEventMetadata = {
 	scroll_depth?: 25 | 50 | 75 | 100;
 	time_on_page_seconds?: number;
 	error?: string;
+	gclid?: string;
+	gbraid?: string;
+	wbraid?: string;
 };
 
 export type SiteEventInsert = {
@@ -56,6 +59,8 @@ export type ParsedSiteEvent =
 	| { ok: false; error: "invalid_body" | "invalid_event" | "invalid_path" | "over_length" };
 
 const ATTR_KEYS = ["gclid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+const CLICK_ID_KEYS = ["gclid", "gbraid", "wbraid"] as const;
+const TAP_EVENTS = new Set<SiteEventType>(["text_tap", "call_tap"]);
 
 export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 	if (!body || typeof body !== "object" || Array.isArray(body)) return { ok: false, error: "invalid_body" };
@@ -70,26 +75,63 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 	for (const key of ATTR_KEYS) {
 		if (!bounded(record[key], ATTR_MAX).ok) return { ok: false, error: "over_length" };
 	}
+	for (const key of CLICK_ID_KEYS) {
+		if (!bounded(record[key], ATTR_MAX).ok) return { ok: false, error: "over_length" };
+	}
 	const pathText = path.value;
 	if (!isSafePath(pathText)) return { ok: false, error: "invalid_path" };
 
 	const referrer = cleanOptional(referrerValue.value);
+	const gclid = clickIdValue(record.gclid);
+	const metadata = withClickIdMetadata(sanitizeSiteEventMetadata(record.metadata), {
+		eventType: record.event_type,
+		gclid,
+		gbraid: clickIdValue(record.gbraid) || clickIdFromMetadata(record.metadata, "gbraid"),
+		wbraid: clickIdValue(record.wbraid) || clickIdFromMetadata(record.metadata, "wbraid"),
+		metadataGclid: clickIdFromMetadata(record.metadata, "gclid"),
+	});
 	return {
 		ok: true,
 		skipped: false,
 		row: {
 			event_type: record.event_type,
 			path: pathText,
-			gclid: clickIdValue(record.gclid),
+			gclid,
 			utm_source: attributionValue(record.utm_source),
 			utm_medium: attributionValue(record.utm_medium),
 			utm_campaign: attributionValue(record.utm_campaign),
 			utm_content: attributionValue(record.utm_content),
 			utm_term: attributionValue(record.utm_term),
 			referrer,
-			metadata: sanitizeSiteEventMetadata(record.metadata),
+			metadata,
 		},
 	};
+}
+
+function clickIdFromMetadata(input: unknown, key: "gclid" | "gbraid" | "wbraid"): string | null {
+	if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+	return clickIdValue((input as Record<string, unknown>)[key]);
+}
+
+/** gbraid and wbraid have no columns. Call and text taps also keep every click id in metadata. */
+export function withClickIdMetadata(
+	metadata: SiteEventMetadata,
+	ids: {
+		eventType: SiteEventType;
+		gclid: string | null;
+		gbraid: string | null;
+		wbraid: string | null;
+		metadataGclid?: string | null;
+	},
+): SiteEventMetadata {
+	const next = { ...metadata };
+	if (ids.gbraid) next.gbraid = ids.gbraid;
+	if (ids.wbraid) next.wbraid = ids.wbraid;
+	if (TAP_EVENTS.has(ids.eventType)) {
+		const gclid = ids.gclid || ids.metadataGclid || null;
+		if (gclid) next.gclid = gclid;
+	}
+	return next;
 }
 
 /** Keep allowlisted metadata. Drop names, phones, emails, and every other key. */
@@ -114,6 +156,12 @@ export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (seconds != null) metadata.time_on_page_seconds = seconds;
 	const error = metaText(record.error, ERROR_MAX);
 	if (error) metadata.error = error;
+	const gclid = clickIdValue(record.gclid);
+	if (gclid) metadata.gclid = gclid;
+	const gbraid = clickIdValue(record.gbraid);
+	if (gbraid) metadata.gbraid = gbraid;
+	const wbraid = clickIdValue(record.wbraid);
+	if (wbraid) metadata.wbraid = wbraid;
 	return metadata;
 }
 
@@ -133,6 +181,8 @@ export function siteEventFromLocation(
 		event_type: eventType,
 		path: url.pathname,
 		gclid: url.searchParams.get("gclid"),
+		gbraid: url.searchParams.get("gbraid"),
+		wbraid: url.searchParams.get("wbraid"),
 		utm_source: url.searchParams.get("utm_source"),
 		utm_medium: url.searchParams.get("utm_medium"),
 		utm_campaign: url.searchParams.get("utm_campaign"),

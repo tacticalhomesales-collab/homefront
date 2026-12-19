@@ -1,6 +1,6 @@
 import { browserVisitId, claimStep, consultationStepToken, funnelMetadata, sessionStorageOrNull, type FunnelDetails } from "@/lib/funnelEvent";
 import { mergeLandingAttribution, readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
-import { siteEventFromLocation, type SiteEventInsert, type SiteEventType } from "@/lib/siteEvent";
+import { siteEventFromLocation, withClickIdMetadata, type SiteEventInsert, type SiteEventType } from "@/lib/siteEvent";
 
 export const GOOGLE_ADS_ID = "AW-18483340182";
 
@@ -165,11 +165,31 @@ export function trackContactAction(action: ContactAction) {
   if (action === "call") logSiteEvent("call_tap");
 }
 
-export function planSiteEvent(eventType: SiteEventType, href: string, referrer: string | null): SiteEventInsert | null {
+export type SiteEventPayload = SiteEventInsert & {
+  gbraid?: string | null;
+  wbraid?: string | null;
+};
+
+export function planSiteEvent(eventType: SiteEventType, href: string, referrer: string | null): SiteEventPayload | null {
   const draftHref = href.replace(/([?&])hf_test=1(&|$)/, (_match, sep, tail) => (tail ? sep : ""));
   const row = siteEventFromLocation(eventType, draftHref, referrer);
   if (!row) return null;
-  return mergeLandingAttribution(row, readLandingAttribution());
+  const stored = readLandingAttribution();
+  const merged = mergeLandingAttribution(row, stored) as SiteEventPayload;
+  const gclid = merged.gclid || stored?.gclid || null;
+  const gbraid = clickIdOrNull(merged.gbraid) || stored?.gbraid || row.metadata.gbraid || null;
+  const wbraid = clickIdOrNull(merged.wbraid) || stored?.wbraid || row.metadata.wbraid || null;
+  return {
+    ...merged,
+    gclid,
+    gbraid,
+    wbraid,
+    metadata: withClickIdMetadata(row.metadata, { eventType, gclid, gbraid, wbraid }),
+  };
+}
+
+function clickIdOrNull(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, 200) : null;
 }
 
 /** Page views and taps. sendBeacon so a tap that leaves the page still logs. hf_test=1 skips the write and the Ads label. */
@@ -178,14 +198,23 @@ export function logSiteEvent(eventType: SiteEventType, details?: FunnelDetails) 
   try {
     rememberLandingAttribution(window.location.href);
     const row = planSiteEvent(eventType, window.location.href, document.referrer || null);
-    const metadata = funnelMetadata({
-      eventType,
-      search: window.location.search,
-      sessionId: browserVisitId(),
-      width: window.innerWidth,
-      userAgent: navigator.userAgent,
-      details,
-    });
+    const stored = readLandingAttribution();
+    const metadata = withClickIdMetadata(
+      funnelMetadata({
+        eventType,
+        search: window.location.search,
+        sessionId: browserVisitId(),
+        width: window.innerWidth,
+        userAgent: navigator.userAgent,
+        details,
+      }) as SiteEventInsert["metadata"],
+      {
+        eventType,
+        gclid: row?.gclid || stored?.gclid || null,
+        gbraid: row?.gbraid || stored?.gbraid || row?.metadata.gbraid || null,
+        wbraid: row?.wbraid || stored?.wbraid || row?.metadata.wbraid || null,
+      },
+    );
     const enriched = row ? { ...row, metadata } : null;
     (window as Window & { __hfLastSiteEvent?: SiteEventInsert | null }).__hfLastSiteEvent = enriched;
     if (readTestMode() || !enriched) return;

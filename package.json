@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "smoke:routes": "node scripts/route-smoke.mjs",
+    "test": "node scripts/run-unit-tests.mjs",
     "lint": "eslint .",
     "generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",

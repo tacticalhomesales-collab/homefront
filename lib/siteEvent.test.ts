@@ -69,6 +69,41 @@ const numericClick = siteEventFromLocation(
 assert.equal(numericClick?.gclid, "1234567890123");
 assert.equal(numericClick?.utm_source, "google");
 
+const iphoneIds = siteEventFromLocation(
+	"page_view",
+	"https://www.thehomefront.ai/consultation?offer=buyer&gbraid=GBRAID-99&wbraid=WBRAID-99&utm_source=google",
+	null,
+);
+assert.equal(iphoneIds?.gclid, null);
+assert.equal(iphoneIds?.metadata.gbraid, "GBRAID-99");
+assert.equal(iphoneIds?.metadata.wbraid, "WBRAID-99");
+assert.equal("gbraid" in (iphoneIds || {}), false);
+
+const textTap = siteEventFromLocation(
+	"text_tap",
+	"https://www.thehomefront.ai/consultation?offer=buyer&gclid=GCLID-TAP&gbraid=GBRAID-TAP&wbraid=WBRAID-TAP",
+	null,
+);
+assert.equal(textTap?.gclid, "GCLID-TAP");
+assert.equal(textTap?.metadata.gclid, "GCLID-TAP");
+assert.equal(textTap?.metadata.gbraid, "GBRAID-TAP");
+assert.equal(textTap?.metadata.wbraid, "WBRAID-TAP");
+
+const callTap = parseSiteEvent({
+	event_type: "call_tap",
+	path: "/consultation",
+	gclid: "GCLID-CALL",
+	gbraid: "GBRAID-CALL",
+	wbraid: "WBRAID-CALL",
+	metadata: { offer: "buyer", name: "Ada", phone: "4425550100" },
+});
+assert.equal(callTap.ok && !callTap.skipped && callTap.row.metadata.gclid, "GCLID-CALL");
+assert.equal(callTap.ok && !callTap.skipped && callTap.row.metadata.gbraid, "GBRAID-CALL");
+assert.equal(callTap.ok && !callTap.skipped && callTap.row.metadata.wbraid, "WBRAID-CALL");
+assert.equal(callTap.ok && !callTap.skipped && "name" in callTap.row.metadata, false);
+assert.equal(JSON.stringify(callTap).includes("Ada"), false);
+assert.equal(JSON.stringify(callTap).includes("4425550100"), false);
+
 const visit = "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83";
 const funnel = parseSiteEvent({
 	event_type: "area_selected",

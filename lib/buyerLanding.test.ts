@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { BUYER_ADDRESS_DRAFT, BUYER_BUTTON_NOTE, BUYER_FALLBROOK_HEADLINE, BUYER_HEADLINE, BUYER_KEYWORD_HEADLINES, BUYER_META_DESCRIPTION, BUYER_PAGE_TITLE, BUYER_SEND_DISCLOSURE, BUYER_SUBHEAD, BUYER_SUBMIT_LABEL, BUYER_THANKS, BUYER_TRUST, buyerHeadline, buyerInitialAreas, buyerPageHeadline, buyerPlaceName, buyerRequestNotes, buyerTapConsent } from "./buyerLanding";
+import { BUYER_ADDRESS_DRAFT, BUYER_BUTTON_NOTE, BUYER_FALLBROOK_HEADLINE, BUYER_HEADLINE, BUYER_KEYWORD_HEADLINES, BUYER_META_DESCRIPTION, BUYER_NAME_FALLBACK, BUYER_PAGE_TITLE, BUYER_SEND_DISCLOSURE, BUYER_SUBHEAD, BUYER_SUBMIT_LABEL, BUYER_THANKS, BUYER_TRUST, buyerHeadline, buyerInitialAreas, buyerLeadName, buyerPageHeadline, buyerPlaceName, buyerRequestNotes, buyerSmsDraft, buyerTapConsent } from "./buyerLanding";
 import { areaFromNotes, budgetFromNotes } from "./leadAlert";
 
 assert.equal(buyerPlaceName(undefined), "North County");
@@ -36,7 +36,7 @@ assert.equal(BUYER_THANKS, "Got it. We'll send homes that match your area and bu
 assert.equal(BUYER_SUBMIT_LABEL, "Send Me Matching Homes");
 assert.equal(
 	BUYER_SEND_DISCLOSURE,
-	"By tapping Send, you agree HomeFront Realty Group may text or call you about homes. Msg & data rates may apply. Reply STOP anytime.",
+	"By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.",
 );
 const consent = buyerTapConsent("2026-12-14T22:30:00.000Z");
 assert.equal(consent.sms_consent, true);
@@ -45,6 +45,27 @@ assert.equal(consent.consented_at, "2026-12-14T22:30:00.000Z");
 assert.equal(BUYER_ADDRESS_DRAFT, "Hi, I'd like homes that match my area and budget.");
 assert.equal(/\b(homefront|kienan|wubs)\b/i.test(BUYER_ADDRESS_DRAFT), false);
 assert.equal(BUYER_ADDRESS_DRAFT.startsWith("Hi HomeFront"), false);
+assert.equal(buyerLeadName(""), BUYER_NAME_FALLBACK);
+assert.equal(buyerLeadName("  "), BUYER_NAME_FALLBACK);
+assert.equal(buyerLeadName(" Ada "), "Ada");
+assert.equal(buyerSmsDraft([], ""), BUYER_ADDRESS_DRAFT);
+assert.equal(
+	buyerSmsDraft(["Fallbrook"], "$700K–$900K"),
+	"Hi, I'm looking for homes in Fallbrook ($700K–$900K). Can you text me a few options?",
+);
+assert.equal(buyerSmsDraft(["Fallbrook"], ""), "Hi, I'm looking for homes in Fallbrook. Can you text me a few options?");
+assert.equal(buyerSmsDraft([], "$700K–$900K"), "Hi, I'm looking for homes around $700K–$900K. Can you text me a few options?");
+assert.equal(
+	buyerSmsDraft(["Fallbrook", "Oceanside"], "$500K–$700K"),
+	"Hi, I'm looking for homes in Fallbrook and Oceanside ($500K–$700K). Can you text me a few options?",
+);
+for (const draft of [
+	buyerSmsDraft(["Fallbrook"], "$700K–$900K"),
+	buyerSmsDraft(["Camp Pendleton area", "Vista", "Bonsall"], "Under $500K"),
+]) {
+	assert.equal(/\b(homefront|kienan|wubs)\b/i.test(draft), false);
+	assert.equal(draft.startsWith("Hi HomeFront"), false);
+}
 const notes = buyerRequestNotes(["Fallbrook", "Oceanside"], "$500K–$700K");
 assert.equal(areaFromNotes(notes), "Fallbrook, Oceanside");
 assert.equal(budgetFromNotes(notes), "$500K–$700K");
