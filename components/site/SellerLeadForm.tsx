@@ -197,13 +197,13 @@ function SellerConfirmCard({ address }: { address: string }) {
 			) : null}
 			<div className="mt-3 rounded-[12px] bg-[#f8fafc] px-3 py-2.5 text-left">
 				<p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748b]">{SELLER_NEXT_LABEL}</p>
-				<ul className="mt-1.5 space-y-1">
+				<ul className="mt-1.5 max-w-[calc(100%-4.75rem)] space-y-1">
 					{SELLER_NEXT_STEPS.map((step) => (
 						<li key={step} className="flex items-start gap-1.5 text-[12px] font-medium leading-[16px] text-[#14233a]">
 							<span className="mt-px font-extrabold text-[#1d6fa5]" aria-hidden="true">
 								✓
 							</span>
-							<span>{step}</span>
+							<p>{step}</p>
 						</li>
 					))}
 				</ul>
