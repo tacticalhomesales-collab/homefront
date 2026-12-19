@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
@@ -22,7 +22,7 @@ import {
 	sellerAddressOk,
 } from "@/lib/sellerLanding";
 
-const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1.5 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 
 type Step = "address" | "loading" | "result";
 
@@ -64,6 +64,11 @@ export default function SellerLeadForm() {
 	const [preview, setPreview] = useState(false);
 	const [label, setLabel] = useState<string | null>(null);
 	const [fallback, setFallback] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (step !== "result") return;
+		window.dispatchEvent(new Event("resize"));
+	}, [step, revealOpen, estimate]);
 
 	async function lookup(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -224,41 +229,41 @@ export default function SellerLeadForm() {
 	}
 
 	return (
-		<div className="mt-3">
+		<div className="mt-2">
 			{estimate ? (
-				<section className="rounded-[16px] bg-white px-3 py-2.5 shadow-[0_8px_20px_rgba(20,35,58,0.08)]" data-hf-estimate="">
-					{preview && label ? <p className="text-[12px] font-bold leading-tight text-[#1f6fa8]">{label}</p> : null}
-					<p className="text-[13px] font-bold leading-tight text-[#3e5166]">Estimated value range</p>
-					<p className="mt-0.5 text-xl font-bold leading-tight text-[#14233a]">
+				<section className="rounded-[16px] bg-white px-3 py-2 shadow-[0_8px_20px_rgba(20,35,58,0.08)]" data-hf-estimate="">
+					{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#1f6fa8]">{label}</p> : null}
+					<p className="text-[12px] font-bold leading-tight text-[#3e5166]">Estimated value range</p>
+					<p className="text-lg font-bold leading-tight text-[#14233a]">
 						{money(estimate.low)} – {money(estimate.high)}
 					</p>
-					<p className="text-sm leading-tight text-[#14233a]">Midpoint {money(estimate.mid)}</p>
-					<p className="mt-1 text-[12px] leading-[16px] text-[#5c6b7c]">{SELLER_ESTIMATE_NOTE}</p>
+					<p className="text-[13px] leading-tight text-[#14233a]">Midpoint {money(estimate.mid)}</p>
+					<p className="mt-0.5 text-[11px] leading-[14px] text-[#5c6b7c]">{SELLER_ESTIMATE_NOTE}</p>
 				</section>
 			) : (
-				<p className="rounded-[16px] bg-white px-3 py-2.5 text-sm leading-snug text-[#14233a] shadow-[0_8px_20px_rgba(20,35,58,0.08)]">
+				<p className="rounded-[16px] bg-white px-3 py-2 text-sm leading-snug text-[#14233a] shadow-[0_8px_20px_rgba(20,35,58,0.08)]">
 					{fallback || SELLER_ESTIMATE_FALLBACK}
 				</p>
 			)}
 
 			<details
-				className="mt-2 rounded-[16px] bg-white px-3 py-2 shadow-[0_8px_20px_rgba(20,35,58,0.08)]"
+				className="mt-1.5 rounded-[16px] bg-white px-3 py-1.5 shadow-[0_8px_20px_rgba(20,35,58,0.08)]"
 				open={revealOpen}
 				onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 			>
 				<summary className="cursor-pointer list-none text-[15px] font-bold leading-tight text-[#14233a] [&::-webkit-details-marker]:hidden">
 					{SELLER_CMA_REVEAL_TITLE}
-					<span className="mt-0.5 block text-[13px] font-medium leading-snug text-[#3e5166]">
+					<span className="mt-0.5 block text-[12px] font-medium leading-snug text-[#3e5166]">
 						Free, in-depth 8+ page detailed Comparative Market Analysis
 					</span>
 				</summary>
-				<p className="mt-1.5 text-[13px] leading-snug text-[#3e5166]">{SELLER_CMA_REVEAL_BODY}</p>
-				<form className="mt-2" onSubmit={(event) => void submit(event)}>
+				<p className="mt-1 text-[12px] leading-[15px] text-[#3e5166]">{SELLER_CMA_REVEAL_BODY}</p>
+				<form className="mt-1.5" onSubmit={(event) => void submit(event)}>
 					<label className="block text-[13px] font-bold leading-tight">
 						Name
 						<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
 					</label>
-					<label className="mt-1.5 block text-[13px] font-bold leading-tight">
+					<label className="mt-1 block text-[13px] font-bold leading-tight">
 						{SELLER_CONTACT_LABEL}
 						<input
 							className={field}
@@ -281,11 +286,11 @@ export default function SellerLeadForm() {
 						disabled={saving}
 						aria-describedby="seller-lead-consent"
 						data-hf-cta=""
-						className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+						className="mt-1.5 flex min-h-11 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
 					>
 						{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
 					</button>
-					<label id="seller-lead-consent" data-hf-consent="" className="mt-1 flex items-start gap-2 text-[12px] font-normal leading-[16px] text-[#5c6b7c]">
+					<label id="seller-lead-consent" data-hf-consent="" className="mt-1 flex items-start gap-2 pr-[4.75rem] text-[11px] font-normal leading-[14px] text-[#5c6b7c]">
 						<input
 							className="mt-0.5"
 							type="checkbox"

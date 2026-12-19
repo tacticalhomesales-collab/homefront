@@ -16,8 +16,8 @@ export default function SellerTextLanding({ headline = SELLER_HEADLINE }: { head
 				>
 					{headline}
 				</h1>
-				<p className="mt-2 text-base leading-snug text-[#3e5166]">{SELLER_SUBHEAD}</p>
-				<ContactTiles offer="seller" className="mt-3" layout="row" />
+				<p className="mt-1.5 text-base leading-snug text-[#3e5166]">{SELLER_SUBHEAD}</p>
+				<ContactTiles offer="seller" className="mt-2" layout="row" />
 				<SellerLeadForm />
 				<TeamPhoto />
 			</main>
