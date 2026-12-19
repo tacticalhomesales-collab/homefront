@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 import {
 	buyingServingBadge,
-	customMarketReportHeading,
 	decodeGeoHeader,
+	isSearchCrawler,
 	formatVisitorPlace,
 	isMarketReportCity,
 	sanitizePreviewPlace,
@@ -113,10 +113,10 @@ assert.equal(
 	sellerLookupNoteFor({ city: "Bozeman", state: "MT" }, "Nationwide data · Takes 5 seconds"),
 	"Instant estimates for Bozeman, MT & nationwide",
 );
-assert.equal(
-	customMarketReportHeading({ city: "Bozeman", state: "MT" }),
-	"Visiting from Bozeman, MT? Get a custom Bozeman market report",
-);
+assert.equal(isSearchCrawler("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"), true);
+assert.equal(isSearchCrawler("Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/W.X.Y.Z Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"), true);
+assert.equal(isSearchCrawler("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)"), false);
+assert.equal(isSearchCrawler(null), false);
 
 const helper = readFileSync(new URL("./visitorLocation.ts", import.meta.url), "utf8");
 assert.equal(helper.includes("x-vercel-ip-city"), true);

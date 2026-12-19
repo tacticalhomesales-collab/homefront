@@ -109,7 +109,7 @@ export default function CustomMarketReportForm({ location }: { location: Visitor
 	}
 
 	return (
-		<form className="mt-3" onSubmit={(event) => void submit(event)}>
+		<form onSubmit={(event) => void submit(event)}>
 			<label className="block text-[13px] font-bold leading-none text-white">
 				Name
 				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
