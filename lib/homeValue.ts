@@ -420,7 +420,7 @@ async function fetchPropertyRadarSuggestion(
 	const attempts = [
 		{
 			input: streetName || street,
-			criteria: [{ name: "SiteAddress", value: [address] }, ...propertyRadarSuggestionCriteria(address)],
+			criteria: propertyRadarSuggestionCriteria(address),
 		},
 		{ input: street, criteria: propertyRadarSuggestionCriteria(address) },
 		{ input: streetName || street, criteria: [] as { name: string; value: string[] }[] },
