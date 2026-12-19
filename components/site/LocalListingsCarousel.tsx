@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
@@ -317,8 +318,10 @@ function ListingInquiryModal({
 		trackContactAction("lead");
 	}
 
-	return (
-		<div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 p-3 sm:items-center" role="presentation" onClick={onClose}>
+	if (typeof document === "undefined") return null;
+
+	return createPortal(
+		<div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-3 sm:items-center" role="presentation" onClick={onClose}>
 			<div
 				role="dialog"
 				aria-modal="true"
@@ -378,6 +381,7 @@ function ListingInquiryModal({
 					</form>
 				)}
 			</div>
-		</div>
+		</div>,
+		document.body,
 	);
 }

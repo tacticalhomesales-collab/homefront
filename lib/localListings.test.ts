@@ -181,6 +181,8 @@ assert.equal(carousel.includes("#2b4568"), true);
 assert.equal(carousel.includes("#38bdf8"), true);
 assert.equal(carousel.includes("#fbbf24"), true);
 assert.equal(carousel.includes("/api/lead"), true);
+assert.equal(carousel.includes("createPortal"), true);
+assert.equal(carousel.includes("z-[80]"), true);
 assert.equal(carousel.includes("type=\"checkbox\""), false);
 assert.equal(carousel.includes("zillow") || carousel.includes("redfin") || carousel.includes("Zillow") || carousel.includes("Redfin"), false);
 assert.equal(carousel.includes("LOCAL_LISTINGS_CONSENT"), true);
