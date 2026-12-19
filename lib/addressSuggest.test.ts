@@ -88,6 +88,31 @@ async function assertSuggestAndRadarLookup() {
 	assert.equal(called.some((url) => url.includes("/suggestions/")), false);
 	assert.equal(lookup.estimate?.mid, 715838);
 	assert.equal(lookup.specsLine?.includes("3 bed"), true);
+
+	const caHome = await resolveAddressSuggestions("4657 Silent Knoll Dr, Fallbrook, CA 92028", "radar-key", async (_input, init) => {
+		const body = JSON.parse(String(init?.body || "{}")) as { Criteria?: { value: string[] }[] };
+		assert.deepEqual(body.Criteria, [{ name: "State", value: ["CA"] }]);
+		return new Response(
+			JSON.stringify({
+				results: [{ Label: "4657 SILENT KNOLL DR, FALLBROOK, CA 92028", RadarIDs: ["PSILENT57"] }],
+			}),
+			{ status: 200 },
+		);
+	});
+	assert.equal(caHome[0]?.radarId, "PSILENT57");
+
+	const txHome = await resolveAddressSuggestions("350 Congress Ave, Austin, TX 78701", "radar-key", async (_input, init) => {
+		const body = JSON.parse(String(init?.body || "{}")) as { Criteria?: { value: string[] }[] };
+		assert.deepEqual(body.Criteria, [{ name: "State", value: ["TX"] }]);
+		return new Response(
+			JSON.stringify({
+				results: [{ Label: "350 CONGRESS AVE, AUSTIN, TX 78701", RadarIDs: ["PAUSTIN350"] }],
+			}),
+			{ status: 200 },
+		);
+	});
+	assert.equal(txHome[0]?.radarId, "PAUSTIN350");
+	assert.equal(txHome[0]?.address.includes("TX"), true);
 }
 
 assertSuggestAndRadarLookup()

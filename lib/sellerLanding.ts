@@ -1,12 +1,15 @@
 import { matchedAdHeadline } from "@/lib/adKeyword";
 import { EITHER_CHANNEL_CONSENT } from "@/lib/leadContact";
 
-export const SELLER_HEADLINE = "What is my home worth in North County?";
-export const SELLER_SUBHEAD =
-	"Get a free, in-depth 8+ page Comparative Market Analysis built from real nearby sales, not a website's automated guess.";
-export const SELLER_PAGE_TITLE = "What Is My Home Worth in North County? | HomeFront Realty Group";
+export const SELLER_HEADLINE = "What is my home worth?";
+export const SELLER_HERO_LINE_ONE = "Instant Home";
+export const SELLER_HERO_LINE_TWO = "Estimate.";
+export const SELLER_ADDRESS_LABEL = "PROPERTY ADDRESS";
+export const SELLER_LOOKUP_NOTE = "Nationwide data · Takes 5 seconds";
+export const SELLER_TALK_PROMPT = "Prefer to talk with our team directly?";
+export const SELLER_PAGE_TITLE = "What Is My Home Worth? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =
-	"What is my home worth in North County? Get a free, in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
+	"What is my home worth? Get an instant home-value estimate, then request an in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
 export const SELLER_SUBMIT_LABEL = "Send My Free Report";
 export const SELLER_CONSENT = EITHER_CHANNEL_CONSENT;
 export const SELLER_THANKS = "Thank you — we received your request";
@@ -18,10 +21,10 @@ export const SELLER_NEXT_STEPS = [
 	"We build your 8+ page custom CMA & seller net sheet",
 	"A team member sends it over and answers any questions",
 ] as const;
-export const SELLER_TEXT_NOW = "Text us now";
-export const SELLER_CALL_NOW = "Call us now";
+export const SELLER_TEXT_NOW = "Text us";
+export const SELLER_CALL_NOW = "Call us";
 export const SELLER_ADDRESS_ERROR = "Enter the property address.";
-export const SELLER_ESTIMATE_LABEL = "Get Instant Estimate";
+export const SELLER_ESTIMATE_LABEL = "Get Instant Estimate →";
 export const SELLER_CONTACT_LABEL = "Phone or email";
 export const SELLER_CMA_REVEAL_TITLE = "FREE";
 export const SELLER_CMA_VALUE = "$250";
@@ -49,8 +52,8 @@ export function sellerAddressOk(raw: string): boolean {
 
 /** Shown only when utm_term or kw is exactly one of these. The default H1 stays in the HTML otherwise. */
 export const SELLER_KEYWORD_HEADLINES: Record<string, string> = {
-	"home value": "North County home value",
-	"what is my house worth": "What is my house worth in North County?",
+	"home value": "What is my home worth?",
+	"what is my house worth": "What is my house worth?",
 	"sell my house": "Sell my house in North County",
 	"listing agent": "A North County listing agent",
 };
