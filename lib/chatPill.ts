@@ -91,7 +91,8 @@ export function placeChatPill(input: {
 	const pillWidth = input.pillWidth ?? CHAT_PILL_WIDTH;
 	const circle = input.circle ?? CHAT_CIRCLE;
 	const gap = 8;
-	const maxBottom = Math.max(input.baseBottom, input.viewportHeight - height - gap);
+	const headerReserve = 72;
+	const maxBottom = Math.max(input.baseBottom, input.viewportHeight - height - gap - headerReserve);
 	const maxRight = Math.max(input.baseRight, input.viewportWidth - circle - gap);
 	const cleared = input.obstacles.map((box) => ({
 		top: box.top - gap,

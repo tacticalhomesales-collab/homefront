@@ -62,6 +62,14 @@ assert.equal(
 
 assert.equal(isPublicChatPath("/"), true);
 assert.equal(isPublicChatPath("/consultation"), true);
+assert.equal(isPublicChatPath("/consultation?offer=buyer"), true);
+assert.equal(isPublicChatPath("/contact/realtor"), true);
+assert.equal(isPublicChatPath("/real-estate/fallbrook"), true);
+assert.equal(isPublicChatPath("/real-estate/oceanside"), true);
+assert.equal(isPublicChatPath("/sell"), true);
+assert.equal(isPublicChatPath("/buying"), true);
+assert.equal(isPublicChatPath("/military-va"), true);
+assert.equal(isPublicChatPath("/about"), true);
 assert.equal(isPublicChatPath("/admin"), false);
 assert.equal(isPublicChatPath("/admin/lead-test"), false);
 assert.equal(isPublicChatPath("/partner"), false);
@@ -110,7 +118,24 @@ const liftedBox = restingPillRect({
 	height: CHAT_PILL_PX,
 });
 assert.equal(pillHitsControl(liftedBox, [wideButton]), false);
-assert.equal(liftedBox.top >= 0, true);
+assert.equal(liftedBox.top >= 72, true);
 assert.equal(liftedBox.bottom <= 700, true);
+
+const headerSafe = placeChatPill({
+	viewportWidth: 375,
+	viewportHeight: 667,
+	baseBottom: 16,
+	baseRight: 16,
+	obstacles: [{ top: 80, right: 359, bottom: 650, left: 16 }],
+});
+const headerSafeBox = restingPillRect({
+	viewportWidth: 375,
+	viewportHeight: 667,
+	bottom: headerSafe.bottom,
+	right: headerSafe.right,
+	width: headerSafe.circle ? CHAT_PILL_PX : CHAT_PILL_WIDTH,
+	height: CHAT_PILL_PX,
+});
+assert.equal(headerSafeBox.top >= 72, true);
 
 console.log("chat pill tests passed");

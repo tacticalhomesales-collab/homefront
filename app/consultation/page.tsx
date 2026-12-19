@@ -4,22 +4,42 @@ import AreasWeServe from "@/components/AreasWeServe";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import { pageMeta } from "@/lib/pageMeta";
 import BuyerTextLanding from "@/components/site/BuyerTextLanding";
-import ContactTiles from "@/components/site/ContactTiles";
 import MarketingPage from "@/components/site/MarketingPage";
+import NavyPageClass from "@/components/site/NavyPageClass";
 import SellerTextLanding from "@/components/site/SellerTextLanding";
 import { BUYER_META_DESCRIPTION, BUYER_PAGE_TITLE, buyerInitialAreas, buyerPageHeadline } from "@/lib/buyerLanding";
 import { pcsPageHeadline, PCS_META_DESCRIPTION, PCS_PAGE_TITLE } from "@/lib/pcsLanding";
 import { sellerPageHeadline, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE } from "@/lib/sellerLanding";
 import PcsTextLanding from "@/components/site/PcsTextLanding";
+import ConsultationActions from "./ConsultationActions";
 import ConsultationForm from "./ConsultationForm";
 
-const title = "Free real estate consultation | HomeFront Realty Group";
-const description = "Request a free, no-obligation consultation with HomeFront's veteran-led team about buying or selling a home in North San Diego County.";
+const title = "Real estate consultation | HomeFront Realty Group";
+const description = "Talk with HomeFront's veteran-led team about buying or selling a home in North San Diego County.";
 
 function adMetadata(pageTitle: string, pageDescription: string, offer: string): Metadata {
   return {
     ...pageMeta({ title: pageTitle, description: pageDescription, path: `/consultation?offer=${offer}` }),
     robots: { index: false, follow: false },
+  };
+}
+
+function generalCopy(offer: string | string[] | undefined): { heading: string; intro: string } {
+  if (offer === "va") {
+    return {
+      heading: "Military and VA homebuying in North County",
+      intro: "Tell us how we can help. A HomeFront agent will follow up about homes, timing, and next steps.",
+    };
+  }
+  if (offer === "intro") {
+    return {
+      heading: "Talk with a local HomeFront agent",
+      intro: "Buying or selling in North County? Tell us how we can help, and a HomeFront agent will follow up.",
+    };
+  }
+  return {
+    heading: "Buying or selling in North County?",
+    intro: "Tell us how we can help, and a HomeFront agent will follow up.",
   };
 }
 
@@ -30,6 +50,8 @@ export async function generateMetadata({ searchParams }: {
   if (params.offer === "buyer") return adMetadata(BUYER_PAGE_TITLE, BUYER_META_DESCRIPTION, "buyer");
   if (params.offer === "seller") return adMetadata(SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, "seller");
   if (params.offer === "pcs") return adMetadata(PCS_PAGE_TITLE, PCS_META_DESCRIPTION, "pcs");
+  if (params.offer === "intro") return adMetadata(title, description, "intro");
+  if (params.offer === "va") return adMetadata("Military and VA homebuying | HomeFront Realty Group", description, "va");
   return {
     ...pageMeta({ title, description, path: "/consultation" }),
     robots: { index: false, follow: false },
@@ -69,24 +91,26 @@ export default async function ConsultationPage({ searchParams }: {
       </>
     );
   }
+  const copy = generalCopy(requested);
   return (
-    <MarketingPage locked>
+    <MarketingPage locked homeLink surface="navy">
+      <NavyPageClass />
       <ContactTrackingReady />
-      <main className="mx-auto max-w-6xl px-4 py-8 md:px-8">
-        <div className="grid gap-7 md:grid-cols-2 md:gap-12">
-          <section>
-            <Image src="/photos/team-four.jpg" width={1728} height={1296} sizes="(min-width: 768px) 420px, 100vw" alt="The four members of the HomeFront real estate team" priority className="mb-5 h-auto w-full rounded-[18px]" />
-            <h1 className="text-3xl font-bold leading-tight tracking-tight text-[#1f6fa8] md:text-4xl">Buying or selling in North County?</h1>
-            <p className="mt-3 text-base leading-relaxed text-[#3e5166]">Request a free consultation with our local real estate team. Tell us how we can help, and a HomeFront agent will follow up.</p>
-          </section>
-          <div>
-            <ContactTiles offer="general" />
-            <div className="mt-5 rounded-[18px] bg-white p-4 shadow-[0_10px_28px_rgba(20,35,58,0.1)]">
-              <ConsultationForm offer="general" />
+      <main className="mx-auto max-w-6xl px-4 py-3 md:px-8 md:py-6">
+        <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-12">
+          <section className="order-1">
+            <h1 className="text-[24px] font-bold leading-tight tracking-tight text-white md:text-4xl">{copy.heading}</h1>
+            <p className="mt-1 text-[15px] leading-snug text-white/80 md:mt-2 md:text-base md:leading-relaxed">{copy.intro}</p>
+            <div className="mt-2 md:mt-3">
+              <ConsultationActions offer="general" />
             </div>
+          </section>
+          <div className="order-2 rounded-[18px] border border-white/10 bg-white p-3 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)] md:order-2 md:p-4">
+            <ConsultationForm offer="general" />
           </div>
+          <Image src="/photos/team-four.jpg" width={1728} height={1296} sizes="(min-width: 768px) 420px, 100vw" alt="The four members of the HomeFront real estate team" className="order-3 h-auto w-full rounded-[18px] md:order-3" />
         </div>
-        <AreasWeServe tone="light" />
+        <AreasWeServe />
       </main>
     </MarketingPage>
   );

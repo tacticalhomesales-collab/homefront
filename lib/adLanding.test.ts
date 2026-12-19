@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 import { matchAdKeyword, normalizeAdKeyword } from "./adKeyword";
 import {
@@ -97,5 +98,30 @@ const sellerCopy = [SELLER_HEADLINE, SELLER_SUBHEAD, SELLER_PAGE_TITLE, SELLER_M
 assert.equal(sellerCopy.includes("10+ page"), false);
 assert.equal(/\bmortgage\b|\bloan\b|\bnmls\b|\blien\b|contractor|gunnery|gunny|gysgt|local realtor/i.test(sellerCopy), false);
 assert.equal(/\b20\d\d\b/.test(sellerCopy + "\n" + pcsCopy), false);
+
+const buyerPage = readFileSync(new URL("../components/site/BuyerTextLanding.tsx", import.meta.url), "utf8");
+const pcsPage = readFileSync(new URL("../components/site/PcsTextLanding.tsx", import.meta.url), "utf8");
+const contactPage = readFileSync(new URL("../app/contact/AdContactView.tsx", import.meta.url), "utf8");
+const consultPage = readFileSync(new URL("../app/consultation/page.tsx", import.meta.url), "utf8");
+const footer = readFileSync(new URL("../components/site/SiteFooter.tsx", import.meta.url), "utf8");
+const header = readFileSync(new URL("../components/site/SiteHeader.tsx", import.meta.url), "utf8");
+const cityFrame = readFileSync(new URL("../components/CityPageFrame.tsx", import.meta.url), "utf8");
+const tiles = readFileSync(new URL("../components/site/ContactTiles.tsx", import.meta.url), "utf8");
+
+assert.equal(/\bfree\b|no[- ]obligation/i.test(buyerPage), false);
+assert.equal(/The conversation is free|Free, no-obligation|VA loan/i.test(contactPage), false);
+assert.equal(/Coming in 2027: mortgage services/.test(footer), true);
+assert.equal(footer.includes("/consultation"), true);
+assert.equal(footer.includes("/contact/realtor"), true);
+assert.equal(header.includes("← Home"), true);
+assert.equal(header.includes("homeLink"), true);
+assert.equal(cityFrame.includes("homeLink"), true);
+assert.equal(cityFrame.includes("#101c2e"), true);
+assert.equal(buyerPage.includes("#101c2e"), true);
+assert.equal(pcsPage.includes("#101c2e"), true);
+assert.equal(consultPage.includes('surface="navy"'), true);
+assert.equal(tiles.includes("ChatBubbleIcon"), true);
+assert.equal(tiles.includes("Call us"), true);
+assert.equal(/\bmortgage\b|\bloan\b|\blien\b|contractor|gunnery|gunny|gysgt/i.test(buyerPage + pcsPage + contactPage + consultPage), false);
 
 console.log("ad landing tests passed");

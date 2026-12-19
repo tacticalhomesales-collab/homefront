@@ -6,14 +6,14 @@ import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { buildApiUrl } from "@/lib/publicApp";
 
-const field = "mt-1 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-3 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-1.5 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 
 type Offer = "buyer" | "seller" | "general";
 
 export default function ConsultationForm({ offer }: { offer: Offer }) {
   const buyer = offer === "buyer";
   const specific = offer !== "general";
-  const button = buyer ? "Text me matching homes" : offer === "seller" ? "Send my free home value report" : "Request a free consultation";
+  const button = buyer ? "Text me matching homes" : offer === "seller" ? "Send my home value report" : "Request a consultation";
   const locked = useRef(false);
   const [state, setState] = useState<"ready" | "saving" | "saved">("ready");
   const [error, setError] = useState("");
@@ -78,7 +78,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     const message = buyer
       ? "Request received. HomeFront will text you about homes that fit your search."
       : offer === "seller"
-        ? "Request received. HomeFront will text you your free home value report after reviewing comparable sales."
+        ? "Request received. HomeFront will text you your home value report after reviewing comparable sales."
         : "Request received. A HomeFront agent will follow up at the number you provided.";
     return (
       <div className="rounded-[18px] border border-[rgba(20,35,58,0.14)] bg-white p-5">
@@ -89,7 +89,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
   return (
     <div>
       <h2 className="text-base font-bold leading-snug">Prefer a callback? Leave your info</h2>
-      <form onSubmit={submit} className="mt-4 grid gap-4 text-sm font-medium">
+      <form onSubmit={submit} className="mt-2 grid gap-1.5 text-sm font-medium">
       <label>Your name<input className={field} name="name" autoComplete="name" required maxLength={100} /></label>
       <label>Phone number<input className={field} name="phone" type="tel" autoComplete="tel" required maxLength={24} /></label>
       {buyer && <>
@@ -102,9 +102,9 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
           <option disabled value="">Choose one</option><option value="buyer">Buying</option><option value="seller">Selling</option><option value="both">Both</option>
         </select>
       </label>}
-      <label className="flex items-start gap-3 text-sm font-normal"><input className="mt-1" type="checkbox" required />{specific ? "I agree to receive a text from HomeFront about this request." : "I agree to be contacted by HomeFront about this consultation."}</label>
+      <label data-hf-consent="" className="flex items-start gap-3 pr-12 text-sm font-normal"><input className="mt-1" type="checkbox" required />{specific ? "I agree to receive a text from HomeFront about this request." : "I agree to be contacted by HomeFront about this consultation."}</label>
       {error && <p role="alert">{error}</p>}
-      <button disabled={state === "saving"} className="rounded-full bg-[#1f6fa8] px-5 py-3.5 text-base font-bold text-white hover:bg-[#1a6296] disabled:opacity-60">
+      <button disabled={state === "saving"} className="rounded-full bg-[#1d6fa5] px-5 py-2.5 text-base font-bold text-white hover:bg-[#1a6296] disabled:opacity-60">
         {state === "saving" ? "Sending request…" : button}
       </button>
     </form>

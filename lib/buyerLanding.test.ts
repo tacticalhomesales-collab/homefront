@@ -32,6 +32,7 @@ assert.equal(buyerPageHeadline(undefined, "<script>alert(1)</script>"), BUYER_HE
 assert.equal(buyerPageHeadline("fallbrook", "not a keyword", "realtor"), "A Realtor for Fallbrook, Bonsall and Oceanside homes for sale");
 const buyerCopy = [BUYER_HEADLINE, BUYER_FALLBROOK_HEADLINE, BUYER_SUBHEAD, BUYER_BUTTON_NOTE, BUYER_PAGE_TITLE, BUYER_META_DESCRIPTION, BUYER_TRUST, BUYER_SEND_DISCLOSURE, BUYER_SUBMIT_LABEL, BUYER_THANKS, ...Object.values(BUYER_KEYWORD_HEADLINES)].join("\n");
 assert.equal(/\bfree\b|no[- ]obligation|\bmortgage\b|\bloan\b|\bva\b|gunnery|gunny|gysgt|local realtor/i.test(buyerCopy), false);
+assert.equal(/\brate\b|\blien\b|contractor/i.test(buyerCopy), false);
 assert.equal(BUYER_THANKS, "Got it. We'll send homes that match your area and budget soon.");
 assert.equal(BUYER_SUBMIT_LABEL, "Send Me Matching Homes");
 assert.equal(
