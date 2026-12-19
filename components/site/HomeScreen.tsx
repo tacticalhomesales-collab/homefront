@@ -104,7 +104,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 
 	return (
 		<>
-			<div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-24 md:px-8 md:pt-12 md:pb-28 lg:pt-16">
+			<div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-6 md:px-8 md:pt-12 md:pb-8 lg:pt-16">
 				<div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
 				<Reveal>
 					<section className={`${WHITE_CARD} w-full p-3 text-[#14233a] md:p-4`}>
@@ -256,7 +256,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 					<SavingsCard />
 				</Reveal>
 				<Reveal className="mt-10 md:mt-16">
-					<TeamSection founderCredentials={founderCredentials} notes={HOME_TEAM_NOTES} onNavy memberIds={HOME_TEAM} />
+					<TeamSection founderCredentials={founderCredentials} notes={HOME_TEAM_NOTES} onNavy memberIds={HOME_TEAM} showTeamLink={false} />
 				</Reveal>
 			</div>
 		</>

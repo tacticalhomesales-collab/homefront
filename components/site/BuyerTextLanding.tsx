@@ -15,7 +15,6 @@ import {
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import ContactTiles from "./ContactTiles";
-import GiveBackNote from "./GiveBackNote";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
 import SavingsCard from "./SavingsCard";
@@ -23,7 +22,8 @@ import SiteHeader from "./SiteHeader";
 import TeamPhoto from "./TeamPhoto";
 
 const field =
-	"mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1.5 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+	"mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const card = "mt-2 rounded-[18px] border border-[#2b4568] bg-[#172840] p-3 text-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 export default function BuyerTextLanding({ headline = BUYER_HEADLINE }: { headline?: string }) {
 	return (
@@ -33,13 +33,12 @@ export default function BuyerTextLanding({ headline = BUYER_HEADLINE }: { headli
 			<main className="mx-auto max-w-lg px-4 pb-4 pt-2">
 				<h1 className={`${homeDisplay.className} text-[32px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>{headline}</h1>
 				<BuyerForm />
-				<SavingsCard className="mt-4" />
+				<SavingsCard className="mt-3 !pb-3" />
 				<TeamPhoto className="mt-4 block" />
 				<ContactTiles offer="buyer" className="mt-3" layout="row" onNavy draft={BUYER_ADDRESS_DRAFT} />
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				<GiveBackNote />
-				<p className="mt-2">Kienan Wubs, DRE #02044387, Stemmerman Realty Group</p>
+				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
 			</footer>
 		</div>
 	);
@@ -114,22 +113,19 @@ function BuyerForm() {
 
 	if (done) {
 		return (
-			<p className="mt-3 rounded-[18px] border border-white/10 bg-white p-3 text-base font-bold text-[#14233a]" role="status">
+			<p className={`${card} text-base font-bold text-white`} role="status">
 				{BUYER_THANKS}
 			</p>
 		);
 	}
 
 	return (
-		<form
-			className="mt-3 rounded-[18px] border border-white/10 bg-white p-3 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
-			onSubmit={(event) => void submit(event)}
-		>
-			<label className="block text-[13px] font-bold leading-none">
+		<form className={card} onSubmit={(event) => void submit(event)}>
+			<label className="block text-[13px] font-bold leading-none text-white">
 				Name
 				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
 			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-none">
+			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
 				{PHONE_OR_EMAIL_LABEL}
 				<input
 					className={field}
@@ -140,7 +136,7 @@ function BuyerForm() {
 					maxLength={24}
 				/>
 			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-none">
+			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
 				Email
 				<input
 					className={field}
@@ -155,18 +151,18 @@ function BuyerForm() {
 				Company
 				<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
 			</label>
-			<label data-hf-consent="" className="mt-2 flex items-start gap-2 text-[11px] font-normal leading-[14px] text-[#5c6b7c]">
-				<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5" />
+			<label data-hf-consent="" className="mt-2 flex items-start gap-2 text-[11px] font-normal leading-[14px] text-white/80">
+				<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 accent-[#38bdf8]" />
 				<span>{BUYER_SEND_DISCLOSURE}</span>
 			</label>
 			{error ? (
-				<p role="alert" className="mt-1.5 text-sm">
+				<p role="alert" className="mt-1.5 text-sm text-[#fbbf24]">
 					{error}
 				</p>
 			) : null}
 			<button
 				disabled={saving}
-				className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#1d6fa5] px-4 text-base font-bold text-white disabled:opacity-60"
+				className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>

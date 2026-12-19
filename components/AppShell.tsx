@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import GiveBackNote from "./site/GiveBackNote";
 import { IntentBanner } from "./IntentVisuals";
 
 type AppShellProps = {
@@ -21,7 +20,6 @@ export default function AppShell({ children, footer, hideBrandHeader = false }: 
 
   // Hide banner for all referral-related routes
   const hideBanner = pathname.startsWith("/refer") || pathname.startsWith("/refer-");
-  const showGiveBack = !pathname.startsWith("/partner") && !pathname.startsWith("/admin") && !pathname.startsWith("/chat");
   // Apply fit-to-viewport style to all pages (no fixed-height locking)
   const isShareRoute = pathname.startsWith("/share");
   return (
@@ -100,11 +98,6 @@ export default function AppShell({ children, footer, hideBrandHeader = false }: 
 
         {/* Footer */}
         {footer ? <footer className="mt-auto w-full pb-4">{footer}</footer> : null}
-        {showGiveBack ? (
-          <div className="mt-6 w-full pb-28 text-center">
-            <GiveBackNote />
-          </div>
-        ) : null}
       </div>
     </main>
   );

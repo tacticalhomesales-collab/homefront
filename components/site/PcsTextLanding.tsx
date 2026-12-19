@@ -18,16 +18,16 @@ import {
 } from "@/lib/pcsLanding";
 import { buildApiUrl } from "@/lib/publicApp";
 import ContactTiles from "./ContactTiles";
-import GiveBackNote from "./GiveBackNote";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
 import SiteHeader from "./SiteHeader";
 import TeamPhoto from "./TeamPhoto";
 
 const field =
-	"mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-3 py-1 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
+	"mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const pill =
-	"flex min-h-8 flex-1 items-center justify-center rounded-full px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6fa8]";
+	"flex min-h-8 flex-1 items-center justify-center rounded-full border px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]";
+const card = "mt-2 rounded-[18px] border border-[#2b4568] bg-[#172840] p-2.5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 export default function PcsTextLanding({ headline = PCS_HEADLINE }: { headline?: string }) {
 	return (
@@ -41,8 +41,7 @@ export default function PcsTextLanding({ headline = PCS_HEADLINE }: { headline?:
 				<ContactTiles offer="general" className="mt-3" layout="row" onNavy draft={PCS_SMS} />
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				<GiveBackNote />
-				<p className="mt-2">Kienan Wubs, DRE #02044387, Stemmerman Realty Group</p>
+				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
 			</footer>
 		</div>
 	);
@@ -148,22 +147,19 @@ function PcsForm() {
 
 	if (done) {
 		return (
-			<p className="mt-3 rounded-[18px] border border-white/10 bg-white p-3 text-base font-bold text-[#14233a]" role="status">
+			<p className={`${card} text-base font-bold text-white`} role="status">
 				{PCS_THANKS}
 			</p>
 		);
 	}
 
 	return (
-		<form
-			className="mt-2 rounded-[18px] border border-white/10 bg-white p-2.5 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
-			onSubmit={(event) => void submit(event)}
-		>
-			<label className="block text-[13px] font-bold leading-none">
+		<form className={card} onSubmit={(event) => void submit(event)}>
+			<label className="block text-[13px] font-bold leading-none text-white">
 				Name
 				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
 			</label>
-			<label className="mt-1 block text-[13px] font-bold leading-none">
+			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
 				Approximate arrival date
 				<input
 					className={field}
@@ -173,7 +169,7 @@ function PcsForm() {
 					maxLength={40}
 				/>
 			</label>
-			<label className="mt-1 block text-[13px] font-bold leading-none">
+			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
 				Location
 				<input
 					className={field}
@@ -184,14 +180,14 @@ function PcsForm() {
 				/>
 			</label>
 			<fieldset className="mt-1">
-				<legend className="text-[13px] font-bold leading-none">Looking to buy or rent?</legend>
+				<legend className="text-[13px] font-bold leading-none text-white">Looking to buy or rent?</legend>
 				<div className="mt-1 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Looking to buy or rent?">
 					<button
 						type="button"
 						role="radio"
 						aria-checked={intent === "buy"}
 						onClick={() => setIntent("buy")}
-						className={`${pill} ${intent === "buy" ? "bg-[#1d6fa5] text-white" : "bg-[#f3f6fa] text-[#14233a]"}`}
+						className={`${pill} ${intent === "buy" ? "border-[#38bdf8] bg-[#38bdf8] text-[#101c2e]" : "border-[#2b4568] bg-[#0f1b2d] text-white"}`}
 					>
 						Buy
 					</button>
@@ -200,13 +196,13 @@ function PcsForm() {
 						role="radio"
 						aria-checked={intent === "rent"}
 						onClick={() => setIntent("rent")}
-						className={`${pill} ${intent === "rent" ? "bg-[#1d6fa5] text-white" : "bg-[#f3f6fa] text-[#14233a]"}`}
+						className={`${pill} ${intent === "rent" ? "border-[#38bdf8] bg-[#38bdf8] text-[#101c2e]" : "border-[#2b4568] bg-[#0f1b2d] text-white"}`}
 					>
 						Rent
 					</button>
 				</div>
 			</fieldset>
-			<label className="mt-1 block text-[13px] font-bold leading-none">
+			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
 				Mobile phone
 				<input
 					className={field}
@@ -217,8 +213,8 @@ function PcsForm() {
 					maxLength={24}
 				/>
 			</label>
-			<label className="mt-1 block text-[13px] font-bold leading-none">
-				Email <span className="font-normal text-[#5c6b7c]">(optional)</span>
+			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
+				Email <span className="font-normal text-slate-400">(optional)</span>
 				<input
 					className={field}
 					value={email}
@@ -232,23 +228,23 @@ function PcsForm() {
 				Company
 				<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
 			</label>
-			<label data-hf-consent="" className="mt-1.5 flex items-start gap-2 text-[11px] font-normal leading-[14px] text-[#5c6b7c]">
+			<label data-hf-consent="" className="mt-1.5 flex items-start gap-2 text-[11px] font-normal leading-[14px] text-white/80">
 				<input
 					type="checkbox"
 					checked={consent}
 					onChange={(event) => setConsent(event.target.checked)}
-					className="mt-0.5"
+					className="mt-0.5 accent-[#38bdf8]"
 				/>
 				<span>{PCS_CONSENT}</span>
 			</label>
 			{error ? (
-				<p role="alert" className="mt-1.5 text-sm">
+				<p role="alert" className="mt-1.5 text-sm text-[#fbbf24]">
 					{error}
 				</p>
 			) : null}
 			<button
 				disabled={saving}
-				className="mt-1.5 flex min-h-10 w-full items-center justify-center rounded-full bg-[#1d6fa5] px-4 text-base font-bold text-white disabled:opacity-60"
+				className="mt-1.5 flex min-h-10 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : PCS_SUBMIT_LABEL}
 			</button>

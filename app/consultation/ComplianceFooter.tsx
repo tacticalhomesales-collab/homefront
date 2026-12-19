@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import GiveBackNote from "@/components/site/GiveBackNote";
 
 function EqualHousingMark() {
   return (
@@ -17,9 +16,6 @@ export default function ComplianceFooter({ tone = "dark" }: { tone?: "dark" | "l
   return (
     <footer className={light ? "mt-10 border-t border-[rgba(20,35,58,0.14)] pt-4 pb-28 text-center text-xs leading-relaxed text-[#3e5166]" : "mt-10 border-t border-white/10 pt-4 pb-28 text-center text-xs leading-relaxed text-white/70"}>
       {light ? <Image src="/photos/stemmerman-realty.png" alt="Stemmerman Realty Group" width={960} height={241} className="mx-auto mb-4 h-auto w-[240px]" /> : null}
-      <div className="mb-3">
-        <GiveBackNote />
-      </div>
       <p className="text-balance">
         HomeFront Realty Group · Kienan Wubs, REALTOR® · DRE #02044387 · Brokered by Stemmerman Realty Group
       </p>

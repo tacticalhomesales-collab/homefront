@@ -1,5 +1,4 @@
 import { SELLER_HEADLINE } from "@/lib/sellerLanding";
-import GiveBackNote from "./GiveBackNote";
 import SellerLeadForm from "./SellerLeadForm";
 import SiteHeader from "./SiteHeader";
 
@@ -12,8 +11,7 @@ export default function SellerTextLanding({ headline = SELLER_HEADLINE }: { head
 				<SellerLeadForm headline={headline} />
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				<GiveBackNote />
-				<p className="mt-2">Kienan Wubs, DRE #02044387, Stemmerman Realty Group</p>
+				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
 			</footer>
 		</div>
 	);
