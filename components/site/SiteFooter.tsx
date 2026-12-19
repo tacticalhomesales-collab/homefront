@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import GiveBackNote from "./GiveBackNote";
 
 function hideMortgageTeaser(pathname: string): boolean {
 	return pathname === "/consultation" || pathname.startsWith("/consultation/") || pathname === "/contact/realtor" || pathname.startsWith("/contact/realtor/");
@@ -13,12 +14,15 @@ export default function SiteFooter() {
 	const adLanding = hideMortgageTeaser(pathname);
 	const showMortgageTeaser = !adLanding;
 	return (
-		<footer className="bg-[#101c2e] px-4 py-8 text-center text-white/80 md:px-8">
+		<footer className="bg-[#101c2e] px-4 pt-8 pb-28 text-center text-white/80 md:px-8">
 			<div className="mx-auto max-w-6xl">
 				<div className="mx-auto inline-block rounded-2xl bg-white px-4 py-3">
 					<Image src="/photos/stemmerman-realty.png" alt="Stemmerman Realty Group" width={960} height={241} className="mx-auto h-auto w-[240px]" />
 				</div>
-				<p className="mt-4 text-sm font-semibold leading-relaxed text-white">
+				<div className="mt-4">
+					<GiveBackNote />
+				</div>
+				<p className="mt-3 text-sm font-semibold leading-relaxed text-white">
 					HomeFront Realty Group · Kienan Wubs, REALTOR® · DRE #02044387 · Brokered by Stemmerman Realty Group
 				</p>
 				<p className="mt-2 text-xs">Equal Housing Opportunity</p>

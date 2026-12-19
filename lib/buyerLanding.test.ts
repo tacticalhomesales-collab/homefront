@@ -32,11 +32,11 @@ assert.equal(buyerPageHeadline("fallbrook", "not a keyword", "realtor"), BUYER_H
 const buyerCopy = [BUYER_HEADLINE, BUYER_PAGE_TITLE, BUYER_META_DESCRIPTION, BUYER_SEND_DISCLOSURE, BUYER_SUBMIT_LABEL, BUYER_THANKS].join("\n");
 assert.equal(/\bfree\b|no[- ]obligation|\bmortgage\b|\bloan\b|\bva\b|gunnery|gunny|gysgt|local realtor/i.test(buyerCopy), false);
 assert.equal(/\brate\b|\blien\b|contractor/i.test(buyerCopy), false);
-assert.equal(BUYER_THANKS, "Got it. We'll send homes that match your area and budget soon.");
-assert.equal(BUYER_SUBMIT_LABEL, "Send Me Matching Homes");
+assert.equal(BUYER_THANKS, "Got it. We'll be in touch soon.");
+assert.equal(BUYER_SUBMIT_LABEL, "Connect with HomeFront");
 assert.equal(
 	BUYER_SEND_DISCLOSURE,
-	"By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.",
+	"By checking this box, you agree HomeFront Realty Group may text, call, or email you about homes. Msg & data rates may apply. Reply STOP anytime.",
 );
 const consent = buyerTapConsent("2026-12-14T22:30:00.000Z");
 assert.equal(consent.sms_consent, true);

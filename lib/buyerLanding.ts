@@ -8,10 +8,10 @@ export const BUYER_ADDRESS_DRAFT = "Hi, I'd like homes that match my area and bu
 export const BUYER_HEADLINE = "Buy with a plan.";
 export const BUYER_PAGE_TITLE = "Buy with a plan | HomeFront Realty Group";
 export const BUYER_META_DESCRIPTION = "Text or call HomeFront to talk through buying your next home.";
-export const BUYER_THANKS = "Got it. We'll send homes that match your area and budget soon.";
-export const BUYER_SUBMIT_LABEL = "Send Me Matching Homes";
+export const BUYER_THANKS = "Got it. We'll be in touch soon.";
+export const BUYER_SUBMIT_LABEL = "Connect with HomeFront";
 export const BUYER_SEND_DISCLOSURE =
-	"By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.";
+	"By checking this box, you agree HomeFront Realty Group may text, call, or email you about homes. Msg & data rates may apply. Reply STOP anytime.";
 export const BUYER_NAME_FALLBACK = "Website lead";
 
 export function buyerTapConsent(consentedAt: string, consentText = BUYER_SEND_DISCLOSURE): {
