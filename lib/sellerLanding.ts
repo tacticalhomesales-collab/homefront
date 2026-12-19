@@ -15,7 +15,7 @@ export const SELLER_ESTIMATE_LABEL = "Get Instant Estimate";
 export const SELLER_CONTACT_LABEL = "Phone or email";
 export const SELLER_CMA_REVEAL_TITLE = "FREE";
 export const SELLER_CMA_VALUE = "$250";
-export const SELLER_CMA_BADGE_SUFFIX = "CUSTOM REPORT";
+export const SELLER_CMA_BADGE_SUFFIX = "IN-DEPTH MARKET ANALYSIS";
 export const SELLER_CMA_REVEAL_SUBHEAD = "Want your real price + net sheet?";
 export const SELLER_CMA_POINTS = [
 	"8+ page custom CMA from real nearby sales",

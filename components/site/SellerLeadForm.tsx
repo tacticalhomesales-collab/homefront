@@ -395,7 +395,7 @@ export default function SellerLeadForm() {
 						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 					>
 						<summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-							<span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4d6] px-2 py-0.5 text-[11px] font-bold leading-none text-[#7a4e00]">
+							<span className="inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-full bg-[#fff4d6] px-2 py-0.5 text-[10px] font-bold leading-none tracking-tight text-[#7a4e00] min-[390px]:text-[11px]">
 								<s className="font-semibold text-[#8a6a2f]">{SELLER_CMA_VALUE}</s>
 								<span className="text-[#14233a]">{SELLER_CMA_REVEAL_TITLE}</span>
 								<span aria-hidden="true">·</span>

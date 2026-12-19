@@ -50,7 +50,7 @@ assert.equal(SELLER_LOADING_LABEL, "Looking up your home...");
 assert.equal(SELLER_CONTACT_LABEL, "Phone or email");
 assert.equal(SELLER_CMA_REVEAL_TITLE, "FREE");
 assert.equal(SELLER_CMA_VALUE, "$250");
-assert.equal(SELLER_CMA_BADGE_SUFFIX, "CUSTOM REPORT");
+assert.equal(SELLER_CMA_BADGE_SUFFIX, "IN-DEPTH MARKET ANALYSIS");
 assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "Want your real price + net sheet?");
 assert.deepEqual([...SELLER_CMA_POINTS], [
 	"8+ page custom CMA from real nearby sales",
