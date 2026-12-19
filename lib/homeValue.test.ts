@@ -323,7 +323,7 @@ async function assertProviders() {
 	const streetHit = await fetchPropertyRadarLookup("88 Cedar Street, Fallbrook, CA 92028", "radar-key", async (input) => {
 		streetRetry.push(String(input));
 		if (String(input).includes("/suggestions/SiteAddress")) {
-			if (String(input).includes("Fallbrook")) {
+			if (!String(input).includes("SuggestionInput=88+Cedar&")) {
 				return new Response(JSON.stringify({ results: [] }), { status: 200 });
 			}
 			return new Response(
@@ -333,7 +333,7 @@ async function assertProviders() {
 		}
 		return new Response(JSON.stringify(overview), { status: 200 });
 	});
-	assert.equal(streetRetry.some((url) => url.includes("SuggestionInput=88+Cedar+Street&")), true);
+	assert.equal(streetRetry.some((url) => url.includes("SuggestionInput=88+Cedar&") || url.includes("SuggestionInput=88+Cedar+Street&")), true);
 	assert.equal(streetRetry.some((url) => url.includes("/v1/properties/PCEDAR88")), true);
 	assert.equal(streetHit.estimate?.mid, 900000);
 

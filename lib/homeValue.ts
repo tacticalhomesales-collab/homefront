@@ -416,10 +416,14 @@ async function fetchPropertyRadarSuggestion(
 	fetchImpl: typeof fetch,
 ): Promise<PropertyRadarSuggestion | null> {
 	const street = propertyRadarStreetInput(address);
+	const streetName = street.replace(/\b(st|street|ave|avenue|rd|road|dr|drive|ln|lane|way|ct|court|blvd|cir|circle|pl|place)\.?$/i, "").trim();
 	const attempts = [
-		{ input: address, criteria: propertyRadarSuggestionCriteria(address) },
+		{
+			input: streetName || street,
+			criteria: [{ name: "SiteAddress", value: [address] }, ...propertyRadarSuggestionCriteria(address)],
+		},
 		{ input: street, criteria: propertyRadarSuggestionCriteria(address) },
-		{ input: street, criteria: [] as { name: string; value: string[] }[] },
+		{ input: streetName || street, criteria: [] as { name: string; value: string[] }[] },
 	];
 	for (const attempt of attempts) {
 		const suggestion = await requestPropertyRadarSuggestion(attempt.input, attempt.criteria, address, apiKey, fetchImpl);
@@ -444,7 +448,7 @@ async function requestPropertyRadarSuggestion(
 				"Content-Type": "application/json",
 				Accept: "application/json",
 			},
-			body: JSON.stringify({ Criteria: criteria }),
+			body: JSON.stringify(criteria.length ? { Criteria: criteria } : {}),
 			signal: AbortSignal.timeout(6000),
 		});
 		if (!response.ok) {
@@ -457,8 +461,9 @@ async function requestPropertyRadarSuggestion(
 		const record = payload && typeof payload === "object" ? (payload as { results?: unknown }) : null;
 		const results = Array.isArray(payload) ? payload : Array.isArray(record?.results) ? record.results : [];
 		const first = results[0] && typeof results[0] === "object" ? (results[0] as Record<string, unknown>) : null;
+		const topKeys = payload && typeof payload === "object" && !Array.isArray(payload) ? Object.keys(payload as object).sort().join(",") : payload == null ? "null" : "array";
 		console.error(
-			`[home-value] propertyradar suggest results=${results.length} radar=${suggestion?.radarId ? "yes" : "no"} keys=${first ? Object.keys(first).sort().join(",") : "none"}`,
+			`[home-value] propertyradar suggest results=${results.length} radar=${suggestion?.radarId ? "yes" : "no"} top=${topKeys} keys=${first ? Object.keys(first).sort().join(",") : "none"}`,
 		);
 		return suggestion;
 	} catch (error) {
