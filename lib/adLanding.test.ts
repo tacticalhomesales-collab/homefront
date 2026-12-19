@@ -41,13 +41,16 @@ assert.equal(SELLER_META_DESCRIPTION.includes("Comparative Market Analysis"), tr
 assert.equal(SELLER_SUBMIT_LABEL, "Send My Free Report");
 assert.equal(SELLER_CONSENT, "By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.");
 assert.equal(sellerAddressOk("1"), false);
+assert.equal(sellerAddressOk("Fallbrook CA"), false);
 assert.equal(sellerAddressOk("12 Main Street, Fallbrook"), true);
+assert.equal(sellerAddressOk("420 E Fig St, Fallbrook, CA 92028"), true);
 assert.equal(SELLER_ADDRESS_ERROR, "Enter the property address.");
 assert.equal(SELLER_ESTIMATE_LABEL, "Get Instant Estimate");
 assert.equal(SELLER_CONTACT_LABEL, "Phone or email");
 assert.equal(SELLER_CMA_REVEAL_TITLE, "Free ($250 value)");
 assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "In-depth 8+ page detailed Comparative Market Analysis");
-assert.equal(SELLER_CMA_REVEAL_BODY, "HomeFront is offering you a free, one-time, in-depth 8+ page Comparative Market Analysis built from real nearby sales — completely free.");
+assert.equal(SELLER_CMA_REVEAL_BODY, "HomeFront is offering you a free, one-time, in-depth 8+ page Comparative Market Analysis and custom seller net-sheet built from real nearby sales — completely free.");
+assert.equal(SELLER_CMA_REVEAL_BODY.includes("custom seller net-sheet"), true);
 assert.equal(SELLER_ESTIMATE_FALLBACK.includes("8+ page"), true);
 assert.equal(SELLER_ESTIMATE_FALLBACK.includes("10+ page"), false);
 assert.equal(SELLER_META_DESCRIPTION.includes("8+ page"), true);

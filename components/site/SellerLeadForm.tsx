@@ -35,6 +35,7 @@ type HomeValueEstimate = { low: number; high: number; mid: number };
 type HomeValuePayload = {
 	ok?: boolean;
 	estimate?: HomeValueEstimate | null;
+	specsLine?: string | null;
 	preview?: boolean;
 	label?: string | null;
 	note?: string | null;
@@ -66,6 +67,7 @@ export default function SellerLeadForm() {
 	const [saving, setSaving] = useState(false);
 	const [done, setDone] = useState(false);
 	const [estimate, setEstimate] = useState<HomeValueEstimate | null>(null);
+	const [specsLine, setSpecsLine] = useState<string | null>(null);
 	const [preview, setPreview] = useState(false);
 	const [label, setLabel] = useState<string | null>(null);
 	const [fallback, setFallback] = useState<string | null>(null);
@@ -114,6 +116,7 @@ export default function SellerLeadForm() {
 			const payload = (await response.json().catch(() => null)) as HomeValuePayload | null;
 			if (!response.ok || payload?.ok !== true) throw new Error("lookup");
 			setEstimate(payload.estimate ?? null);
+			setSpecsLine(payload.estimate ? payload.specsLine ?? null : null);
 			setPreview(payload.preview === true);
 			setLabel(payload.label ?? (payload.preview ? SELLER_PREVIEW_LABEL : null));
 			setFallback(payload.estimate ? null : payload.fallback || SELLER_ESTIMATE_FALLBACK);
@@ -122,6 +125,7 @@ export default function SellerLeadForm() {
 			setStep("result");
 		} catch {
 			setEstimate(null);
+			setSpecsLine(null);
 			setPreview(false);
 			setLabel(null);
 			setFallback(SELLER_ESTIMATE_FALLBACK);
@@ -250,12 +254,19 @@ export default function SellerLeadForm() {
 				<div className="mt-2">
 					{estimate ? (
 						<section className={`${card} px-3 py-2`} data-hf-estimate="">
-							{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#1f6fa8]">{label}</p> : null}
-							<p className="text-[12px] font-bold leading-tight text-[#3e5166]">Estimated value range</p>
-							<p className="mt-0.5 text-[32px] font-bold leading-none tracking-tight text-[#1f6fa8] sm:text-[40px]">
+							{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#1d6fa5]">{label}</p> : null}
+							<p className="text-[12px] font-bold leading-tight text-[#3e5166]">Estimated Home Value</p>
+							<p className="mt-0.5 text-[32px] font-extrabold leading-none tracking-tight text-[#1d6fa5] sm:text-[40px]">
+								{money(estimate.mid)}
+							</p>
+							<p className="mt-1 text-sm font-bold leading-tight text-[#1d6fa5]">
 								{money(estimate.low)} – {money(estimate.high)}
 							</p>
-							<p className="mt-1 text-sm font-bold leading-tight text-[#1f6fa8]">Midpoint {money(estimate.mid)}</p>
+							{specsLine ? (
+								<p className="mt-1 text-[12px] font-medium leading-snug text-[#3e5166]" data-hf-specs="">
+									{specsLine}
+								</p>
+							) : null}
 							<p className="mt-1 text-[11px] leading-[14px] text-[#5c6b7c] max-[390px]:hidden">{SELLER_ESTIMATE_NOTE}</p>
 						</section>
 					) : (

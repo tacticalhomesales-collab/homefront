@@ -1,5 +1,7 @@
 import { after } from "next/server";
 import {
+	allowHomeValueLookup,
+	homeValueClientIp,
 	homeValueLeadRow,
 	homeValueResponse,
 	parseHomeValueRequest,
@@ -35,6 +37,11 @@ export async function POST(req: Request) {
 		return json(200, { ok: true });
 	}
 
+	if (!allowHomeValueLookup(homeValueClientIp(req))) {
+		console.error("[home-value] lookup limited");
+		return json(200, homeValueResponse({ address: parsed.address, provider: "none", estimate: null }));
+	}
+
 	const hfTest = requestIsHfTest(parsed.attribution, req.url);
 	const write = shouldWriteHomeValueLead({
 		vercelEnv: process.env.VERCEL_ENV,
@@ -49,19 +56,19 @@ export async function POST(req: Request) {
 		} catch (error) {
 			console.error("[home-value] address not stored", error instanceof Error ? error.name : "Error");
 		}
+	}
 
-		const plan = planHomeValueAlert({
-			address: parsed.address,
-			attribution: parsed.attribution,
-			requestUrl: req.url,
-		});
-		if (plan.status === "queued" && plan.message) {
-			scheduleLeadAlert(plan.message, after);
-		} else if (plan.status === "skipped") {
-			console.error("[home-value] alert not sent reason=missing_RESEND_API_KEY");
-		} else {
-			console.error("[home-value] alert suppressed");
-		}
+	const plan = planHomeValueAlert({
+		address: parsed.address,
+		attribution: parsed.attribution,
+		requestUrl: req.url,
+	});
+	if (write && plan.status === "queued" && plan.message) {
+		scheduleLeadAlert(plan.message, after);
+	} else if (write && plan.status === "skipped") {
+		console.error("[home-value] alert not sent reason=missing_RESEND_API_KEY");
+	} else if (hfTest || plan.status === "suppressed") {
+		console.error("[home-value] alert suppressed");
 	}
 
 	const resolved = await resolveHomeValueEstimate(parsed.address, {

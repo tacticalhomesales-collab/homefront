@@ -1,16 +1,24 @@
 import { strict as assert } from "node:assert";
+import { createRateLimiter } from "./chatRateLimit";
 import {
 	HOME_VALUE_PREVIEW_LABEL,
 	HOME_VALUE_PRODUCTION_FALLBACK,
+	PROPERTYRADAR_LOOKUP_URL,
+	allowHomeValueLookup,
 	buildHomeValueAlertMessage,
+	clearHomeValueLookupCache,
 	fetchPropertyRadarEstimate,
+	fetchPropertyRadarLookup,
+	formatPropertySpecs,
 	homeValueLeadRow,
 	homeValueResponse,
 	parseHomeValueRequest,
 	parsePropertyRadarAvm,
+	parsePropertyRadarSpecs,
 	propertyRadarCriteria,
 	planHomeValueAlert,
 	previewSampleEstimate,
+	previewSampleSpecs,
 	rangeFromAvm,
 	resolveHomeValueEstimate,
 	selectHomeValueProvider,
@@ -90,7 +98,48 @@ assert.deepEqual(rangeFromAvm(900000), { low: 837000, mid: 900000, high: 963000 
 assert.equal(rangeFromAvm(12), null);
 assert.equal(parsePropertyRadarAvm({ results: [{ AVM: 910000 }] }), 910000);
 assert.equal(parsePropertyRadarAvm({ results: [{ AVM: "$905,000" }] }), 905000);
+assert.equal(parsePropertyRadarAvm({ results: [{ EstValue: 880000 }] }), 880000);
 assert.equal(parsePropertyRadarAvm({ results: [{}] }), null);
+assert.equal(PROPERTYRADAR_LOOKUP_URL.includes("Purchase=1"), true);
+assert.equal(PROPERTYRADAR_LOOKUP_URL.includes("Purchase=0"), false);
+assert.equal(PROPERTYRADAR_LOOKUP_URL.includes("Limit=1"), true);
+assert.equal(PROPERTYRADAR_LOOKUP_URL.includes("Fields=Overview"), true);
+
+const overview = {
+	results: [
+		{
+			AVM: 900000,
+			Beds: 3,
+			Baths: 2,
+			SqFt: 1850,
+			LotSizeAcres: 0.25,
+			YearBuilt: 1978,
+			LastTransferRecDate: "2018-06-12",
+			LastTransferValue: 520000,
+			TotalLoanBalance: 210000,
+			AvailableEquity: 400000,
+			FirstRate: 3.5,
+			PropertyHasOpenLiens: 1,
+		},
+	],
+};
+assert.deepEqual(parsePropertyRadarSpecs(overview), {
+	beds: 3,
+	baths: 2,
+	sqft: 1850,
+	lotAcres: 0.25,
+	yearBuilt: 1978,
+	lastSoldYear: 2018,
+	lastSoldValue: 520000,
+});
+assert.equal(
+	formatPropertySpecs(parsePropertyRadarSpecs(overview)),
+	"3 bed · 2 bath · 1,850 sq ft · Built 1978 · 0.25 ac lot · Last sold 2018 ($520K)",
+);
+assert.equal(parsePropertyRadarSpecs({ results: [{ Beds: 0, Baths: null, SqFt: 0 }] }), null);
+assert.equal(/\bmortgage\b|\bloan\b|\brate\b|\blien\b/i.test(formatPropertySpecs(parsePropertyRadarSpecs(overview)) || ""), false);
+assert.equal(JSON.stringify(parsePropertyRadarSpecs(overview)).includes("TotalLoanBalance"), false);
+assert.equal(JSON.stringify(parsePropertyRadarSpecs(overview)).includes("AvailableEquity"), false);
 assert.deepEqual(propertyRadarCriteria("123 Main Street, Fallbrook, CA 92028"), [
 	{ name: "Address", value: ["123 Main Street"] },
 	{ name: "City", value: ["Fallbrook"] },
@@ -114,8 +163,15 @@ if (parsed.ok && !parsed.honeypot) {
 
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfTest: false }), true);
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "preview", hfTest: false }), false);
-assert.equal(shouldWriteHomeValueLead({ vercelEnv: "preview", hfTest: true }), true);
+assert.equal(shouldWriteHomeValueLead({ vercelEnv: "preview", hfTest: true }), false);
+assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfTest: true }), false);
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfDemo: "1", hfTest: false }), false);
+
+const limiter = createRateLimiter();
+const started = 1_700_000_000_000;
+for (let i = 0; i < 5; i += 1) assert.equal(allowHomeValueLookup("203.0.113.9", started + i, limiter), true);
+assert.equal(allowHomeValueLookup("203.0.113.9", started + 6, limiter), false);
+assert.equal(allowHomeValueLookup("203.0.113.10", started + 6, limiter), true);
 
 const alertParsed = parseHomeValueRequest({
 	property_address: "123 Main Street, Fallbrook, CA",
@@ -174,9 +230,11 @@ assert.equal(message.subject.startsWith("Seller address:"), true);
 assert.equal(message.html.includes("GCLID-SECRET-99"), false);
 
 async function assertProviders() {
+	clearHomeValueLookupCache();
 	const previewResolved = await resolveHomeValueEstimate("123 Main Street, Fallbrook, CA", { VERCEL_ENV: "preview" });
 	assert.equal(previewResolved.provider, "preview");
 	assert.equal(previewResolved.estimate?.mid, 875000);
+	assert.equal(previewResolved.specsLine, formatPropertySpecs(previewSampleSpecs()));
 
 	const productionResolved = await resolveHomeValueEstimate("123 Main Street, Fallbrook, CA", { VERCEL_ENV: "production" });
 	assert.equal(productionResolved.provider, "none");
@@ -188,14 +246,30 @@ async function assertProviders() {
 		{ PROPERTYRADAR_API_KEY: "radar-key", VERCEL_ENV: "production" },
 		async (input) => {
 			called = String(input);
-			return new Response(JSON.stringify({ results: [{ AVM: 900000 }] }), { status: 200 });
+			return new Response(JSON.stringify(overview), { status: 200 });
 		},
 	);
 	assert.equal(called.includes("api.propertyradar.com"), true);
+	assert.equal(called.includes("Purchase=1"), true);
+	assert.equal(called.includes("Limit=1"), true);
 	assert.equal(called.includes("rentcast"), false);
 	assert.equal(radar.provider, "propertyradar");
 	assert.deepEqual(radar.estimate, { low: 837000, mid: 900000, high: 963000 });
+	assert.equal(radar.specsLine, "3 bed · 2 bath · 1,850 sq ft · Built 1978 · 0.25 ac lot · Last sold 2018 ($520K)");
+	const publicJson = JSON.stringify(homeValueResponse({ address: "123 Main Street, Fallbrook, CA", ...radar }));
+	assert.equal(publicJson.includes("TotalLoanBalance"), false);
+	assert.equal(publicJson.includes("AvailableEquity"), false);
+	assert.equal(/\bmortgage\b|\bloan\b|\blien\b/i.test(publicJson), false);
 
+	let purchases = 0;
+	const cached = await fetchPropertyRadarLookup("123 Main Street, Fallbrook, CA", "radar-key", async () => {
+		purchases += 1;
+		return new Response(JSON.stringify(overview), { status: 200 });
+	});
+	assert.equal(purchases, 0);
+	assert.equal(cached.estimate?.mid, 900000);
+
+	clearHomeValueLookupCache();
 	const failed = await fetchPropertyRadarEstimate("123 Main Street, Fallbrook, CA", "radar-key", async () => {
 		return new Response("nope", { status: 500 });
 	});
@@ -205,6 +279,8 @@ async function assertProviders() {
 	assert.equal(source.includes("RENTCAST"), false);
 	assert.equal(source.toLowerCase().includes("rentcast"), false);
 	assert.equal(source.toLowerCase().includes("redfin"), false);
+	assert.equal(source.includes("Purchase=0"), false);
+	assert.equal(source.includes("Purchase=1"), true);
 }
 
 assertProviders()

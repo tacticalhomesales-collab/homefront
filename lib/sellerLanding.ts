@@ -16,7 +16,7 @@ export const SELLER_CONTACT_LABEL = "Phone or email";
 export const SELLER_CMA_REVEAL_TITLE = "Free ($250 value)";
 export const SELLER_CMA_REVEAL_SUBHEAD = "In-depth 8+ page detailed Comparative Market Analysis";
 export const SELLER_CMA_REVEAL_BODY =
-	"HomeFront is offering you a free, one-time, in-depth 8+ page Comparative Market Analysis built from real nearby sales — completely free.";
+	"HomeFront is offering you a free, one-time, in-depth 8+ page Comparative Market Analysis and custom seller net-sheet built from real nearby sales — completely free.";
 export const SELLER_LOADING_LABEL = "Looking up this address…";
 export const SELLER_PREVIEW_LABEL =
 	"Example preview estimate (live data activates once API key is connected)";
@@ -25,9 +25,11 @@ export const SELLER_ESTIMATE_FALLBACK =
 export const SELLER_ESTIMATE_NOTE =
 	"This is an automated estimate. Local upgrades and lot size shift the real value.";
 
-/** A street address long enough to be a place, not a single character. */
+/** A street address with a house number and a street name, not a city or a single character. */
 export function sellerAddressOk(raw: string): boolean {
-	return raw.trim().length >= 5;
+	const address = raw.trim().replace(/\s+/g, " ");
+	if (address.length < 8 || address.length > 200) return false;
+	return /^\d+[A-Za-z]?\s+\S+/.test(address) && /[A-Za-z]/.test(address);
 }
 
 /** Shown only when utm_term or kw is exactly one of these. The default H1 stays in the HTML otherwise. */
