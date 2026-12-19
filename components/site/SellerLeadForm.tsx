@@ -614,16 +614,6 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 								{SELLER_CMA_REVEAL_SUBHEAD}
 							</p>
 						</summary>
-						<ul className="mt-2 max-w-[calc(100%-4.75rem)] space-y-1.5">
-							{SELLER_CMA_POINTS.map((point, index) => (
-								<li key={point} className="flex items-start gap-2 text-[12px] font-medium leading-[15px] text-[#14233a]">
-									<span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#eff6ff]">
-										<OfferIcon name={index === 0 ? "chart" : index === 1 ? "calc" : "shield"} />
-									</span>
-									<p className="pt-1">{point}</p>
-								</li>
-							))}
-						</ul>
 						<form className="mt-1" onSubmit={(event) => void submit(event)}>
 							<label className="block text-[13px] font-bold leading-tight">
 								Name
@@ -666,6 +656,16 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 								<span>{SELLER_CONSENT}</span>
 							</label>
 						</form>
+						<ul className="mt-2 max-w-[calc(100%-4.75rem)] space-y-1.5">
+							{SELLER_CMA_POINTS.map((point, index) => (
+								<li key={point} className="flex items-start gap-2 text-[12px] font-medium leading-[15px] text-[#14233a]">
+									<span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#eff6ff]">
+										<OfferIcon name={index === 0 ? "chart" : index === 1 ? "calc" : "shield"} />
+									</span>
+									<p className="pt-1">{point}</p>
+								</li>
+							))}
+						</ul>
 					</details>
 					)}
 				</div>
