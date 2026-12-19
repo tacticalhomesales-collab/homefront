@@ -3,24 +3,25 @@ import { EITHER_CHANNEL_CONSENT } from "@/lib/leadContact";
 
 export const SELLER_HEADLINE = "What is my home worth in North County?";
 export const SELLER_SUBHEAD =
-	"Get a free, in-depth 10+ page Comparative Market Analysis built from real nearby sales, not a website's automated guess.";
+	"Get a free, in-depth 8+ page Comparative Market Analysis built from real nearby sales, not a website's automated guess.";
 export const SELLER_PAGE_TITLE = "What Is My Home Worth in North County? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =
-	"What is my home worth in North County? Get a free, in-depth 10+ page Comparative Market Analysis built from real nearby sales.";
+	"What is my home worth in North County? Get a free, in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
 export const SELLER_SUBMIT_LABEL = "Send My Free Report";
 export const SELLER_CONSENT = EITHER_CHANNEL_CONSENT;
 export const SELLER_THANKS = "Got it. We'll send your free Comparative Market Analysis.";
 export const SELLER_ADDRESS_ERROR = "Enter the property address.";
 export const SELLER_ESTIMATE_LABEL = "Get Instant Estimate";
 export const SELLER_CONTACT_LABEL = "Phone or email";
-export const SELLER_CMA_REVEAL_TITLE = "Free ($240 value)";
+export const SELLER_CMA_REVEAL_TITLE = "Free ($250 value)";
+export const SELLER_CMA_REVEAL_SUBHEAD = "In-depth 8+ page detailed Comparative Market Analysis";
 export const SELLER_CMA_REVEAL_BODY =
-	"HomeFront offers a free, in-depth 8+ page detailed Comparative Market Analysis showing what homeowners can expect to receive for their home, completely free.";
+	"HomeFront is offering you a free, one-time, in-depth 8+ page Comparative Market Analysis built from real nearby sales — completely free.";
 export const SELLER_LOADING_LABEL = "Looking up this address…";
 export const SELLER_PREVIEW_LABEL =
 	"Example preview estimate (live data activates once API key is connected)";
 export const SELLER_ESTIMATE_FALLBACK =
-	"We received your address — request your free 10+ page custom CMA below";
+	"We received your address — request your free 8+ page custom CMA below";
 export const SELLER_ESTIMATE_NOTE =
 	"This is an automated estimate. Local upgrades and lot size shift the real value.";
 

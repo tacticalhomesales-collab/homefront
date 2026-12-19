@@ -6,7 +6,7 @@ export const HOME_VALUE_ADDRESS_MAX = 200;
 export const HOME_VALUE_PREVIEW_LABEL =
 	"Example preview estimate (live data activates once API key is connected)";
 export const HOME_VALUE_PRODUCTION_FALLBACK =
-	"We received your address — request your free 10+ page custom CMA below";
+	"We received your address — request your free 8+ page custom CMA below";
 export const HOME_VALUE_ESTIMATE_NOTE =
 	"This is an automated estimate. Local upgrades and lot size shift the real value.";
 export const HOME_VALUE_LEAD_NAME = "Home value request";
@@ -260,10 +260,10 @@ export async function fetchPropertyRadarEstimate(
 		const payload = (await response.json().catch(() => null)) as unknown;
 		const avm = parsePropertyRadarAvm(payload);
 		if (avm == null) {
-			const count = payload && typeof payload === "object" && Array.isArray((payload as { results?: unknown }).results)
-				? (payload as { results: unknown[] }).results.length
-				: 0;
-			console.error(`[home-value] propertyradar no_avm results=${count}`);
+			const record = payload && typeof payload === "object" ? (payload as { results?: unknown; totalResultCount?: unknown }) : null;
+			const count = record && Array.isArray(record.results) ? record.results.length : 0;
+			const total = typeof record?.totalResultCount === "number" ? record.totalResultCount : "unknown";
+			console.error(`[home-value] propertyradar no_avm results=${count} total=${total}`);
 			return null;
 		}
 		return rangeFromAvm(avm);
