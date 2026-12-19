@@ -6,7 +6,7 @@ export const PCS_META_DESCRIPTION = "Planning a PCS move or military relocation?
 export const PCS_SMS = "Hi, I'm planning a PCS move and would like help with timing and areas.";
 export const PCS_SUBMIT_LABEL = "Send my PCS info";
 export const PCS_CONSENT =
-	"By checking this box, you agree HomeFront Realty Group may text, call, or email you about this move. Msg & data rates may apply. Reply STOP anytime.";
+	"By submitting, you agree HomeFront Realty Group may call, text, or email you. Reply STOP anytime.";
 export const PCS_THANKS = "Got it. We'll follow up about your PCS move.";
 export const PCS_ARRIVAL_PLACEHOLDER = "e.g. June 2027";
 export const PCS_LOCATION_PLACEHOLDER = "Base, city, or area";

@@ -24,7 +24,7 @@ assert.equal(badPhone.ok, false);
 
 assert.equal(
 	EITHER_CHANNEL_CONSENT,
-	"By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.",
+	"By submitting, you agree HomeFront Realty Group may call, text, or email you. Reply STOP anytime.",
 );
 assert.equal(EITHER_CHANNEL_CONSENT.includes("this number"), false);
 

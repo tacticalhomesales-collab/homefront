@@ -49,7 +49,6 @@ function BuyerForm() {
 	const [name, setName] = useState("");
 	const [phone, setPhone] = useState("");
 	const [email, setEmail] = useState("");
-	const [consent, setConsent] = useState(false);
 	const [company, setCompany] = useState("");
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -70,7 +69,7 @@ function BuyerForm() {
 		rememberLandingAttribution(window.location.href);
 		const live = attributionFromSearch(window.location.search);
 		const stored = readLandingAttribution() || {};
-		const consentedAt = consent ? new Date().toISOString() : "";
+		const consentedAt = new Date().toISOString();
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
@@ -79,7 +78,7 @@ function BuyerForm() {
 					lead_name: buyerLeadName(name),
 					lead_phone: contact.phone,
 					lead_email: contact.email,
-					sms_consent: consent,
+					sms_consent: true,
 					company,
 					ref_code: new URLSearchParams(window.location.search).get("ref"),
 					page_url: window.location.href,
@@ -90,7 +89,7 @@ function BuyerForm() {
 						offer: "buyer",
 						notes: "Buyer consultation",
 						page_path: window.location.pathname,
-						sms_consent: consent,
+						sms_consent: true,
 						consent_text: BUYER_SEND_DISCLOSURE,
 						consented_at: consentedAt,
 					},
@@ -151,10 +150,6 @@ function BuyerForm() {
 				Company
 				<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
 			</label>
-			<label data-hf-consent="" className="mt-2 flex items-start gap-2 text-[11px] font-normal leading-[14px] text-white/80">
-				<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 accent-[#38bdf8]" />
-				<span>{BUYER_SEND_DISCLOSURE}</span>
-			</label>
 			{error ? (
 				<p role="alert" className="mt-1.5 text-sm text-[#fbbf24]">
 					{error}
@@ -162,10 +157,14 @@ function BuyerForm() {
 			) : null}
 			<button
 				disabled={saving}
+				aria-describedby="buyer-lead-consent"
 				className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
+			<p id="buyer-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
+				{BUYER_SEND_DISCLOSURE}
+			</p>
 		</form>
 	);
 }

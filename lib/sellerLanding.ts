@@ -10,7 +10,7 @@ export const SELLER_TALK_PROMPT = "Prefer to talk with our team directly?";
 export const SELLER_PAGE_TITLE = "What Is My Home Worth? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =
 	"What is my home worth? Get an instant home-value estimate, then request an in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
-export const SELLER_SUBMIT_LABEL = "Send My Free Report";
+export const SELLER_SUBMIT_LABEL = "Send My Free Report →";
 export const SELLER_CONSENT = EITHER_CHANNEL_CONSENT;
 export const SELLER_THANKS = "Thank you — we received your request";
 export const SELLER_THANKS_BODY =
@@ -29,7 +29,7 @@ export const SELLER_CONTACT_LABEL = "Phone or email";
 export const SELLER_CMA_REVEAL_TITLE = "FREE";
 export const SELLER_CMA_VALUE = "$250";
 export const SELLER_CMA_BADGE_SUFFIX = "IN-DEPTH MARKET ANALYSIS";
-export const SELLER_CMA_REVEAL_SUBHEAD = "Want your real price + net sheet?";
+export const SELLER_CMA_REVEAL_SUBHEAD = "Free Individualized Market Analysis";
 export const SELLER_CMA_POINTS = [
 	"8+ page custom CMA from real nearby sales",
 	"Custom seller net sheet — what you'd walk away with",

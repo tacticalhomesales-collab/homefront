@@ -1,0 +1,191 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
+import { attributionFromSearch } from "@/lib/leadAttribution";
+import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
+import {
+	BUYING_AREA_ERROR,
+	BUYING_AREA_LABEL,
+	BUYING_AREA_PLACEHOLDER,
+	BUYING_CONSENT,
+	BUYING_CONTACT_LABEL,
+	BUYING_HEADLINE,
+	BUYING_SUBMIT_LABEL,
+	BUYING_THANKS,
+	buyingAreaOk,
+	buyingLeadName,
+} from "@/lib/buyingPage";
+import { resolveLeadContact } from "@/lib/leadContact";
+import { buildApiUrl } from "@/lib/publicApp";
+import { homeDisplay } from "./homeFont";
+import NavyPageClass from "./NavyPageClass";
+import SavingsCard from "./SavingsCard";
+import SiteHeader from "./SiteHeader";
+
+const field =
+	"mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const card = "rounded-[18px] border border-[#2b4568] bg-[#172840] p-3 text-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
+
+function contactFromSingleField(raw: string) {
+	const value = raw.trim();
+	if (value.includes("@")) return resolveLeadContact("", value);
+	return resolveLeadContact(value, "");
+}
+
+export default function BuyingLanding() {
+	return (
+		<div className={`${homeDisplay.variable} hf-site min-h-screen bg-[#101c2e] text-white`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+			<NavyPageClass />
+			<SiteHeader locked dense homeLink />
+			<main className="mx-auto max-w-lg px-4 pb-4 pt-2 md:max-w-3xl">
+				<h1 className={`${homeDisplay.className} text-[30px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>
+					{BUYING_HEADLINE}
+				</h1>
+				<div className="mt-3 grid gap-3 md:grid-cols-2 md:items-start">
+					<SavingsCard compact className="!p-4" />
+					<BuyingForm />
+				</div>
+			</main>
+			<footer className="px-4 pb-28 pr-20 text-center text-xs leading-relaxed text-white/80">
+				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
+			</footer>
+		</div>
+	);
+}
+
+function BuyingForm() {
+	const sent = useRef(false);
+	const [name, setName] = useState("");
+	const [contact, setContact] = useState("");
+	const [area, setArea] = useState("");
+	const [company, setCompany] = useState("");
+	const [error, setError] = useState("");
+	const [saving, setSaving] = useState(false);
+	const [done, setDone] = useState(false);
+
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (sent.current || saving) return;
+		logSiteEvent("submit_clicked");
+		if (!buyingAreaOk(area)) {
+			setError(BUYING_AREA_ERROR);
+			logSiteEvent("submit_error", { error: "missing_area" });
+			return;
+		}
+		const resolved = contactFromSingleField(contact);
+		if (!resolved.ok) {
+			setError(resolved.message);
+			logSiteEvent("submit_error", { error: "invalid_contact" });
+			return;
+		}
+		if (company.trim()) {
+			setDone(true);
+			return;
+		}
+		setSaving(true);
+		setError("");
+		rememberLandingAttribution(window.location.href);
+		const live = attributionFromSearch(window.location.search);
+		const stored = readLandingAttribution() || {};
+		const consentedAt = new Date().toISOString();
+		const place = area.trim();
+		try {
+			const response = await fetch(buildApiUrl("/api/lead"), {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					lead_name: buyingLeadName(name),
+					lead_phone: resolved.phone,
+					lead_email: resolved.email,
+					sms_consent: true,
+					company,
+					ref_code: new URLSearchParams(window.location.search).get("ref"),
+					page_url: window.location.href,
+					journey: {
+						...stored,
+						...live,
+						source: "buying_page",
+						offer: "buyer",
+						area: place,
+						notes: `Preferred area: ${place}`,
+						page_path: "/buying",
+						sms_consent: true,
+						consent_text: BUYING_CONSENT,
+						consented_at: consentedAt,
+					},
+				}),
+			});
+			const payload = (await response.json().catch(() => null)) as { ok?: boolean } | null;
+			if (!response.ok || payload?.ok !== true) throw new Error("save");
+		} catch {
+			setSaving(false);
+			setError("We couldn't save that. Please try again or text us.");
+			logSiteEvent("submit_error", { error: "save_failed" });
+			return;
+		}
+		sent.current = true;
+		setSaving(false);
+		setDone(true);
+		logSiteEvent("submit_success");
+		trackContactAction("lead");
+	}
+
+	if (done) {
+		return (
+			<p className={`${card} text-base font-bold text-white`} role="status">
+				{BUYING_THANKS}
+			</p>
+		);
+	}
+
+	return (
+		<form className={card} onSubmit={(event) => void submit(event)}>
+			<label className="block text-[13px] font-bold leading-none text-white">
+				Name
+				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+			</label>
+			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
+				{BUYING_CONTACT_LABEL}
+				<input
+					className={field}
+					value={contact}
+					onChange={(event) => setContact(event.target.value)}
+					autoComplete="tel"
+					maxLength={200}
+				/>
+			</label>
+			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
+				{BUYING_AREA_LABEL}
+				<input
+					className={field}
+					value={area}
+					onChange={(event) => setArea(event.target.value)}
+					placeholder={BUYING_AREA_PLACEHOLDER}
+					autoComplete="address-level2"
+					maxLength={80}
+				/>
+			</label>
+			<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+				Company
+				<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
+			</label>
+			{error ? (
+				<p role="alert" className="mt-1.5 text-sm text-[#fbbf24]">
+					{error}
+				</p>
+			) : null}
+			<button
+				disabled={saving}
+				aria-describedby="buying-lead-consent"
+				data-hf-cta=""
+				className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
+			>
+				{saving ? "Sending…" : BUYING_SUBMIT_LABEL}
+			</button>
+			<p id="buying-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
+				{BUYING_CONSENT}
+			</p>
+		</form>
+	);
+}

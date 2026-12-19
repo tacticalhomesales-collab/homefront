@@ -11,7 +11,7 @@ export const PHONE_INVALID_MESSAGE = "Enter a mobile number including the area c
  * Does not say the message will go to a number the visitor may not have given.
  */
 export const EITHER_CHANNEL_CONSENT =
-	"By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.";
+	"By submitting, you agree HomeFront Realty Group may call, text, or email you. Reply STOP anytime.";
 
 export type ResolvedLeadContact =
 	| { ok: true; phone: string; email: string | null }
