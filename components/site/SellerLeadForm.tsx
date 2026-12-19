@@ -232,7 +232,6 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 	const [name, setName] = useState("");
 	const [contact, setContact] = useState("");
 	const [company, setCompany] = useState("");
-	const [consent, setConsent] = useState(false);
 	const [revealOpen, setRevealOpen] = useState(false);
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -372,11 +371,6 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 		if (!resolved.ok) {
 			setError(resolved.message);
 			logSiteEvent("submit_error", { error: resolved.message === "Add a phone number or email so we can reply." ? "missing_contact" : "invalid_contact" });
-			return;
-		}
-		if (!consent) {
-			setError("Please confirm you agree to be contacted about this request.");
-			logSiteEvent("submit_error", { error: "missing_consent" });
 			return;
 		}
 		if (company.trim()) {
@@ -626,7 +620,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 					>
 						<summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-							<span className="block rounded-[12px] border-[1.5px] border-[#f59e0b] bg-[#fef3c7] px-3 py-2.5">
+							<span className="block rounded-[12px] border-[1.5px] border-[#f59e0b] bg-[#fef3c7] px-3 py-2">
 								<span className="flex items-baseline gap-2">
 									<s className="text-[17px] font-bold leading-none text-[#92400e]">{SELLER_CMA_VALUE} Value</s>
 									<span className="text-[24px] font-extrabold leading-none text-[#101c2e]">{SELLER_CMA_REVEAL_TITLE}</span>
@@ -635,11 +629,21 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 									{SELLER_CMA_BADGE_SUFFIX}
 								</span>
 							</span>
-							<p className="mt-2 text-[17px] font-extrabold leading-tight text-[#101c2e]">
+							<p className="mt-1.5 text-[16px] font-extrabold leading-tight text-[#101c2e]">
 								{SELLER_CMA_REVEAL_SUBHEAD}
 							</p>
 						</summary>
-						<form className="mt-1" onSubmit={(event) => void submit(event)}>
+						<ul className="mt-1.5 space-y-1">
+							{SELLER_CMA_POINTS.map((point, index) => (
+								<li key={point} className="flex items-start gap-2 text-[12px] font-medium leading-[15px] text-[#14233a]">
+									<span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-[#eff6ff]">
+										<OfferIcon name={index === 0 ? "chart" : index === 1 ? "calc" : "shield"} />
+									</span>
+									<p className="pt-0.5">{point}</p>
+								</li>
+							))}
+						</ul>
+						<form className="mt-1.5" onSubmit={(event) => void submit(event)}>
 							<label className="block text-[13px] font-bold leading-tight">
 								Name
 								<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
@@ -671,26 +675,10 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 							>
 								{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
 							</button>
-							<label id="seller-lead-consent" data-hf-consent="" className="mt-1 flex max-w-[calc(100%-4.75rem)] items-start gap-2 pr-1 text-[11px] font-normal leading-[13px] text-[#5c6b7c]">
-								<input
-									className="mt-0.5"
-									type="checkbox"
-									checked={consent}
-									onChange={(event) => setConsent(event.target.checked)}
-								/>
-								<span>{SELLER_CONSENT}</span>
-							</label>
+							<p id="seller-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
+								{SELLER_CONSENT}
+							</p>
 						</form>
-						<ul className="mt-2 max-w-[calc(100%-4.75rem)] space-y-1.5">
-							{SELLER_CMA_POINTS.map((point, index) => (
-								<li key={point} className="flex items-start gap-2 text-[12px] font-medium leading-[15px] text-[#14233a]">
-									<span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#eff6ff]">
-										<OfferIcon name={index === 0 ? "chart" : index === 1 ? "calc" : "shield"} />
-									</span>
-									<p className="pt-1">{point}</p>
-								</li>
-							))}
-						</ul>
 					</details>
 					)}
 				</div>

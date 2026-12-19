@@ -55,7 +55,6 @@ function PcsForm() {
 	const [intent, setIntent] = useState<PcsIntent | "">("");
 	const [phone, setPhone] = useState("");
 	const [email, setEmail] = useState("");
-	const [consent, setConsent] = useState(false);
 	const [company, setCompany] = useState("");
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -100,7 +99,7 @@ function PcsForm() {
 		const live = attributionFromSearch(window.location.search);
 		const stored = readLandingAttribution() || {};
 		const notes = pcsLeadNotes(arrivalDate, place, intent);
-		const consentedAt = consent ? new Date().toISOString() : "";
+		const consentedAt = new Date().toISOString();
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
@@ -109,7 +108,7 @@ function PcsForm() {
 					lead_name: leadName,
 					lead_phone: contact.phone,
 					lead_email: contact.email,
-					sms_consent: consent,
+					sms_consent: true,
 					company,
 					ref_code: new URLSearchParams(window.location.search).get("ref"),
 					page_url: window.location.href,
@@ -124,7 +123,7 @@ function PcsForm() {
 						intent,
 						notes,
 						page_path: window.location.pathname,
-						sms_consent: consent,
+						sms_consent: true,
 						consent_text: PCS_CONSENT,
 						consented_at: consentedAt,
 					},
@@ -228,15 +227,6 @@ function PcsForm() {
 				Company
 				<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
 			</label>
-			<label data-hf-consent="" className="mt-1.5 flex items-start gap-2 text-[11px] font-normal leading-[14px] text-white/80">
-				<input
-					type="checkbox"
-					checked={consent}
-					onChange={(event) => setConsent(event.target.checked)}
-					className="mt-0.5 accent-[#38bdf8]"
-				/>
-				<span>{PCS_CONSENT}</span>
-			</label>
 			{error ? (
 				<p role="alert" className="mt-1.5 text-sm text-[#fbbf24]">
 					{error}
@@ -244,10 +234,14 @@ function PcsForm() {
 			) : null}
 			<button
 				disabled={saving}
+				aria-describedby="pcs-lead-consent"
 				className="mt-1.5 flex min-h-10 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : PCS_SUBMIT_LABEL}
 			</button>
+			<p id="pcs-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
+				{PCS_CONSENT}
+			</p>
 		</form>
 	);
 }

@@ -36,7 +36,7 @@ assert.equal(BUYER_THANKS, "Got it. We'll be in touch soon.");
 assert.equal(BUYER_SUBMIT_LABEL, "Connect with HomeFront");
 assert.equal(
 	BUYER_SEND_DISCLOSURE,
-	"By checking this box, you agree HomeFront Realty Group may text, call, or email you about homes. Msg & data rates may apply. Reply STOP anytime.",
+	"By submitting, you agree HomeFront Realty Group may call, text, or email you. Reply STOP anytime.",
 );
 const consent = buyerTapConsent("2026-12-14T22:30:00.000Z");
 assert.equal(consent.sms_consent, true);

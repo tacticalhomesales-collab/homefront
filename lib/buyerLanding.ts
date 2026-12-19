@@ -11,7 +11,7 @@ export const BUYER_META_DESCRIPTION = "Text or call HomeFront to talk through bu
 export const BUYER_THANKS = "Got it. We'll be in touch soon.";
 export const BUYER_SUBMIT_LABEL = "Connect with HomeFront";
 export const BUYER_SEND_DISCLOSURE =
-	"By checking this box, you agree HomeFront Realty Group may text, call, or email you about homes. Msg & data rates may apply. Reply STOP anytime.";
+	"By submitting, you agree HomeFront Realty Group may call, text, or email you. Reply STOP anytime.";
 export const BUYER_NAME_FALLBACK = "Website lead";
 
 export function buyerTapConsent(consentedAt: string, consentText = BUYER_SEND_DISCLOSURE): {
