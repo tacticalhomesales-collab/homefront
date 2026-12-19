@@ -50,6 +50,8 @@ export const ROSTER: readonly RosterMember[] = [
 		title: "Real Estate Agent",
 		phone: "9515141058",
 		photo: "/photos/team-levi.jpg",
+		/** 640×853 portrait. Pin to the top so the circular crop keeps his hair in frame. */
+		photoPosition: "50% 0%",
 		note: "Calm, patient, and down-to-earth, Levi gives honest, straightforward guidance whether you're buying, selling, or moving.",
 		license: "DRE #02281985",
 		bio: [
@@ -73,7 +75,7 @@ export const ROSTER: readonly RosterMember[] = [
 	{
 		id: "krista",
 		name: "Krista Stemmerman",
-		title: "Broker/Owner, Stemmerman Realty Group",
+		title: "Broker, Stemmerman Realty Group",
 		phone: "7608157415",
 		text: false,
 		photo: "/photos/team-krista.jpg",

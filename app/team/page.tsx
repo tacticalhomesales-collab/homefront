@@ -32,8 +32,14 @@ export default function TeamPage() {
 										alt=""
 										width={72}
 										height={72}
-										className="h-[72px] w-[72px] rounded-full object-cover"
-										style={member.photoPosition ? { objectPosition: member.photoPosition } : undefined}
+										className="shrink-0 rounded-full object-cover"
+										style={{
+											width: 72,
+											height: 72,
+											maxWidth: "none",
+											objectFit: "cover",
+											objectPosition: member.photoPosition ?? "50% 18%",
+										}}
 									/>
 									<div>
 										<h2 className="text-lg font-bold text-[#14233a]">{member.name}</h2>

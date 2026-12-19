@@ -36,8 +36,14 @@ export default function AgentView({ id }: { id: string }) {
 						alt={`Portrait of ${member.name}`}
 						width={96}
 						height={96}
-						className="h-24 w-24 rounded-full object-cover"
-						style={member.photoPosition ? { objectPosition: member.photoPosition } : undefined}
+						className="shrink-0 rounded-full object-cover"
+						style={{
+							width: 96,
+							height: 96,
+							maxWidth: "none",
+							objectFit: "cover",
+							objectPosition: member.photoPosition ?? "50% 18%",
+						}}
 					/>
 					<div>
 						<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">{member.name}</h1>

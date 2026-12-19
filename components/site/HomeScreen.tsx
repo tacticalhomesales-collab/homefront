@@ -1,23 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
 import { buildApiUrl } from "@/lib/publicApp";
+import { consultationOfferHref } from "@/lib/consultationOffer";
+import { HOME_KIENAN_NOTE } from "@/lib/homeIntro";
 import { QUALIFY_AREAS } from "@/lib/qualify/match";
 import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
 import type { SmsOffer } from "@/lib/smsLink";
 import ContactTiles from "./ContactTiles";
-import FounderSection from "./FounderSection";
+import { ChartIcon, FlagWatermark, IconBadge, KeyHomeIcon, ShieldStarIcon, TrendIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
 import SuccessNext from "./SuccessNext";
 import TeamSection from "./TeamSection";
 
-const HOME_TEAM = ["kienan", "leo", "levi", "michael"] as const;
-const CARD = "rounded-[18px] border border-white/10 bg-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
+const HOME_TEAM = ["kienan", "leo", "levi", "michael", "krista"] as const;
+const HOME_TEAM_NOTES = { kienan: HOME_KIENAN_NOTE } as const;
+const WHITE_CARD = "rounded-[18px] border border-white/10 bg-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
+const OPTION3_CARD = "relative overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840]";
+const OPTION3_CTA = "flex min-h-[52px] items-center justify-center rounded-full bg-[#1d6fa5] text-base font-bold text-white";
 
 const TCPA = "By tapping Send, you agree HomeFront Realty Group may call or text you at this number about your request. Msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.";
 
@@ -103,7 +108,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 			<div className="relative z-10 mx-auto max-w-6xl px-4 pt-8 pb-24 md:px-8 md:pt-12 md:pb-28 lg:pt-16">
 				<div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
 				<Reveal>
-					<section className={`${CARD} w-full p-3 text-[#14233a] md:p-4`}>
+					<section className={`${WHITE_CARD} w-full p-3 text-[#14233a] md:p-4`}>
 						{tab !== "qualify" && step !== "done" ? (
 							<p className="text-xs font-bold uppercase tracking-wide text-[#3e5166]">{step === "search" ? "Step 1 of 2" : "Step 2 of 2"}</p>
 						) : null}
@@ -115,7 +120,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 									role="tab"
 									aria-selected={tab === id}
 									onClick={() => switchTab(id)}
-									className={tab === id ? "min-h-11 rounded-full bg-[#1f6fa8] px-2 text-sm font-bold text-white" : "min-h-11 rounded-full bg-[#f3f6fa] px-2 text-sm font-bold text-[#14233a]"}
+									className={tab === id ? "min-h-11 rounded-full bg-[#1d6fa5] px-2 text-sm font-bold text-white" : "min-h-11 rounded-full bg-[#f3f6fa] px-2 text-sm font-bold text-[#14233a]"}
 								>
 									{id === "buy" ? "Buy" : id === "sell" ? "Sell" : "Qualify"}
 								</button>
@@ -149,13 +154,13 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 								</label>
 								<div className="mt-2 flex flex-wrap justify-center gap-2">
 									{QUALIFY_AREAS.map((city) => (
-										<button key={city.id} type="button" aria-pressed={area === city.name} onClick={() => setArea(city.name)} className={area === city.name ? "shrink-0 rounded-full bg-[#1f6fa8] px-3 py-2 text-[13px] font-bold text-white" : "shrink-0 rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 py-2 text-[13px] font-bold"}>
+										<button key={city.id} type="button" aria-pressed={area === city.name} onClick={() => setArea(city.name)} className={area === city.name ? "shrink-0 rounded-full bg-[#1d6fa5] px-3 py-2 text-[13px] font-bold text-white" : "shrink-0 rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-3 py-2 text-[13px] font-bold"}>
 											{city.name}
 										</button>
 									))}
 								</div>
 								{error ? <p role="alert" className="mt-2 text-sm">{error}</p> : null}
-								<button className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">Continue</button>
+								<button className={`mt-3 w-full ${OPTION3_CTA}`}>Continue</button>
 							</form>
 						) : null}
 						{step === "search" && tab === "sell" ? (
@@ -177,7 +182,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 									<input value={address} onChange={(event) => setAddress(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" placeholder="Street, city" />
 								</label>
 								{error ? <p role="alert" className="mt-2 text-sm">{error}</p> : null}
-								<button className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">Continue</button>
+								<button className={`mt-3 w-full ${OPTION3_CTA}`}>Continue</button>
 							</form>
 						) : null}
 						{step === "search" && tab === "qualify" ? (
@@ -186,7 +191,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 									Five questions. An agent confirms what may fit.{" "}
 									<Link href="/military-va" className="font-bold text-[#1f6fa8] underline">Military and VA notes</Link>
 								</p>
-								<Link href="/find-programs" className="mt-3 flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">See what you may qualify for</Link>
+								<Link href="/find-programs" className={`mt-3 ${OPTION3_CTA}`}>See what you may qualify for</Link>
 							</div>
 						) : null}
 						{step === "contact" ? (
@@ -211,7 +216,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 													setDelivery(id);
 													setError("");
 												}}
-												className={delivery === id ? "min-h-11 rounded-full bg-[#1f6fa8] px-2 text-sm font-bold text-white" : "min-h-11 rounded-full bg-[#f3f6fa] px-2 text-sm font-bold text-[#14233a]"}
+												className={delivery === id ? "min-h-11 rounded-full bg-[#1d6fa5] px-2 text-sm font-bold text-white" : "min-h-11 rounded-full bg-[#f3f6fa] px-2 text-sm font-bold text-[#14233a]"}
 											>
 												{id === "text" ? "Text me" : "Call me"}
 											</button>
@@ -226,7 +231,7 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 									<span>{TCPA}</span>
 								</label>
 								{error ? <p role="alert" className="text-sm">{error}</p> : null}
-								<button disabled={saving} className="flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white disabled:opacity-60">{saving ? "Sending…" : "Send"}</button>
+								<button disabled={saving} className={`${OPTION3_CTA} disabled:opacity-60`}>{saving ? "Sending…" : "Send"}</button>
 								<button type="button" onClick={() => { setStep("search"); setError(""); }} className="min-h-11 text-sm font-bold text-[#1f6fa8]">Back</button>
 							</form>
 						) : null}
@@ -234,48 +239,65 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 				</Reveal>
 				<div>
 				<ContactTiles offer={smsOffer} onNavy className="mt-6 lg:mt-0" />
-				<div className="mt-5 grid grid-cols-3 gap-2">
-					<Tile href="/buying" label="Homes for sale" />
-					<Tile href="/sell" label="Home value" />
-					<Tile href="/market-report" label="Market report" />
+				<div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+					<OfferCard href="/buying" label="Homes for sale" icon={<KeyHomeIcon />} />
+					<OfferCard
+						href="/consultation?offer=seller"
+						label="Free home estimate"
+						icon={<TrendIcon />}
+						onClick={(event) => {
+							event.currentTarget.href = consultationOfferHref("seller", window.location.search);
+						}}
+					/>
+					<OfferCard href="/market-report" label="Market report" icon={<ChartIcon />} />
 				</div>
 				</div>
 				</div>
 				<Reveal className="mt-10 md:mt-16">
-					<article className={`${CARD} p-6 md:p-8`}>
-						<h2 className={`${homeDisplay.className} hf-section-title`}>{HERO_SAVINGS_TITLE}</h2>
-						<p className="mt-4 max-w-3xl text-base leading-relaxed text-[#3e5166]">{HERO_SAVINGS_BODY}</p>
-						<Link href="/find-programs" className="mt-6 flex min-h-[52px] max-w-md items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">See if you qualify</Link>
-						<p className="mt-4 max-w-3xl text-xs leading-snug text-[#3e5166]">{HERO_SAVINGS_FINE}</p>
+					<article className={`${OPTION3_CARD} p-6 md:p-8`}>
+						<FlagWatermark />
+						<span className="absolute inset-y-0 left-0 z-10 w-1 bg-[#38bdf8]" aria-hidden="true" />
+						<div className="relative z-10">
+							<div className="flex items-start gap-3">
+								<IconBadge tone="gold">
+									<ShieldStarIcon />
+								</IconBadge>
+								<h2 className={`${homeDisplay.className} hf-section-title hf-on-navy`}>{HERO_SAVINGS_TITLE}</h2>
+							</div>
+							<p className="mt-4 max-w-3xl text-base leading-relaxed text-white">{HERO_SAVINGS_BODY}</p>
+							<Link href="/find-programs" className={`mt-6 max-w-md ${OPTION3_CTA}`}>See if you qualify</Link>
+							<p className="mt-4 max-w-3xl text-xs leading-snug text-[#cbd5e1]">{HERO_SAVINGS_FINE}</p>
+						</div>
 					</article>
 				</Reveal>
-				<Reveal className="mt-20 md:mt-24">
-					<section className={`${CARD} p-6 md:p-8`}>
-						<h2 className={`${homeDisplay.className} hf-section-title`}>Areas we serve</h2>
-						<div className="mt-6 flex flex-wrap gap-2">
-							{QUALIFY_AREAS.map((city) => (
-								<Link key={city.id} href={city.path} className="inline-flex min-h-11 items-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white px-4 text-sm font-bold text-[#14233a]">
-									{city.name}
-								</Link>
-							))}
-						</div>
-					</section>
-				</Reveal>
-				<Reveal>
-					<FounderSection credentials={founderCredentials} />
-				</Reveal>
-				<Reveal className="mt-8 md:mt-12">
-					<TeamSection founderCredentials={founderCredentials} onNavy memberIds={HOME_TEAM} />
+				<Reveal className="mt-10 md:mt-16">
+					<TeamSection founderCredentials={founderCredentials} notes={HOME_TEAM_NOTES} onNavy memberIds={HOME_TEAM} />
 				</Reveal>
 			</div>
 		</>
 	);
 }
 
-function Tile({ href, label }: { href: string; label: string }) {
+function OfferCard({
+	href,
+	label,
+	icon,
+	onClick,
+}: {
+	href: string;
+	label: string;
+	icon: ReactNode;
+	onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+}) {
 	return (
-		<Link href={href} className="flex min-h-11 items-center justify-center rounded-[14px] border border-white/10 bg-white px-1.5 text-center text-[13px] font-bold leading-tight text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)]">
-			{label}
-		</Link>
+		<a
+			href={href}
+			onClick={onClick}
+			className={`${OPTION3_CARD} flex min-h-[92px] items-center gap-3 px-4 py-3 text-white sm:min-h-[112px] sm:flex-col sm:justify-center sm:gap-2 sm:px-3 sm:text-center`}
+		>
+			<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8] sm:inset-x-0 sm:inset-y-auto sm:top-0 sm:h-1 sm:w-auto" aria-hidden="true" />
+			<IconBadge>{icon}</IconBadge>
+			<span className="text-[15px] font-bold leading-tight">{label}</span>
+		</a>
 	);
 }
