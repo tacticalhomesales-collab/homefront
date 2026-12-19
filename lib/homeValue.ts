@@ -70,10 +70,11 @@ export type HomeValueAttribution = {
 export type ParsedHomeValueRequest =
 	| { ok: false; error: "invalid_body" | "missing_address" | "over_length" }
 	| { ok: true; honeypot: true }
-	| {
+		| {
 			ok: true;
 			honeypot: false;
 			address: string;
+			radarId: string | null;
 			attribution: HomeValueAttribution;
 	  };
 
@@ -114,7 +115,13 @@ export function parseHomeValueRequest(body: unknown): ParsedHomeValueRequest {
 	const address = record.property_address.trim().replace(/\s+/g, " ");
 	if (!address || !sellerAddressOk(address)) return { ok: false, error: "missing_address" };
 	if (address.length > HOME_VALUE_ADDRESS_MAX) return { ok: false, error: "over_length" };
-	return { ok: true, honeypot: false, address, attribution: attributionFromBody(record) };
+	return { ok: true, honeypot: false, address, radarId: parseRadarId(record.radar_id ?? record.radarId), attribution: attributionFromBody(record) };
+}
+
+export function parseRadarId(value: unknown): string | null {
+	if (typeof value !== "string") return null;
+	const radarId = value.trim();
+	return /^[A-Za-z0-9]{4,20}$/.test(radarId) ? radarId : null;
 }
 
 export function selectHomeValueProvider(env: HomeValueEnv): HomeValueProvider {
@@ -314,8 +321,87 @@ export function propertyRadarSuggestionUrl(address: string): string {
 	return `${PROPERTYRADAR_SUGGEST_URL}?${params.toString()}`;
 }
 
+const STREET_SUFFIXES: Record<string, string> = {
+	drive: "Dr",
+	dr: "Dr",
+	street: "St",
+	st: "St",
+	avenue: "Ave",
+	ave: "Ave",
+	road: "Rd",
+	rd: "Rd",
+	lane: "Ln",
+	ln: "Ln",
+	court: "Ct",
+	ct: "Ct",
+	circle: "Cir",
+	cir: "Cir",
+	boulevard: "Blvd",
+	blvd: "Blvd",
+	place: "Pl",
+	pl: "Pl",
+	terrace: "Ter",
+	ter: "Ter",
+	trail: "Trl",
+	trl: "Trl",
+	parkway: "Pkwy",
+	pkwy: "Pkwy",
+};
+
+const STREET_DIRECTIONS: Record<string, string> = {
+	north: "N",
+	south: "S",
+	east: "E",
+	west: "W",
+	n: "N",
+	s: "S",
+	e: "E",
+	w: "W",
+};
+
+const CITY_FIXES: Record<string, string> = {
+	falbrook: "Fallbrook",
+	fallbrook: "Fallbrook",
+};
+
+export function normalizeSellerAddress(raw: string): string {
+	return raw
+		.trim()
+		.replace(/,/g, " ")
+		.replace(/\s+/g, " ")
+		.split(" ")
+		.filter(Boolean)
+		.map((token) => {
+			const key = token.toLowerCase().replace(/\./g, "");
+			if (STREET_SUFFIXES[key]) return STREET_SUFFIXES[key];
+			if (STREET_DIRECTIONS[key]) return STREET_DIRECTIONS[key];
+			if (CITY_FIXES[key]) return CITY_FIXES[key];
+			if (/^\d{5}(?:-\d{4})?$/.test(token)) return token.slice(0, 5);
+			if (/^[A-Za-z]{2}$/.test(token)) return token.toUpperCase();
+			return key.charAt(0).toUpperCase() + key.slice(1);
+		})
+		.join(" ");
+}
+
+export function extractSellerStreet(raw: string): { withSuffix: string; withoutSuffix: string } {
+	const tokens = normalizeSellerAddress(raw).split(" ").filter(Boolean);
+	while (tokens.length > 2) {
+		const last = tokens[tokens.length - 1] || "";
+		if (/^\d{5}$/.test(last) || last === "CA" || CITY_FIXES[last.toLowerCase()] || last === "Fallbrook") tokens.pop();
+		else break;
+	}
+	const suffixIndex = tokens.findIndex((token, index) => index > 0 && Object.values(STREET_SUFFIXES).includes(token));
+	const streetTokens = suffixIndex >= 0 ? tokens.slice(0, suffixIndex + 1) : tokens;
+	const withSuffix = streetTokens.join(" ");
+	const withoutSuffix = Object.values(STREET_SUFFIXES).includes(streetTokens[streetTokens.length - 1] || "")
+		? streetTokens.slice(0, -1).join(" ")
+		: withSuffix;
+	return { withSuffix, withoutSuffix };
+}
+
 export function propertyRadarStreetInput(address: string): string {
-	return address.split(",")[0]?.trim() || address.trim();
+	if (address.includes(",")) return address.split(",")[0]?.trim() || address.trim();
+	return extractSellerStreet(address).withSuffix || address.trim();
 }
 
 export function propertyRadarSuggestionCriteria(address: string): { name: string; value: string[] }[] {
@@ -330,28 +416,58 @@ export type PropertyRadarSuggestion = {
 };
 
 export function parsePropertyRadarSuggestion(payload: unknown, address: string): PropertyRadarSuggestion | null {
-	if (!payload || typeof payload !== "object") return null;
+	const ranked = listPropertyRadarSuggestions(payload);
+	if (!ranked.length) return null;
+	const city = address.split(",")[1]?.replace(/\b[A-Z]{2}\b/, "").replace(/\b\d{5}(?:-\d{4})?\b/, "").trim().toUpperCase() || "";
+	const cityMatch = city ? ranked.find((item) => (item.label || "").toUpperCase().includes(city)) : null;
+	const picked = cityMatch || ranked[0];
+	return { radarId: picked.radarId, criteria: picked.criteria, label: picked.label };
+}
+
+export type AddressSuggestion = {
+	address: string;
+	radarId: string | null;
+	criteria: { name: string; value: unknown }[] | null;
+	label: string | null;
+};
+
+export function listPropertyRadarSuggestions(payload: unknown): AddressSuggestion[] {
+	if (!payload || typeof payload !== "object") return [];
 	const record = payload as { results?: unknown };
 	const results = Array.isArray(payload) ? payload : Array.isArray(record.results) ? record.results : [];
-	const city = address.split(",")[1]?.replace(/\b[A-Z]{2}\b/, "").replace(/\b\d{5}(?:-\d{4})?\b/, "").trim().toUpperCase() || "";
-	const ranked = results
-		.filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
-		.map((item) => {
-			const radarIds = Array.isArray(item.RadarIDs) ? item.RadarIDs : Array.isArray(item.radarIds) ? item.radarIds : [];
-			const singleId = typeof item.RadarID === "string" ? item.RadarID : typeof item.radarId === "string" ? item.radarId : "";
-			const radarId = [singleId, ...radarIds].find((id) => typeof id === "string" && /^[A-Za-z0-9]+$/.test(id));
-			const criteria = Array.isArray(item.Criteria)
-				? item.Criteria.filter((entry): entry is { name: string; value: unknown } => {
-						return !!entry && typeof entry === "object" && typeof (entry as { name?: unknown }).name === "string";
-					})
-				: null;
-			const label = typeof item.Label === "string" ? item.Label : null;
-			return { radarId: typeof radarId === "string" ? radarId : null, criteria: criteria && criteria.length ? criteria : null, label };
-		})
-		.filter((item) => item.radarId || item.criteria);
-	if (!ranked.length) return null;
-	const cityMatch = city ? ranked.find((item) => (item.label || "").toUpperCase().includes(city)) : null;
-	return cityMatch || ranked[0];
+	const suggestions: AddressSuggestion[] = [];
+	for (const item of results) {
+		if (!item || typeof item !== "object") continue;
+		const row = item as Record<string, unknown>;
+		const radarIds = Array.isArray(row.RadarIDs) ? row.RadarIDs : Array.isArray(row.radarIds) ? row.radarIds : [];
+		const singleId = typeof row.RadarID === "string" ? row.RadarID : typeof row.radarId === "string" ? row.radarId : "";
+		const radarId = [singleId, ...radarIds].map((id) => parseRadarId(id)).find((id) => id) || null;
+		const criteria = Array.isArray(row.Criteria)
+			? row.Criteria.filter((entry): entry is { name: string; value: unknown } => {
+					return !!entry && typeof entry === "object" && typeof (entry as { name?: unknown }).name === "string" && (entry as { name: string }).name !== "SiteAddress";
+				})
+			: null;
+		const label = typeof row.Label === "string" ? row.Label.trim() : "";
+		if (!label && !radarId) continue;
+		suggestions.push({
+			address: formatSuggestionAddress(label),
+			radarId,
+			criteria: criteria && criteria.length ? criteria : null,
+			label: label || null,
+		});
+		if (suggestions.length >= 5) break;
+	}
+	return suggestions.filter((item) => item.address);
+}
+
+export function formatSuggestionAddress(label: string): string {
+	return label
+		.trim()
+		.replace(/\s+/g, " ")
+		.toLowerCase()
+		.replace(/\b([a-z])/g, (letter) => letter.toUpperCase())
+		.replace(/\b([A-Z]{2})\b(?=\s+\d{5}\b)/, (state) => state.toUpperCase())
+		.replace(/\b(Ca|Nv|Az|Or|Wa|Tx|Ny|Fl)\b/g, (state) => state.toUpperCase());
 }
 
 /** SiteAddress is an output field. Search with Address, City, State, and ZIP. */
@@ -360,7 +476,7 @@ export function propertyRadarCriteria(address: string): { name: string; value: s
 	const zip = address.match(/\b(\d{5})(?:-\d{4})?\b/);
 	const state = address.match(/\b([A-Z]{2})\b(?:\s+\d{5}(?:-\d{4})?)?\s*$/);
 	const parts = address.split(",").map((part) => part.trim()).filter(Boolean);
-	const street = parts[0] || address;
+	const street = address.includes(",") ? parts[0] || address : extractSellerStreet(address).withSuffix || parts[0] || address;
 	criteria.push({ name: "Address", value: [street] });
 	if (parts.length >= 2) {
 		const city = parts[1].replace(/\b[A-Z]{2}\b/, "").replace(/\b\d{5}(?:-\d{4})?\b/, "").trim();
@@ -371,18 +487,66 @@ export function propertyRadarCriteria(address: string): { name: string; value: s
 	return criteria;
 }
 
+export async function fetchPropertyRadarSuggestions(
+	query: string,
+	apiKey: string,
+	fetchImpl: typeof fetch = fetch,
+): Promise<AddressSuggestion[]> {
+	const input = normalizeSellerAddress(query);
+	if (input.length < 4) return [];
+	const street = extractSellerStreet(input);
+	const attempts = [input, street.withSuffix, street.withoutSuffix];
+	const seen = new Set<string>();
+	for (const attempt of attempts) {
+		const key = attempt.toLowerCase();
+		if (attempt.length < 4 || seen.has(key)) continue;
+		seen.add(key);
+		const payload = await requestPropertyRadarSuggestionPayload(attempt, propertyRadarSuggestionCriteria(input), apiKey, fetchImpl);
+		const suggestions = rankAddressSuggestions(listPropertyRadarSuggestions(payload), input);
+		if (suggestions.length) return suggestions;
+	}
+	return [];
+}
+
+export function rankAddressSuggestions(suggestions: AddressSuggestion[], query: string): AddressSuggestion[] {
+	const normalized = normalizeSellerAddress(query).toUpperCase();
+	const wantsFallbrook = normalized.includes("FALLBROOK") || normalized.includes("FALBROOK") || !/\b[A-Z]{2}\b/.test(query.toUpperCase());
+	return [...suggestions].sort((a, b) => suggestionScore(b, wantsFallbrook) - suggestionScore(a, wantsFallbrook)).slice(0, 5);
+}
+
+function suggestionScore(suggestion: AddressSuggestion, wantsFallbrook: boolean): number {
+	const label = (suggestion.label || suggestion.address).toUpperCase();
+	let score = 0;
+	if (label.includes(" CA ") || label.endsWith(" CA") || /\bCA\b/.test(label)) score += 2;
+	if (wantsFallbrook && label.includes("FALLBROOK")) score += 4;
+	if (suggestion.radarId) score += 1;
+	return score;
+}
+
+export function pickBestAddressSuggestion(suggestions: AddressSuggestion[], query: string): AddressSuggestion | null {
+	const ranked = rankAddressSuggestions(suggestions, query);
+	if (!ranked.length) return null;
+	const fallbrook = ranked.filter((item) => (item.label || item.address).toUpperCase().includes("FALLBROOK"));
+	if (fallbrook.length === 1) return fallbrook[0];
+	if (ranked.length === 1) return ranked[0];
+	return fallbrook[0] || ranked[0];
+}
+
 export async function fetchPropertyRadarLookup(
 	address: string,
 	apiKey: string,
 	fetchImpl: typeof fetch = fetch,
+	radarId?: string | null,
 ): Promise<PropertyRadarLookup> {
-	const cached = readLookupCache(address);
+	const cached = readLookupCache(radarId ? `${address}|${radarId}` : address);
 	if (cached) return cached;
 	const empty: PropertyRadarLookup = { estimate: null, specs: null, specsLine: null };
 	try {
-		const suggestion = await fetchPropertyRadarSuggestion(address, apiKey, fetchImpl);
-		const payload = suggestion?.radarId
-			? await fetchPropertyRadarJson(propertyRadarPropertyUrl(suggestion.radarId), apiKey, fetchImpl, { method: "GET" })
+		const pickedId = parseRadarId(radarId || "");
+		const suggestion = pickedId ? null : await fetchPropertyRadarSuggestion(address, apiKey, fetchImpl);
+		const lookupId = pickedId || suggestion?.radarId || null;
+		const payload = lookupId
+			? await fetchPropertyRadarJson(propertyRadarPropertyUrl(lookupId), apiKey, fetchImpl, { method: "GET" })
 			: await fetchPropertyRadarJson(PROPERTYRADAR_LOOKUP_URL, apiKey, fetchImpl, {
 					method: "POST",
 					body: JSON.stringify({
@@ -402,7 +566,7 @@ export async function fetchPropertyRadarLookup(
 			console.error(`[home-value] propertyradar no_avm results=${count} total=${total}`);
 		}
 		const lookup = { estimate, specs, specsLine: formatPropertySpecs(specs) };
-		if (estimate || specs) writeLookupCache(address, lookup);
+		if (estimate || specs) writeLookupCache(radarId ? `${address}|${radarId}` : address, lookup);
 		return lookup;
 	} catch (error) {
 		console.error("[home-value] propertyradar failed", error instanceof Error ? error.name : "Error");
@@ -415,19 +579,17 @@ async function fetchPropertyRadarSuggestion(
 	apiKey: string,
 	fetchImpl: typeof fetch,
 ): Promise<PropertyRadarSuggestion | null> {
-	const street = propertyRadarStreetInput(address);
-	const streetName = street.replace(/\b(st|street|ave|avenue|rd|road|dr|drive|ln|lane|way|ct|court|blvd|cir|circle|pl|place)\.?$/i, "").trim();
-	const attempts = [
-		{
-			input: streetName || street,
-			criteria: propertyRadarSuggestionCriteria(address),
-		},
-		{ input: street, criteria: propertyRadarSuggestionCriteria(address) },
-		{ input: streetName || street, criteria: [] as { name: string; value: string[] }[] },
-	];
+	const normalized = normalizeSellerAddress(address);
+	const street = extractSellerStreet(normalized);
+	const attempts = [normalized, street.withSuffix, street.withoutSuffix];
+	const seen = new Set<string>();
 	for (const attempt of attempts) {
-		const suggestion = await requestPropertyRadarSuggestion(attempt.input, attempt.criteria, address, apiKey, fetchImpl);
-		if (suggestion) return suggestion;
+		const key = attempt.toLowerCase();
+		if (attempt.length < 4 || seen.has(key)) continue;
+		seen.add(key);
+		const payload = await requestPropertyRadarSuggestionPayload(attempt, propertyRadarSuggestionCriteria(normalized), apiKey, fetchImpl);
+		const best = pickBestAddressSuggestion(listPropertyRadarSuggestions(payload), normalized);
+		if (best) return { radarId: best.radarId, criteria: best.criteria, label: best.label };
 	}
 	console.error("[home-value] propertyradar suggest empty");
 	return null;
@@ -440,6 +602,30 @@ async function requestPropertyRadarSuggestion(
 	apiKey: string,
 	fetchImpl: typeof fetch,
 ): Promise<PropertyRadarSuggestion | null> {
+	try {
+		const payload = await requestPropertyRadarSuggestionPayload(input, criteria, apiKey, fetchImpl);
+		if (payload == null) return null;
+		const suggestion = parsePropertyRadarSuggestion(payload, address);
+		const record = payload && typeof payload === "object" ? (payload as { results?: unknown }) : null;
+		const results = Array.isArray(payload) ? payload : Array.isArray(record?.results) ? record.results : [];
+		const first = results[0] && typeof results[0] === "object" ? (results[0] as Record<string, unknown>) : null;
+		const topKeys = payload && typeof payload === "object" && !Array.isArray(payload) ? Object.keys(payload as object).sort().join(",") : payload == null ? "null" : "array";
+		console.error(
+			`[home-value] propertyradar suggest results=${results.length} radar=${suggestion?.radarId ? "yes" : "no"} top=${topKeys} keys=${first ? Object.keys(first).sort().join(",") : "none"}`,
+		);
+		return suggestion;
+	} catch (error) {
+		console.error("[home-value] propertyradar suggest failed", error instanceof Error ? error.name : "Error");
+		return null;
+	}
+}
+
+async function requestPropertyRadarSuggestionPayload(
+	input: string,
+	criteria: { name: string; value: string[] }[],
+	apiKey: string,
+	fetchImpl: typeof fetch,
+): Promise<unknown | null> {
 	try {
 		const response = await fetchImpl(propertyRadarSuggestionUrl(input), {
 			method: "POST",
@@ -456,16 +642,7 @@ async function requestPropertyRadarSuggestion(
 			console.error(`[home-value] propertyradar suggest status=${response.status} ${detail.replace(/\s+/g, " ").slice(0, 180)}`);
 			return null;
 		}
-		const payload = (await response.json().catch(() => null)) as unknown;
-		const suggestion = parsePropertyRadarSuggestion(payload, address);
-		const record = payload && typeof payload === "object" ? (payload as { results?: unknown }) : null;
-		const results = Array.isArray(payload) ? payload : Array.isArray(record?.results) ? record.results : [];
-		const first = results[0] && typeof results[0] === "object" ? (results[0] as Record<string, unknown>) : null;
-		const topKeys = payload && typeof payload === "object" && !Array.isArray(payload) ? Object.keys(payload as object).sort().join(",") : payload == null ? "null" : "array";
-		console.error(
-			`[home-value] propertyradar suggest results=${results.length} radar=${suggestion?.radarId ? "yes" : "no"} top=${topKeys} keys=${first ? Object.keys(first).sort().join(",") : "none"}`,
-		);
-		return suggestion;
+		return (await response.json().catch(() => null)) as unknown;
 	} catch (error) {
 		console.error("[home-value] propertyradar suggest failed", error instanceof Error ? error.name : "Error");
 		return null;
@@ -510,8 +687,9 @@ export async function fetchPropertyRadarEstimate(
 	address: string,
 	apiKey: string,
 	fetchImpl: typeof fetch = fetch,
+	radarId?: string | null,
 ): Promise<HomeValueEstimate | null> {
-	const lookup = await fetchPropertyRadarLookup(address, apiKey, fetchImpl);
+	const lookup = await fetchPropertyRadarLookup(address, apiKey, fetchImpl, radarId);
 	return lookup.estimate;
 }
 
@@ -519,10 +697,11 @@ export async function resolveHomeValueEstimate(
 	address: string,
 	env: HomeValueEnv,
 	fetchImpl: typeof fetch = fetch,
+	radarId?: string | null,
 ): Promise<{ provider: HomeValueProvider; estimate: HomeValueEstimate | null; specs: HomeValueSpecs | null; specsLine: string | null }> {
 	const provider = selectHomeValueProvider(env);
 	if (provider === "propertyradar") {
-		const lookup = await fetchPropertyRadarLookup(address, env.PROPERTYRADAR_API_KEY!.trim(), fetchImpl);
+		const lookup = await fetchPropertyRadarLookup(address, env.PROPERTYRADAR_API_KEY!.trim(), fetchImpl, radarId);
 		return { provider, ...lookup };
 	}
 	if (provider === "preview") {

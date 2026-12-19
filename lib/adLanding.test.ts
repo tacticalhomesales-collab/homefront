@@ -12,7 +12,7 @@ import {
 	PCS_THANKS,
 	pcsPageHeadline,
 } from "./pcsLanding";
-import { SELLER_ADDRESS_ERROR, SELLER_CMA_REVEAL_BODY, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CONSENT, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_KEYWORD_HEADLINES, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE, SELLER_SUBHEAD, SELLER_SUBMIT_LABEL, SELLER_THANKS, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
+import { SELLER_ADDRESS_ERROR, SELLER_CMA_REVEAL_BODY, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CONSENT, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE, SELLER_SUBHEAD, SELLER_SUBMIT_LABEL, SELLER_THANKS, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
 
 assert.equal(normalizeAdKeyword("  What   is my HOUSE worth? "), "what is my house worth");
 assert.equal(normalizeAdKeyword("Fallbrook+Homes+for+Sale"), "fallbrook homes for sale");
@@ -46,6 +46,7 @@ assert.equal(sellerAddressOk("12 Main Street, Fallbrook"), true);
 assert.equal(sellerAddressOk("420 E Fig St, Fallbrook, CA 92028"), true);
 assert.equal(SELLER_ADDRESS_ERROR, "Enter the property address.");
 assert.equal(SELLER_ESTIMATE_LABEL, "Get Instant Estimate");
+assert.equal(SELLER_LOADING_LABEL, "Looking up your home...");
 assert.equal(SELLER_CONTACT_LABEL, "Phone or email");
 assert.equal(SELLER_CMA_REVEAL_TITLE, "Free ($250 value)");
 assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "In-depth 8+ page detailed Comparative Market Analysis");

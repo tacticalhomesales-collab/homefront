@@ -71,9 +71,14 @@ export async function POST(req: Request) {
 		console.error("[home-value] alert suppressed");
 	}
 
-	const resolved = await resolveHomeValueEstimate(parsed.address, {
-		PROPERTYRADAR_API_KEY: process.env.PROPERTYRADAR_API_KEY,
-		VERCEL_ENV: process.env.VERCEL_ENV,
-	});
+	const resolved = await resolveHomeValueEstimate(
+		parsed.address,
+		{
+			PROPERTYRADAR_API_KEY: process.env.PROPERTYRADAR_API_KEY,
+			VERCEL_ENV: process.env.VERCEL_ENV,
+		},
+		fetch,
+		parsed.radarId,
+	);
 	return json(200, homeValueResponse({ address: parsed.address, ...resolved }));
 }

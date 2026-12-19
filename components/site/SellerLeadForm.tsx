@@ -42,6 +42,11 @@ type HomeValuePayload = {
 	fallback?: string | null;
 };
 
+type AddressSuggestion = {
+	address: string;
+	radarId?: string | null;
+};
+
 function money(value: number): string {
 	return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 }
@@ -57,6 +62,13 @@ export default function SellerLeadForm() {
 	const looking = useRef(false);
 	const [step, setStep] = useState<Step>("address");
 	const [address, setAddress] = useState("");
+	const [radarId, setRadarId] = useState<string | null>(null);
+	const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
+	const [suggestOpen, setSuggestOpen] = useState(false);
+	const [activeSuggestion, setActiveSuggestion] = useState(-1);
+	const suggestBox = useRef<HTMLDivElement>(null);
+	const pickedAddress = useRef("");
+	const suggestSeq = useRef(0);
 	const [lookedUpAddress, setLookedUpAddress] = useState("");
 	const [name, setName] = useState("");
 	const [contact, setContact] = useState("");
@@ -81,6 +93,51 @@ export default function SellerLeadForm() {
 		if (step !== "result") return;
 		window.dispatchEvent(new Event("resize"));
 	}, [step, revealOpen, estimate]);
+
+	useEffect(() => {
+		const query = address.trim();
+		if (query.length < 4 || step === "loading" || query === pickedAddress.current) {
+			setSuggestions([]);
+			setSuggestOpen(false);
+			return;
+		}
+		const seq = ++suggestSeq.current;
+		const handle = window.setTimeout(() => {
+			void fetch(buildApiUrl(`/api/address-suggest?q=${encodeURIComponent(query)}`))
+				.then((response) => response.json())
+				.then((payload: { suggestions?: AddressSuggestion[] }) => {
+					if (seq !== suggestSeq.current) return;
+					const next = Array.isArray(payload.suggestions) ? payload.suggestions.filter((item) => item.address) : [];
+					setSuggestions(next.slice(0, 5));
+					setSuggestOpen(next.length > 0);
+					setActiveSuggestion(-1);
+				})
+				.catch(() => {
+					if (seq !== suggestSeq.current) return;
+					setSuggestions([]);
+					setSuggestOpen(false);
+				});
+		}, 275);
+		return () => window.clearTimeout(handle);
+	}, [address, step]);
+
+	useEffect(() => {
+		function closeOnOutside(event: PointerEvent) {
+			if (!suggestBox.current?.contains(event.target as Node)) setSuggestOpen(false);
+		}
+		document.addEventListener("pointerdown", closeOnOutside);
+		return () => document.removeEventListener("pointerdown", closeOnOutside);
+	}, []);
+
+	function pickSuggestion(suggestion: AddressSuggestion) {
+		suggestSeq.current += 1;
+		pickedAddress.current = suggestion.address;
+		setAddress(suggestion.address);
+		setRadarId(suggestion.radarId || null);
+		setSuggestions([]);
+		setSuggestOpen(false);
+		setActiveSuggestion(-1);
+	}
 
 	async function lookup(event?: FormEvent<HTMLFormElement>) {
 		event?.preventDefault();
@@ -108,6 +165,7 @@ export default function SellerLeadForm() {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					property_address: propertyAddress,
+					radar_id: radarId,
 					company,
 					page_url: window.location.href,
 					...attribution,
@@ -219,17 +277,64 @@ export default function SellerLeadForm() {
 			{step !== "result" ? <p className="text-base leading-snug text-white/80">{SELLER_SUBHEAD}</p> : null}
 			<ContactTiles offer="seller" className="mt-2" layout="row" onNavy />
 			<form className="mt-2" onSubmit={(event) => void lookup(event)}>
-				<label className="block text-[13px] font-bold leading-tight text-white">
-					Property address
-					<input
-						className={field}
-						value={address}
-						onChange={(event) => setAddress(event.target.value)}
-						autoComplete="street-address"
-						maxLength={200}
-						placeholder="Street address, city or ZIP"
-					/>
-				</label>
+				<div className="relative" ref={suggestBox}>
+					<label className="block text-[13px] font-bold leading-tight text-white">
+						Property address
+						<input
+							className={field}
+							value={address}
+							onChange={(event) => {
+								pickedAddress.current = "";
+								setAddress(event.target.value);
+								setRadarId(null);
+							}}
+							onFocus={() => {
+								if (suggestions.length) setSuggestOpen(true);
+							}}
+							onKeyDown={(event) => {
+								if (!suggestOpen || !suggestions.length) return;
+								if (event.key === "ArrowDown") {
+									event.preventDefault();
+									setActiveSuggestion((current) => (current + 1) % suggestions.length);
+								} else if (event.key === "ArrowUp") {
+									event.preventDefault();
+									setActiveSuggestion((current) => (current <= 0 ? suggestions.length - 1 : current - 1));
+								} else if (event.key === "Enter" && activeSuggestion >= 0) {
+									event.preventDefault();
+									pickSuggestion(suggestions[activeSuggestion]);
+								} else if (event.key === "Escape") {
+									setSuggestOpen(false);
+								}
+							}}
+							role="combobox"
+							aria-expanded={suggestOpen}
+							aria-controls="seller-address-suggest"
+							aria-autocomplete="list"
+							autoComplete="off"
+							maxLength={200}
+							placeholder="Street address, city or ZIP"
+						/>
+					</label>
+					{suggestOpen && suggestions.length ? (
+						<ul
+							id="seller-address-suggest"
+							role="listbox"
+							className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-[18px] border border-white/10 bg-white py-1 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
+						>
+							{suggestions.map((suggestion, index) => (
+								<li key={`${suggestion.radarId || suggestion.address}-${index}`} role="option" aria-selected={index === activeSuggestion}>
+									<button
+										type="button"
+										className={`flex min-h-11 w-full items-center px-3 text-left text-sm font-medium ${index === activeSuggestion ? "bg-[#f3f6fa]" : "bg-white"}`}
+										onClick={() => pickSuggestion(suggestion)}
+									>
+										{suggestion.address}
+									</button>
+								</li>
+							))}
+						</ul>
+					) : null}
+				</div>
 				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 					Company
 					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
@@ -245,7 +350,16 @@ export default function SellerLeadForm() {
 						data-hf-cta=""
 						className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
 					>
-						{step === "loading" ? SELLER_LOADING_LABEL : addressChanged ? "Update estimate" : SELLER_ESTIMATE_LABEL}
+						{step === "loading" ? (
+							<>
+								<span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" aria-hidden="true" />
+								{SELLER_LOADING_LABEL}
+							</>
+						) : addressChanged ? (
+							"Update estimate"
+						) : (
+							SELLER_ESTIMATE_LABEL
+						)}
 					</button>
 				) : null}
 			</form>
@@ -313,7 +427,7 @@ export default function SellerLeadForm() {
 								disabled={saving}
 								aria-describedby="seller-lead-consent"
 								data-hf-cta=""
-								className="mt-1.5 flex min-h-11 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
+								className="mt-1.5 flex min-h-11 w-[calc(100%-4.5rem)] items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a] disabled:opacity-60"
 							>
 								{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
 							</button>

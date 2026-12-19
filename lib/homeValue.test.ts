@@ -16,6 +16,8 @@ import {
 	parsePropertyRadarAvm,
 	parsePropertyRadarSpecs,
 	parsePropertyRadarSuggestion,
+	extractSellerStreet,
+	normalizeSellerAddress,
 	propertyRadarCriteria,
 	propertyRadarPropertyUrl,
 	propertyRadarStreetInput,
@@ -155,6 +157,12 @@ assert.equal(propertyRadarCriteria("123 Main Street, Fallbrook, CA 92028").some(
 assert.equal(propertyRadarSuggestionUrl("420 E Fig St, Fallbrook, CA 92028").includes("/v1/suggestions/SiteAddress"), true);
 assert.equal(propertyRadarSuggestionUrl("420 E Fig St, Fallbrook, CA 92028").includes("SuggestionInput="), true);
 assert.equal(propertyRadarStreetInput("420 E Fig St, Fallbrook, CA 92028"), "420 E Fig St");
+assert.equal(normalizeSellerAddress("4655 silent knoll drive falbrook ca"), "4655 Silent Knoll Dr Fallbrook CA");
+assert.deepEqual(extractSellerStreet("4655 silent knoll drive falbrook ca"), {
+	withSuffix: "4655 Silent Knoll Dr",
+	withoutSuffix: "4655 Silent Knoll",
+});
+assert.equal(propertyRadarStreetInput("4655 silent knoll drive falbrook ca"), "4655 Silent Knoll Dr");
 assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook, CA 92028"), [{ name: "State", value: ["CA"] }]);
 assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook"), [{ name: "State", value: ["CA"] }]);
 assert.equal(propertyRadarPropertyUrl("P8A0E18D"), "https://api.propertyradar.com/v1/properties/P8A0E18D?Fields=Overview&Purchase=1");

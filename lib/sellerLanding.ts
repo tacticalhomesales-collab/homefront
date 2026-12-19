@@ -17,7 +17,7 @@ export const SELLER_CMA_REVEAL_TITLE = "Free ($250 value)";
 export const SELLER_CMA_REVEAL_SUBHEAD = "In-depth 8+ page detailed Comparative Market Analysis";
 export const SELLER_CMA_REVEAL_BODY =
 	"HomeFront is offering you a free, one-time, in-depth 8+ page Comparative Market Analysis and custom seller net-sheet built from real nearby sales — completely free.";
-export const SELLER_LOADING_LABEL = "Looking up this address…";
+export const SELLER_LOADING_LABEL = "Looking up your home...";
 export const SELLER_PREVIEW_LABEL =
 	"Example preview estimate (live data activates once API key is connected)";
 export const SELLER_ESTIMATE_FALLBACK =
