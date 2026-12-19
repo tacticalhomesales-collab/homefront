@@ -3,18 +3,48 @@ import { EITHER_CHANNEL_CONSENT } from "@/lib/leadContact";
 
 export const SELLER_HEADLINE = "What is my home worth in North County?";
 export const SELLER_SUBHEAD =
-	"Get a free, in-depth 10+ page Comparative Market Analysis built from real nearby sales, not a website's automated guess.";
+	"Get a free, in-depth 8+ page Comparative Market Analysis built from real nearby sales, not a website's automated guess.";
 export const SELLER_PAGE_TITLE = "What Is My Home Worth in North County? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =
-	"What is my home worth in North County? Get a free, in-depth 10+ page Comparative Market Analysis built from real nearby sales.";
+	"What is my home worth in North County? Get a free, in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
 export const SELLER_SUBMIT_LABEL = "Send My Free Report";
 export const SELLER_CONSENT = EITHER_CHANNEL_CONSENT;
-export const SELLER_THANKS = "Got it. We'll send your free Comparative Market Analysis.";
+export const SELLER_THANKS = "Thank you — we received your request";
+export const SELLER_THANKS_BODY =
+	"A HomeFront representative has your address and is starting on your custom in-depth market analysis and seller net sheet. We'll reach out soon.";
+export const SELLER_NEXT_LABEL = "WHAT HAPPENS NEXT";
+export const SELLER_NEXT_STEPS = [
+	"We review real nearby sales and your property details",
+	"We build your 8+ page custom CMA & seller net sheet",
+	"A team member sends it over and answers any questions",
+] as const;
+export const SELLER_TEXT_NOW = "Text us now";
+export const SELLER_CALL_NOW = "Call us now";
 export const SELLER_ADDRESS_ERROR = "Enter the property address.";
+export const SELLER_ESTIMATE_LABEL = "Get Instant Estimate";
+export const SELLER_CONTACT_LABEL = "Phone or email";
+export const SELLER_CMA_REVEAL_TITLE = "FREE";
+export const SELLER_CMA_VALUE = "$250";
+export const SELLER_CMA_BADGE_SUFFIX = "IN-DEPTH MARKET ANALYSIS";
+export const SELLER_CMA_REVEAL_SUBHEAD = "Want your real price + net sheet?";
+export const SELLER_CMA_POINTS = [
+	"8+ page custom CMA from real nearby sales",
+	"Custom seller net sheet — what you'd walk away with",
+	"Built by our team, not an automated algorithm",
+] as const;
+export const SELLER_LOADING_LABEL = "Looking up your home...";
+export const SELLER_PREVIEW_LABEL =
+	"Example preview estimate (live data activates once API key is connected)";
+export const SELLER_ESTIMATE_FALLBACK =
+	"We received your address — request your free 8+ page custom CMA below";
+export const SELLER_ESTIMATE_NOTE =
+	"This is an automated estimate. Local upgrades and lot size shift the real value.";
 
-/** A street address long enough to be a place, not a single character. */
+/** A street address with a house number and a street name, not a city or a single character. */
 export function sellerAddressOk(raw: string): boolean {
-	return raw.trim().length >= 5;
+	const address = raw.trim().replace(/\s+/g, " ");
+	if (address.length < 8 || address.length > 200) return false;
+	return /^\d+[A-Za-z]?\s+\S+/.test(address) && /[A-Za-z]/.test(address);
 }
 
 /** Shown only when utm_term or kw is exactly one of these. The default H1 stays in the HTML otherwise. */
