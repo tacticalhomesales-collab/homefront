@@ -31,6 +31,7 @@ const ignored = parseHomeValueRequest({
 assert.equal(ignored.ok && !ignored.honeypot && ignored.radarId, null);
 
 assert.equal(formatSuggestionAddress("220 E FIG ST, FALLBROOK, CA 92028"), "220 E Fig St, Fallbrook, CA 92028");
+assert.equal(formatSuggestionAddress("4651 SILENT KNOLL DR, FALLBROOK, CA 92028"), "4651 Silent Knoll Dr, Fallbrook, CA 92028");
 
 const listed = listPropertyRadarSuggestions({
 	results: [

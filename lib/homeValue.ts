@@ -467,7 +467,7 @@ export function formatSuggestionAddress(label: string): string {
 		.toLowerCase()
 		.replace(/\b([a-z])/g, (letter) => letter.toUpperCase())
 		.replace(/\b([A-Z]{2})\b(?=\s+\d{5}\b)/, (state) => state.toUpperCase())
-		.replace(/\b(Ca|Nv|Az|Or|Wa|Tx|Ny|Fl)\b/g, (state) => state.toUpperCase());
+		.replace(/\b(A[klrz]|C[aot]|D[ce]|F[lm]|G[au]|Hi|I[adln]|K[sy]|La|M[adeinost]|N[cdehjmvy]|O[hkr]|Pa|Ri|S[cd]|T[nx]|Ut|V[at]|W[aivy])\b/g, (state) => state.toUpperCase());
 }
 
 /** SiteAddress is an output field. Search with Address, City, State, and ZIP. */
@@ -495,17 +495,40 @@ export async function fetchPropertyRadarSuggestions(
 	const input = normalizeSellerAddress(query);
 	if (input.length < 4) return [];
 	const street = extractSellerStreet(input);
-	const attempts = [input, street.withSuffix, street.withoutSuffix];
+	const attempts = [input, street.withSuffix, street.withoutSuffix, streetNameQuery(street.withoutSuffix)];
 	const seen = new Set<string>();
+	const house = houseNumber(input);
 	for (const attempt of attempts) {
 		const key = attempt.toLowerCase();
 		if (attempt.length < 4 || seen.has(key)) continue;
 		seen.add(key);
 		const payload = await requestPropertyRadarSuggestionPayload(attempt, propertyRadarSuggestionCriteria(input), apiKey, fetchImpl);
-		const suggestions = rankAddressSuggestions(listPropertyRadarSuggestions(payload), input);
-		if (suggestions.length) return suggestions;
+		const suggestions = rankAddressSuggestions(californiaSuggestions(listPropertyRadarSuggestions(payload), input), input);
+		const exact = house ? suggestions.filter((item) => houseNumber(item.address) === house) : suggestions;
+		if (exact.length) return exact;
+		if (!house && suggestions.length) return suggestions;
+		if (attempt === streetNameQuery(street.withoutSuffix) && suggestions.length) return suggestions;
 	}
 	return [];
+}
+
+function houseNumber(value: string): string | null {
+	const match = value.trim().match(/^(\d+[A-Za-z]?)\b/);
+	return match ? match[1].toUpperCase() : null;
+}
+
+function streetNameQuery(withoutSuffix: string): string {
+	return withoutSuffix.replace(/^\d+[A-Za-z]?\s+/, "").trim();
+}
+
+function californiaSuggestions(suggestions: AddressSuggestion[], query: string): AddressSuggestion[] {
+	const state = propertyRadarSuggestionCriteria(query)[0]?.value[0] || "CA";
+	return suggestions.filter((item) => {
+		const label = `${item.label || ""} ${item.address}`.toUpperCase();
+		const criteriaState = item.criteria?.find((entry) => entry.name === "State")?.value;
+		const fromCriteria = Array.isArray(criteriaState) ? String(criteriaState[0] || "").toUpperCase() : "";
+		return fromCriteria === state || label.includes(` ${state} `) || label.includes(`, ${state} `) || label.endsWith(` ${state}`);
+	});
 }
 
 export function rankAddressSuggestions(suggestions: AddressSuggestion[], query: string): AddressSuggestion[] {
@@ -588,7 +611,9 @@ async function fetchPropertyRadarSuggestion(
 		if (attempt.length < 4 || seen.has(key)) continue;
 		seen.add(key);
 		const payload = await requestPropertyRadarSuggestionPayload(attempt, propertyRadarSuggestionCriteria(normalized), apiKey, fetchImpl);
-		const best = pickBestAddressSuggestion(listPropertyRadarSuggestions(payload), normalized);
+		const house = houseNumber(normalized);
+		const matches = californiaSuggestions(listPropertyRadarSuggestions(payload), normalized).filter((item) => !house || houseNumber(item.address) === house);
+		const best = pickBestAddressSuggestion(matches, normalized);
 		if (best) return { radarId: best.radarId, criteria: best.criteria, label: best.label };
 	}
 	console.error("[home-value] propertyradar suggest empty");
