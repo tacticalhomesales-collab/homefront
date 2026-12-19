@@ -18,6 +18,7 @@ import {
 	parsePropertyRadarSuggestion,
 	propertyRadarCriteria,
 	propertyRadarPropertyUrl,
+	propertyRadarStreetInput,
 	propertyRadarSuggestionCriteria,
 	propertyRadarSuggestionUrl,
 	planHomeValueAlert,
@@ -153,6 +154,7 @@ assert.deepEqual(propertyRadarCriteria("123 Main Street, Fallbrook, CA 92028"), 
 assert.equal(propertyRadarCriteria("123 Main Street, Fallbrook, CA 92028").some((item) => item.name === "SiteAddress"), false);
 assert.equal(propertyRadarSuggestionUrl("420 E Fig St, Fallbrook, CA 92028").includes("/v1/suggestions/SiteAddress"), true);
 assert.equal(propertyRadarSuggestionUrl("420 E Fig St, Fallbrook, CA 92028").includes("SuggestionInput="), true);
+assert.equal(propertyRadarStreetInput("420 E Fig St, Fallbrook, CA 92028"), "420 E Fig St");
 assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook, CA 92028"), [{ name: "State", value: ["CA"] }]);
 assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook"), [{ name: "State", value: ["CA"] }]);
 assert.equal(propertyRadarPropertyUrl("P8A0E18D"), "https://api.propertyradar.com/v1/properties/P8A0E18D?Fields=Overview&Purchase=1");
@@ -315,6 +317,25 @@ async function assertProviders() {
 	});
 	assert.equal(criteriaCalls.some((url) => url.includes("Limit=1") && url.includes("Purchase=1")), true);
 	assert.equal(byCriteria.estimate?.mid, 900000);
+
+	clearHomeValueLookupCache();
+	const streetRetry: string[] = [];
+	const streetHit = await fetchPropertyRadarLookup("88 Cedar Street, Fallbrook, CA 92028", "radar-key", async (input) => {
+		streetRetry.push(String(input));
+		if (String(input).includes("/suggestions/SiteAddress")) {
+			if (String(input).includes("Fallbrook")) {
+				return new Response(JSON.stringify({ results: [] }), { status: 200 });
+			}
+			return new Response(
+				JSON.stringify({ results: [{ Label: "88 CEDAR STREET, FALLBROOK, CA 92028", RadarIDs: ["PCEDAR88"] }] }),
+				{ status: 200 },
+			);
+		}
+		return new Response(JSON.stringify(overview), { status: 200 });
+	});
+	assert.equal(streetRetry.some((url) => url.includes("SuggestionInput=88+Cedar+Street&")), true);
+	assert.equal(streetRetry.some((url) => url.includes("/v1/properties/PCEDAR88")), true);
+	assert.equal(streetHit.estimate?.mid, 900000);
 
 	clearHomeValueLookupCache();
 	const fallbackCalls: string[] = [];
