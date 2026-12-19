@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 import {
 	MARKET_REPORT_CITIES,
@@ -9,6 +10,7 @@ import {
 	MARKET_REPORT_TITLE,
 	marketReportCopy,
 } from "./marketReport";
+import { customMarketReportHeading } from "./localListings";
 
 assert.equal(MARKET_REPORT_PERIOD, "November 2026");
 assert.equal(MARKET_REPORT_TITLE, "North County Market Update");
@@ -35,5 +37,14 @@ assert.equal(/\b(mortgage|loan|rate|contractor|lien)\b/i.test(copy), false);
 assert.equal(/gunnery|gunny|gysgt|sergeant|corporal|private first class/i.test(copy), false);
 assert.equal(/year[- ]over[- ]year|\byoy\b|days on market|\bdom\b|inventory/i.test(copy), false);
 assert.equal(/%/.test(copy), false);
+assert.equal(
+	customMarketReportHeading("San Diego", "CA"),
+	"Visiting from San Diego, CA? Get a Custom San Diego Market Report",
+);
+
+const marketView = readFileSync(new URL("../components/site/MarketReportView.tsx", import.meta.url), "utf8");
+assert.equal(marketView.includes("MARKET_REPORT_CITIES"), true);
+assert.equal(marketView.includes("CustomMarketReportCard"), true);
+assert.equal(marketView.includes("redfin") || marketView.includes("Redfin"), false);
 
 console.log("market report tests passed");

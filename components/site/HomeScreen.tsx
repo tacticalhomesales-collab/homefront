@@ -7,6 +7,7 @@ import { HOME_KIENAN_NOTE } from "@/lib/homeIntro";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_TITLE } from "@/lib/marketReport";
 import { ChartIcon, IconBadge, KeyHomeIcon, TrendIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
+import LocalListingsCarousel from "./LocalListingsCarousel";
 import Reveal from "./Reveal";
 import SavingsCard from "./SavingsCard";
 import TeamSection from "./TeamSection";
@@ -62,6 +63,9 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 				</Reveal>
 				<Reveal className="mt-10 md:mt-16">
 					<SavingsCard />
+				</Reveal>
+				<Reveal>
+					<LocalListingsCarousel pagePath="/" />
 				</Reveal>
 				<Reveal className="mt-10 md:mt-16">
 					<TeamSection founderCredentials={founderCredentials} notes={HOME_TEAM_NOTES} onNavy memberIds={HOME_TEAM} showTeamLink={false} />

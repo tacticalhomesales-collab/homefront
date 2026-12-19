@@ -19,6 +19,7 @@ import {
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { homeDisplay } from "./homeFont";
+import LocalListingsCarousel from "./LocalListingsCarousel";
 import NavyPageClass from "./NavyPageClass";
 import SavingsCard from "./SavingsCard";
 import SiteHeader from "./SiteHeader";
@@ -38,7 +39,7 @@ export default function BuyingLanding() {
 		<div className={`${homeDisplay.variable} hf-site min-h-screen bg-[#101c2e] text-white`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<NavyPageClass />
 			<SiteHeader locked dense homeLink />
-			<main className="mx-auto max-w-lg px-4 pb-4 pt-2 md:max-w-3xl">
+			<main className="mx-auto max-w-lg px-4 pb-4 pt-2 max-md:pr-[5.5rem] md:max-w-3xl">
 				<h1 className={`${homeDisplay.className} text-[30px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>
 					{BUYING_HEADLINE}
 				</h1>
@@ -46,6 +47,7 @@ export default function BuyingLanding() {
 					<SavingsCard compact className="!p-4" />
 					<BuyingForm />
 				</div>
+				<LocalListingsCarousel pagePath="/buying" />
 			</main>
 			<footer className="px-4 pb-28 pr-20 text-center text-xs leading-relaxed text-white/80">
 				Kienan Wubs, DRE #02044387, Stemmerman Realty Group

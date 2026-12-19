@@ -16,6 +16,7 @@ import {
 } from "@/lib/marketReport";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { TEAM_LINE_DIGITS, telHref } from "@/lib/site/roster";
+import CustomMarketReportCard from "./CustomMarketReportCard";
 import { ChartIcon, ChatBubbleIcon, DollarIcon, IconBadge, PhoneHandsetIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 
@@ -23,7 +24,13 @@ const NOTE_ID = "hf-market-sms-note";
 const CARD = "relative overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840]";
 const draft = SMS_DRAFTS.general;
 
-export default function MarketReportView() {
+export default function MarketReportView({
+	visitorCity = null,
+	visitorState = null,
+}: {
+	visitorCity?: string | null;
+	visitorState?: string | null;
+}) {
 	useEffect(() => {
 		document.body.classList.add("hf-navy-page");
 		return () => document.body.classList.remove("hf-navy-page");
@@ -50,6 +57,8 @@ export default function MarketReportView() {
 					</div>
 				</div>
 				<p className="mt-4 max-w-2xl text-base leading-relaxed text-[#cbd5e1]">{MARKET_REPORT_SOURCE_NOTE}</p>
+
+				<CustomMarketReportCard city={visitorCity} state={visitorState} />
 
 				<ul className="mt-6 grid gap-3">
 					{MARKET_REPORT_CITIES.map((city) => (
