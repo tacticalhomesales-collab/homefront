@@ -26,6 +26,9 @@ export const HOME_VALUE_LIMITS = {
 
 export const PROPERTYRADAR_LOOKUP_URL =
 	"https://api.propertyradar.com/v1/properties?Purchase=1&Limit=1&Fields=Overview";
+export const PROPERTYRADAR_SUGGEST_URL = "https://api.propertyradar.com/v1/suggestions/SiteAddress";
+
+const PROPERTYRADAR_PRIVATE_KEY = /owner|phone|email|person|taxpayer|mailaddress|firstname|lastname|loan|lien|rate|equity|mortgage|lender/i;
 
 export type HomeValueEstimate = {
 	low: number;
@@ -302,6 +305,50 @@ export function buildHomeValueAlertMessage(address: string, attribution: HomeVal
 	};
 }
 
+export function propertyRadarPropertyUrl(radarId: string): string {
+	return `https://api.propertyradar.com/v1/properties/${encodeURIComponent(radarId)}?Fields=Overview&Purchase=1`;
+}
+
+export function propertyRadarSuggestionUrl(address: string): string {
+	const params = new URLSearchParams({ SuggestionInput: address, Limit: "5" });
+	return `${PROPERTYRADAR_SUGGEST_URL}?${params.toString()}`;
+}
+
+export function propertyRadarSuggestionCriteria(address: string): { name: string; value: string[] }[] {
+	const state = address.match(/\b([A-Z]{2})\b(?:\s+\d{5}(?:-\d{4})?)?\s*$/);
+	return [{ name: "State", value: [state ? state[1] : "CA"] }];
+}
+
+export type PropertyRadarSuggestion = {
+	radarId: string | null;
+	criteria: { name: string; value: unknown }[] | null;
+	label: string | null;
+};
+
+export function parsePropertyRadarSuggestion(payload: unknown, address: string): PropertyRadarSuggestion | null {
+	if (!payload || typeof payload !== "object") return null;
+	const record = payload as { results?: unknown };
+	const results = Array.isArray(record.results) ? record.results : [];
+	const city = address.split(",")[1]?.replace(/\b[A-Z]{2}\b/, "").replace(/\b\d{5}(?:-\d{4})?\b/, "").trim().toUpperCase() || "";
+	const ranked = results
+		.filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
+		.map((item) => {
+			const radarIds = Array.isArray(item.RadarIDs) ? item.RadarIDs : [];
+			const radarId = radarIds.find((id) => typeof id === "string" && /^[A-Za-z0-9]+$/.test(id));
+			const criteria = Array.isArray(item.Criteria)
+				? item.Criteria.filter((entry): entry is { name: string; value: unknown } => {
+						return !!entry && typeof entry === "object" && typeof (entry as { name?: unknown }).name === "string";
+					})
+				: null;
+			const label = typeof item.Label === "string" ? item.Label : null;
+			return { radarId: typeof radarId === "string" ? radarId : null, criteria: criteria && criteria.length ? criteria : null, label };
+		})
+		.filter((item) => item.radarId || item.criteria);
+	if (!ranked.length) return null;
+	const cityMatch = city ? ranked.find((item) => (item.label || "").toUpperCase().includes(city)) : null;
+	return cityMatch || ranked[0];
+}
+
 /** SiteAddress is an output field. Search with Address, City, State, and ZIP. */
 export function propertyRadarCriteria(address: string): { name: string; value: string[] }[] {
 	const criteria: { name: string; value: string[] }[] = [];
@@ -328,34 +375,26 @@ export async function fetchPropertyRadarLookup(
 	if (cached) return cached;
 	const empty: PropertyRadarLookup = { estimate: null, specs: null, specsLine: null };
 	try {
-		const response = await fetchImpl(PROPERTYRADAR_LOOKUP_URL, {
-			method: "POST",
-			headers: {
-				Authorization: `Bearer ${apiKey}`,
-				"Content-Type": "application/json",
-				Accept: "application/json",
-			},
-			body: JSON.stringify({
-				Criteria: propertyRadarCriteria(address),
-			}),
-			signal: AbortSignal.timeout(8000),
-		});
-		if (!response.ok) {
-			const detail = await response.text().catch(() => "");
-			const message = detail.replace(/\s+/g, " ").slice(0, 180);
-			console.error(`[home-value] propertyradar status=${response.status} ${message}`);
-			return empty;
-		}
-		const payload = (await response.json().catch(() => null)) as unknown;
+		const suggestion = await fetchPropertyRadarSuggestion(address, apiKey, fetchImpl);
+		const payload = suggestion?.radarId
+			? await fetchPropertyRadarJson(propertyRadarPropertyUrl(suggestion.radarId), apiKey, fetchImpl, { method: "GET" })
+			: await fetchPropertyRadarJson(PROPERTYRADAR_LOOKUP_URL, apiKey, fetchImpl, {
+					method: "POST",
+					body: JSON.stringify({
+						Criteria: suggestion?.criteria ?? propertyRadarCriteria(address),
+					}),
+				});
+		if (!payload) return empty;
 		const avm = parsePropertyRadarAvm(payload);
 		const specs = parsePropertyRadarSpecs(payload);
 		const estimate = avm == null ? null : rangeFromAvm(avm);
+		const keys = publicPropertyRadarKeys(payload);
+		if (keys) console.error(`[home-value] propertyradar keys=${keys}`);
 		if (!estimate) {
 			const record = payload && typeof payload === "object" ? (payload as { results?: unknown; totalResultCount?: unknown }) : null;
-			const count = record && Array.isArray(record.results) ? record.results.length : 0;
+			const count = record && Array.isArray(record.results) ? record.results.length : firstPropertyRadarRecord(payload)?.AVM != null ? 1 : 0;
 			const total = typeof record?.totalResultCount === "number" ? record.totalResultCount : "unknown";
-			const keys = firstPropertyRadarRecord(payload) ? Object.keys(firstPropertyRadarRecord(payload)!).sort().join(",") : "";
-			console.error(`[home-value] propertyradar no_avm results=${count} total=${total} keys=${keys.slice(0, 240)}`);
+			console.error(`[home-value] propertyradar no_avm results=${count} total=${total}`);
 		}
 		const lookup = { estimate, specs, specsLine: formatPropertySpecs(specs) };
 		if (estimate || specs) writeLookupCache(address, lookup);
@@ -364,6 +403,71 @@ export async function fetchPropertyRadarLookup(
 		console.error("[home-value] propertyradar failed", error instanceof Error ? error.name : "Error");
 		return empty;
 	}
+}
+
+async function fetchPropertyRadarSuggestion(
+	address: string,
+	apiKey: string,
+	fetchImpl: typeof fetch,
+): Promise<PropertyRadarSuggestion | null> {
+	try {
+		const response = await fetchImpl(propertyRadarSuggestionUrl(address), {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${apiKey}`,
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+			body: JSON.stringify({ Criteria: propertyRadarSuggestionCriteria(address) }),
+			signal: AbortSignal.timeout(6000),
+		});
+		if (!response.ok) {
+			const detail = await response.text().catch(() => "");
+			console.error(`[home-value] propertyradar suggest status=${response.status} ${detail.replace(/\s+/g, " ").slice(0, 180)}`);
+			return null;
+		}
+		const payload = (await response.json().catch(() => null)) as unknown;
+		const suggestion = parsePropertyRadarSuggestion(payload, address);
+		if (!suggestion) console.error("[home-value] propertyradar suggest empty");
+		return suggestion;
+	} catch (error) {
+		console.error("[home-value] propertyradar suggest failed", error instanceof Error ? error.name : "Error");
+		return null;
+	}
+}
+
+async function fetchPropertyRadarJson(
+	url: string,
+	apiKey: string,
+	fetchImpl: typeof fetch,
+	init: { method: "GET" | "POST"; body?: string },
+): Promise<unknown | null> {
+	const response = await fetchImpl(url, {
+		method: init.method,
+		headers: {
+			Authorization: `Bearer ${apiKey}`,
+			"Content-Type": "application/json",
+			Accept: "application/json",
+		},
+		body: init.body,
+		signal: AbortSignal.timeout(8000),
+	});
+	if (!response.ok) {
+		const detail = await response.text().catch(() => "");
+		console.error(`[home-value] propertyradar status=${response.status} ${detail.replace(/\s+/g, " ").slice(0, 180)}`);
+		return null;
+	}
+	return (await response.json().catch(() => null)) as unknown;
+}
+
+function publicPropertyRadarKeys(payload: unknown): string {
+	const record = firstPropertyRadarRecord(payload);
+	if (!record) return "";
+	return Object.keys(record)
+		.filter((key) => !PROPERTYRADAR_PRIVATE_KEY.test(key))
+		.sort()
+		.join(",")
+		.slice(0, 240);
 }
 
 export async function fetchPropertyRadarEstimate(

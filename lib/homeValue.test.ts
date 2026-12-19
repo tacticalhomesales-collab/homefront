@@ -15,7 +15,11 @@ import {
 	parseHomeValueRequest,
 	parsePropertyRadarAvm,
 	parsePropertyRadarSpecs,
+	parsePropertyRadarSuggestion,
 	propertyRadarCriteria,
+	propertyRadarPropertyUrl,
+	propertyRadarSuggestionCriteria,
+	propertyRadarSuggestionUrl,
 	planHomeValueAlert,
 	previewSampleEstimate,
 	previewSampleSpecs,
@@ -147,6 +151,23 @@ assert.deepEqual(propertyRadarCriteria("123 Main Street, Fallbrook, CA 92028"), 
 	{ name: "ZipFive", value: ["92028"] },
 ]);
 assert.equal(propertyRadarCriteria("123 Main Street, Fallbrook, CA 92028").some((item) => item.name === "SiteAddress"), false);
+assert.equal(propertyRadarSuggestionUrl("420 E Fig St, Fallbrook, CA 92028").includes("/v1/suggestions/SiteAddress"), true);
+assert.equal(propertyRadarSuggestionUrl("420 E Fig St, Fallbrook, CA 92028").includes("SuggestionInput="), true);
+assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook, CA 92028"), [{ name: "State", value: ["CA"] }]);
+assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook"), [{ name: "State", value: ["CA"] }]);
+assert.equal(propertyRadarPropertyUrl("P8A0E18D"), "https://api.propertyradar.com/v1/properties/P8A0E18D?Fields=Overview&Purchase=1");
+assert.deepEqual(
+	parsePropertyRadarSuggestion(
+		{
+			results: [
+				{ Label: "420 E FIG ST, FALLBROOK, CA 92028", RadarIDs: ["PFIG420"], Criteria: [{ name: "City", value: ["FALLBROOK"] }] },
+			],
+		},
+		"420 E Fig St, Fallbrook, CA 92028",
+	),
+	{ radarId: "PFIG420", criteria: [{ name: "City", value: ["FALLBROOK"] }], label: "420 E FIG ST, FALLBROOK, CA 92028" },
+);
+assert.equal(parsePropertyRadarSuggestion({ results: [] }, "420 E Fig St, Fallbrook, CA 92028"), null);
 
 assert.equal(parsed.ok && !parsed.honeypot, true);
 if (parsed.ok && !parsed.honeypot) {
@@ -240,19 +261,26 @@ async function assertProviders() {
 	assert.equal(productionResolved.provider, "none");
 	assert.equal(productionResolved.estimate, null);
 
-	let called = "";
+	const called: string[] = [];
 	const radar = await resolveHomeValueEstimate(
 		"123 Main Street, Fallbrook, CA",
 		{ PROPERTYRADAR_API_KEY: "radar-key", VERCEL_ENV: "production" },
 		async (input) => {
-			called = String(input);
+			called.push(String(input));
+			if (String(input).includes("/suggestions/SiteAddress")) {
+				return new Response(
+					JSON.stringify({
+						results: [{ Label: "123 MAIN STREET, FALLBROOK, CA 92028", RadarIDs: ["PTEST123"], Criteria: [{ name: "City", value: ["FALLBROOK"] }] }],
+					}),
+					{ status: 200 },
+				);
+			}
 			return new Response(JSON.stringify(overview), { status: 200 });
 		},
 	);
-	assert.equal(called.includes("api.propertyradar.com"), true);
-	assert.equal(called.includes("Purchase=1"), true);
-	assert.equal(called.includes("Limit=1"), true);
-	assert.equal(called.includes("rentcast"), false);
+	assert.equal(called.some((url) => url.includes("/suggestions/SiteAddress")), true);
+	assert.equal(called.some((url) => url.includes("/v1/properties/PTEST123") && url.includes("Purchase=1") && url.includes("Fields=Overview")), true);
+	assert.equal(called.some((url) => url.includes("rentcast")), false);
 	assert.equal(radar.provider, "propertyradar");
 	assert.deepEqual(radar.estimate, { low: 837000, mid: 900000, high: 963000 });
 	assert.equal(radar.specsLine, "3 bed · 2 bath · 1,850 sq ft · Built 1978 · 0.25 ac lot · Last sold 2018 ($520K)");
@@ -270,7 +298,43 @@ async function assertProviders() {
 	assert.equal(cached.estimate?.mid, 900000);
 
 	clearHomeValueLookupCache();
-	const failed = await fetchPropertyRadarEstimate("123 Main Street, Fallbrook, CA", "radar-key", async () => {
+	const criteriaCalls: string[] = [];
+	const byCriteria = await fetchPropertyRadarLookup("55 Oak Street, Fallbrook, CA", "radar-key", async (input, init) => {
+		criteriaCalls.push(String(input));
+		if (String(input).includes("/suggestions/SiteAddress")) {
+			return new Response(
+				JSON.stringify({
+					results: [{ Label: "55 OAK STREET, FALLBROOK, CA", RadarIDs: [], Criteria: [{ name: "Address", value: ["55 OAK ST"] }, { name: "City", value: ["FALLBROOK"] }] }],
+				}),
+				{ status: 200 },
+			);
+		}
+		const body = JSON.parse(String(init?.body || "{}")) as { Criteria?: { name: string }[] };
+		assert.equal(body.Criteria?.some((item) => item.name === "Address"), true);
+		return new Response(JSON.stringify(overview), { status: 200 });
+	});
+	assert.equal(criteriaCalls.some((url) => url.includes("Limit=1") && url.includes("Purchase=1")), true);
+	assert.equal(byCriteria.estimate?.mid, 900000);
+
+	clearHomeValueLookupCache();
+	const fallbackCalls: string[] = [];
+	const fallback = await fetchPropertyRadarLookup("77 Pine Street, Fallbrook, CA 92028", "radar-key", async (input, init) => {
+		fallbackCalls.push(String(input));
+		if (String(input).includes("/suggestions/SiteAddress")) {
+			return new Response(JSON.stringify({ results: [] }), { status: 200 });
+		}
+		const body = JSON.parse(String(init?.body || "{}")) as { Criteria?: { name: string; value: string[] }[] };
+		assert.deepEqual(body.Criteria, propertyRadarCriteria("77 Pine Street, Fallbrook, CA 92028"));
+		return new Response(JSON.stringify(overview), { status: 200 });
+	});
+	assert.equal(fallbackCalls.some((url) => url.includes("/v1/properties?")), true);
+	assert.equal(fallback.estimate?.mid, 900000);
+
+	clearHomeValueLookupCache();
+	const failed = await fetchPropertyRadarEstimate("123 Main Street, Fallbrook, CA", "radar-key", async (input) => {
+		if (String(input).includes("/suggestions/SiteAddress")) {
+			return new Response(JSON.stringify({ results: [{ Label: "123 MAIN STREET, FALLBROOK, CA", RadarIDs: ["PTEST123"] }] }), { status: 200 });
+		}
 		return new Response("nope", { status: 500 });
 	});
 	assert.equal(failed, null);
@@ -281,6 +345,7 @@ async function assertProviders() {
 	assert.equal(source.toLowerCase().includes("redfin"), false);
 	assert.equal(source.includes("Purchase=0"), false);
 	assert.equal(source.includes("Purchase=1"), true);
+	assert.equal(source.includes("/v1/suggestions/SiteAddress"), true);
 }
 
 assertProviders()
