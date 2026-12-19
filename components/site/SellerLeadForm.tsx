@@ -43,6 +43,7 @@ import {
 
 const field = "mt-0.5 w-full rounded-full border border-[#d7e0ea] bg-[#f1f5f9] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 const addressField = "h-14 min-h-[56px] w-full rounded-full border-2 border-[#2b4568] bg-white py-4 pl-12 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const resultAddressField = "h-11 min-h-[44px] w-full rounded-full border-2 border-[#2b4568] bg-white py-2 pl-11 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const step1AddressField = "h-[54px] w-full rounded-[13px] border border-[#d7e0ea] bg-white py-3 pl-11 pr-4 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const card = "rounded-[18px] border border-white/10 bg-white text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
@@ -452,7 +453,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 								<PinIcon className="h-5 w-5" />
 							</span>
 						<input
-							className={step1 ? step1AddressField : addressField}
+							className={step1 ? step1AddressField : step === "result" && !done ? resultAddressField : addressField}
 							value={address}
 							readOnly={done}
 							onChange={(event) => {
@@ -544,21 +545,21 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 			</form>
 
 			{step === "result" ? (
-				<div className="mt-1.5">
+				<div className="mt-1">
 					{estimate ? (
 						<section
-							className="rounded-[16px] border border-[#2b4568] border-l-4 border-l-[#38bdf8] bg-[#172840] px-3 py-2.5 text-white"
+							className="rounded-[16px] border border-[#2b4568] border-l-4 border-l-[#38bdf8] bg-[#172840] px-3 py-2 text-white"
 							data-hf-estimate=""
 						>
-							{preview && label ? <p className="text-[11px] font-bold leading-tight text-[#94b8db]">{label}</p> : null}
+							{preview && label ? <p className="text-[10px] font-bold leading-tight text-[#94b8db]">{label}</p> : null}
 							<p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#94b8db]">
 								<span className="inline-block h-1.5 w-1.5 rounded-full bg-[#38bdf8]" aria-hidden="true" />
 								Estimated Home Value
 							</p>
-							<p className="mt-1 text-[32px] font-extrabold leading-none tracking-tight text-white sm:text-[40px]">
+							<p className="mt-0.5 text-[28px] font-extrabold leading-none tracking-tight text-white sm:text-[40px]">
 								{money(estimate.mid)}
 							</p>
-							<div className="relative mt-2 h-1.5 rounded-full bg-[#233b5c]" aria-hidden="true">
+							<div className="relative mt-1.5 h-1.5 rounded-full bg-[#233b5c]" aria-hidden="true">
 								<div className="absolute inset-y-0 left-[8%] right-[8%] rounded-full bg-[#38bdf8]" />
 								<span className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#172840] bg-white" />
 							</div>
@@ -568,7 +569,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 								<span>{money(estimate.high)}</span>
 							</div>
 							{specs ? (
-								<div className="mt-2 grid grid-cols-3 gap-1" data-hf-specs="">
+								<div className="mt-1.5 grid grid-cols-3 gap-1" data-hf-specs="">
 									{specs.beds != null ? (
 										<div className="rounded-[8px] border border-[#2c496f] bg-[#1f3554] px-1.5 py-1">
 											<p className="text-[11px] font-bold leading-tight text-white">{specs.beds} Beds</p>
@@ -605,7 +606,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 									{specsLine}
 								</p>
 							) : null}
-							<p className="mt-2 text-[10px] leading-[13px] text-[#8aa8c7]">{SELLER_ESTIMATE_NOTE}</p>
+							<p className="mt-1.5 text-[10px] leading-[13px] text-[#8aa8c7]">{SELLER_ESTIMATE_NOTE}</p>
 						</section>
 					) : (
 						<p className={`${card} px-3 py-3 text-sm leading-snug`}>{fallback || SELLER_ESTIMATE_FALLBACK}</p>
@@ -615,7 +616,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 						<SellerConfirmCard address={confirmedAddress} />
 					) : (
 					<details
-						className="mt-2 rounded-[18px] bg-white px-3 py-2.5 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
+						className="mt-1.5 rounded-[18px] bg-white px-3 py-2 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
 						open={revealOpen}
 						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 					>
@@ -675,7 +676,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 							>
 								{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
 							</button>
-							<p id="seller-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
+							<p id="seller-lead-consent" data-hf-consent="" className="mt-1 pr-14 text-center text-[11px] leading-[14px] text-slate-400">
 								{SELLER_CONSENT}
 							</p>
 						</form>
@@ -695,7 +696,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 				</>
 			) : (
 				<>
-					<div className="mt-4">
+					<div className="mt-2">
 						<SellerContactButtons tone="navy" />
 					</div>
 					<TeamPhoto />
