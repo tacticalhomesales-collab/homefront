@@ -9,6 +9,7 @@ import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { ChatBubbleIcon, PhoneHandsetIcon } from "./HomeIcons";
+import TeamPhoto from "./TeamPhoto";
 import {
 	SELLER_ADDRESS_ERROR,
 	SELLER_CALL_NOW,
@@ -26,9 +27,12 @@ import {
 	SELLER_NEXT_LABEL,
 	SELLER_NEXT_STEPS,
 	SELLER_PREVIEW_LABEL,
+	SELLER_ADDRESS_LABEL,
+	SELLER_EYEBROW,
 	SELLER_HEADLINE,
-	SELLER_SUBHEAD,
+	SELLER_LOOKUP_NOTE,
 	SELLER_SUBMIT_LABEL,
+	SELLER_TALK_PROMPT,
 	SELLER_TEXT_NOW,
 	SELLER_THANKS,
 	SELLER_THANKS_BODY,
@@ -37,6 +41,7 @@ import {
 
 const field = "mt-0.5 w-full rounded-full border border-[#d7e0ea] bg-[#f1f5f9] px-3 py-1 text-base font-normal leading-tight text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 const addressField = "h-14 min-h-[56px] w-full rounded-full border-2 border-[#2b4568] bg-white py-4 pl-12 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const step1AddressField = "h-[54px] w-full rounded-[13px] border border-[#d7e0ea] bg-white py-3 pl-11 pr-4 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const card = "rounded-[18px] border border-white/10 bg-white text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 type Step = "address" | "loading" | "result";
@@ -166,10 +171,15 @@ function SellerConfirmCard({ address }: { address: string }) {
 	);
 }
 
-function SellerContactButtons({ tone }: { tone: "navy" | "light" }) {
+function SellerContactButtons({ tone }: { tone: "navy" | "light" | "step1" }) {
 	const draft = SMS_DRAFTS.seller;
-	const callClass =
-		tone === "navy"
+	const step1 = tone === "step1";
+	const textClass = step1
+		? "flex h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[#2b4568] bg-[#172840] px-3 text-[13px] font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
+		: "flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#1d6fa5] px-3 text-[13px] font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+	const callClass = step1
+		? "flex h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-white px-3 text-[13px] font-bold whitespace-nowrap text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+		: tone === "navy"
 			? "flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-bold whitespace-nowrap text-[#14233a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 			: "flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-[#d7e0ea] bg-white px-3 text-[15px] font-bold whitespace-nowrap text-[#101c2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d6fa5]";
 	return (
@@ -179,9 +189,9 @@ function SellerContactButtons({ tone }: { tone: "navy" | "light" }) {
 				data-hf-cta=""
 				data-hf-text-us=""
 				onClick={(event) => onTextUsClick(draft, event)}
-				className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#1d6fa5] px-3 text-[13px] font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+				className={textClass}
 			>
-				<ChatBubbleIcon />
+				<ChatBubbleIcon className={step1 ? "h-4 w-4 text-[#38bdf8]" : "h-4 w-4"} />
 				{SELLER_TEXT_NOW}
 			</a>
 			<a
@@ -418,10 +428,16 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 	const addressChanged = step === "result" && address.trim() !== lookedUpAddress;
 	const showLookup = !done && (step === "address" || step === "loading" || addressChanged);
 	const confirmedAddress = (lookedUpAddress || address).trim();
+	const step1 = step !== "result" && !done;
 
 	return (
 		<div className="mt-2 pb-16">
-			{step === "result" && !done ? null : (
+			{step1 ? (
+				<div className="text-center">
+					<p className="text-[11px] font-bold tracking-[0.14em] text-[#38bdf8]">{SELLER_EYEBROW}</p>
+					<h1 className="mt-2 text-[32px] leading-[1.1] font-extrabold tracking-tight text-white">{headline}</h1>
+				</div>
+			) : step === "result" && !done ? null : (
 				<h1
 					className="max-w-full font-bold leading-tight tracking-tight whitespace-normal text-white min-[375px]:whitespace-nowrap"
 					style={{ fontSize: "clamp(20px, calc((100vw - 2rem) / 16.5), 30px)" }}
@@ -429,17 +445,17 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 					{headline}
 				</h1>
 			)}
-			{step !== "result" && !done ? <p className="mt-2 text-base leading-snug text-white/80">{SELLER_SUBHEAD}</p> : null}
-			<form className="mt-2" onSubmit={(event) => void lookup(event)}>
+			<form className={step1 ? "mt-4" : "mt-2"} onSubmit={(event) => void lookup(event)}>
+				<div className={step1 ? "rounded-[20px] border border-[#2b4568] bg-[#172840] p-4 shadow-xl" : undefined}>
 				<div className="relative" ref={suggestBox}>
-					<label className="block text-sm font-bold leading-tight text-white">
-						{step === "result" && !done ? <span className="sr-only">Property address</span> : "Property address"}
+					<label className={`block font-bold leading-tight ${step1 ? "text-xs tracking-wider text-slate-400" : "text-sm text-white"}`}>
+						{step === "result" && !done ? <span className="sr-only">Property address</span> : step1 ? SELLER_ADDRESS_LABEL : "Property address"}
 						<span className={`relative block ${step === "result" && !done ? "" : "mt-1.5"}`}>
 							<span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
 								<PinIcon className="h-5 w-5" />
 							</span>
 						<input
-							className={addressField}
+							className={step1 ? step1AddressField : addressField}
 							value={address}
 							readOnly={done}
 							onChange={(event) => {
@@ -508,11 +524,15 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 					<button
 						disabled={step === "loading"}
 						data-hf-cta=""
-						className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+						className={
+							step1
+								? "mt-3 flex h-[52px] w-full items-center justify-center rounded-[13px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+								: "mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+						}
 					>
 						{step === "loading" ? (
 							<>
-								<span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" aria-hidden="true" />
+								<span className={`mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 ${step1 ? "border-[#0f172a]/25 border-t-[#0f172a]" : "border-white/35 border-t-white"}`} aria-hidden="true" />
 								{SELLER_LOADING_LABEL}
 							</>
 						) : addressChanged ? (
@@ -522,6 +542,8 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 						)}
 					</button>
 				) : null}
+				{step1 ? <p className="mt-3 text-center text-xs text-slate-400">{SELLER_LOOKUP_NOTE}</p> : null}
+				</div>
 			</form>
 
 			{step === "result" ? (
@@ -670,9 +692,24 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 					)}
 				</div>
 			) : null}
-			<div className="mt-4">
-				<SellerContactButtons tone="navy" />
-			</div>
+			{step1 ? (
+				<>
+					<TeamPhoto className="mt-4 block overflow-hidden rounded-[18px] border border-[#2b4568]" />
+					<div className="mt-5">
+						<p className="text-center text-sm text-white/60">{SELLER_TALK_PROMPT}</p>
+						<div className="mt-2">
+							<SellerContactButtons tone="step1" />
+						</div>
+					</div>
+				</>
+			) : (
+				<>
+					<div className="mt-4">
+						<SellerContactButtons tone="navy" />
+					</div>
+					<TeamPhoto />
+				</>
+			)}
 		</div>
 	);
 }

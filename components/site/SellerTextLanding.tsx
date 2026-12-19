@@ -1,7 +1,6 @@
 import { SELLER_HEADLINE } from "@/lib/sellerLanding";
 import SellerLeadForm from "./SellerLeadForm";
 import SiteHeader from "./SiteHeader";
-import TeamPhoto from "./TeamPhoto";
 
 /** Seller ads page. Address lookup stays first; Text and Call sit at the bottom. */
 export default function SellerTextLanding({ headline = SELLER_HEADLINE }: { headline?: string }) {
@@ -10,7 +9,6 @@ export default function SellerTextLanding({ headline = SELLER_HEADLINE }: { head
 			<SiteHeader locked homeLink />
 			<main className="mx-auto max-w-xl px-4 pb-8 pt-3">
 				<SellerLeadForm headline={headline} />
-				<TeamPhoto />
 			</main>
 			<footer className="px-4 pb-8 text-center text-xs leading-relaxed text-white/80">
 				Kienan Wubs, DRE #02044387, Stemmerman Realty Group

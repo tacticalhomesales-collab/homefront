@@ -53,7 +53,7 @@ export default function SiteHeader({
 					</Link>
 				)}
 				{homeLink ? (
-					<Link href="/" className="ml-auto text-sm font-bold text-white/80 hover:text-white">
+					<Link href="/" className="ml-auto rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-bold text-white/90 hover:text-white">
 						← Home
 					</Link>
 				) : locked ? null : (

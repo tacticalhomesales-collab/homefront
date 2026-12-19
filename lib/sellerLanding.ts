@@ -2,7 +2,10 @@ import { matchedAdHeadline } from "@/lib/adKeyword";
 import { EITHER_CHANNEL_CONSENT } from "@/lib/leadContact";
 
 export const SELLER_HEADLINE = "What is my home worth?";
-export const SELLER_SUBHEAD = "Enter your property address for an instant estimate.";
+export const SELLER_EYEBROW = "INSTANT HOME ESTIMATE";
+export const SELLER_ADDRESS_LABEL = "PROPERTY ADDRESS";
+export const SELLER_LOOKUP_NOTE = "Nationwide data · Takes 5 seconds";
+export const SELLER_TALK_PROMPT = "Prefer to talk with our team directly?";
 export const SELLER_PAGE_TITLE = "What Is My Home Worth? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =
 	"What is my home worth? Get an instant home-value estimate, then request an in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
@@ -20,7 +23,7 @@ export const SELLER_NEXT_STEPS = [
 export const SELLER_TEXT_NOW = "Text us";
 export const SELLER_CALL_NOW = "Call us";
 export const SELLER_ADDRESS_ERROR = "Enter the property address.";
-export const SELLER_ESTIMATE_LABEL = "Get Instant Estimate";
+export const SELLER_ESTIMATE_LABEL = "Get Instant Estimate →";
 export const SELLER_CONTACT_LABEL = "Phone or email";
 export const SELLER_CMA_REVEAL_TITLE = "FREE";
 export const SELLER_CMA_VALUE = "$250";
