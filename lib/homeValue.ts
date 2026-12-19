@@ -234,11 +234,22 @@ export async function fetchPropertyRadarEstimate(
 			}),
 			signal: AbortSignal.timeout(8000),
 		});
-		if (!response.ok) return null;
+		if (!response.ok) {
+			console.error(`[home-value] propertyradar status=${response.status}`);
+			return null;
+		}
 		const payload = (await response.json().catch(() => null)) as unknown;
 		const avm = parsePropertyRadarAvm(payload);
-		return avm == null ? null : rangeFromAvm(avm);
-	} catch {
+		if (avm == null) {
+			const count = payload && typeof payload === "object" && Array.isArray((payload as { results?: unknown }).results)
+				? (payload as { results: unknown[] }).results.length
+				: 0;
+			console.error(`[home-value] propertyradar no_avm results=${count}`);
+			return null;
+		}
+		return rangeFromAvm(avm);
+	} catch (error) {
+		console.error("[home-value] propertyradar failed", error instanceof Error ? error.name : "Error");
 		return null;
 	}
 }
