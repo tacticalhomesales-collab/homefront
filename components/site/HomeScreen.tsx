@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, type MouseEvent, type ReactNode } from "react";
 import { consultationOfferHref } from "@/lib/consultationOffer";
 import { HOME_KIENAN_NOTE } from "@/lib/homeIntro";
-import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_TITLE } from "@/lib/marketReport";
+import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_TITLE, MARKET_REPORT_YOUR_AREA } from "@/lib/marketReport";
+import { isMarketReportCity, type VisitorLocation } from "@/lib/visitorLocation";
 import { ChartIcon, IconBadge, KeyHomeIcon, TrendIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
@@ -15,7 +16,14 @@ const HOME_TEAM = ["kienan", "leo", "levi", "michael", "krista"] as const;
 const HOME_TEAM_NOTES = { kienan: HOME_KIENAN_NOTE } as const;
 const OPTION3_CARD = "relative overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840]";
 
-export default function HomeScreen({ founderCredentials }: { founderCredentials: readonly string[] }) {
+export default function HomeScreen({
+	founderCredentials,
+	visitor = null,
+}: {
+	founderCredentials: readonly string[];
+	visitor?: VisitorLocation | null;
+}) {
+	const localCity = visitor && isMarketReportCity(visitor.city) ? visitor.city : null;
 	useEffect(() => {
 		document.body.classList.add("hf-navy-page");
 		return () => document.body.classList.remove("hf-navy-page");
@@ -46,6 +54,11 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 							<div className="min-w-0">
 								<p className="text-[12px] font-semibold tracking-[0.16em] text-[#38bdf8] uppercase">{MARKET_REPORT_PERIOD} closed sales</p>
 								<h2 className={`${homeDisplay.className} mt-1 text-[22px] leading-tight font-extrabold tracking-[-0.03em] text-white`}>{MARKET_REPORT_TITLE}</h2>
+								{localCity ? (
+									<p className="mt-1.5 inline-flex rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/10 px-2 py-0.5 text-[11px] font-bold text-[#38bdf8]">
+										{MARKET_REPORT_YOUR_AREA} · {localCity}
+									</p>
+								) : null}
 							</div>
 						</div>
 						<ul className="mt-4 grid gap-2 sm:grid-cols-3">

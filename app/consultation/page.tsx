@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Image from "next/image";
 import AreasWeServe from "@/components/AreasWeServe";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
@@ -10,6 +11,7 @@ import SellerTextLanding from "@/components/site/SellerTextLanding";
 import { BUYER_META_DESCRIPTION, BUYER_PAGE_TITLE, buyerPageHeadline } from "@/lib/buyerLanding";
 import { pcsPageHeadline, PCS_META_DESCRIPTION, PCS_PAGE_TITLE } from "@/lib/pcsLanding";
 import { sellerPageHeadline, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE } from "@/lib/sellerLanding";
+import { visitorLocationFromHeaders } from "@/lib/visitorLocation";
 import PcsTextLanding from "@/components/site/PcsTextLanding";
 import ConsultationActions from "./ConsultationActions";
 import ConsultationForm from "./ConsultationForm";
@@ -73,10 +75,11 @@ export default async function ConsultationPage({ searchParams }: {
     );
   }
   if (offer === "seller") {
+    const visitor = visitorLocationFromHeaders(await headers(), params);
     return (
       <>
         <ContactTrackingReady />
-        <SellerTextLanding headline={sellerPageHeadline(params.utm_term, params.kw)} />
+        <SellerTextLanding headline={sellerPageHeadline(params.utm_term, params.kw)} visitor={visitor} />
       </>
     );
   }
