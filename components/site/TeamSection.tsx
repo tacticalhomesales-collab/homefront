@@ -12,6 +12,7 @@ export default function TeamSection({
 	notes,
 	onNavy = false,
 	memberIds,
+	showFullTeamLink = true,
 }: {
 	founderCredentials?: readonly string[];
 	/** Optional per-member note overrides, keyed by roster id. */
@@ -19,6 +20,8 @@ export default function TeamSection({
 	onNavy?: boolean;
 	/** Roster ids to show, in roster order. Omit to show everyone. */
 	memberIds?: readonly string[];
+	/** Homepage already lists every member, so it hides this extra link. */
+	showFullTeamLink?: boolean;
 }) {
 	const members = memberIds ? ROSTER.filter((member) => memberIds.includes(member.id)) : ROSTER;
 	const photoPx = onNavy ? 88 : 72;
@@ -98,18 +101,20 @@ export default function TeamSection({
 					);
 				})}
 			</div>
-			<p className="mt-4 text-sm font-bold">
-				<Link
-					href="/team"
-					className={
-						onNavy
-							? "hf-on-navy inline-flex min-h-11 items-center text-white underline underline-offset-2"
-							: "text-[#1f6fa8] underline underline-offset-2"
-					}
-				>
-					See the full team
-				</Link>
-			</p>
+			{showFullTeamLink ? (
+				<p className="mt-4 text-sm font-bold">
+					<Link
+						href="/team"
+						className={
+							onNavy
+								? "hf-on-navy inline-flex min-h-11 items-center text-white underline underline-offset-2"
+								: "text-[#1f6fa8] underline underline-offset-2"
+						}
+					>
+						See the full team
+					</Link>
+				</p>
+			) : null}
 		</section>
 	);
 }

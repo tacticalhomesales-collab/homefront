@@ -1,30 +1,22 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
-import ContactTiles from "@/components/site/ContactTiles";
+import MarketReportView from "@/components/site/MarketReportView";
 import MarketingPage from "@/components/site/MarketingPage";
+import { MARKET_REPORT_PERIOD, MARKET_REPORT_TITLE } from "@/lib/marketReport";
 import { pageMeta } from "@/lib/pageMeta";
+import "@/components/site/homeLuxury.css";
 
 export const metadata: Metadata = pageMeta({
-	title: "Market report | HomeFront",
-	description: "Ask a local HomeFront agent to walk through recent nearby sales.",
+	title: `${MARKET_REPORT_TITLE} | HomeFront`,
+	description: `${MARKET_REPORT_PERIOD} closed-sale medians for Fallbrook, Temecula, and Oceanside from HomeFront Realty Group.`,
 	path: "/market-report",
 });
 
 export default function MarketReportPage() {
 	return (
-		<MarketingPage>
+		<MarketingPage overlay surface="navy">
 			<ContactTrackingReady />
-			<main className="mx-auto max-w-3xl px-4 py-8 md:px-8">
-				<h1 className="text-[32px] font-bold tracking-tight text-[#1f6fa8]">Market report</h1>
-				<p className="mt-3 text-base leading-relaxed text-[#3e5166]">
-					A local agent can walk through recent sales near the home you have in mind. This page does not publish a price, a forecast, or a score.
-				</p>
-				<Link href="/sell" className="mt-6 flex min-h-[52px] items-center justify-center rounded-full bg-[#1f6fa8] font-bold text-white">
-					Talk through recent sales
-				</Link>
-				<ContactTiles offer="general" />
-			</main>
+			<MarketReportView />
 		</MarketingPage>
 	);
 }
