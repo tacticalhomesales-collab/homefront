@@ -9,7 +9,17 @@ export const SELLER_META_DESCRIPTION =
 	"What is my home worth in North County? Get a free, in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
 export const SELLER_SUBMIT_LABEL = "Send My Free Report";
 export const SELLER_CONSENT = EITHER_CHANNEL_CONSENT;
-export const SELLER_THANKS = "Got it. We'll send your free Comparative Market Analysis.";
+export const SELLER_THANKS = "Thank you — we received your request";
+export const SELLER_THANKS_BODY =
+	"A HomeFront representative has your address and is starting on your custom in-depth market analysis and seller net sheet. We'll reach out soon.";
+export const SELLER_NEXT_LABEL = "WHAT HAPPENS NEXT";
+export const SELLER_NEXT_STEPS = [
+	"We review real nearby sales and your property details",
+	"We build your 8+ page custom CMA & seller net sheet",
+	"A team member sends it over and answers any questions",
+] as const;
+export const SELLER_TEXT_NOW = "Text us now";
+export const SELLER_CALL_NOW = "Call us now";
 export const SELLER_ADDRESS_ERROR = "Enter the property address.";
 export const SELLER_ESTIMATE_LABEL = "Get Instant Estimate";
 export const SELLER_CONTACT_LABEL = "Phone or email";

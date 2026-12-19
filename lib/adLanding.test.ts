@@ -12,7 +12,7 @@ import {
 	PCS_THANKS,
 	pcsPageHeadline,
 } from "./pcsLanding";
-import { SELLER_ADDRESS_ERROR, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE, SELLER_SUBHEAD, SELLER_SUBMIT_LABEL, SELLER_THANKS, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
+import { SELLER_ADDRESS_ERROR, SELLER_CALL_NOW, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_PAGE_TITLE, SELLER_SUBHEAD, SELLER_SUBMIT_LABEL, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
 
 assert.equal(normalizeAdKeyword("  What   is my HOUSE worth? "), "what is my house worth");
 assert.equal(normalizeAdKeyword("Fallbrook+Homes+for+Sale"), "fallbrook homes for sale");
@@ -60,6 +60,19 @@ assert.deepEqual([...SELLER_CMA_POINTS], [
 assert.equal(SELLER_ESTIMATE_FALLBACK.includes("8+ page"), true);
 assert.equal(SELLER_ESTIMATE_FALLBACK.includes("10+ page"), false);
 assert.equal(SELLER_META_DESCRIPTION.includes("8+ page"), true);
+assert.equal(SELLER_THANKS, "Thank you — we received your request");
+assert.equal(
+	SELLER_THANKS_BODY,
+	"A HomeFront representative has your address and is starting on your custom in-depth market analysis and seller net sheet. We'll reach out soon.",
+);
+assert.equal(SELLER_NEXT_LABEL, "WHAT HAPPENS NEXT");
+assert.deepEqual([...SELLER_NEXT_STEPS], [
+	"We review real nearby sales and your property details",
+	"We build your 8+ page custom CMA & seller net sheet",
+	"A team member sends it over and answers any questions",
+]);
+assert.equal(SELLER_TEXT_NOW, "Text us now");
+assert.equal(SELLER_CALL_NOW, "Call us now");
 
 assert.equal(pcsPageHeadline(undefined), PCS_HEADLINE);
 assert.equal(pcsPageHeadline("military relocation"), "Military relocation in North County");
@@ -80,7 +93,7 @@ assert.equal(/\b(kienan|wubs)\b/i.test(PCS_SMS), false);
 assert.equal(PCS_SMS.startsWith("Hi HomeFront"), false);
 assert.equal(pcsCopy.includes("no contract"), false);
 
-const sellerCopy = [SELLER_HEADLINE, SELLER_SUBHEAD, SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, SELLER_SUBMIT_LABEL, SELLER_CONSENT, SELLER_THANKS, SELLER_ESTIMATE_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_REVEAL_SUBHEAD, ...SELLER_CMA_POINTS, ...Object.values(SELLER_KEYWORD_HEADLINES)].join("\n");
+const sellerCopy = [SELLER_HEADLINE, SELLER_SUBHEAD, SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, SELLER_SUBMIT_LABEL, SELLER_CONSENT, SELLER_THANKS, SELLER_THANKS_BODY, SELLER_NEXT_LABEL, ...SELLER_NEXT_STEPS, SELLER_TEXT_NOW, SELLER_CALL_NOW, SELLER_ESTIMATE_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_REVEAL_SUBHEAD, ...SELLER_CMA_POINTS, ...Object.values(SELLER_KEYWORD_HEADLINES)].join("\n");
 assert.equal(sellerCopy.includes("10+ page"), false);
 assert.equal(/\bmortgage\b|\bloan\b|\bnmls\b|\blien\b|contractor|gunnery|gunny|gysgt|local realtor/i.test(sellerCopy), false);
 assert.equal(/\b20\d\d\b/.test(sellerCopy + "\n" + pcsCopy), false);

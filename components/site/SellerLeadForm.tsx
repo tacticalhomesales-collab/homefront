@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
+import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import ContactTiles from "./ContactTiles";
 import {
 	SELLER_ADDRESS_ERROR,
+	SELLER_CALL_NOW,
 	SELLER_CMA_BADGE_SUFFIX,
 	SELLER_CMA_POINTS,
 	SELLER_CMA_REVEAL_SUBHEAD,
@@ -20,10 +23,14 @@ import {
 	SELLER_ESTIMATE_LABEL,
 	SELLER_ESTIMATE_NOTE,
 	SELLER_LOADING_LABEL,
+	SELLER_NEXT_LABEL,
+	SELLER_NEXT_STEPS,
 	SELLER_PREVIEW_LABEL,
 	SELLER_SUBHEAD,
 	SELLER_SUBMIT_LABEL,
+	SELLER_TEXT_NOW,
 	SELLER_THANKS,
+	SELLER_THANKS_BODY,
 	sellerAddressOk,
 } from "@/lib/sellerLanding";
 
@@ -162,6 +169,66 @@ function OfferIcon({ name }: { name: "chart" | "calc" | "shield" }) {
 			<path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 8.5 4.2-1.3 7-4.3 7-8.5V6l-7-3Z" />
 			<path d="m9 12 2 2 4-4" />
 		</svg>
+	);
+}
+
+function ConfirmCheckIcon() {
+	return (
+		<span className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#0284c7] bg-[#e0f2fe]">
+			<svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="#0284c7" strokeWidth="2.4" aria-hidden="true">
+				<path d="m6.5 12.5 3.5 3.5 7.5-8" />
+			</svg>
+		</span>
+	);
+}
+
+function SellerConfirmCard({ address }: { address: string }) {
+	const draft = SMS_DRAFTS.seller;
+	return (
+		<section className="mt-2 rounded-[18px] bg-white px-3 py-4 text-center text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]" data-hf-confirm="">
+			<ConfirmCheckIcon />
+			<h2 className="mt-2 text-[20px] font-extrabold leading-tight text-[#101c2e]">{SELLER_THANKS}</h2>
+			<p className="mt-2 text-[13px] leading-[18px] text-[#3e5166]">{SELLER_THANKS_BODY}</p>
+			{address ? (
+				<p className="mx-auto mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#f1f5f9] px-3 py-1.5 text-[12px] font-bold leading-tight text-[#14233a]">
+					<PinIcon />
+					<span className="truncate">{address}</span>
+				</p>
+			) : null}
+			<div className="mt-3 rounded-[12px] bg-[#f8fafc] px-3 py-2.5 text-left">
+				<p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748b]">{SELLER_NEXT_LABEL}</p>
+				<ul className="mt-1.5 space-y-1">
+					{SELLER_NEXT_STEPS.map((step) => (
+						<li key={step} className="flex items-start gap-1.5 text-[12px] font-medium leading-[16px] text-[#14233a]">
+							<span className="mt-px font-extrabold text-[#1d6fa5]" aria-hidden="true">
+								✓
+							</span>
+							<span>{step}</span>
+						</li>
+					))}
+				</ul>
+			</div>
+			<div className="mt-3 grid grid-cols-2 gap-2">
+				<a
+					href={smsHref(draft)}
+					data-hf-cta=""
+					data-hf-text-us=""
+					onClick={(event) => onTextUsClick(draft, event)}
+					className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-full bg-[#1d6fa5] px-3 text-[15px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
+				>
+					{SELLER_TEXT_NOW}
+				</a>
+				<a
+					href="tel:+14424368161"
+					data-hf-cta=""
+					onClick={onCallUsClick}
+					aria-label="Call (442) 436-8161"
+					className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-[#d7e0ea] bg-white px-3 text-[15px] font-bold text-[#101c2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d6fa5]"
+				>
+					{SELLER_CALL_NOW}
+				</a>
+			</div>
+		</section>
 	);
 }
 
@@ -382,17 +449,14 @@ export default function SellerLeadForm() {
 		trackContactAction("lead");
 	}
 
-	if (done) {
-		return <p className="mt-3 text-base font-bold text-white">{SELLER_THANKS}</p>;
-	}
-
 	const addressChanged = step === "result" && address.trim() !== lookedUpAddress;
-	const showLookup = step === "address" || step === "loading" || addressChanged;
+	const showLookup = !done && (step === "address" || step === "loading" || addressChanged);
+	const confirmedAddress = (lookedUpAddress || address).trim();
 
 	return (
 		<div className="mt-2">
-			{step !== "result" ? <p className="text-base leading-snug text-white/80">{SELLER_SUBHEAD}</p> : null}
-			<ContactTiles offer="seller" className="mt-2" layout="row" onNavy />
+			{step !== "result" && !done ? <p className="text-base leading-snug text-white/80">{SELLER_SUBHEAD}</p> : null}
+			{done ? null : <ContactTiles offer="seller" className="mt-2" layout="row" onNavy />}
 			<form className="mt-2" onSubmit={(event) => void lookup(event)}>
 				<div className="relative" ref={suggestBox}>
 					<label className="block text-[13px] font-bold leading-tight text-white">
@@ -404,6 +468,7 @@ export default function SellerLeadForm() {
 						<input
 							className={addressField}
 							value={address}
+							readOnly={done}
 							onChange={(event) => {
 								pickedAddress.current = "";
 								setAddress(event.target.value);
@@ -566,6 +631,9 @@ export default function SellerLeadForm() {
 						<p className={`${card} px-3 py-3 text-sm leading-snug`}>{fallback || SELLER_ESTIMATE_FALLBACK}</p>
 					)}
 
+					{done ? (
+						<SellerConfirmCard address={confirmedAddress} />
+					) : (
 					<details
 						className="mt-2 rounded-[18px] bg-white px-3 py-2.5 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
 						open={revealOpen}
@@ -638,6 +706,7 @@ export default function SellerLeadForm() {
 							</label>
 						</form>
 					</details>
+					)}
 				</div>
 			) : null}
 		</div>
