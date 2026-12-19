@@ -45,7 +45,7 @@ export default function BuyerTextLanding({
 
 	return (
 		<div className="min-h-screen bg-[#f6f4f0] text-[#14233a]" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
-			<SiteHeader locked dense />
+			<SiteHeader locked dense homeLink />
 			<main className="mx-auto max-w-lg px-4 pb-10 pt-2">
 				<h1 className={`${homeDisplay.className} text-[28px] leading-[1.08] tracking-[-0.03em] text-[#14233a] sm:text-[32px] sm:leading-[1.15]`}>{headline}</h1>
 				<p className="mt-1 text-base leading-snug text-[#3e5166]">{BUYER_SUBHEAD}</p>

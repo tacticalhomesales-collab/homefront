@@ -70,7 +70,7 @@ export default async function ConsultationPage({ searchParams }: {
     );
   }
   return (
-    <MarketingPage locked>
+    <MarketingPage locked homeLink>
       <ContactTrackingReady />
       <main className="mx-auto max-w-6xl px-4 py-8 md:px-8">
         <div className="grid gap-7 md:grid-cols-2 md:gap-12">

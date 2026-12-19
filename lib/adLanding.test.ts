@@ -12,7 +12,7 @@ import {
 	PCS_THANKS,
 	pcsPageHeadline,
 } from "./pcsLanding";
-import { SELLER_ADDRESS_ERROR, SELLER_CALL_NOW, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_PAGE_TITLE, SELLER_SUBHEAD, SELLER_SUBMIT_LABEL, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
+import { SELLER_ADDRESS_ERROR, SELLER_ADDRESS_LABEL, SELLER_CALL_NOW, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_LOOKUP_NOTE, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_PAGE_TITLE, SELLER_SUBMIT_LABEL, SELLER_TALK_PROMPT, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
 
 assert.equal(normalizeAdKeyword("  What   is my HOUSE worth? "), "what is my house worth");
 assert.equal(normalizeAdKeyword("Fallbrook+Homes+for+Sale"), "fallbrook homes for sale");
@@ -22,21 +22,21 @@ assert.equal(matchAdKeyword("nope", { realtor: "Realtor" }), null);
 assert.equal(matchAdKeyword("realtor", { realtor: "Realtor" }), "Realtor");
 
 assert.equal(sellerPageHeadline(undefined, undefined), SELLER_HEADLINE);
-assert.equal(sellerPageHeadline("home value"), "North County home value");
-assert.equal(sellerPageHeadline("what is my house worth?"), "What is my house worth in North County?");
+assert.equal(sellerPageHeadline("home value"), "What is my home worth?");
+assert.equal(sellerPageHeadline("what is my house worth?"), "What is my house worth?");
 assert.equal(sellerPageHeadline("sell my house"), "Sell my house in North County");
 assert.equal(sellerPageHeadline(undefined, "listing agent"), "A North County listing agent");
-assert.equal(sellerPageHeadline("not a keyword", "home value"), "North County home value");
+assert.equal(sellerPageHeadline("not a keyword", "home value"), "What is my home worth?");
 assert.equal(sellerPageHeadline("<img src=x>", "sell my house"), "Sell my house in North County");
-assert.equal(SELLER_HEADLINE, "What is my home worth in North County?");
-assert.equal(SELLER_SUBHEAD.includes("Comparative Market Analysis"), true);
-assert.equal(SELLER_SUBHEAD.includes("8+ page"), true);
-assert.equal(SELLER_SUBHEAD.includes("10+ page"), false);
-assert.equal(SELLER_SUBHEAD.includes("real nearby sales"), true);
-assert.equal(SELLER_SUBHEAD.includes("automated guess"), true);
-assert.equal(SELLER_SUBHEAD.toLowerCase().includes("free"), true);
-assert.equal(SELLER_SUBHEAD.toLowerCase().includes("in-depth"), true);
-assert.equal(SELLER_PAGE_TITLE.includes("North County"), true);
+assert.equal(SELLER_HEADLINE, "What is my home worth?");
+assert.equal(SELLER_HEADLINE.includes("North County"), false);
+assert.equal(SELLER_HERO_LINE_ONE, "Instant Home");
+assert.equal(SELLER_HERO_LINE_TWO, "Estimate.");
+assert.equal(SELLER_ADDRESS_LABEL, "PROPERTY ADDRESS");
+assert.equal(SELLER_LOOKUP_NOTE, "Nationwide data · Takes 5 seconds");
+assert.equal(SELLER_TALK_PROMPT, "Prefer to talk with our team directly?");
+assert.equal(SELLER_PAGE_TITLE.includes("North County"), false);
+assert.equal(SELLER_PAGE_TITLE.includes("What Is My Home Worth?"), true);
 assert.equal(SELLER_META_DESCRIPTION.includes("Comparative Market Analysis"), true);
 assert.equal(SELLER_SUBMIT_LABEL, "Send My Free Report");
 assert.equal(SELLER_CONSENT, "By tapping Send, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.");
@@ -44,8 +44,10 @@ assert.equal(sellerAddressOk("1"), false);
 assert.equal(sellerAddressOk("Fallbrook CA"), false);
 assert.equal(sellerAddressOk("12 Main Street, Fallbrook"), true);
 assert.equal(sellerAddressOk("420 E Fig St, Fallbrook, CA 92028"), true);
+assert.equal(sellerAddressOk("4657 Silent Knoll Dr, Fallbrook, CA 92028"), true);
+assert.equal(sellerAddressOk("350 Congress Ave, Austin, TX 78701"), true);
 assert.equal(SELLER_ADDRESS_ERROR, "Enter the property address.");
-assert.equal(SELLER_ESTIMATE_LABEL, "Get Instant Estimate");
+assert.equal(SELLER_ESTIMATE_LABEL, "Get Instant Estimate →");
 assert.equal(SELLER_LOADING_LABEL, "Looking up your home...");
 assert.equal(SELLER_CONTACT_LABEL, "Phone or email");
 assert.equal(SELLER_CMA_REVEAL_TITLE, "FREE");
@@ -71,8 +73,8 @@ assert.deepEqual([...SELLER_NEXT_STEPS], [
 	"We build your 8+ page custom CMA & seller net sheet",
 	"A team member sends it over and answers any questions",
 ]);
-assert.equal(SELLER_TEXT_NOW, "Text us now");
-assert.equal(SELLER_CALL_NOW, "Call us now");
+assert.equal(SELLER_TEXT_NOW, "Text us");
+assert.equal(SELLER_CALL_NOW, "Call us");
 
 assert.equal(pcsPageHeadline(undefined), PCS_HEADLINE);
 assert.equal(pcsPageHeadline("military relocation"), "Military relocation in North County");
@@ -93,7 +95,10 @@ assert.equal(/\b(kienan|wubs)\b/i.test(PCS_SMS), false);
 assert.equal(PCS_SMS.startsWith("Hi HomeFront"), false);
 assert.equal(pcsCopy.includes("no contract"), false);
 
-const sellerCopy = [SELLER_HEADLINE, SELLER_SUBHEAD, SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, SELLER_SUBMIT_LABEL, SELLER_CONSENT, SELLER_THANKS, SELLER_THANKS_BODY, SELLER_NEXT_LABEL, ...SELLER_NEXT_STEPS, SELLER_TEXT_NOW, SELLER_CALL_NOW, SELLER_ESTIMATE_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_REVEAL_SUBHEAD, ...SELLER_CMA_POINTS, ...Object.values(SELLER_KEYWORD_HEADLINES)].join("\n");
+const sellerCopy = [SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_ADDRESS_LABEL, SELLER_LOOKUP_NOTE, SELLER_TALK_PROMPT, SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, SELLER_SUBMIT_LABEL, SELLER_CONSENT, SELLER_THANKS, SELLER_THANKS_BODY, SELLER_NEXT_LABEL, ...SELLER_NEXT_STEPS, SELLER_TEXT_NOW, SELLER_CALL_NOW, SELLER_ESTIMATE_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_REVEAL_SUBHEAD, ...SELLER_CMA_POINTS, ...Object.values(SELLER_KEYWORD_HEADLINES)].join("\n");
+assert.equal(sellerCopy.includes("INSTANT HOME ESTIMATE"), false);
+assert.equal(sellerCopy.includes("Enter your property address"), false);
+assert.equal(sellerCopy.includes("Enter any US address"), false);
 assert.equal(sellerCopy.includes("10+ page"), false);
 assert.equal(/\bmortgage\b|\bloan\b|\bnmls\b|\blien\b|contractor|gunnery|gunny|gysgt|local realtor/i.test(sellerCopy), false);
 assert.equal(/\b20\d\d\b/.test(sellerCopy + "\n" + pcsCopy), false);
