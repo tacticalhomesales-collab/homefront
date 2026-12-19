@@ -220,7 +220,7 @@ export async function fetchPropertyRadarEstimate(
 	apiKey: string,
 	fetchImpl: typeof fetch = fetch,
 ): Promise<HomeValueEstimate | null> {
-	const url = "https://api.propertyradar.com/v1/properties?Purchase=0&Limit=1&Fields=RadarID,Address,City,State,ZipFive,AVM";
+	const url = "https://api.propertyradar.com/v1/properties?Purchase=0&Limit=1&Fields=Overview";
 	try {
 		const response = await fetchImpl(url, {
 			method: "POST",
@@ -235,7 +235,9 @@ export async function fetchPropertyRadarEstimate(
 			signal: AbortSignal.timeout(8000),
 		});
 		if (!response.ok) {
-			console.error(`[home-value] propertyradar status=${response.status}`);
+			const detail = await response.text().catch(() => "");
+			const message = detail.replace(/\s+/g, " ").slice(0, 180);
+			console.error(`[home-value] propertyradar status=${response.status} ${message}`);
 			return null;
 		}
 		const payload = (await response.json().catch(() => null)) as unknown;
