@@ -167,6 +167,7 @@ assert.equal(buyerPage.includes("pb-28"), true);
 assert.equal(pcsPage.includes("pb-28"), true);
 assert.equal(sellerPage.includes("pb-28"), true);
 assert.equal(sellerForm.includes("type=\"checkbox\""), false);
+assert.equal(sellerForm.includes("data-hf-cta=\"\""), true);
 assert.equal(sellerForm.includes("missing_consent"), false);
 assert.equal(sellerForm.includes("Want your real price"), false);
 assert.equal(sellerForm.lastIndexOf("SELLER_CMA_BADGE_SUFFIX") < sellerForm.lastIndexOf("SELLER_CMA_REVEAL_SUBHEAD"), true);

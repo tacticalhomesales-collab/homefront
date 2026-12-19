@@ -620,7 +620,7 @@ export default function SellerLeadForm({ headline = SELLER_HEADLINE }: { headlin
 						onToggle={(event) => setRevealOpen(event.currentTarget.open)}
 					>
 						<summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-							<span className="block rounded-[12px] border-[1.5px] border-[#f59e0b] bg-[#fef3c7] px-3 py-2">
+							<span data-hf-cta="" className="block rounded-[12px] border-[1.5px] border-[#f59e0b] bg-[#fef3c7] px-3 py-2">
 								<span className="flex items-baseline gap-2">
 									<s className="text-[17px] font-bold leading-none text-[#92400e]">{SELLER_CMA_VALUE} Value</s>
 									<span className="text-[24px] font-extrabold leading-none text-[#101c2e]">{SELLER_CMA_REVEAL_TITLE}</span>
