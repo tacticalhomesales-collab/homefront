@@ -12,7 +12,7 @@ import { QUALIFY_AREAS } from "@/lib/qualify/match";
 import { HERO_SAVINGS_BODY, HERO_SAVINGS_FINE, HERO_SAVINGS_TITLE } from "@/lib/site/roster";
 import type { SmsOffer } from "@/lib/smsLink";
 import ContactTiles from "./ContactTiles";
-import { ChartIcon, CheckIcon, IconBadge, KeyHomeIcon, PinIcon, TrendIcon } from "./HomeIcons";
+import { ChartIcon, FlagWatermark, IconBadge, KeyHomeIcon, PinIcon, ShieldStarIcon, TrendIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
 import SuccessNext from "./SuccessNext";
@@ -255,16 +255,19 @@ export default function HomeScreen({ founderCredentials }: { founderCredentials:
 				</div>
 				<Reveal className="mt-10 md:mt-16">
 					<article className={`${OPTION3_CARD} p-6 md:p-8`}>
-						<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
-						<div className="flex items-start gap-3">
-							<IconBadge>
-								<CheckIcon className="h-5 w-5" />
-							</IconBadge>
-							<h2 className={`${homeDisplay.className} hf-section-title hf-on-navy`}>{HERO_SAVINGS_TITLE}</h2>
+						<FlagWatermark />
+						<span className="absolute inset-y-0 left-0 z-10 w-1 bg-[#38bdf8]" aria-hidden="true" />
+						<div className="relative z-10">
+							<div className="flex items-start gap-3">
+								<IconBadge tone="gold">
+									<ShieldStarIcon />
+								</IconBadge>
+								<h2 className={`${homeDisplay.className} hf-section-title hf-on-navy`}>{HERO_SAVINGS_TITLE}</h2>
+							</div>
+							<p className="mt-4 max-w-3xl text-base leading-relaxed text-white">{HERO_SAVINGS_BODY}</p>
+							<Link href="/find-programs" className={`mt-6 max-w-md ${OPTION3_CTA}`}>See if you qualify</Link>
+							<p className="mt-4 max-w-3xl text-xs leading-snug text-[#cbd5e1]">{HERO_SAVINGS_FINE}</p>
 						</div>
-						<p className="mt-4 max-w-3xl text-base leading-relaxed text-[#cbd5e1]">{HERO_SAVINGS_BODY}</p>
-						<Link href="/find-programs" className={`mt-6 max-w-md ${OPTION3_CTA}`}>See if you qualify</Link>
-						<p className="mt-4 max-w-3xl text-xs leading-snug text-[#94b8db]">{HERO_SAVINGS_FINE}</p>
 					</article>
 				</Reveal>
 				<Reveal className="mt-20 md:mt-24">
