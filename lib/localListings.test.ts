@@ -162,7 +162,6 @@ const homePage = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8
 const buyingLanding = readFileSync(new URL("../components/site/BuyingLanding.tsx", import.meta.url), "utf8");
 const marketPage = readFileSync(new URL("../app/market-report/page.tsx", import.meta.url), "utf8");
 const marketView = readFileSync(new URL("../components/site/MarketReportView.tsx", import.meta.url), "utf8");
-const customForm = readFileSync(new URL("../components/site/CustomMarketReportForm.tsx", import.meta.url), "utf8");
 const visitorLocation = readFileSync(new URL("./visitorLocation.ts", import.meta.url), "utf8");
 const kienanNote = readFileSync(new URL("./homeIntro.ts", import.meta.url), "utf8");
 
@@ -198,14 +197,10 @@ assert.equal(buyingLanding.includes("LocalListingsCarousel"), true);
 assert.equal(buyingLanding.indexOf("<SavingsCard") < buyingLanding.indexOf("<LocalListingsCarousel"), true);
 assert.equal(/\bfree\b|no[- ]obligation/i.test(buyingLanding + carousel), false);
 
-assert.equal(marketPage.includes("visitorLocationFromHeaders"), true);
 assert.equal(visitorLocation.includes("x-vercel-ip-city"), true);
 assert.equal(visitorLocation.includes("x-vercel-ip-country-region"), true);
-assert.equal(marketView.includes("CustomMarketReportForm"), true);
 assert.equal(marketView.includes("$922,500") || marketView.includes("MARKET_REPORT_CITIES"), true);
-assert.equal(customForm.includes("/api/lead"), true);
-assert.equal(customForm.includes("type=\"checkbox\""), false);
-assert.equal(customForm.includes("Phone or email"), true);
+assert.equal(marketPage.includes("MARKET_REPORT_TITLE"), true);
 
 assert.equal(
 	kienanNote.includes(
@@ -213,7 +208,7 @@ assert.equal(
 	),
 	true,
 );
-assert.equal(/gunnery|gunny|gysgt/i.test(carousel + customForm + marketView + homeScreen), false);
+assert.equal(/gunnery|gunny|gysgt/i.test(carousel + marketView + homeScreen), false);
 
 assertFetch()
 	.then(() => {

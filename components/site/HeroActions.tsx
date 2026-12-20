@@ -15,10 +15,7 @@ export default function HeroActions() {
 		<div className="mt-2.5 w-full max-w-md md:mt-6">
 			<div className="hf-hero-in hf-hero-d2 grid grid-cols-2 gap-3">
 				<a
-					href="/consultation?offer=seller"
-					onClick={(event) => {
-						event.currentTarget.href = consultationOfferHref("seller", window.location.search);
-					}}
+					href="/sell"
 					className="relative flex min-h-[60px] items-center gap-2 overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840] px-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:min-h-[72px]"
 				>
 					<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
