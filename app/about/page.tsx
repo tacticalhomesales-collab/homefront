@@ -31,7 +31,6 @@ export default function AboutPage() {
 					src="/photos/team-four.jpg"
 					width={1728}
 					height={1296}
-					quality={90}
 					sizes="(min-width: 768px) 720px, 100vw"
 					alt="The four members of the HomeFront real estate team"
 					priority
