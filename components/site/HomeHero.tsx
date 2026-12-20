@@ -27,7 +27,7 @@ export default function HomeHero() {
 							fill
 							priority
 							fetchPriority="high"
-							quality={85}
+							quality={90}
 							sizes="(min-width: 1024px) 560px, 100vw"
 							className="object-cover object-top"
 							style={{ objectFit: "cover", objectPosition: "top" }}
