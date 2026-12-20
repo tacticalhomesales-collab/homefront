@@ -18,7 +18,7 @@ const metaPixelId = resolveMetaPixelId();
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.thehomefront.ai"),
   title: "HomeFront | Veteran-Led Real Estate in North County San Diego",
-  description: "Veteran-led HomeFront real estate team serving Fallbrook, Oceanside, Bonsall, Vista and North County San Diego. VA homebuying guidance, local buyer representation and home-selling strategy.",
+  description: "Veteran-led HomeFront real estate team serving Fallbrook, Oceanside, Bonsall, Vista, North County San Diego, and nationwide. VA homebuying guidance, local buyer representation and home-selling strategy.",
   applicationName: "HomeFront",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -31,8 +31,8 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "HomeFront | North County San Diego Real Estate",
-    description: "Veteran-led real estate team in Fallbrook, Oceanside and North County. Buying, selling and VA homebuying guidance.",
+    title: "HomeFront Realty Group",
+    description: "Veteran-led real estate team in Fallbrook, Oceanside, North County San Diego, and nationwide. Buying, selling and VA homebuying guidance.",
     url: "https://www.thehomefront.ai",
     siteName: "HomeFront",
     images: [
@@ -47,8 +47,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "HomeFront | Veteran-Led North County Real Estate",
-    description: "Buy or sell in Fallbrook, Oceanside and North County San Diego with HomeFront. VA homebuying guidance and local expertise.",
+    title: "HomeFront Realty Group",
+    description: "Buy or sell in Fallbrook, Oceanside, North County San Diego, and nationwide with HomeFront. VA homebuying guidance and local expertise.",
     images: ["/photos/hero-d3.jpg"],
   },
   other: {

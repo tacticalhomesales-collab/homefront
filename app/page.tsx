@@ -11,7 +11,9 @@ import "@/components/site/homeLuxury.css";
 
 export const metadata: Metadata = pageMeta({
 	title: "North County San Diego Realtor | Veteran-Led HomeFront",
-	description: "Find your next home with HomeFront's veteran-led team in Fallbrook, Oceanside, Temecula, and nearby.",
+	socialTitle: "HomeFront Realty Group",
+	description:
+		"Find your next home with HomeFront's veteran-led team in North County San Diego and nationwide, including Fallbrook, Oceanside, and Temecula.",
 	path: "/",
 	image: {
 		url: "/photos/team-four.jpg",

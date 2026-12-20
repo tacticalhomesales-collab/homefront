@@ -11,10 +11,14 @@ import {
 	BUYING_CONSENT,
 	BUYING_CONTACT_LABEL,
 	BUYING_HEADLINE,
+	BUYING_LOOKING_LABEL,
+	BUYING_LOOKING_PLACEHOLDER,
+	BUYING_SUBHEAD,
 	BUYING_SUBMIT_LABEL,
 	BUYING_THANKS,
 	buyingAreaOk,
 	buyingLeadName,
+	buyingLeadNotes,
 } from "@/lib/buyingPage";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
@@ -40,18 +44,21 @@ export default function BuyingLanding({ visitor = null }: { visitor?: VisitorLoc
 		<div className={`${homeDisplay.variable} hf-site min-h-screen bg-[#101c2e] text-white`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<NavyPageClass />
 			<SiteHeader locked dense homeLink />
-			<main className="mx-auto max-w-lg px-4 pb-6 pt-2 md:max-w-3xl">
+			<main className="mx-auto max-w-lg px-4 pb-6 pt-2 md:max-w-xl">
 				<h1 className={`${homeDisplay.className} text-[30px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>
 					{BUYING_HEADLINE}
 				</h1>
+				<p className="mt-1.5 text-[15px] leading-snug text-white/80">{BUYING_SUBHEAD}</p>
 				{badge ? (
 					<p className="mt-1.5 inline-flex rounded-full border border-[#38bdf8]/40 bg-[#172840] px-3 py-1 text-[12px] font-bold tracking-[0.02em] text-[#38bdf8]">
 						{badge}
 					</p>
 				) : null}
-				<div className={`${badge ? "mt-2" : "mt-3"} grid gap-3 md:grid-cols-2 md:items-start`}>
-					<SavingsCard compact className="!p-4" />
+				<div className={badge ? "mt-2" : "mt-3"}>
 					<BuyingForm visitor={visitor} />
+				</div>
+				<div className="mt-4">
+					<SavingsCard compact className="!p-4" />
 				</div>
 			</main>
 			<footer className="px-4 pb-32 text-center text-xs leading-relaxed text-white/80 max-md:pr-[10.75rem]">
@@ -66,6 +73,7 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 	const [name, setName] = useState("");
 	const [contact, setContact] = useState("");
 	const [area, setArea] = useState(visitor ? formatVisitorPlace(visitor) : "");
+	const [looking, setLooking] = useState("");
 	const [company, setCompany] = useState("");
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -97,6 +105,7 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 		const stored = readLandingAttribution() || {};
 		const consentedAt = new Date().toISOString();
 		const place = area.trim();
+		const want = looking.trim();
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
@@ -115,7 +124,8 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 						source: "buying_page",
 						offer: "buyer",
 						area: place,
-						notes: `Preferred area: ${place}`,
+						budget: want || undefined,
+						notes: buyingLeadNotes(place, want),
 						page_path: "/buying",
 						sms_consent: true,
 						consent_text: BUYING_CONSENT,
@@ -149,6 +159,27 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 	return (
 		<form className={card} onSubmit={(event) => void submit(event)}>
 			<label className="block text-[13px] font-bold leading-none text-white">
+				{BUYING_AREA_LABEL}
+				<input
+					className={field}
+					value={area}
+					onChange={(event) => setArea(event.target.value)}
+					placeholder={BUYING_AREA_PLACEHOLDER}
+					autoComplete="address-level2"
+					maxLength={80}
+				/>
+			</label>
+			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
+				{BUYING_LOOKING_LABEL}
+				<input
+					className={field}
+					value={looking}
+					onChange={(event) => setLooking(event.target.value)}
+					placeholder={BUYING_LOOKING_PLACEHOLDER}
+					maxLength={120}
+				/>
+			</label>
+			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
 				Name
 				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
 			</label>
@@ -160,17 +191,6 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 					onChange={(event) => setContact(event.target.value)}
 					autoComplete="tel"
 					maxLength={200}
-				/>
-			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
-				{BUYING_AREA_LABEL}
-				<input
-					className={field}
-					value={area}
-					onChange={(event) => setArea(event.target.value)}
-					placeholder={BUYING_AREA_PLACEHOLDER}
-					autoComplete="address-level2"
-					maxLength={80}
 				/>
 			</label>
 			<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
