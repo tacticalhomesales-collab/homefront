@@ -71,7 +71,7 @@ assert.equal(sellLanding.includes("offer: \"seller\""), true);
 assert.equal(sellLanding.includes("trackContactAction(\"lead\")"), true);
 assert.equal(sellLanding.includes("/api/lead"), true);
 assert.equal(sellLanding.includes("SELL_ESTIMATE_LINK"), true);
-assert.equal(sellLanding.includes("max-md:pr-[10.75rem]"), true);
+assert.equal(sellLanding.includes("pb-28"), true);
 assert.equal(sellLanding.includes("Kienan Wubs, DRE #02044387, Stemmerman Realty Group"), true);
 assert.equal(/\bmortgage\b|\bloan\b|\brate\b|VA loan|contractor|\blien\b|gunnery|gunny|gysgt/i.test(sellLanding), false);
 

@@ -57,7 +57,7 @@ export default function SellLanding() {
 					</Link>
 				</p>
 			</main>
-			<footer className="px-4 pb-32 text-center text-xs leading-relaxed text-white/80 max-md:pr-[10.75rem]">
+			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
 				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
 			</footer>
 		</div>
