@@ -116,14 +116,6 @@ export function visitorLocationFromHeaders(
 	});
 }
 
-/** Search crawlers keep the default North County copy so local SEO stays intact. */
-export function isSearchCrawler(userAgent: string | null | undefined): boolean {
-	if (!userAgent) return false;
-	return /\b(googlebot|google-inspectiontool|bingbot|slurp|duckduckbot|baiduspider|yandex(?:bot)?|facebookexternalhit|twitterbot|linkedinbot|applebot)\b/i.test(
-		userAgent,
-	);
-}
-
 export function buyingServingBadge(location: VisitorLocation | null): string | null {
 	if (!location) return null;
 	return `Serving buyers in ${location.city}, ${location.state} & nationwide`;
