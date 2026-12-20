@@ -108,7 +108,7 @@ export default async function ConsultationPage({ searchParams }: {
           <div className="order-2 rounded-[18px] border border-white/10 bg-white p-3 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)] md:order-2 md:p-4">
             <ConsultationForm offer="general" />
           </div>
-          <Image src="/photos/team-four.jpg" width={1728} height={1296} sizes="(min-width: 768px) 420px, 100vw" alt="The four members of the HomeFront real estate team" className="order-3 h-auto w-full rounded-[18px] md:order-3" />
+          <Image src="/photos/team-four.jpg" width={1728} height={1296} quality={90} sizes="(min-width: 768px) 420px, 100vw" alt="The four members of the HomeFront real estate team" className="order-3 h-auto w-full rounded-[18px] md:order-3" />
         </div>
         <AreasWeServe />
       </main>

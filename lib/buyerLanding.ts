@@ -1,8 +1,8 @@
-/** Precompressed 1080px team photo. WebP is the LCP file; JPEG is the fallback. */
-export const BUYER_TEAM_PHOTO_WEBP = "/photos/team-four-1080.webp";
-export const BUYER_TEAM_PHOTO_JPEG = "/photos/team-four-1080.jpg";
-export const BUYER_TEAM_PHOTO_WIDTH = 1080;
-export const BUYER_TEAM_PHOTO_HEIGHT = 810;
+/** Full-resolution 1728×1296 team photo. WebP is the LCP file; JPEG is the fallback. */
+export const BUYER_TEAM_PHOTO_WEBP = "/photos/team-four.webp";
+export const BUYER_TEAM_PHOTO_JPEG = "/photos/team-four.jpg";
+export const BUYER_TEAM_PHOTO_WIDTH = 1728;
+export const BUYER_TEAM_PHOTO_HEIGHT = 1296;
 
 export const BUYER_ADDRESS_DRAFT = "Hi, I'd like homes that match my area and budget.";
 export const BUYER_HEADLINE = "Buy with a plan.";
