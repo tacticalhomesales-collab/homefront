@@ -25,10 +25,8 @@ assert.deepEqual(reachedScrollDepths(50), [25, 50]);
 assert.deepEqual(reachedScrollDepths(24), []);
 
 assert.equal(consultationStepToken("/consultation", "?offer=buyer", "page_view"), "/consultation|buyer|page_view");
-assert.equal(
-	consultationStepToken("/consultation", "?offer=seller", "scroll_depth", { scroll_depth: 75 }),
-	"/consultation|seller|scroll_depth|75",
-);
+assert.equal(consultationStepToken("/consultation", "?offer=seller", "scroll_depth", { scroll_depth: 75 }), null);
+assert.equal(consultationStepToken("/consultation", "?offer=buyer", "page_exit", { time_on_page_seconds: 12 }), null);
 assert.equal(consultationStepToken("/consultation", "?offer=buyer", "text_tap"), null);
 assert.equal(consultationStepToken("/consultation", "?offer=seller", "area_selected"), null);
 assert.equal(consultationStepToken("/contact", "?offer=buyer", "page_view"), null);
@@ -57,6 +55,18 @@ assert.equal(tap.session_id, visit);
 assert.equal(tap.offer, "seller");
 assert.equal("device" in tap, false);
 assert.equal(JSON.stringify(tap).includes("name"), false);
+
+const exit = funnelMetadata({
+	eventType: "page_exit",
+	search: "?offer=buyer",
+	sessionId: visit,
+	width: 1280,
+	userAgent: "Mozilla/5.0 (Macintosh)",
+	details: { time_on_page_seconds: 12, scroll_depth: 75 },
+});
+assert.equal(exit.session_id, visit);
+assert.equal(exit.time_on_page_seconds, 12);
+assert.equal(exit.scroll_depth, 75);
 
 const memory = new Map<string, string>();
 const storage = {
