@@ -6,6 +6,7 @@ import {
 	blogFaqJsonLd,
 	blogPostBySlug,
 	blogPostCopy,
+	blogPostHeading,
 	blogSitemapPaths,
 	formatBlogDate,
 } from "./blogPosts";
@@ -19,12 +20,14 @@ const buyerBanned = /\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt
 
 assert.equal(BLOG_POSTS.length, 3);
 assert.equal(BLOG_POSTS[0]?.slug, FALLBROOK_BONSALL_POST_SLUG);
-assert.equal(
-	BLOG_POSTS[0]?.title,
-	"Buying in Fallbrook vs. Bonsall: Comparing Horse Creek Ridge, Citro, De Luz, and Bonsall",
-);
+assert.equal(BLOG_POSTS[0]?.title, "Buying in Fallbrook vs. Bonsall: Horse Creek Ridge, Citro, De Luz");
+assert.equal(BLOG_POSTS[0]?.heading, "Buying in Fallbrook vs. Bonsall");
+assert.equal(BLOG_POSTS[0]?.subtitle, "Comparing Horse Creek Ridge, Citro, and De Luz");
+assert.equal(blogPostHeading(BLOG_POSTS[0]!), "Buying in Fallbrook vs. Bonsall");
 assert.equal(BLOG_POSTS[0]?.title.includes("92028"), false);
 assert.equal(BLOG_POSTS[0]?.title.includes("92003"), false);
+assert.equal(BLOG_POSTS[0]?.heading?.includes("92028"), false);
+assert.equal(BLOG_POSTS[0]?.heading?.includes("92003"), false);
 assert.equal(BLOG_POSTS[0]?.description.includes("92028"), true);
 assert.equal(BLOG_POSTS[0]?.description.includes("92003"), true);
 assert.equal(BLOG_POSTS[1]?.title, "How Does Selling a Home in Fallbrook or North County Work?");
@@ -101,8 +104,9 @@ assert.equal(briefCopy.includes("$1.324M"), true);
 assert.equal(briefCopy.includes("$853K"), true);
 assert.equal(briefCopy.includes("92028"), true);
 assert.equal(briefCopy.includes("92003"), true);
-assert.equal(marketBrief?.stats?.[0]?.label.includes("92028"), true);
-assert.equal(marketBrief?.stats?.[1]?.label.includes("92003"), true);
+assert.equal(marketBrief?.stats?.[0]?.label, "Fallbrook 92028");
+assert.equal(marketBrief?.stats?.[1]?.label, "Bonsall 92003");
+assert.equal(marketBrief?.stats?.[2]?.label, "Horse Creek");
 assert.equal(marketBrief?.comparison?.columns[1]?.includes("92028"), true);
 assert.equal(marketBrief?.comparison?.columns[2]?.includes("92003"), true);
 
@@ -130,6 +134,7 @@ const briefMeta = pageMeta({
 		alt: marketBrief!.cover!.alt,
 	},
 });
+assert.equal(briefMeta.title, "Buying in Fallbrook vs. Bonsall: Horse Creek Ridge, Citro, De Luz | HomeFront");
 assert.equal(briefMeta.alternates?.canonical, `/blog/${FALLBROOK_BONSALL_POST_SLUG}`);
 assert.equal(briefMeta.openGraph?.url, `https://www.thehomefront.ai/blog/${FALLBROOK_BONSALL_POST_SLUG}`);
 const ogImages = briefMeta.openGraph?.images;
@@ -140,6 +145,7 @@ const briefLd = blogArticleJsonLd(marketBrief!);
 assert.equal((briefLd.author as { "@type": string })["@type"], "Person");
 assert.equal(briefLd.image, "https://www.thehomefront.ai/photos/hero-luxury.jpg");
 assert.equal(briefLd.url, `https://www.thehomefront.ai/blog/${FALLBROOK_BONSALL_POST_SLUG}`);
+assert.equal(briefLd.headline, "Buying in Fallbrook vs. Bonsall: Horse Creek Ridge, Citro, De Luz");
 
 const paths = blogSitemapPaths();
 assert.equal(paths.includes("/blog"), true);
@@ -168,6 +174,7 @@ const sitemapFile = readFileSync(new URL("../app/sitemap.ts", import.meta.url), 
 
 assert.equal(blogIndex.includes("#101c2e") || organic.includes("#101c2e"), true);
 assert.equal(blogIndex.includes("post.cover"), true);
+assert.equal(blogIndex.includes("blogPostHeading"), true);
 assert.equal(organic.includes("← Home") || organic.includes("homeLink"), true);
 assert.equal(organic.includes("Kienan Wubs, DRE #02044387, Stemmerman Realty Group"), true);
 assert.equal(blogArticle.includes("generateMetadata"), true);
@@ -178,6 +185,10 @@ assert.equal(blogArticle.includes("post.cover.src"), true);
 assert.equal(blogArticle.includes("BlogCompareTable"), true);
 assert.equal(blogArticle.includes("BlogStatStrip"), true);
 assert.equal(blogArticle.includes("BlogAuthorByline"), true);
+assert.equal(blogArticle.includes("blogPostHeading"), true);
+assert.equal(blogArticle.includes("← Market Brief"), true);
+assert.equal(blogArticle.includes("← Blog"), false);
+assert.equal(blogArticle.includes("text-slate-300"), true);
 assert.equal(blogCover.includes("hero") || blogCover.includes("cover.src"), true);
 assert.equal(blogByline.includes("BLOG_AUTHOR_PHOTO"), true);
 assert.equal(blogByline.includes("h-12 w-12"), true);
@@ -185,6 +196,8 @@ assert.equal(blogByline.includes("rounded-full"), true);
 assert.equal(blogStats.includes("#172840"), true);
 assert.equal(blogStats.includes("#38bdf8"), true);
 assert.equal(blogStats.includes("#fbbf24"), true);
+assert.equal(blogStats.includes("grid-cols-3"), true);
+assert.equal(blogStats.includes("gap-2"), true);
 assert.equal(blogTable.includes("#172840"), true);
 assert.equal(blogTable.includes("md:hidden"), true);
 assert.equal(blogTable.includes("md:block"), true);

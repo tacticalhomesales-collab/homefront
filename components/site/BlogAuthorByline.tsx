@@ -3,7 +3,7 @@ import { BLOG_AUTHOR_BYLINE, BLOG_AUTHOR_PHOTO, formatBlogDate } from "@/lib/blo
 
 export default function BlogAuthorByline({ published }: { published: string }) {
 	return (
-		<div className="mt-4 flex items-center gap-3">
+		<div className="mt-3 flex items-center gap-3">
 			<span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full ring-1 ring-[#2b4568]">
 				<Image
 					src={BLOG_AUTHOR_PHOTO}

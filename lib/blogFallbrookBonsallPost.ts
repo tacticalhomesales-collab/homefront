@@ -4,7 +4,9 @@ export const FALLBROOK_BONSALL_POST_SLUG = "fallbrook-vs-bonsall-real-estate-gui
 
 export const FALLBROOK_BONSALL_POST: BlogPost = {
 	slug: FALLBROOK_BONSALL_POST_SLUG,
-	title: "Buying in Fallbrook vs. Bonsall: Comparing Horse Creek Ridge, Citro, De Luz, and Bonsall",
+	title: "Buying in Fallbrook vs. Bonsall: Horse Creek Ridge, Citro, De Luz",
+	heading: "Buying in Fallbrook vs. Bonsall",
+	subtitle: "Comparing Horse Creek Ridge, Citro, and De Luz",
 	description:
 		"Fallbrook vs Bonsall real estate: 92028 and 92003 medians, Horse Creek Ridge vs Citro Fallbrook, De Luz Fallbrook homes, and buyer checks before you write.",
 	published: "2026-12-21",
@@ -20,9 +22,9 @@ export const FALLBROOK_BONSALL_POST: BlogPost = {
 	authorDetail: "Marine Corps veteran, HomeFront Realty Group",
 	lede: "Fallbrook vs Bonsall real estate starts with two ZIP codes, then splits into very different streets. Buying a home in Fallbrook CA 92028 can mean a planned community near Interstate 15 and Highway 76, an in-town house, or De Luz Fallbrook homes on multi-acre lots. Bonsall 92003 sits nearby, with a higher detached median. The figures below are closed-sale snapshots, not a price for one address.",
 	stats: [
-		{ value: "$920K", label: "Fallbrook 92028 detached median" },
-		{ value: "$1.324M", label: "Bonsall 92003 detached median" },
-		{ value: "$853K", label: "Horse Creek Ridge resale median" },
+		{ value: "$920K", label: "Fallbrook 92028" },
+		{ value: "$1.324M", label: "Bonsall 92003" },
+		{ value: "$853K", label: "Horse Creek" },
 	],
 	comparison: {
 		heading: "92028 Fallbrook vs. 92003 Bonsall",

@@ -44,7 +44,11 @@ export type BlogSection = {
 
 export type BlogPost = {
 	slug: string;
+	/** SEO document title and JSON-LD headline. */
 	title: string;
+	/** Visible H1 and /blog card title. Falls back to `title`. */
+	heading?: string;
+	subtitle?: string;
 	description: string;
 	published: string;
 	updated: string;
@@ -225,6 +229,10 @@ export function blogPostBySlug(slug: string, posts: readonly BlogPost[] = BLOG_P
 	return posts.find((post) => post.slug === slug);
 }
 
+export function blogPostHeading(post: BlogPost): string {
+	return post.heading?.trim() || post.title;
+}
+
 export function formatBlogDate(isoDate: string): string {
 	const [year, month, day] = isoDate.split("-").map(Number);
 	return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
@@ -239,6 +247,8 @@ export function blogPostCopy(post: BlogPost): string {
 	return [
 		post.slug,
 		post.title,
+		post.heading ?? "",
+		post.subtitle ?? "",
 		post.description,
 		post.eyebrow,
 		post.lede,

@@ -11,7 +11,7 @@ import BlogRichText from "@/components/site/BlogRichText";
 import BlogStatStrip from "@/components/site/BlogStatStrip";
 import OrganicPage from "@/components/site/OrganicPage";
 import { homeDisplay } from "@/components/site/homeFont";
-import { BLOG_POSTS, blogArticleJsonLd, blogFaqJsonLd, blogPostBySlug, blogPostPath } from "@/lib/blogPosts";
+import { BLOG_POSTS, blogArticleJsonLd, blogFaqJsonLd, blogPostBySlug, blogPostHeading, blogPostPath } from "@/lib/blogPosts";
 import { pageMeta } from "@/lib/pageMeta";
 
 export const dynamicParams = false;
@@ -59,15 +59,18 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 			<article className="mx-auto max-w-3xl px-4 pb-28 pt-4 md:px-8 md:pt-8">
 				<p className="text-sm font-bold">
 					<Link href="/blog" className="inline-flex min-h-11 items-center text-white underline underline-offset-2">
-						← Blog
+						← Market Brief
 					</Link>
 				</p>
 				{post.cover ? <BlogArticleHero cover={post.cover} category={post.eyebrow} /> : (
 					<p className="text-[12px] font-semibold tracking-[0.16em] text-[#38bdf8] uppercase">{post.eyebrow}</p>
 				)}
 				<h1 className={`${homeDisplay.className} mt-4 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-white md:text-[40px]`}>
-					{post.title}
+					{blogPostHeading(post)}
 				</h1>
+				{post.subtitle ? (
+					<p className="mt-2 text-base font-normal text-slate-300 sm:text-lg">{post.subtitle}</p>
+				) : null}
 				{post.author ? <BlogAuthorByline published={post.published} /> : null}
 				{post.stats && post.stats.length > 0 ? <BlogStatStrip stats={post.stats} /> : null}
 				<p className="mt-4 text-base leading-relaxed text-[#e2e8f0]">

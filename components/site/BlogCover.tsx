@@ -18,7 +18,7 @@ export function BlogCardCover({ cover, priority = false }: { cover: BlogCoverIma
 
 export function BlogArticleHero({ cover, category }: { cover: BlogCoverImage; category: string }) {
 	return (
-		<div className="relative mt-2 aspect-[16/10] overflow-hidden rounded-2xl">
+		<div className="relative mt-2 aspect-[16/9] overflow-hidden rounded-2xl sm:aspect-[16/10]">
 			<Image
 				src={cover.src}
 				alt={cover.alt}
