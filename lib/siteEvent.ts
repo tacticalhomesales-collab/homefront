@@ -1,3 +1,5 @@
+import { isInternalTrackingPath } from "@/lib/pageEngagement";
+
 export const SITE_EVENT_TYPES = [
 	"page_view",
 	"text_tap",
@@ -19,6 +21,7 @@ export type SiteEventType = (typeof SITE_EVENT_TYPES)[number];
 
 const PATH_MAX = 300;
 const ATTR_MAX = 200;
+const UTM_TERM_MAX = 200;
 const REFERRER_MAX = 500;
 const AREA_MAX = 80;
 const BUDGET_MAX = 60;
@@ -73,6 +76,7 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 	const referrerValue = bounded(record.referrer, REFERRER_MAX);
 	if (!path.ok || !referrerValue.ok) return { ok: false, error: "over_length" };
 	for (const key of ATTR_KEYS) {
+		if (key === "utm_term") continue;
 		if (!bounded(record[key], ATTR_MAX).ok) return { ok: false, error: "over_length" };
 	}
 	for (const key of CLICK_ID_KEYS) {
@@ -80,6 +84,7 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 	}
 	const pathText = path.value;
 	if (!isSafePath(pathText)) return { ok: false, error: "invalid_path" };
+	if (isInternalTrackingPath(pathText)) return { ok: true, skipped: true };
 
 	const referrer = cleanOptional(referrerValue.value);
 	const gclid = clickIdValue(record.gclid);
@@ -101,7 +106,7 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 			utm_medium: attributionValue(record.utm_medium),
 			utm_campaign: attributionValue(record.utm_campaign),
 			utm_content: attributionValue(record.utm_content),
-			utm_term: attributionValue(record.utm_term),
+			utm_term: utmTermValue(record.utm_term),
 			referrer,
 			metadata,
 		},
@@ -187,7 +192,7 @@ export function siteEventFromLocation(
 		utm_medium: url.searchParams.get("utm_medium"),
 		utm_campaign: url.searchParams.get("utm_campaign"),
 		utm_content: url.searchParams.get("utm_content"),
-		utm_term: url.searchParams.get("utm_term"),
+		utm_term: utmTermValue(url.searchParams.get("utm_term")),
 		referrer: scrubReferrer(referrer),
 	});
 	if (!parsed.ok || parsed.skipped) return null;
@@ -222,6 +227,14 @@ function attributionValue(value: unknown): string | null {
 	const boundedValue = bounded(value, ATTR_MAX);
 	if (!boundedValue.ok) return null;
 	return cleanOptional(boundedValue.value);
+}
+
+/** Trim, drop blanks, and clip to the site_events.utm_term column (200). */
+export function utmTermValue(value: unknown): string | null {
+	if (typeof value !== "string") return null;
+	const trimmed = value.trim();
+	if (!trimmed) return null;
+	return cleanOptional(trimmed.slice(0, UTM_TERM_MAX));
 }
 
 /** Click ids are not phone numbers. A digit-heavy gclid must not be dropped. */

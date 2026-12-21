@@ -79,6 +79,8 @@ async function logCaptureEvent(
 		utm_source: typeof body.utm_source === "string" ? body.utm_source : null,
 		utm_medium: typeof body.utm_medium === "string" ? body.utm_medium : null,
 		utm_campaign: typeof body.utm_campaign === "string" ? body.utm_campaign : null,
+		utm_content: typeof body.utm_content === "string" ? body.utm_content : null,
+		utm_term: typeof body.utm_term === "string" ? body.utm_term : null,
 		referrer: typeof body.referrer === "string" ? body.referrer : null,
 		hf_test: body.hf_test,
 	});

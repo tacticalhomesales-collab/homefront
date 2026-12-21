@@ -53,6 +53,8 @@ export type OneTapRequestBody = {
 	utm_source?: unknown;
 	utm_medium?: unknown;
 	utm_campaign?: unknown;
+	utm_content?: unknown;
+	utm_term?: unknown;
 	gclid?: unknown;
 	hf_test?: unknown;
 	page_url?: unknown;
@@ -144,6 +146,8 @@ export type OneTapPostBody = {
 	utm_source: string | null;
 	utm_medium: string | null;
 	utm_campaign: string | null;
+	utm_content: string | null;
+	utm_term: string | null;
 	gclid: string | null;
 	hf_test?: "1";
 	page_url?: string;
@@ -166,6 +170,8 @@ export function buildOneTapPostBody(input: {
 		utm_source: clipAttr(attribution.utm_source),
 		utm_medium: clipAttr(attribution.utm_medium),
 		utm_campaign: clipAttr(attribution.utm_campaign),
+		utm_content: clipAttr(attribution.utm_content),
+		utm_term: clipAttr(attribution.utm_term),
 		gclid: clipAttr(attribution.gclid),
 	};
 	if (queryFlag(search, "hf_test") || (typeof input.pageUrl === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(input.pageUrl))) {
@@ -221,11 +227,15 @@ export function buildGoogleOneTapJourney(body: OneTapRequestBody): Record<string
 	const utmSource = clipAttr(body.utm_source);
 	const utmMedium = clipAttr(body.utm_medium);
 	const utmCampaign = clipAttr(body.utm_campaign);
+	const utmContent = clipAttr(body.utm_content);
+	const utmTerm = clipAttr(body.utm_term);
 	const gclid = clipAttr(body.gclid);
 	const referrer = clipAttr(body.referrer, 500);
 	if (utmSource) journey.utm_source = utmSource;
 	if (utmMedium) journey.utm_medium = utmMedium;
 	if (utmCampaign) journey.utm_campaign = utmCampaign;
+	if (utmContent) journey.utm_content = utmContent;
+	if (utmTerm) journey.utm_term = utmTerm;
 	if (gclid) journey.gclid = gclid;
 	if (referrer) journey.referrer = referrer;
 	if (body.hf_test === 1 || body.hf_test === "1" || body.hf_test === true) journey.hf_test = "1";
