@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { contactActions } from "@/lib/chatContact";
+import { CHAT_THREAD_POLL_MS } from "@/lib/chatPrompt";
 
 type Message = { id: string; sender: "visitor" | "agent"; body: string; created_at: string };
 
@@ -23,7 +24,37 @@ export default function ChatReplyDesk({ conversationId, token, visitorName, visi
 	const [draft, setDraft] = useState("");
 	const [sending, setSending] = useState(false);
 	const [error, setError] = useState("");
+	const pageRef = useRef<HTMLElement>(null);
+	const threadRef = useRef<HTMLDivElement>(null);
+	const stickRef = useRef(true);
 	const links = contactActions(contact);
+
+	useEffect(() => {
+		const page = pageRef.current;
+		if (!page) return;
+		const fit = () => {
+			const viewport = window.visualViewport;
+			if (!viewport) return;
+			page.style.top = `${viewport.offsetTop}px`;
+			page.style.height = `${viewport.height}px`;
+			const thread = threadRef.current;
+			if (thread && stickRef.current) thread.scrollTop = thread.scrollHeight;
+		};
+		fit();
+		const viewport = window.visualViewport;
+		viewport?.addEventListener("resize", fit);
+		viewport?.addEventListener("scroll", fit);
+		return () => {
+			viewport?.removeEventListener("resize", fit);
+			viewport?.removeEventListener("scroll", fit);
+		};
+	}, []);
+
+	useEffect(() => {
+		const thread = threadRef.current;
+		if (!thread || !stickRef.current) return;
+		thread.scrollTop = thread.scrollHeight;
+	}, [messages]);
 
 	useEffect(() => {
 		let alive = true;
@@ -44,8 +75,10 @@ export default function ChatReplyDesk({ conversationId, token, visitorName, visi
 				setContact(payload.visitorContact ?? null);
 				if (payload.messages?.length) {
 					setMessages((current) => {
+						const incoming = payload.messages ?? [];
+						if (incoming.every((message) => current.some((item) => item.id === message.id && item.body === message.body))) return current;
 						const byId = new Map(current.map((message) => [message.id, message]));
-						for (const message of payload.messages ?? []) byId.set(message.id, message);
+						for (const message of incoming) byId.set(message.id, message);
 						return [...byId.values()].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
 					});
 				}
@@ -54,7 +87,7 @@ export default function ChatReplyDesk({ conversationId, token, visitorName, visi
 			}
 		};
 		void tick();
-		const timer = window.setInterval(() => void tick(), 3000);
+		const timer = window.setInterval(() => void tick(), CHAT_THREAD_POLL_MS);
 		return () => {
 			alive = false;
 			window.clearInterval(timer);
@@ -77,6 +110,7 @@ export default function ChatReplyDesk({ conversationId, token, visitorName, visi
 				setError(payload?.error || "We couldn't send that.");
 				return;
 			}
+			stickRef.current = true;
 			setMessages((current) => [...current, payload.message as Message]);
 			setDraft("");
 		} catch {
@@ -87,34 +121,55 @@ export default function ChatReplyDesk({ conversationId, token, visitorName, visi
 	}
 
 	return (
-		<main className="mx-auto flex min-h-dvh max-w-lg flex-col px-4 py-4" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
-			<p className="text-xs font-bold tracking-wide text-[#1f6fa8] uppercase">HomeFront chat</p>
-			<h1 className="mt-1 text-2xl font-bold text-[#14233a]">Reply</h1>
-			{isTest ? <p className="mt-2 inline-flex w-fit rounded-full bg-[#f3d48a] px-2 py-1 text-xs font-bold text-[#14233a]">TEST</p> : null}
-			<div className="mt-4 rounded-2xl border border-[rgba(20,35,58,0.1)] bg-[#f7f9fb] p-4">
-				<p className="text-sm text-[#3e5166]">Name</p>
-				<p className="text-lg font-bold text-[#14233a]">{name || "No name yet"}</p>
-				<p className="mt-3 text-sm text-[#3e5166]">Phone or email</p>
-				<p className="text-lg font-bold break-all text-[#14233a]">{contact || "No phone or email yet"}</p>
-				<div className="mt-4 grid grid-cols-2 gap-2">
-					{links.tel ? (
-						<a href={links.tel} className="flex min-h-12 items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">
-							Call
-						</a>
-					) : null}
-					{links.sms ? (
-						<a href={links.sms} className="flex min-h-12 items-center justify-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white text-base font-bold text-[#14233a]">
-							Text
-						</a>
-					) : null}
-					{links.mail ? (
-						<a href={links.mail} className="col-span-2 flex min-h-12 items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">
-							Email
-						</a>
-					) : null}
+		<main
+			ref={pageRef}
+			className="fixed inset-x-0 top-0 mx-auto flex h-dvh w-full max-w-lg flex-col bg-white"
+			style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}
+			data-hf-reply-page=""
+		>
+			<header className="max-h-[42%] shrink overflow-y-auto border-b border-[rgba(20,35,58,0.08)] px-4 py-3">
+				<div className="flex items-start justify-between gap-3">
+					<div>
+						<p className="text-xs font-bold tracking-wide text-[#1f6fa8] uppercase">HomeFront chat</p>
+						<h1 className="text-xl font-bold text-[#14233a]">Reply</h1>
+					</div>
+					{isTest ? <p className="rounded-full bg-[#f3d48a] px-2 py-1 text-xs font-bold text-[#14233a]">TEST</p> : null}
 				</div>
-			</div>
-			<div className="mt-4 flex flex-1 flex-col gap-2" data-hf-reply-thread="">
+				<p className="mt-3 text-sm text-[#3e5166]">Name</p>
+				<p className="text-base font-bold text-[#14233a]">{name || "No name yet"}</p>
+				<p className="mt-2 text-sm text-[#3e5166]">Phone or email</p>
+				<p className="text-base font-bold break-all text-[#14233a]">{contact || "No phone or email yet"}</p>
+				{links.tel || links.sms || links.mail ? (
+					<div className="mt-3 grid grid-cols-2 gap-2">
+						{links.tel ? (
+							<a href={links.tel} className="flex min-h-12 items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">
+								Call
+							</a>
+						) : null}
+						{links.sms ? (
+							<a href={links.sms} className="flex min-h-12 items-center justify-center rounded-full border border-[rgba(20,35,58,0.16)] bg-white text-base font-bold text-[#14233a]">
+								Text
+							</a>
+						) : null}
+						{links.mail ? (
+							<a href={links.mail} className="col-span-2 flex min-h-12 items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white">
+								Email
+							</a>
+						) : null}
+					</div>
+				) : null}
+			</header>
+			<div
+				ref={threadRef}
+				className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-3"
+				data-hf-reply-thread=""
+				aria-live="polite"
+				onScroll={() => {
+					const node = threadRef.current;
+					if (!node) return;
+					stickRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < 80;
+				}}
+			>
 				{messages.map((message) => (
 					<p
 						key={message.id}
@@ -128,7 +183,11 @@ export default function ChatReplyDesk({ conversationId, token, visitorName, visi
 					</p>
 				))}
 			</div>
-			<form onSubmit={(event) => void send(event)} className="mt-4 grid gap-2 pb-[env(safe-area-inset-bottom)]">
+			<form
+				onSubmit={(event) => void send(event)}
+				className="shrink-0 border-t border-[rgba(20,35,58,0.08)] bg-white px-4 pt-3"
+				style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom))" }}
+			>
 				<label className="text-sm font-bold text-[#14233a]" htmlFor="hf-reply-draft">
 					Your reply
 				</label>
@@ -136,19 +195,19 @@ export default function ChatReplyDesk({ conversationId, token, visitorName, visi
 					id="hf-reply-draft"
 					value={draft}
 					onChange={(event) => setDraft(event.target.value)}
-					rows={5}
+					rows={4}
 					maxLength={2000}
-					className="min-h-32 w-full rounded-2xl border border-[rgba(20,35,58,0.16)] px-3 py-3 text-base text-[#14233a]"
+					className="mt-1 min-h-28 w-full rounded-2xl border border-[rgba(20,35,58,0.16)] px-3 py-3 text-base text-[#14233a]"
 				/>
 				<button
 					type="submit"
 					disabled={sending || !draft.trim()}
-					className="flex min-h-12 items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white disabled:opacity-60"
+					className="mt-2 flex min-h-14 w-full items-center justify-center rounded-full bg-[#1f6fa8] text-base font-bold text-white disabled:opacity-60"
 				>
 					{sending ? "Sending…" : "Send"}
 				</button>
 				{error ? (
-					<p role="alert" className="text-sm text-[#14233a]">
+					<p role="alert" className="mt-2 text-sm text-[#14233a]">
 						{error}
 					</p>
 				) : null}

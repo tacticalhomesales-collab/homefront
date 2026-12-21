@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { planChatStartedEvents } from "@/lib/chatAnalytics";
 import { readTestMode } from "@/lib/contactTracking";
 import {
+	CHAT_THREAD_POLL_MS,
 	CONTACT_PROMPT_WAIT_MS,
 	initialPromptState,
 	normalizePrompt,
@@ -193,7 +194,7 @@ export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 			}
 		};
 		void tick();
-		const timer = window.setInterval(() => void tick(), 3000);
+		const timer = window.setInterval(() => void tick(), CHAT_THREAD_POLL_MS);
 		return () => {
 			alive = false;
 			window.clearInterval(timer);
