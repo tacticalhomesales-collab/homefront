@@ -3,12 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import BahRateTable from "@/components/site/BahRateTable";
+import BlogAuthorByline from "@/components/site/BlogAuthorByline";
+import BlogCards from "@/components/site/BlogCards";
+import { BlogArticleHero } from "@/components/site/BlogCover";
 import BlogCtas from "@/components/site/BlogCtas";
+import BlogIcon from "@/components/site/BlogIcons";
 import BlogRichText from "@/components/site/BlogRichText";
+import BlogStatStrip from "@/components/site/BlogStatStrip";
 import OrganicPage from "@/components/site/OrganicPage";
 import { homeDisplay } from "@/components/site/homeFont";
-import { BLOG_POSTS, blogArticleJsonLd, blogFaqJsonLd, blogPostBySlug, blogPostPath, formatBlogDate } from "@/lib/blogPosts";
+import { BLOG_POSTS, blogArticleJsonLd, blogFaqJsonLd, blogPostBySlug, blogPostPath, type BlogCardIcon } from "@/lib/blogPosts";
 import { pageMeta } from "@/lib/pageMeta";
+
+const TAKEAWAY_ICONS: BlogCardIcon[] = ["range", "wallet", "shield", "calendar"];
 
 export const dynamicParams = false;
 
@@ -29,6 +36,12 @@ export async function generateMetadata({
 		description: post.description,
 		path: blogPostPath(post.slug),
 		type: "article",
+		image: {
+			url: post.cover.src,
+			width: post.cover.width,
+			height: post.cover.height,
+			alt: post.cover.alt,
+		},
 	});
 }
 
@@ -48,20 +61,12 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 						← Blog
 					</Link>
 				</p>
-				<p className="text-[12px] font-semibold tracking-[0.16em] text-[#38bdf8] uppercase">{post.eyebrow}</p>
-				<h1 className={`${homeDisplay.className} mt-2 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-white md:text-[40px]`}>
+				<BlogArticleHero cover={post.cover} category={post.eyebrow} />
+				<h1 className={`${homeDisplay.className} mt-4 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-white md:text-[40px]`}>
 					{post.title}
 				</h1>
-				<p className="mt-3 text-sm leading-relaxed text-[#cbd5e1]">
-					<time dateTime={post.published}>{formatBlogDate(post.published)}</time>
-					{post.author ? (
-						<>
-							<span aria-hidden="true"> · </span>
-							{post.author}
-						</>
-					) : null}
-				</p>
-				{post.authorDetail ? <p className="mt-1 text-sm leading-relaxed text-[#cbd5e1]">{post.authorDetail}</p> : null}
+				<BlogAuthorByline published={post.published} />
+				{post.stats && post.stats.length > 0 ? <BlogStatStrip stats={post.stats} /> : null}
 				<p className="mt-4 text-base leading-relaxed text-[#e2e8f0]">
 					<BlogRichText text={post.lede} />
 				</p>
@@ -71,11 +76,11 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 						<h2 id="blog-takeaways-heading" className="text-[20px] font-semibold tracking-[-0.02em] text-white">
 							Plain-English Summary / Key Takeaways
 						</h2>
-						<ul className="mt-3 grid gap-2 text-[15px] leading-relaxed text-[#e2e8f0]">
-							{post.takeaways.map((item) => (
-								<li key={item} className="flex gap-2">
-									<span aria-hidden="true" className="text-[#fbbf24]">
-										•
+						<ul className="mt-3 grid gap-3 text-[15px] leading-relaxed text-[#e2e8f0]">
+							{post.takeaways.map((item, index) => (
+								<li key={item} className="flex gap-3">
+									<span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#2b4568] bg-[#101c2e] text-[#fbbf24]">
+										<BlogIcon name={TAKEAWAY_ICONS[index] ?? "shield"} className="h-4 w-4" />
 									</span>
 									<span>{item}</span>
 								</li>
@@ -93,6 +98,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 								</p>
 							))}
 						</div>
+						{section.cards && section.cards.length > 0 ? <BlogCards cards={section.cards} /> : null}
 						{section.showBahTable ? <BahRateTable /> : null}
 						{section.showDisclaimer && post.disclaimer ? (
 							<aside className="relative mt-5 overflow-hidden rounded-[16px] border border-[#fbbf24] bg-[#172840] p-4 md:p-5" aria-label="Buyer education disclaimer">

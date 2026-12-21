@@ -13,9 +13,20 @@ export const CAMP_PENDLETON_BAH_POST: BlogPost = {
 	published: "2026-12-21",
 	updated: "2026-12-21",
 	eyebrow: "Camp Pendleton BAH and PCS",
+	cover: {
+		src: "/photos/hero-dusk.jpg",
+		alt: "Dusk view of a North County home with warm interior lights",
+		width: 1920,
+		height: 1280,
+	},
 	author: "Kienan Wubs, DRE #02044387",
-	authorDetail: "Marine Corps veteran, HomeFront Realty Group, Stemmerman Realty Group",
+	authorDetail: "Marine Corps veteran, HomeFront Realty Group",
 	lede: "2027 Camp Pendleton (CA024) BAH ranges from $2,730 to $5,430 a month, effective January 1, 2027. Every published rate is lower than 2026, so households already here should understand rate protection before they budget a purchase.",
+	stats: [
+		{ value: "$2,730–$5,430", label: "2027 CA024 Range" },
+		{ value: "$3,921/mo", label: "E-5 With Dependents" },
+		{ value: "Protected", label: "Current 2026 Rates Kept" },
+	],
 	takeaways: [
 		"2027 Camp Pendleton (CA024) BAH ranges from $2,730 to $5,430 a month, effective January 1, 2027.",
 		"An E-5 with dependents receives $3,921 a month, or $47,052 a year. An E-5 without dependents receives $3,039 a month.",
@@ -35,9 +46,26 @@ export const CAMP_PENDLETON_BAH_POST: BlogPost = {
 			heading: "How BAH Rate Protection Works (37 U.S.C. § 403(b)(6))",
 			paragraphs: [
 				"BAH rate protection is the rule that can keep a higher allowance in place after a published decrease. Under 37 U.S.C. § 403(b)(6), a service member’s BAH generally does not drop solely because the published rate for that location and grade went down, as long as eligibility continues without a break.",
-				"Service members already stationed at Camp Pendleton who maintain uninterrupted BAH eligibility keep their higher 2026 rate. They do not take a pay cut just because the 2027 CA024 table is lower.",
-				"Rate protection ends with PCS orders to a new duty station, a reduction in pay grade, or a change in dependency status. After one of those events, the allowance is set from the rate that applies at that time.",
-				"New arrivals PCSing to Camp Pendleton in 2027 should budget using the 2027 rates. Rate protection does not carry a prior station’s BAH onto a new Camp Pendleton assignment.",
+			],
+			cards: [
+				{
+					icon: "shield",
+					badge: "Already stationed",
+					title: "Keep the higher 2026 rate",
+					body: "Service members already stationed at Camp Pendleton who maintain uninterrupted BAH eligibility keep their higher 2026 rate. They do not take a pay cut just because the 2027 CA024 table is lower.",
+				},
+				{
+					icon: "orders",
+					badge: "What ends protection",
+					title: "PCS, grade, or dependents",
+					body: "Rate protection ends with PCS orders to a new duty station, a reduction in pay grade, or a change in dependency status. After one of those events, the allowance is set from the rate that applies at that time.",
+				},
+				{
+					icon: "calendar",
+					badge: "New 2027 arrivals",
+					title: "Budget the 2027 rates",
+					body: "New arrivals PCSing to Camp Pendleton in 2027 should budget using the 2027 rates. Rate protection does not carry a prior station’s BAH onto a new Camp Pendleton assignment.",
+				},
 			],
 		},
 		{
@@ -53,21 +81,71 @@ export const CAMP_PENDLETON_BAH_POST: BlogPost = {
 			heading: "North County Neighborhoods Near Camp Pendleton",
 			paragraphs: [
 				"Camp Pendleton is massive (125,000+ acres), so commute time depends heavily on which gate and unit area you work at, not just miles to the base boundary. Drive the route at the hour you will actually leave.",
-				"Oceanside is the closest city to the Main Gate and San Luis Rey Gate, with coastal access and a wide mix of condos, townhomes, and single-family homes.",
-				"Fallbrook sits near the Fallbrook Naval Weapons Station and the back-gate side of the base. Larger lots, a quieter semi-rural feel, and avocado groves are common reasons households look there.",
-				"Bonsall lies between Oceanside and Fallbrook along Highway 76. Hillside neighborhoods and larger lots are typical of that stretch.",
-				"Vista and San Marcos sit in central North County along Highway 78. Newer master-planned areas and easy access to shopping and schools draw many military households.",
-				"Temecula is inland up Interstate 15. It is popular with military families looking for larger newer homes and family neighborhoods, trading a longer commute for more space.",
 				"For current closed-sales data, see the [North County market update](/market-report). City figures there are a snapshot of homes that already closed, not a price for one address.",
+			],
+			cards: [
+				{
+					icon: "gate",
+					badge: "Main Gate · Coastal",
+					title: "Oceanside",
+					body: "Oceanside is the closest city to the Main Gate and San Luis Rey Gate, with coastal access and a wide mix of condos, townhomes, and single-family homes.",
+				},
+				{
+					icon: "home",
+					badge: "Back Gate · Larger Lots",
+					title: "Fallbrook",
+					body: "Fallbrook sits near the Fallbrook Naval Weapons Station and the back-gate side of the base. Larger lots, a quieter semi-rural feel, and avocado groves are common reasons households look there.",
+				},
+				{
+					icon: "gate",
+					badge: "Hwy 76 · Hillsides",
+					title: "Bonsall",
+					body: "Bonsall lies between Oceanside and Fallbrook along Highway 76. Hillside neighborhoods and larger lots are typical of that stretch.",
+				},
+				{
+					icon: "home",
+					badge: "Hwy 78 · Central",
+					title: "Vista & San Marcos",
+					body: "Vista and San Marcos sit in central North County along Highway 78. Newer master-planned areas and easy access to shopping and schools draw many military households.",
+				},
+				{
+					icon: "home",
+					badge: "I-15 · Newer Homes",
+					title: "Temecula",
+					body: "Temecula is inland up Interstate 15. It is popular with military families looking for larger newer homes and family neighborhoods, trading a longer commute for more space.",
+				},
 			],
 		},
 		{
 			heading: "Practical Buy-vs-Rent Checklist for a 2027 PCS",
 			paragraphs: [
-				"Start with the orders. Note the report date, how long the tour is expected to last, and whether you can house-hunt before arrival or only after you check in.",
-				"If you buy, keep reserves for closing costs and for maintenance after you move in. A first-year repair, HOA special assessment, or insurance change is easier to handle when cash is set aside.",
-				"Write down the exit before you write an offer. When the next PCS orders arrive, the usual choices are selling the home or keeping it as a rental. Either path needs time, cash, and a plan that fits the next duty station.",
-				"Renting can be the cleaner fit when the tour is short, the report date is tight, or you want to learn the gates and neighborhoods before you buy. Buying can fit when the household expects to stay long enough to absorb closing costs and still has a workable exit.",
+				"Use this checklist before you choose a lease or a purchase for a 2027 Camp Pendleton PCS.",
+			],
+			cards: [
+				{
+					icon: "calendar",
+					badge: "Timeline",
+					title: "Tour length and report date",
+					body: "Start with the orders. Note the report date, how long the tour is expected to last, and whether you can house-hunt before arrival or only after you check in.",
+				},
+				{
+					icon: "reserve",
+					badge: "Cash reserves",
+					title: "Closing and maintenance",
+					body: "If you buy, keep reserves for closing costs and for maintenance after you move in. A first-year repair, HOA special assessment, or insurance change is easier to handle when cash is set aside.",
+				},
+				{
+					icon: "exit",
+					badge: "Next orders",
+					title: "Sell or keep as a rental",
+					body: "Write down the exit before you write an offer. When the next PCS orders arrive, the usual choices are selling the home or keeping it as a rental. Either path needs time, cash, and a plan that fits the next duty station.",
+				},
+				{
+					icon: "home",
+					badge: "Buy or rent",
+					title: "Match the housing choice to the tour",
+					body: "Renting can be the cleaner fit when the tour is short, the report date is tight, or you want to learn the gates and neighborhoods before you buy. Buying can fit when the household expects to stay long enough to absorb closing costs and still has a workable exit.",
+				},
 			],
 		},
 	],

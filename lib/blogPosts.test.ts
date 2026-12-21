@@ -27,14 +27,19 @@ const bahPostBanned =
 assert.equal(BLOG_POSTS.length, 3);
 assert.equal(BLOG_POSTS[0]?.slug, CAMP_PENDLETON_BAH_POST_SLUG);
 assert.equal(BLOG_POSTS[0]?.title, "2027 Camp Pendleton BAH Rates & VA Home Buying Guide");
+assert.equal(BLOG_POSTS[0]?.cover.src, "/photos/hero-dusk.jpg");
 assert.equal(BLOG_POSTS[1]?.title, "How Does Selling a Home in Fallbrook or North County Work?");
+assert.equal(BLOG_POSTS[1]?.cover.src, "/photos/hero-luxury.jpg");
 assert.equal(BLOG_POSTS[2]?.title, "PCSing to Camp Pendleton? How to Choose Between Fallbrook, Oceanside, and Temecula");
+assert.equal(BLOG_POSTS[2]?.cover.src, "/photos/hero-d3.jpg");
 
 for (const post of BLOG_POSTS) {
 	assert.ok(post.slug.length > 8, post.slug);
 	assert.equal(blogPostBySlug(post.slug)?.title, post.title);
 	assert.ok(post.sections.length >= 4, post.slug);
 	assert.ok(post.faqs.length >= 3, post.slug);
+	assert.ok(post.cover.src.startsWith("/photos/"), post.slug);
+	assert.ok(post.cover.alt.length > 8, post.slug);
 	const copy = blogPostCopy(post);
 	if (post.slug === CAMP_PENDLETON_BAH_POST_SLUG) {
 		assert.equal(bahPostBanned.test(copy), false, `${post.slug} contains banned copy`);
@@ -84,6 +89,14 @@ assert.equal(bahCopy.includes("O-1E"), true);
 assert.equal(bahCopy.includes("O-2E"), true);
 assert.equal(bahCopy.includes("O-3E"), true);
 assert.equal(bahCopy.includes("125,000+ acres"), true);
+assert.equal(bahCopy.includes("$2,730–$5,430"), true);
+assert.equal(bahCopy.includes("$3,921/mo"), true);
+assert.equal(bahCopy.includes("Current 2026 Rates Kept"), true);
+assert.equal(bahCopy.includes("Main Gate · Coastal"), true);
+assert.equal(bahCopy.includes("Back Gate · Larger Lots"), true);
+assert.equal(bahCopy.includes("Hwy 76 · Hillsides"), true);
+assert.equal(bahCopy.includes("Hwy 78 · Central"), true);
+assert.equal(bahCopy.includes("I-15 · Newer Homes"), true);
 assert.equal(/median|homes sold|\$922,500|\$835,000|\$716,500/i.test(bahCopy), false);
 
 assert.equal(CAMP_PENDLETON_BAH_2027.length, 21);
@@ -128,6 +141,7 @@ assert.equal(campPendletonBahCopy().includes("O-3E"), true);
 const bahArticle = blogArticleJsonLd(bahPost!);
 assert.equal((bahArticle.author as { "@type": string; name: string })["@type"], "Person");
 assert.equal((bahArticle.author as { name: string }).name, "Kienan Wubs");
+assert.equal(bahArticle.image, "https://www.thehomefront.ai/photos/hero-dusk.jpg");
 
 const paths = blogSitemapPaths();
 assert.equal(paths.includes("/blog"), true);
@@ -146,6 +160,10 @@ const blogIndex = readFileSync(new URL("../app/blog/page.tsx", import.meta.url),
 const blogArticle = readFileSync(new URL("../app/blog/[slug]/page.tsx", import.meta.url), "utf8");
 const blogCtas = readFileSync(new URL("../components/site/BlogCtas.tsx", import.meta.url), "utf8");
 const bahTable = readFileSync(new URL("../components/site/BahRateTable.tsx", import.meta.url), "utf8");
+const blogCover = readFileSync(new URL("../components/site/BlogCover.tsx", import.meta.url), "utf8");
+const blogByline = readFileSync(new URL("../components/site/BlogAuthorByline.tsx", import.meta.url), "utf8");
+const blogStats = readFileSync(new URL("../components/site/BlogStatStrip.tsx", import.meta.url), "utf8");
+const blogCards = readFileSync(new URL("../components/site/BlogCards.tsx", import.meta.url), "utf8");
 const homeWorthCta = readFileSync(new URL("../components/site/HomeWorthCta.tsx", import.meta.url), "utf8");
 const organic = readFileSync(new URL("../components/site/OrganicPage.tsx", import.meta.url), "utf8");
 const sitemapFile = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
@@ -158,8 +176,20 @@ assert.equal(blogArticle.includes("dynamicParams = false"), true);
 assert.equal(blogArticle.includes("blogArticleJsonLd"), true);
 assert.equal(blogArticle.includes("blogFaqJsonLd"), true);
 assert.equal(blogArticle.includes("BahRateTable"), true);
+assert.equal(blogArticle.includes("image:"), true);
+assert.equal(blogArticle.includes("post.cover.src"), true);
 assert.equal(blogArticle.includes("#172840"), true);
 assert.equal(blogArticle.includes("#fbbf24"), true);
+assert.equal(blogIndex.includes("rounded-t-2xl") || blogCover.includes("rounded-t-2xl"), true);
+assert.equal(blogCover.includes("hero-dusk") || blogIndex.includes("post.cover"), true);
+assert.equal(blogByline.includes("/photos/team-kienan.jpg") || blogByline.includes("BLOG_AUTHOR_PHOTO"), true);
+assert.equal(blogByline.includes("object-top"), true);
+assert.equal(blogByline.includes("h-12 w-12"), true);
+assert.equal(blogByline.includes("overflow-hidden rounded-full"), true);
+assert.equal(blogByline.includes("#2b4568"), true);
+assert.equal(blogStats.includes("#172840"), true);
+assert.equal(blogStats.includes("#2b4568"), true);
+assert.equal(blogCards.includes("#172840"), true);
 assert.equal(bahTable.includes("md:hidden"), true);
 assert.equal(bahTable.includes("overflow-x-auto"), true);
 assert.equal(blogCtas.includes("/consultation?offer=seller") || homeWorthCta.includes("/consultation?offer=seller"), true);
@@ -168,6 +198,11 @@ assert.equal(blogCtas.includes("/buying"), true);
 assert.equal(sitemapFile.includes("indexableSitemapPaths"), true);
 assert.equal(/\bmortgage\b|\bloan\b|VA loan|contractor|gunnery|gunny|gysgt/i.test(blogIndex + organic), false);
 assert.equal(/\bfree\b|no[- ]obligation|local realtor/i.test(blogIndex), false);
-assert.equal(/\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt/i.test(blogArticle + blogCtas + bahTable + organic), false);
+assert.equal(
+	/\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt/i.test(
+		blogArticle + blogCtas + bahTable + organic + blogCover + blogByline + blogStats + blogCards,
+	),
+	false,
+);
 
 console.log("blog posts tests passed");

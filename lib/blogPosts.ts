@@ -6,11 +6,33 @@ export const SITE_ORIGIN = "https://www.thehomefront.ai";
 
 export type BlogFaq = { question: string; answer: string };
 
+export type BlogCover = {
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+};
+
+export type BlogStat = {
+	value: string;
+	label: string;
+};
+
+export type BlogCardIcon = "range" | "wallet" | "shield" | "calendar" | "orders" | "reserve" | "exit" | "home" | "gate";
+
+export type BlogCard = {
+	title: string;
+	body: string;
+	badge?: string;
+	icon?: BlogCardIcon;
+};
+
 export type BlogSection = {
 	heading: string;
 	paragraphs: string[];
 	showBahTable?: boolean;
 	showDisclaimer?: boolean;
+	cards?: BlogCard[];
 };
 
 export type BlogPost = {
@@ -23,12 +45,17 @@ export type BlogPost = {
 	lede: string;
 	sections: BlogSection[];
 	faqs: BlogFaq[];
+	cover: BlogCover;
 	author?: string;
 	authorDetail?: string;
 	takeaways?: string[];
+	stats?: BlogStat[];
 	disclaimer?: string;
 	cta?: "default" | "pcs";
 };
+
+export const BLOG_AUTHOR_BYLINE = "Kienan Wubs, DRE #02044387 · Marine Corps veteran, HomeFront Realty Group";
+export const BLOG_AUTHOR_PHOTO = "/photos/team-kienan.jpg";
 
 const fallbrookMarket = MARKET_REPORT_CITIES.find((city) => city.id === "fallbrook");
 const oceansideMarket = MARKET_REPORT_CITIES.find((city) => city.id === "oceanside");
@@ -54,6 +81,14 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		published: "2026-12-19",
 		updated: "2026-12-19",
 		eyebrow: "Selling in North County",
+		cover: {
+			src: "/photos/hero-luxury.jpg",
+			alt: "Modern two-story home with warm interior lights at dusk",
+			width: 1600,
+			height: 1067,
+		},
+		author: "Kienan Wubs, DRE #02044387",
+		authorDetail: "Marine Corps veteran, HomeFront Realty Group",
 		lede: "Selling a home here follows a familiar California path. The local work is pricing the specific house, preparing it, and matching the listing plan to the street it sits on.",
 		sections: [
 			{
@@ -119,6 +154,14 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		published: "2026-12-19",
 		updated: "2026-12-19",
 		eyebrow: "PCS and neighborhoods",
+		cover: {
+			src: "/photos/hero-d3.jpg",
+			alt: "Palm-lined street at sunset leading to the ocean",
+			width: 1152,
+			height: 864,
+		},
+		author: "Kienan Wubs, DRE #02044387",
+		authorDetail: "Marine Corps veteran, HomeFront Realty Group",
 		lede: "Camp Pendleton sits on the north side of Oceanside and west of Fallbrook. Temecula is farther inland, in southwest Riverside County. The right town depends on the gate you will use, the housing type you want, and the drive at the hour you will actually leave.",
 		sections: [
 			{
@@ -210,8 +253,15 @@ export function blogPostCopy(post: BlogPost): string {
 		post.lede,
 		post.author ?? "",
 		post.authorDetail ?? "",
+		post.cover.src,
+		post.cover.alt,
 		...(post.takeaways ?? []),
-		...post.sections.flatMap((section) => [section.heading, ...section.paragraphs]),
+		...(post.stats ?? []).flatMap((stat) => [stat.value, stat.label]),
+		...post.sections.flatMap((section) => [
+			section.heading,
+			...section.paragraphs,
+			...(section.cards ?? []).flatMap((card) => [card.badge ?? "", card.title, card.body]),
+		]),
 		...post.faqs.flatMap((faq) => [faq.question, faq.answer]),
 		post.disclaimer ?? "",
 		post.sections.some((section) => section.showBahTable) ? campPendletonBahCopy() : "",
@@ -229,6 +279,7 @@ export function blogArticleJsonLd(post: BlogPost): Record<string, unknown> {
 		dateModified: post.updated,
 		mainEntityOfPage: url,
 		url,
+		image: `${SITE_ORIGIN}${post.cover.src}`,
 		author: post.author
 			? {
 					"@type": "Person",
