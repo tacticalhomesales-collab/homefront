@@ -196,7 +196,23 @@ assert.equal(postBody.hf_test, "1");
 assert.equal(shouldRememberOneTapDismiss({ isDismissedMoment: () => true, getDismissedReason: () => "credential_returned" }), false);
 assert.equal(shouldRememberOneTapDismiss({ isDismissedMoment: () => true, getDismissedReason: () => "cancel_called" }), false);
 assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true, getSkippedReason: () => "user_cancel" }), true);
+assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true, getSkippedReason: () => "tap_outside" }), true);
+assert.equal(shouldRememberOneTapDismiss({ isDismissedMoment: () => true, getDismissedReason: () => "dismissed" }), true);
 assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => false, isDismissedMoment: () => false }), false);
+assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true, getSkippedReason: () => "" }), false);
+assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true }), false);
+assert.equal(shouldRememberOneTapDismiss({ isNotDisplayed: () => true, getNotDisplayedReason: () => "opt_out_or_no_session" }), false);
+assert.equal(shouldRememberOneTapDismiss({ isNotDisplayed: () => true, getNotDisplayedReason: () => "browser_not_supported" }), false);
+assert.equal(shouldRememberOneTapDismiss({ isNotDisplayed: () => true, getNotDisplayedReason: () => "unregistered_origin" }), false);
+assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true, getSkippedReason: () => "auto_cancel" }), false);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/",
+		dismissedAt: null,
+	}),
+	true,
+);
 
 const validCheck = validateGoogleTokenPayload(validPayload(), CLIENT_ID, NOW);
 assert.equal(validCheck.ok, true);

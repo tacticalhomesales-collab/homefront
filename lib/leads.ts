@@ -51,11 +51,22 @@ function isCaliforniaLocation(raw: string | null | undefined): boolean {
 	return false;
 }
 
-export async function createSupabaseLead(payload: LeadPayload) {
+type PreparedLeadWrite =
+	| { ok: false; error: string }
+	| {
+			ok: true;
+			lead_name: string;
+			lead_phone: string;
+			lead_email: string | null;
+			ref_code: string | null;
+			finalJourney: Record<string, any> | null;
+	  };
+
+function prepareLeadWrite(payload: LeadPayload): PreparedLeadWrite {
 	const { ref_code = null, journey = null, notes = null } = payload;
 	const lead_name = normalizeStoredLeadName(payload.lead_name);
 	const contact = resolveLeadContact(payload.lead_phone, payload.lead_email);
-	if (!contact.ok) return { ok: false as const, error: contact.message };
+	if (!contact.ok) return { ok: false, error: contact.message };
 	const lead_phone = contact.phone;
 	const lead_email = contact.email;
 
@@ -139,15 +150,75 @@ export async function createSupabaseLead(payload: LeadPayload) {
 		finalJourney = Object.keys(baseJourney).length ? baseJourney : null;
 	}
 
+	return { ok: true, lead_name, lead_phone, lead_email, ref_code, finalJourney };
+}
+
+async function afterLeadWrite(input: {
+	leadRow: { id?: unknown } | null | undefined;
+	lead_name: string;
+	lead_phone: string;
+	lead_email: string | null;
+	ref_code: string | null;
+	finalJourney: Record<string, any> | null;
+}): Promise<void> {
+	const { leadRow, lead_name, lead_phone, lead_email, ref_code, finalJourney } = input;
+	if (!leadRow) return;
+	// Best-effort: ensure this person also exists in Referrers as a potential future referrer.
+	// This should never block lead creation; failures are logged and ignored.
+	try {
+		await ensureReferrer({
+			name: lead_name,
+			phone: lead_phone || null,
+			email: lead_email,
+			kind: "lead",
+			refCode: null,
+			referredByRefCode: ref_code,
+		});
+	} catch (e) {
+		console.error("Failed to ensure Referrers entry for lead", e);
+	}
+
+	// Best-effort: log a marketing_signup event for ambassador/partner tracking
+	// when a lead arrives with a ref_code. This is de-duplicated by a hash of
+	// phone/email plus the ambassador code so repeated submissions do not
+	// generate duplicate marketing payout events.
+	try {
+		if (ref_code) {
+			const contactHash = buildContactHash(lead_phone, lead_email);
+			if (contactHash) {
+				await supabaseAdmin
+					.from("MarketingSignups")
+					.upsert(
+						{
+							contact_hash: contactHash,
+							ambassador_code: ref_code,
+							lead_id: leadRow.id ?? null,
+							source: (finalJourney && typeof finalJourney.source === "string" && finalJourney.source.trim()) || "funnel",
+							event_type: "marketing_signup",
+						},
+						{ onConflict: "contact_hash,ambassador_code" }
+					)
+					.maybeSingle();
+			}
+		}
+	} catch (e) {
+		console.error("Failed to record marketing signup event", e);
+	}
+}
+
+export async function createSupabaseLead(payload: LeadPayload) {
+	const prepared = prepareLeadWrite(payload);
+	if (!prepared.ok) return prepared;
+
 	const { data, error } = await supabaseAdmin
 		.from("Leads")
 		.insert([
 			{
-				NAME: lead_name,
-				lead_phone,
-				lead_email,
-				ref_code,
-				journey: finalJourney,
+				NAME: prepared.lead_name,
+				lead_phone: prepared.lead_phone,
+				lead_email: prepared.lead_email,
+				ref_code: prepared.ref_code,
+				journey: prepared.finalJourney,
 				status: "new",
 			},
 		])
@@ -158,50 +229,34 @@ export async function createSupabaseLead(payload: LeadPayload) {
 	}
 
 	const leadRow = data && data[0];
+	await afterLeadWrite({ leadRow, ...prepared });
+	return { ok: true as const, lead: leadRow };
+}
 
-	// Best-effort: ensure this person also exists in Referrers as a potential future referrer.
-	// This should never block lead creation; failures are logged and ignored.
-	if (leadRow) {
-		try {
-			await ensureReferrer({
-				name: lead_name,
-				phone: lead_phone || null,
-				email: lead_email,
-				kind: "lead",
-				refCode: null,
-				referredByRefCode: ref_code,
-			});
-		} catch (e) {
-			console.error("Failed to ensure Referrers entry for lead", e);
-		}
+/** Enrich an existing address-only Step 1 row with Step 2 contact details. */
+export async function updateSupabaseLead(leadId: string, payload: LeadPayload) {
+	const prepared = prepareLeadWrite(payload);
+	if (!prepared.ok) return prepared;
 
-		// Best-effort: log a marketing_signup event for ambassador/partner tracking
-		// when a lead arrives with a ref_code. This is de-duplicated by a hash of
-		// phone/email plus the ambassador code so repeated submissions do not
-		// generate duplicate marketing payout events.
-		try {
-			if (ref_code) {
-				const contactHash = buildContactHash(lead_phone, lead_email);
-				if (contactHash) {
-					await supabaseAdmin
-						.from("MarketingSignups")
-						.upsert(
-							{
-								contact_hash: contactHash,
-								ambassador_code: ref_code,
-								lead_id: leadRow.id ?? null,
-								source: (finalJourney && typeof finalJourney.source === "string" && finalJourney.source.trim()) || "funnel",
-								event_type: "marketing_signup",
-							},
-							{ onConflict: "contact_hash,ambassador_code" }
-						)
-						.maybeSingle();
-				}
-			}
-		} catch (e) {
-			console.error("Failed to record marketing signup event", e);
-		}
+	const { data, error } = await supabaseAdmin
+		.from("Leads")
+		.update({
+			NAME: prepared.lead_name,
+			lead_phone: prepared.lead_phone,
+			lead_email: prepared.lead_email,
+			ref_code: prepared.ref_code,
+			journey: prepared.finalJourney,
+			status: "new",
+		})
+		.eq("id", leadId)
+		.select();
+
+	if (error) {
+		return { ok: false as const, error: error.message };
 	}
 
+	const leadRow = data && data[0];
+	if (!leadRow) return { ok: false as const, error: "lead_not_found" };
+	await afterLeadWrite({ leadRow, ...prepared });
 	return { ok: true as const, lead: leadRow };
 }
