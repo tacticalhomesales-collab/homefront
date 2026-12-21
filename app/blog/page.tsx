@@ -23,7 +23,7 @@ export default function BlogIndexPage() {
 					North County home questions
 				</h1>
 				<p className="mt-3 max-w-2xl text-base leading-relaxed text-[#cbd5e1]">
-					Short answers on selling, buying, and choosing a town for a Camp Pendleton move. New notes land here as they are written.
+					Short answers on selling, buying, Camp Pendleton BAH, and choosing a town for a PCS move. New notes land here as they are written.
 				</p>
 				<ul className="mt-6 grid gap-3">
 					{BLOG_POSTS.map((post) => (

@@ -7,15 +7,28 @@ import {
 	blogPostBySlug,
 	blogPostCopy,
 	blogSitemapPaths,
+	formatBlogDate,
 } from "./blogPosts";
+import { CAMP_PENDLETON_BAH_POST_SLUG } from "./blogCampPendletonPost";
+import {
+	CAMP_PENDLETON_BAH_2027,
+	bahChange,
+	campPendletonBahCopy,
+	formatBahChange,
+	formatBahDollars,
+} from "./campPendletonBah2027";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD } from "./marketReport";
 import { indexableSitemapPaths } from "./siteSitemap";
 
 const banned = /\bmortgage\b|\bloan\b|\brate\b|VA loan|contractor|gunnery|gunny|gysgt|\bBAH\b/i;
+const bahPostBanned =
+	/\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt|\bnmls\b|loan originator|interest rate|monthly payment|\bapr\b/i;
 
-assert.equal(BLOG_POSTS.length, 2);
-assert.equal(BLOG_POSTS[0]?.title, "How Does Selling a Home in Fallbrook or North County Work?");
-assert.equal(BLOG_POSTS[1]?.title, "PCSing to Camp Pendleton? How to Choose Between Fallbrook, Oceanside, and Temecula");
+assert.equal(BLOG_POSTS.length, 3);
+assert.equal(BLOG_POSTS[0]?.slug, CAMP_PENDLETON_BAH_POST_SLUG);
+assert.equal(BLOG_POSTS[0]?.title, "2027 Camp Pendleton BAH Rates & VA Home Buying Guide");
+assert.equal(BLOG_POSTS[1]?.title, "How Does Selling a Home in Fallbrook or North County Work?");
+assert.equal(BLOG_POSTS[2]?.title, "PCSing to Camp Pendleton? How to Choose Between Fallbrook, Oceanside, and Temecula");
 
 for (const post of BLOG_POSTS) {
 	assert.ok(post.slug.length > 8, post.slug);
@@ -23,7 +36,11 @@ for (const post of BLOG_POSTS) {
 	assert.ok(post.sections.length >= 4, post.slug);
 	assert.ok(post.faqs.length >= 3, post.slug);
 	const copy = blogPostCopy(post);
-	assert.equal(banned.test(copy), false, `${post.slug} contains banned copy`);
+	if (post.slug === CAMP_PENDLETON_BAH_POST_SLUG) {
+		assert.equal(bahPostBanned.test(copy), false, `${post.slug} contains banned copy`);
+	} else {
+		assert.equal(banned.test(copy), false, `${post.slug} contains banned copy`);
+	}
 	const article = blogArticleJsonLd(post);
 	assert.equal(article["@type"], "Article");
 	assert.equal(article.headline, post.title);
@@ -32,13 +49,85 @@ for (const post of BLOG_POSTS) {
 	assert.equal(faq?.["@type"], "FAQPage");
 }
 
-const selling = blogPostCopy(BLOG_POSTS[0]!);
+const selling = blogPostCopy(BLOG_POSTS[1]!);
 assert.equal(selling.includes(MARKET_REPORT_PERIOD), true);
 for (const city of MARKET_REPORT_CITIES) {
 	assert.equal(selling.includes(city.medianSalePrice), true, city.name);
 	assert.equal(selling.includes(String(city.homesSold)), true, city.name);
 }
-assert.equal(/\$[0-9]/.test(blogPostCopy(BLOG_POSTS[1]!)), false);
+assert.equal(/\$[0-9]/.test(blogPostCopy(BLOG_POSTS[2]!)), false);
+
+const bahPost = blogPostBySlug(CAMP_PENDLETON_BAH_POST_SLUG);
+assert.ok(bahPost);
+assert.equal(bahPost?.published, "2026-12-21");
+assert.equal(bahPost?.author, "Kienan Wubs, DRE #02044387");
+assert.equal(bahPost?.authorDetail?.includes("Marine Corps veteran"), true);
+assert.equal(formatBlogDate("2026-12-21"), "December 21, 2026");
+assert.equal(bahPost?.cta, "pcs");
+assert.equal((bahPost?.takeaways ?? []).length >= 3, true);
+assert.equal(bahPost?.disclaimer?.includes("not a lender quote, loan offer, or rate commitment"), true);
+assert.equal(bahPost?.faqs.length, 4);
+assert.equal(bahPost?.faqs[0]?.question, "Do I keep my 2026 BAH rate if I'm already at Camp Pendleton?");
+assert.equal(bahPost?.faqs[1]?.question, "What if I'm PCSing to Camp Pendleton in 2027?");
+assert.equal(bahPost?.faqs[2]?.question, "Can I use BAH to buy a home near Camp Pendleton?");
+assert.equal(bahPost?.faqs[3]?.question, "What happens when I get PCS orders again?");
+
+const bahCopy = blogPostCopy(bahPost!);
+assert.equal(bahCopy.includes("$2,730"), true);
+assert.equal(bahCopy.includes("$5,430"), true);
+assert.equal(bahCopy.includes("$3,921"), true);
+assert.equal(bahCopy.includes("$47,052"), true);
+assert.equal(bahCopy.includes("$3,039"), true);
+assert.equal(bahCopy.includes("37 U.S.C. § 403(b)(6)"), true);
+assert.equal(bahCopy.includes("/market-report"), true);
+assert.equal(bahCopy.includes("O-1E"), true);
+assert.equal(bahCopy.includes("O-2E"), true);
+assert.equal(bahCopy.includes("O-3E"), true);
+assert.equal(bahCopy.includes("125,000+ acres"), true);
+assert.equal(/median|homes sold|\$922,500|\$835,000|\$716,500/i.test(bahCopy), false);
+
+assert.equal(CAMP_PENDLETON_BAH_2027.length, 21);
+const expectedRows = [
+	["E-1 to E-4", 3564, 3627, 2730, 2739],
+	["E-5", 3921, 3963, 3039, 3093],
+	["E-6", 4344, 4398, 3255, 3324],
+	["E-7", 4437, 4494, 3582, 3642],
+	["E-8", 4542, 4596, 4011, 4056],
+	["E-9", 4725, 4779, 4131, 4182],
+	["W-1", 4362, 4419, 3447, 3513],
+	["W-2", 4482, 4536, 4008, 4053],
+	["W-3", 4608, 4662, 4146, 4197],
+	["W-4", 4767, 4824, 4359, 4416],
+	["W-5", 4965, 5019, 4461, 4518],
+	["O-1E", 4455, 4512, 3918, 3960],
+	["O-2E", 4587, 4644, 4104, 4152],
+	["O-3E", 4800, 4854, 4335, 4392],
+	["O-1", 3978, 4023, 3204, 3285],
+	["O-2", 4341, 4395, 3804, 3855],
+	["O-3", 4605, 4659, 4188, 4239],
+	["O-4", 5031, 5085, 4437, 4494],
+	["O-5", 5340, 5391, 4491, 4548],
+	["O-6", 5388, 5439, 4584, 4641],
+	["O-7 to O-10", 5430, 5484, 4665, 4725],
+] as const;
+for (const [index, expected] of expectedRows.entries()) {
+	const row = CAMP_PENDLETON_BAH_2027[index];
+	assert.ok(row);
+	assert.equal(row.grade, expected[0]);
+	assert.equal(row.withDependents2027, expected[1]);
+	assert.equal(row.withDependents2026, expected[2]);
+	assert.equal(row.withoutDependents2027, expected[3]);
+	assert.equal(row.withoutDependents2026, expected[4]);
+	assert.equal(bahChange(row.withDependents2027, row.withDependents2026) < 0, true, row.grade);
+	assert.equal(bahChange(row.withoutDependents2027, row.withoutDependents2026) < 0, true, row.grade);
+}
+assert.equal(formatBahDollars(3921), "$3,921");
+assert.equal(formatBahChange(3921, 3963), "−$42");
+assert.equal(campPendletonBahCopy().includes("O-3E"), true);
+
+const bahArticle = blogArticleJsonLd(bahPost!);
+assert.equal((bahArticle.author as { "@type": string; name: string })["@type"], "Person");
+assert.equal((bahArticle.author as { name: string }).name, "Kienan Wubs");
 
 const paths = blogSitemapPaths();
 assert.equal(paths.includes("/blog"), true);
@@ -56,6 +145,7 @@ for (const post of BLOG_POSTS) {
 const blogIndex = readFileSync(new URL("../app/blog/page.tsx", import.meta.url), "utf8");
 const blogArticle = readFileSync(new URL("../app/blog/[slug]/page.tsx", import.meta.url), "utf8");
 const blogCtas = readFileSync(new URL("../components/site/BlogCtas.tsx", import.meta.url), "utf8");
+const bahTable = readFileSync(new URL("../components/site/BahRateTable.tsx", import.meta.url), "utf8");
 const homeWorthCta = readFileSync(new URL("../components/site/HomeWorthCta.tsx", import.meta.url), "utf8");
 const organic = readFileSync(new URL("../components/site/OrganicPage.tsx", import.meta.url), "utf8");
 const sitemapFile = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
@@ -67,9 +157,17 @@ assert.equal(blogArticle.includes("generateMetadata"), true);
 assert.equal(blogArticle.includes("dynamicParams = false"), true);
 assert.equal(blogArticle.includes("blogArticleJsonLd"), true);
 assert.equal(blogArticle.includes("blogFaqJsonLd"), true);
+assert.equal(blogArticle.includes("BahRateTable"), true);
+assert.equal(blogArticle.includes("#172840"), true);
+assert.equal(blogArticle.includes("#fbbf24"), true);
+assert.equal(bahTable.includes("md:hidden"), true);
+assert.equal(bahTable.includes("overflow-x-auto"), true);
 assert.equal(blogCtas.includes("/consultation?offer=seller") || homeWorthCta.includes("/consultation?offer=seller"), true);
+assert.equal(blogCtas.includes("/consultation?offer=pcs"), true);
 assert.equal(blogCtas.includes("/buying"), true);
 assert.equal(sitemapFile.includes("indexableSitemapPaths"), true);
-assert.equal(banned.test(blogIndex + blogArticle + blogCtas + organic), false);
+assert.equal(/\bmortgage\b|\bloan\b|VA loan|contractor|gunnery|gunny|gysgt/i.test(blogIndex + organic), false);
+assert.equal(/\bfree\b|no[- ]obligation|local realtor/i.test(blogIndex), false);
+assert.equal(/\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt/i.test(blogArticle + blogCtas + bahTable + organic), false);
 
 console.log("blog posts tests passed");

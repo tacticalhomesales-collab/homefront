@@ -1,3 +1,5 @@
+import { CAMP_PENDLETON_BAH_POST } from "@/lib/blogCampPendletonPost";
+import { campPendletonBahCopy } from "@/lib/campPendletonBah2027";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_SOURCE_NOTE } from "@/lib/marketReport";
 
 export const SITE_ORIGIN = "https://www.thehomefront.ai";
@@ -7,6 +9,8 @@ export type BlogFaq = { question: string; answer: string };
 export type BlogSection = {
 	heading: string;
 	paragraphs: string[];
+	showBahTable?: boolean;
+	showDisclaimer?: boolean;
 };
 
 export type BlogPost = {
@@ -19,6 +23,11 @@ export type BlogPost = {
 	lede: string;
 	sections: BlogSection[];
 	faqs: BlogFaq[];
+	author?: string;
+	authorDetail?: string;
+	takeaways?: string[];
+	disclaimer?: string;
+	cta?: "default" | "pcs";
 };
 
 const fallbrookMarket = MARKET_REPORT_CITIES.find((city) => city.id === "fallbrook");
@@ -32,9 +41,11 @@ if (!fallbrookMarket || !oceansideMarket || !temeculaMarket) {
 /**
  * Question-style local and PCS articles. Add about two posts a month.
  * Keep copy on buying, selling, PCS, and neighborhoods.
- * Do not invent prices, counts, rates, or tables. Market figures must come from lib/marketReport.ts.
+ * Do not invent home prices, counts, or market stats. Market figures must come from lib/marketReport.ts.
+ * Official BAH tables may be published when every pay-grade figure is sourced.
  */
 export const BLOG_POSTS: readonly BlogPost[] = [
+	CAMP_PENDLETON_BAH_POST,
 	{
 		slug: "how-does-selling-a-home-in-fallbrook-or-north-county-work",
 		title: "How Does Selling a Home in Fallbrook or North County Work?",
@@ -180,6 +191,16 @@ export function blogPostBySlug(slug: string, posts: readonly BlogPost[] = BLOG_P
 	return posts.find((post) => post.slug === slug);
 }
 
+export function formatBlogDate(isoDate: string): string {
+	const [year, month, day] = isoDate.split("-").map(Number);
+	return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
+		month: "long",
+		day: "numeric",
+		year: "numeric",
+		timeZone: "UTC",
+	});
+}
+
 export function blogPostCopy(post: BlogPost): string {
 	return [
 		post.slug,
@@ -187,8 +208,13 @@ export function blogPostCopy(post: BlogPost): string {
 		post.description,
 		post.eyebrow,
 		post.lede,
+		post.author ?? "",
+		post.authorDetail ?? "",
+		...(post.takeaways ?? []),
 		...post.sections.flatMap((section) => [section.heading, ...section.paragraphs]),
 		...post.faqs.flatMap((faq) => [faq.question, faq.answer]),
+		post.disclaimer ?? "",
+		post.sections.some((section) => section.showBahTable) ? campPendletonBahCopy() : "",
 	].join("\n");
 }
 
@@ -203,11 +229,19 @@ export function blogArticleJsonLd(post: BlogPost): Record<string, unknown> {
 		dateModified: post.updated,
 		mainEntityOfPage: url,
 		url,
-		author: {
-			"@type": "Organization",
-			name: "HomeFront Realty Group",
-			url: SITE_ORIGIN,
-		},
+		author: post.author
+			? {
+					"@type": "Person",
+					name: "Kienan Wubs",
+					identifier: "DRE #02044387",
+					jobTitle: "Marine Corps veteran, HomeFront Realty Group, Stemmerman Realty Group",
+					url: `${SITE_ORIGIN}/team/kienan`,
+				}
+			: {
+					"@type": "Organization",
+					name: "HomeFront Realty Group",
+					url: SITE_ORIGIN,
+				},
 		publisher: {
 			"@type": "Organization",
 			name: "HomeFront Realty Group",
