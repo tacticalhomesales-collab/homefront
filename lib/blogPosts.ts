@@ -1,12 +1,45 @@
+import { FALLBROOK_BONSALL_POST } from "@/lib/blogFallbrookBonsallPost";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_SOURCE_NOTE } from "@/lib/marketReport";
 
 export const SITE_ORIGIN = "https://www.thehomefront.ai";
 
 export type BlogFaq = { question: string; answer: string };
 
+export type BlogCover = {
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+};
+
+export type BlogStat = {
+	value: string;
+	label: string;
+};
+
+export type BlogCard = {
+	title: string;
+	body: string;
+	badge?: string;
+};
+
+export type BlogComparisonRow = {
+	label: string;
+	fallbrook: string;
+	bonsall: string;
+};
+
+export type BlogComparison = {
+	heading: string;
+	caption: string;
+	columns: [string, string, string];
+	rows: BlogComparisonRow[];
+};
+
 export type BlogSection = {
 	heading: string;
 	paragraphs: string[];
+	cards?: BlogCard[];
 };
 
 export type BlogPost = {
@@ -19,7 +52,17 @@ export type BlogPost = {
 	lede: string;
 	sections: BlogSection[];
 	faqs: BlogFaq[];
+	cover?: BlogCover;
+	author?: string;
+	authorDetail?: string;
+	stats?: BlogStat[];
+	comparison?: BlogComparison;
+	cta?: "default" | "buyer";
+	ctaNote?: string;
 };
+
+export const BLOG_AUTHOR_BYLINE = "Kienan Wubs, DRE #02044387 · Marine Corps veteran, HomeFront Realty Group";
+export const BLOG_AUTHOR_PHOTO = "/photos/team-kienan.jpg";
 
 const fallbrookMarket = MARKET_REPORT_CITIES.find((city) => city.id === "fallbrook");
 const oceansideMarket = MARKET_REPORT_CITIES.find((city) => city.id === "oceanside");
@@ -32,9 +75,11 @@ if (!fallbrookMarket || !oceansideMarket || !temeculaMarket) {
 /**
  * Question-style local and PCS articles. Add about two posts a month.
  * Keep copy on buying, selling, PCS, and neighborhoods.
- * Do not invent prices, counts, rates, or tables. Market figures must come from lib/marketReport.ts.
+ * Do not invent prices, counts, rates, or tables. Market figures must come from lib/marketReport.ts
+ * or from a sourced Market Brief extract stored with the post.
  */
 export const BLOG_POSTS: readonly BlogPost[] = [
+	FALLBROOK_BONSALL_POST,
 	{
 		slug: "how-does-selling-a-home-in-fallbrook-or-north-county-work",
 		title: "How Does Selling a Home in Fallbrook or North County Work?",
@@ -180,6 +225,16 @@ export function blogPostBySlug(slug: string, posts: readonly BlogPost[] = BLOG_P
 	return posts.find((post) => post.slug === slug);
 }
 
+export function formatBlogDate(isoDate: string): string {
+	const [year, month, day] = isoDate.split("-").map(Number);
+	return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
+		month: "long",
+		day: "numeric",
+		year: "numeric",
+		timeZone: "UTC",
+	});
+}
+
 export function blogPostCopy(post: BlogPost): string {
 	return [
 		post.slug,
@@ -187,8 +242,22 @@ export function blogPostCopy(post: BlogPost): string {
 		post.description,
 		post.eyebrow,
 		post.lede,
-		...post.sections.flatMap((section) => [section.heading, ...section.paragraphs]),
+		post.author ?? "",
+		post.authorDetail ?? "",
+		post.cover?.src ?? "",
+		post.cover?.alt ?? "",
+		...(post.stats ?? []).flatMap((stat) => [stat.value, stat.label]),
+		post.comparison?.heading ?? "",
+		post.comparison?.caption ?? "",
+		...(post.comparison?.columns ?? []),
+		...(post.comparison?.rows ?? []).flatMap((row) => [row.label, row.fallbrook, row.bonsall]),
+		...post.sections.flatMap((section) => [
+			section.heading,
+			...section.paragraphs,
+			...(section.cards ?? []).flatMap((card) => [card.badge ?? "", card.title, card.body]),
+		]),
 		...post.faqs.flatMap((faq) => [faq.question, faq.answer]),
+		post.ctaNote ?? "",
 	].join("\n");
 }
 
@@ -203,11 +272,20 @@ export function blogArticleJsonLd(post: BlogPost): Record<string, unknown> {
 		dateModified: post.updated,
 		mainEntityOfPage: url,
 		url,
-		author: {
-			"@type": "Organization",
-			name: "HomeFront Realty Group",
-			url: SITE_ORIGIN,
-		},
+		...(post.cover ? { image: `${SITE_ORIGIN}${post.cover.src}` } : {}),
+		author: post.author
+			? {
+					"@type": "Person",
+					name: "Kienan Wubs",
+					identifier: "DRE #02044387",
+					jobTitle: "Marine Corps veteran, HomeFront Realty Group, Stemmerman Realty Group",
+					url: `${SITE_ORIGIN}/team/kienan`,
+				}
+			: {
+					"@type": "Organization",
+					name: "HomeFront Realty Group",
+					url: SITE_ORIGIN,
+				},
 		publisher: {
 			"@type": "Organization",
 			name: "HomeFront Realty Group",

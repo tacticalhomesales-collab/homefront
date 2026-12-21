@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
+import BlogAuthorByline from "@/components/site/BlogAuthorByline";
+import BlogCards from "@/components/site/BlogCards";
+import BlogCompareTable from "@/components/site/BlogCompareTable";
+import { BlogArticleHero } from "@/components/site/BlogCover";
 import BlogCtas from "@/components/site/BlogCtas";
+import BlogRichText from "@/components/site/BlogRichText";
+import BlogStatStrip from "@/components/site/BlogStatStrip";
 import OrganicPage from "@/components/site/OrganicPage";
 import { homeDisplay } from "@/components/site/homeFont";
 import { BLOG_POSTS, blogArticleJsonLd, blogFaqJsonLd, blogPostBySlug, blogPostPath } from "@/lib/blogPosts";
@@ -27,6 +33,16 @@ export async function generateMetadata({
 		description: post.description,
 		path: blogPostPath(post.slug),
 		type: "article",
+		...(post.cover
+			? {
+					image: {
+						url: post.cover.src,
+						width: post.cover.width,
+						height: post.cover.height,
+						alt: post.cover.alt,
+					},
+				}
+			: {}),
 	});
 }
 
@@ -40,25 +56,35 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 			<ContactTrackingReady />
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogArticleJsonLd(post)) }} />
 			{faqLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} /> : null}
-			<article className="mx-auto max-w-3xl px-4 pb-8 pt-4 md:px-8 md:pt-8">
+			<article className="mx-auto max-w-3xl px-4 pb-28 pt-4 md:px-8 md:pt-8">
 				<p className="text-sm font-bold">
 					<Link href="/blog" className="inline-flex min-h-11 items-center text-white underline underline-offset-2">
 						← Blog
 					</Link>
 				</p>
-				<p className="text-[12px] font-semibold tracking-[0.16em] text-[#38bdf8] uppercase">{post.eyebrow}</p>
-				<h1 className={`${homeDisplay.className} mt-2 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-white md:text-[40px]`}>
+				{post.cover ? <BlogArticleHero cover={post.cover} category={post.eyebrow} /> : (
+					<p className="text-[12px] font-semibold tracking-[0.16em] text-[#38bdf8] uppercase">{post.eyebrow}</p>
+				)}
+				<h1 className={`${homeDisplay.className} mt-4 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-white md:text-[40px]`}>
 					{post.title}
 				</h1>
-				<p className="mt-4 text-base leading-relaxed text-[#e2e8f0]">{post.lede}</p>
+				{post.author ? <BlogAuthorByline published={post.published} /> : null}
+				{post.stats && post.stats.length > 0 ? <BlogStatStrip stats={post.stats} /> : null}
+				<p className="mt-4 text-base leading-relaxed text-[#e2e8f0]">
+					<BlogRichText text={post.lede} />
+				</p>
+				{post.comparison ? <BlogCompareTable comparison={post.comparison} /> : null}
 				{post.sections.map((section) => (
 					<section key={section.heading} className="mt-8">
 						<h2 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-white">{section.heading}</h2>
 						<div className="mt-3 space-y-3 text-base leading-relaxed text-[#e2e8f0]">
 							{section.paragraphs.map((paragraph) => (
-								<p key={paragraph.slice(0, 64)}>{paragraph}</p>
+								<p key={paragraph.slice(0, 64)}>
+									<BlogRichText text={paragraph} />
+								</p>
 							))}
 						</div>
+						{section.cards && section.cards.length > 0 ? <BlogCards cards={section.cards} /> : null}
 					</section>
 				))}
 				<section className="mt-10 border-t border-[#2b4568] pt-6" aria-labelledby="blog-faq-heading">
@@ -68,11 +94,13 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 					{post.faqs.map((faq) => (
 						<details key={faq.question} className="border-b border-[#2b4568] py-3">
 							<summary className="cursor-pointer text-[16px] font-semibold leading-snug text-white">{faq.question}</summary>
-							<p className="mt-1.5 text-[15px] leading-relaxed text-[#cbd5e1]">{faq.answer}</p>
+							<p className="mt-1.5 text-[15px] leading-relaxed text-[#cbd5e1]">
+								<BlogRichText text={faq.answer} />
+							</p>
 						</details>
 					))}
 				</section>
-				<BlogCtas />
+				<BlogCtas variant={post.cta === "buyer" ? "buyer" : "default"} note={post.ctaNote} />
 			</article>
 		</OrganicPage>
 	);
