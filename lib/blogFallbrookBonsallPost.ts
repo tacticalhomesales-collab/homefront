@@ -4,7 +4,7 @@ export const FALLBROOK_BONSALL_POST_SLUG = "fallbrook-vs-bonsall-real-estate-gui
 
 export const FALLBROOK_BONSALL_POST: BlogPost = {
 	slug: FALLBROOK_BONSALL_POST_SLUG,
-	title: "Buying in Fallbrook (92028) vs. Bonsall (92003): Horse Creek Ridge, Citro, De Luz & Bonsall",
+	title: "Buying in Fallbrook vs. Bonsall: Comparing Horse Creek Ridge, Citro, De Luz, and Bonsall",
 	description:
 		"Fallbrook vs Bonsall real estate: 92028 and 92003 medians, Horse Creek Ridge vs Citro Fallbrook, De Luz Fallbrook homes, and buyer checks before you write.",
 	published: "2026-12-21",

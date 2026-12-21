@@ -21,8 +21,12 @@ assert.equal(BLOG_POSTS.length, 3);
 assert.equal(BLOG_POSTS[0]?.slug, FALLBROOK_BONSALL_POST_SLUG);
 assert.equal(
 	BLOG_POSTS[0]?.title,
-	"Buying in Fallbrook (92028) vs. Bonsall (92003): Horse Creek Ridge, Citro, De Luz & Bonsall",
+	"Buying in Fallbrook vs. Bonsall: Comparing Horse Creek Ridge, Citro, De Luz, and Bonsall",
 );
+assert.equal(BLOG_POSTS[0]?.title.includes("92028"), false);
+assert.equal(BLOG_POSTS[0]?.title.includes("92003"), false);
+assert.equal(BLOG_POSTS[0]?.description.includes("92028"), true);
+assert.equal(BLOG_POSTS[0]?.description.includes("92003"), true);
 assert.equal(BLOG_POSTS[1]?.title, "How Does Selling a Home in Fallbrook or North County Work?");
 assert.equal(BLOG_POSTS[2]?.title, "PCSing to Camp Pendleton? How to Choose Between Fallbrook, Oceanside, and Temecula");
 
@@ -95,6 +99,12 @@ for (const phrase of [
 assert.equal(briefCopy.includes("$920K"), true);
 assert.equal(briefCopy.includes("$1.324M"), true);
 assert.equal(briefCopy.includes("$853K"), true);
+assert.equal(briefCopy.includes("92028"), true);
+assert.equal(briefCopy.includes("92003"), true);
+assert.equal(marketBrief?.stats?.[0]?.label.includes("92028"), true);
+assert.equal(marketBrief?.stats?.[1]?.label.includes("92003"), true);
+assert.equal(marketBrief?.comparison?.columns[1]?.includes("92028"), true);
+assert.equal(marketBrief?.comparison?.columns[2]?.includes("92003"), true);
 
 const briefWords = [
 	marketBrief!.lede,
