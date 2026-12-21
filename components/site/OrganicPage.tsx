@@ -18,7 +18,11 @@ export default function OrganicPage({ children }: { children: ReactNode }) {
 				<p>Kienan Wubs, DRE #02044387, Stemmerman Realty Group</p>
 				<p className="mt-2">
 					<Link href="/blog" className="underline underline-offset-2 hover:text-white">
-						Blog
+						Market Brief
+					</Link>
+					<span aria-hidden="true"> · </span>
+					<Link href="/areas" className="underline underline-offset-2 hover:text-white">
+						Areas
 					</Link>
 					<span aria-hidden="true"> · </span>
 					<Link href="/neighbor-news" className="underline underline-offset-2 hover:text-white">

@@ -4,6 +4,7 @@ import {
 	BLOG_POSTS,
 	blogArticleJsonLd,
 	blogFaqJsonLd,
+	blogIndexJsonLd,
 	blogPostBySlug,
 	blogPostCopy,
 	blogSitemapPaths,
@@ -72,9 +73,9 @@ assert.equal(bahPost?.cta, "pcs");
 assert.equal((bahPost?.takeaways ?? []).length >= 3, true);
 assert.equal(bahPost?.disclaimer?.includes("not a lender quote, loan offer, or rate commitment"), true);
 assert.equal(bahPost?.faqs.length, 4);
-assert.equal(bahPost?.faqs[0]?.question, "Do I keep my 2026 BAH rate if I'm already at Camp Pendleton?");
-assert.equal(bahPost?.faqs[1]?.question, "What if I'm PCSing to Camp Pendleton in 2027?");
-assert.equal(bahPost?.faqs[2]?.question, "Can I use BAH to buy a home near Camp Pendleton?");
+assert.equal(bahPost?.faqs[0]?.question, "Do I keep Camp Pendleton BAH rate protection if I am already stationed here?");
+assert.equal(bahPost?.faqs[1]?.question, "What BAH should I use if I PCS to Camp Pendleton in 2027?");
+assert.equal(bahPost?.faqs[2]?.question, "Can I use BAH when buying a home near Camp Pendleton?");
 assert.equal(bahPost?.faqs[3]?.question, "What happens when I get PCS orders again?");
 
 const bahCopy = blogPostCopy(bahPost!);
@@ -97,6 +98,20 @@ assert.equal(bahCopy.includes("Back Gate · Larger Lots"), true);
 assert.equal(bahCopy.includes("Hwy 76 · Hillsides"), true);
 assert.equal(bahCopy.includes("Hwy 78 · Central"), true);
 assert.equal(bahCopy.includes("I-15 · Newer Homes"), true);
+for (const phrase of [
+	"2027 Camp Pendleton BAH rates",
+	"Camp Pendleton BAH 2027",
+	"Camp Pendleton ZIP code BAH",
+	"buying a home near Camp Pendleton",
+	"Camp Pendleton BAH rate protection",
+	"best neighborhoods near Camp Pendleton",
+	"PCS to Camp Pendleton",
+	"92055",
+	"CA024",
+]) {
+	assert.equal(bahCopy.toLowerCase().includes(phrase.toLowerCase()), true, phrase);
+}
+assert.equal(bahPost?.cover.alt.toLowerCase().includes("2027 camp pendleton bah rates"), true);
 assert.equal(/median|homes sold|\$922,500|\$835,000|\$716,500/i.test(bahCopy), false);
 
 assert.equal(CAMP_PENDLETON_BAH_2027.length, 21);
@@ -142,6 +157,7 @@ const bahArticle = blogArticleJsonLd(bahPost!);
 assert.equal((bahArticle.author as { "@type": string; name: string })["@type"], "Person");
 assert.equal((bahArticle.author as { name: string }).name, "Kienan Wubs");
 assert.equal(bahArticle.image, "https://www.thehomefront.ai/photos/hero-dusk.jpg");
+assert.equal(blogIndexJsonLd()["@type"], "CollectionPage");
 
 const paths = blogSitemapPaths();
 assert.equal(paths.includes("/blog"), true);
@@ -151,6 +167,7 @@ for (const post of BLOG_POSTS) {
 
 const sitemap = indexableSitemapPaths();
 assert.equal(sitemap.includes("/blog"), true);
+assert.equal(sitemap.includes("/blog/2027-camp-pendleton-bah-rates-va-buying-guide"), true);
 assert.equal(sitemap.includes("/neighbor-news"), true);
 for (const post of BLOG_POSTS) {
 	assert.equal(sitemap.includes(`/blog/${post.slug}`), true);
@@ -167,7 +184,26 @@ const blogCards = readFileSync(new URL("../components/site/BlogCards.tsx", impor
 const homeWorthCta = readFileSync(new URL("../components/site/HomeWorthCta.tsx", import.meta.url), "utf8");
 const organic = readFileSync(new URL("../components/site/OrganicPage.tsx", import.meta.url), "utf8");
 const sitemapFile = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
+const header = readFileSync(new URL("../components/site/SiteHeader.tsx", import.meta.url), "utf8");
+const homeScreen = readFileSync(new URL("../components/site/HomeScreen.tsx", import.meta.url), "utf8");
+const footer = readFileSync(new URL("../components/site/SiteFooter.tsx", import.meta.url), "utf8");
+const complianceFooter = readFileSync(new URL("../app/consultation/ComplianceFooter.tsx", import.meta.url), "utf8");
 
+assert.equal(blogIndex.includes("blogIndexJsonLd"), true);
+assert.equal(blogIndex.includes("Market Brief"), true);
+assert.equal(header.includes('{ href: "/blog", label: "Market Brief" }'), true);
+assert.equal(homeScreen.includes('href="/blog"'), true);
+assert.equal(homeScreen.includes('label="Market Brief"'), true);
+assert.equal(homeScreen.includes("2027 Camp Pendleton BAH, PCS guides, and North County answers."), true);
+assert.equal(homeScreen.includes('label="Market report"'), false);
+assert.equal(header.includes('{ href: "/areas", label: "Areas" }'), false);
+assert.equal(footer.includes("Market Brief"), true);
+assert.equal(footer.includes('href="/areas"'), true);
+assert.equal(footer.includes(">Blog<"), false);
+assert.equal(organic.includes("Market Brief"), true);
+assert.equal(organic.includes('href="/areas"'), true);
+assert.equal(complianceFooter.includes("Market Brief"), true);
+assert.equal(complianceFooter.includes('href="/areas"'), true);
 assert.equal(blogIndex.includes("#101c2e") || organic.includes("#101c2e"), true);
 assert.equal(organic.includes("← Home") || organic.includes("homeLink"), true);
 assert.equal(organic.includes("Kienan Wubs, DRE #02044387, Stemmerman Realty Group"), true);

@@ -33,7 +33,9 @@ export default function SiteFooter() {
 				<nav aria-label="Footer" className="mt-3 flex flex-wrap items-center justify-center text-sm">
 					<Link href="/team" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Team</Link>
 					<span aria-hidden="true">·</span>
-					<Link href="/blog" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Blog</Link>
+					<Link href="/areas" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Areas</Link>
+					<span aria-hidden="true">·</span>
+					<Link href="/blog" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Market Brief</Link>
 					<span aria-hidden="true">·</span>
 					<Link href="/privacy-policy" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Privacy</Link>
 					<span aria-hidden="true">·</span>

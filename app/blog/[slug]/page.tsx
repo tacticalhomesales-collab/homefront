@@ -58,7 +58,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 			<article className="mx-auto max-w-3xl px-4 pb-8 pt-4 md:px-8 md:pt-8">
 				<p className="text-sm font-bold">
 					<Link href="/blog" className="inline-flex min-h-11 items-center text-white underline underline-offset-2">
-						← Blog
+						← Market Brief
 					</Link>
 				</p>
 				<BlogArticleHero cover={post.cover} category={post.eyebrow} />

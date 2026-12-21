@@ -83,7 +83,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		eyebrow: "Selling in North County",
 		cover: {
 			src: "/photos/hero-luxury.jpg",
-			alt: "Modern two-story home with warm interior lights at dusk",
+			alt: "Modern North County home at dusk for a Fallbrook and North County selling guide",
 			width: 1600,
 			height: 1067,
 		},
@@ -156,7 +156,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		eyebrow: "PCS and neighborhoods",
 		cover: {
 			src: "/photos/hero-d3.jpg",
-			alt: "Palm-lined street at sunset leading to the ocean",
+			alt: "Palm-lined coastal street at sunset for a PCS to Camp Pendleton neighborhood guide",
 			width: 1152,
 			height: 864,
 		},
@@ -310,6 +310,24 @@ export function blogFaqJsonLd(post: BlogPost): Record<string, unknown> | null {
 			"@type": "Question",
 			name: faq.question,
 			acceptedAnswer: { "@type": "Answer", text: faq.answer },
+		})),
+	};
+}
+
+export function blogIndexJsonLd(posts: readonly BlogPost[] = BLOG_POSTS): Record<string, unknown> {
+	return {
+		"@context": "https://schema.org",
+		"@type": "CollectionPage",
+		name: "Market Brief",
+		url: `${SITE_ORIGIN}/blog`,
+		description:
+			"HomeFront Market Brief on 2027 Camp Pendleton BAH rates, PCS moves, and buying or selling in North County.",
+		hasPart: posts.map((post) => ({
+			"@type": "Article",
+			headline: post.title,
+			url: `${SITE_ORIGIN}${blogPostPath(post.slug)}`,
+			datePublished: post.published,
+			image: `${SITE_ORIGIN}${post.cover.src}`,
 		})),
 	};
 }
