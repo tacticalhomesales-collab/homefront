@@ -24,7 +24,9 @@ export default function ComplianceFooter({ tone = "dark" }: { tone?: "dark" | "l
         <span>Equal Housing Opportunity</span>
       </p>
       <p className="mt-2">
-        <Link href="/blog" className={light ? "underline underline-offset-2 hover:text-[#14233a]" : "underline underline-offset-2 hover:text-white"}>Blog</Link>
+        <Link href="/blog" className={light ? "underline underline-offset-2 hover:text-[#14233a]" : "underline underline-offset-2 hover:text-white"}>Market Brief</Link>
+        <span aria-hidden="true"> · </span>
+        <Link href="/areas" className={light ? "underline underline-offset-2 hover:text-[#14233a]" : "underline underline-offset-2 hover:text-white"}>Areas</Link>
         <span aria-hidden="true"> · </span>
         <Link href="/privacy-policy" className={light ? "underline underline-offset-2 hover:text-[#14233a]" : "underline underline-offset-2 hover:text-white"}>Privacy</Link>
         <span aria-hidden="true"> · </span>

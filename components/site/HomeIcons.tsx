@@ -32,6 +32,15 @@ export function TrendIcon({ className = "h-5 w-5" }: IconProps) {
 	);
 }
 
+export function BriefIcon({ className = "h-5 w-5" }: IconProps) {
+	return (
+		<svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+			<path d="M7 4.5h10v15H7z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+			<path d="M10 8.5h4M10 12h4M10 15.5h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+		</svg>
+	);
+}
+
 export function ChartIcon({ className = "h-5 w-5" }: IconProps) {
 	return (
 		<svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
