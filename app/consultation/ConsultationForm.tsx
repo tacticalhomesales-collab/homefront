@@ -5,6 +5,7 @@ import SuccessNext from "@/components/site/SuccessNext";
 import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { EITHER_CHANNEL_CONSENT } from "@/lib/leadContact";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { buildApiUrl } from "@/lib/publicApp";
 
 const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-1.5 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
@@ -72,6 +73,7 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
       return;
     }
     setState("saved");
+    rememberLeadFormSubmit({ name });
     trackContactAction("lead");
   }
 

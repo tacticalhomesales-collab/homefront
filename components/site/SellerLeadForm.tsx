@@ -5,6 +5,7 @@ import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
@@ -425,6 +426,7 @@ export default function SellerLeadForm({
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: name.trim() || "Homeowner", email: resolved.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}

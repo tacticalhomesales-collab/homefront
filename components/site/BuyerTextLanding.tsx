@@ -12,6 +12,7 @@ import {
 	BUYER_THANKS,
 	buyerLeadName,
 } from "@/lib/buyerLanding";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import ContactTiles from "./ContactTiles";
@@ -106,6 +107,7 @@ function BuyerForm() {
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: buyerLeadName(name), email: contact.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}

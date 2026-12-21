@@ -6,6 +6,7 @@ import Link from "next/link";
 import AppShell from "../../components/AppShell";
 import AdContact from "./AdContact";
 import { trackContactAction } from "@/lib/contactTracking";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { buildApiUrl } from "@/lib/publicApp";
 
 type VerifyStage = "idle" | "verifying" | "verified";
@@ -162,6 +163,7 @@ export default function ContactPage() {
 
     // A successful lead save is the conversion, not a button click.
     // Shared tracker skips the Ads label when ?hf_test=1.
+    rememberLeadFormSubmit({ name: fullName.trim(), email: email.trim() });
     trackContactAction("lead");
 
     const q = new URLSearchParams();

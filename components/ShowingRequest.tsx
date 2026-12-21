@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { trackContactAction, logSiteEvent } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { buildApiUrl } from "@/lib/publicApp";
 import ContactTiles from "@/components/site/ContactTiles";
 import { type SmsOffer } from "@/lib/smsLink";
@@ -125,6 +126,7 @@ export default function ShowingRequest({
 		}
 		setSavedConsent(textConsent);
 		setSaved(true);
+		rememberLeadFormSubmit({ name });
 		trackContactAction("lead");
 	}
 

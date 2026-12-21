@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { CONTACT_EITHER_MESSAGE, resolveLeadContact } from "@/lib/leadContact";
 import {
 	PCS_ARRIVAL_PLACEHOLDER,
@@ -140,6 +141,7 @@ function PcsForm() {
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: leadName, email: contact.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}

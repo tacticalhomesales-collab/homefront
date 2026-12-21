@@ -6,6 +6,7 @@ import { onCallUsClick, onTextUsClick } from "@/lib/contactTap";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { buildApiUrl } from "@/lib/publicApp";
 import { smsHref } from "@/lib/smsLink";
 import {
@@ -138,6 +139,7 @@ function VaAssumableForm() {
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: leadName, email: emailResult.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}
