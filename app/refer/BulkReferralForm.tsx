@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 
 const MISSIONS = [
   { label: "Buy", value: "buy" },
@@ -73,6 +74,7 @@ export default function BulkReferralForm() {
 
       // After successful bulk referral submission, show the same
       // thank-you experience as single referrals.
+      rememberLeadFormSubmit();
       router.push("/refer-confirmation");
     } catch (error) {
       console.error("Bulk referral submission error:", error);

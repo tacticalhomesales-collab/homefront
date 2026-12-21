@@ -7,35 +7,7 @@ export const ONE_TAP_DISMISS_STORAGE_KEY = "hf_onetap_dismissed_at";
 export const ONE_TAP_DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
 export const ONE_TAP_EVENT_TYPE = "submit_success" as const;
 
-const ALLOWED_EXACT_PATHS = new Set([
-	"/",
-	"/consultation",
-	"/market-report",
-	"/neighbor-news",
-	"/buying",
-	"/sell",
-	"/about",
-	"/areas",
-	"/military-va",
-	"/va-assumable-loans",
-	"/va-homebuying-north-county",
-	"/find-programs",
-	"/team",
-	"/contact",
-	"/contact/realtor",
-	"/fallbrook",
-	"/oceanside",
-	"/temecula",
-	"/bonsall",
-	"/vista",
-	"/san-marcos",
-	"/escondido",
-	"/murrieta",
-]);
-
-const ALLOWED_PREFIXES = ["/consultation/", "/neighbor-news/", "/real-estate/", "/team/"];
-
-const BLOCKED_PREFIXES = ["/blog", "/admin", "/chat", "/partner", "/api"];
+const BLOCKED_PREFIXES = ["/admin", "/api", "/chat", "/inbox", "/partner"];
 
 export type CapturedLeadIdentity = {
 	name: string;
@@ -93,9 +65,7 @@ export function resolveGoogleClientId(value: string | undefined = process.env.NE
 export function isAllowedOneTapPath(pathname: string): boolean {
 	const path = normalizePath(pathname);
 	if (!path) return false;
-	if (isInternalOneTapPath(path)) return false;
-	if (ALLOWED_EXACT_PATHS.has(path)) return true;
-	return ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix));
+	return !isInternalOneTapPath(path);
 }
 
 export function isInternalOneTapPath(pathname: string): boolean {

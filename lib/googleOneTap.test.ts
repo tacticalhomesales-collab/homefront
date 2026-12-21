@@ -59,24 +59,20 @@ assert.equal(isAllowedOneTapPath("/neighbor-news/fallbrook"), true);
 assert.equal(isAllowedOneTapPath("/buying"), true);
 assert.equal(isAllowedOneTapPath("/sell"), true);
 assert.equal(isAllowedOneTapPath("/about"), true);
+assert.equal(isAllowedOneTapPath("/blog"), true);
+assert.equal(isAllowedOneTapPath("/blog/va-loan-basics"), true);
 assert.equal(isAllowedOneTapPath("/areas"), true);
 assert.equal(isAllowedOneTapPath("/real-estate/fallbrook"), true);
 assert.equal(isAllowedOneTapPath("/real-estate/oceanside"), true);
-assert.equal(isAllowedOneTapPath("/real-estate/san-marcos"), true);
-assert.equal(isAllowedOneTapPath("/fallbrook"), true);
-assert.equal(isAllowedOneTapPath("/oceanside"), true);
-assert.equal(isAllowedOneTapPath("/temecula"), true);
-assert.equal(isAllowedOneTapPath("/bonsall"), true);
-assert.equal(isAllowedOneTapPath("/vista"), true);
-assert.equal(isAllowedOneTapPath("/san-marcos"), true);
-assert.equal(isAllowedOneTapPath("/blog"), false);
-assert.equal(isAllowedOneTapPath("/blog/va-loan-basics"), false);
+assert.equal(isAllowedOneTapPath("/choose"), true);
+assert.equal(isAllowedOneTapPath("/privacy-policy"), true);
 assert.equal(isAllowedOneTapPath("/admin"), false);
 assert.equal(isAllowedOneTapPath("/admin/leads"), false);
 assert.equal(isAllowedOneTapPath("/chat"), false);
+assert.equal(isAllowedOneTapPath("/chat/inbox"), false);
+assert.equal(isAllowedOneTapPath("/inbox"), false);
 assert.equal(isAllowedOneTapPath("/partner"), false);
 assert.equal(isAllowedOneTapPath("/api/lead"), false);
-assert.equal(isAllowedOneTapPath("/choose"), false);
 
 assert.equal(
 	shouldPromptGoogleOneTap({
@@ -103,9 +99,11 @@ assert.equal(
 	true,
 );
 assert.equal(shouldPromptGoogleOneTap({ clientId: "", pathname: "/" }), false);
-assert.equal(shouldPromptGoogleOneTap({ clientId: CLIENT_ID, pathname: "/blog" }), false);
-assert.equal(shouldPromptGoogleOneTap({ clientId: CLIENT_ID, pathname: "/blog/va-loan-basics" }), false);
+assert.equal(shouldPromptGoogleOneTap({ clientId: CLIENT_ID, pathname: "/blog" }), true);
+assert.equal(shouldPromptGoogleOneTap({ clientId: CLIENT_ID, pathname: "/blog/va-loan-basics" }), true);
 assert.equal(shouldPromptGoogleOneTap({ clientId: CLIENT_ID, pathname: "/admin/leads" }), false);
+assert.equal(shouldPromptGoogleOneTap({ clientId: CLIENT_ID, pathname: "/chat/inbox" }), false);
+assert.equal(shouldPromptGoogleOneTap({ clientId: CLIENT_ID, pathname: "/inbox" }), false);
 assert.equal(
 	shouldPromptGoogleOneTap({
 		clientId: CLIENT_ID,
@@ -127,6 +125,23 @@ assert.equal(
 		clientId: CLIENT_ID,
 		pathname: "/",
 		identity: { name: "Ada", email: "ada@example.com", source: "google_one_tap", capturedAt: Date.now() },
+	}),
+	false,
+);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/blog/va-loan-basics",
+		identity: { name: "Ada", email: "ada@example.com", source: "google_one_tap", capturedAt: Date.now() },
+	}),
+	false,
+);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/consultation",
+		search: "?offer=buyer",
+		identity: { name: "Ada", email: "", source: "form", capturedAt: Date.now() },
 	}),
 	false,
 );
