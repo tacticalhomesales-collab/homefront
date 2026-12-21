@@ -31,20 +31,30 @@ export default function SiteFooter() {
 				<p className="mt-2 text-xs">Equal Housing Opportunity</p>
 				{showMortgageTeaser ? <p className="mt-2 text-xs">Coming in 2027: mortgage services.</p> : null}
 				<nav aria-label="Footer" className="mt-3 flex flex-wrap items-center justify-center text-sm">
-					<Link href="/team" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Team</Link>
-					<span aria-hidden="true">·</span>
-					<Link href="/areas" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Areas</Link>
-					<span aria-hidden="true">·</span>
-					<Link href="/blog" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Market Brief</Link>
-					<span aria-hidden="true">·</span>
-					<Link href="/privacy-policy" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Privacy</Link>
-					<span aria-hidden="true">·</span>
-					<Link href="/terms" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Terms</Link>
+					<span className="inline-flex items-center">
+						<Link href="/team" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Team</Link>
+					</span>
+					<span className="inline-flex items-center">
+						<span aria-hidden="true">·</span>
+						<Link href="/areas" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Areas</Link>
+					</span>
+					<span className="inline-flex items-center">
+						<span aria-hidden="true">·</span>
+						<Link href="/blog" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Market Brief</Link>
+					</span>
+					<span className="inline-flex items-center">
+						<span aria-hidden="true">·</span>
+						<Link href="/privacy-policy" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Privacy</Link>
+					</span>
+					<span className="inline-flex items-center">
+						<span aria-hidden="true">·</span>
+						<Link href="/terms" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">Terms</Link>
+					</span>
 					{adLanding ? null : (
-						<>
+						<span className="inline-flex items-center">
 							<span aria-hidden="true">·</span>
 							<Link href="/va-assumable-loans" className="inline-flex min-h-11 items-center px-3 text-white underline underline-offset-2">VA assumable loans</Link>
-						</>
+						</span>
 					)}
 				</nav>
 			</div>

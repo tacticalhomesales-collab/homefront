@@ -200,6 +200,7 @@ assert.equal(header.includes('{ href: "/areas", label: "Areas" }'), false);
 assert.equal(footer.includes("Market Brief"), true);
 assert.equal(footer.includes('href="/areas"'), true);
 assert.equal(footer.includes(">Blog<"), false);
+assert.equal(footer.includes('href="/blog"'), true);
 assert.equal(organic.includes("Market Brief"), true);
 assert.equal(organic.includes('href="/areas"'), true);
 assert.equal(complianceFooter.includes("Market Brief"), true);
