@@ -11,6 +11,8 @@ export function landingAttributionFromSearch(search: string): LandingAttribution
 		const value = query.get(key)?.trim();
 		if (value) attribution[key] = value.slice(0, 200);
 	}
+	if (attribution.utm_term) attribution.utm_term = attribution.utm_term.trim();
+	if (!attribution.utm_term) delete attribution.utm_term;
 	return attribution;
 }
 

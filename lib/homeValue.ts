@@ -67,6 +67,8 @@ export type HomeValueAttribution = {
 	hf_test: boolean;
 };
 
+export type HomeValueCaptureTrigger = "autocomplete" | "lookup";
+
 export type ParsedHomeValueRequest =
 	| { ok: false; error: "invalid_body" | "missing_address" | "over_length" }
 	| { ok: true; honeypot: true }
@@ -76,6 +78,10 @@ export type ParsedHomeValueRequest =
 			address: string;
 			radarId: string | null;
 			attribution: HomeValueAttribution;
+			captureSession: string | null;
+			leadId: string | null;
+			captureOnly: boolean;
+			captureTrigger: HomeValueCaptureTrigger;
 	  };
 
 export type HomeValueProvider = "propertyradar" | "preview" | "none";
@@ -115,7 +121,51 @@ export function parseHomeValueRequest(body: unknown): ParsedHomeValueRequest {
 	const address = record.property_address.trim().replace(/\s+/g, " ");
 	if (!address || !sellerAddressOk(address)) return { ok: false, error: "missing_address" };
 	if (address.length > HOME_VALUE_ADDRESS_MAX) return { ok: false, error: "over_length" };
-	return { ok: true, honeypot: false, address, radarId: parseRadarId(record.radar_id ?? record.radarId), attribution: attributionFromBody(record) };
+	const captureOnly = record.capture_only === true || record.capture_only === "1" || record.intent === "select";
+	return {
+		ok: true,
+		honeypot: false,
+		address,
+		radarId: parseRadarId(record.radar_id ?? record.radarId),
+		attribution: attributionFromBody(record),
+		captureSession: parseCaptureSession(record.capture_session ?? record.captureSession),
+		leadId: parseHomeValueLeadId(record.lead_id ?? record.leadId ?? record.home_value_lead_id),
+		captureOnly,
+		captureTrigger: captureOnly ? "autocomplete" : "lookup",
+	};
+}
+
+export function parseCaptureSession(value: unknown): string | null {
+	if (typeof value !== "string") return null;
+	const session = value.trim();
+	return /^[A-Za-z0-9_-]{8,80}$/.test(session) ? session : null;
+}
+
+export function newHomeValueCaptureSession(): string {
+	if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+	return `hv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
+export function parseHomeValueLeadId(value: unknown): string | null {
+	if (typeof value === "number" && Number.isFinite(value)) return String(Math.trunc(value));
+	if (typeof value !== "string") return null;
+	const id = value.trim();
+	if (!id || id.length > 80) return null;
+	return /^[A-Za-z0-9_-]+$/.test(id) ? id : null;
+}
+
+export function homeValueAddressKey(address: string): string {
+	return normalizeSellerAddress(address).toLowerCase();
+}
+
+export function pagePathFromUrl(pageUrl: string | null | undefined): string {
+	if (!pageUrl) return "/consultation";
+	try {
+		const url = pageUrl.includes("://") ? new URL(pageUrl) : new URL(pageUrl, "https://local.invalid");
+		return url.pathname || "/consultation";
+	} catch {
+		return "/consultation";
+	}
 }
 
 export function parseRadarId(value: unknown): string | null {
@@ -222,16 +272,24 @@ export function homeValueResponse(input: {
 	};
 }
 
-export function homeValueLeadRow(address: string, attribution: HomeValueAttribution): HomeValueLeadRow {
+export function homeValueLeadRow(
+	address: string,
+	attribution: HomeValueAttribution,
+	capture?: { session?: string | null; trigger?: HomeValueCaptureTrigger | null },
+): HomeValueLeadRow {
 	const journey: Record<string, unknown> = {
 		source: "home_value",
 		offer: "seller",
 		property_address: address,
+		normalized_address: homeValueAddressKey(address),
 		notes: `Property for market analysis: ${address}`,
-		page_path: "/consultation",
+		page_path: pagePathFromUrl(attribution.page_url),
+		lead_type: "address-only seller lookup",
 	};
 	if (attribution.page_url) journey.page_url = attribution.page_url;
 	if (attribution.hf_test) journey.hf_test = "1";
+	if (capture?.session) journey.capture_session = capture.session;
+	if (capture?.trigger) journey.capture_trigger = capture.trigger;
 	for (const key of LEAD_ATTRIBUTION_KEYS) {
 		const value = attribution[key];
 		if (value) journey[key] = value;
@@ -288,12 +346,16 @@ export function planHomeValueAlert(
 
 export function buildHomeValueAlertMessage(address: string, attribution: HomeValueAttribution): LeadAlertMessage {
 	const clipped = clip(address, 200);
+	const pagePath = pagePathFromUrl(attribution.page_url);
+	const adSource = attribution.utm_source || (attribution.gclid || attribution.gbraid || attribution.wbraid ? "google ads" : "");
 	const lines = [
-		"Goal: follow up on this seller address.",
+		"Goal: follow up on this address-only seller lookup.",
 		"",
-		"Lead type: Seller address",
+		"Lead type: Address-only seller lookup (PropertyRadar ready)",
 		`Property: ${clipped}`,
-		`Page: ${clip(attribution.page_url || "/consultation?offer=seller", 300)}`,
+		`Page: ${clip(pagePath, 300)}`,
+		`Page URL: ${clip(attribution.page_url || "/consultation?offer=seller", 300)}`,
+		`Ad source: ${clip(adSource, 200)}`,
 		`UTM source: ${clip(attribution.utm_source || "", 200)}`,
 		`UTM medium: ${clip(attribution.utm_medium || "", 200)}`,
 		`UTM campaign: ${clip(attribution.utm_campaign || "", 200)}`,
@@ -306,7 +368,7 @@ export function buildHomeValueAlertMessage(address: string, attribution: HomeVal
 	const text = lines.join("\n");
 	return {
 		to: LEAD_ALERT_TO,
-		subject: `Seller address: ${clipped}`,
+		subject: `Address-only seller lookup (PropertyRadar ready): ${clipped}`,
 		text,
 		html: `<div>${escapeHtml(text).replace(/\n/g, "<br>")}</div>`,
 	};

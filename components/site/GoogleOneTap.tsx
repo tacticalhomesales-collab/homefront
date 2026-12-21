@@ -25,8 +25,10 @@ const TOAST_MS = 5000;
 type GooglePromptNotification = {
 	isDismissedMoment?: () => boolean;
 	isSkippedMoment?: () => boolean;
+	isNotDisplayed?: () => boolean;
 	getDismissedReason?: () => string;
 	getSkippedReason?: () => string;
+	getNotDisplayedReason?: () => string;
 };
 
 type GoogleAccountsId = {

@@ -53,10 +53,12 @@ export function consultationStepToken(
 	eventType: string,
 	details?: FunnelDetails,
 ): string | null {
+	void details;
 	if (pathname !== "/consultation") return null;
 	const offer = offerFromSearch(search);
-	const pageEvent = eventType === "page_view" || eventType === "scroll_depth" || eventType === "page_exit";
-	if (pageEvent) {
+	// Scroll and exit reset on each page view. The site-wide tracker owns that dedupe.
+	if (eventType === "scroll_depth" || eventType === "page_exit") return null;
+	if (eventType === "page_view") {
 		if (offer !== "buyer" && offer !== "seller") return null;
 	} else if (offer !== "buyer") {
 		return null;
@@ -70,11 +72,6 @@ export function consultationStepToken(
 		eventType !== "submit_error"
 	) {
 		return null;
-	}
-	if (eventType === "scroll_depth") {
-		const depth = details?.scroll_depth;
-		if (depth !== 25 && depth !== 50 && depth !== 75 && depth !== 100) return null;
-		return `/consultation|${offer}|scroll_depth|${depth}`;
 	}
 	return `/consultation|${offer}|${eventType}`;
 }
@@ -100,6 +97,7 @@ export function funnelMetadata(input: {
 	if (input.eventType === "page_exit" && details.time_on_page_seconds != null) {
 		metadata.time_on_page_seconds = details.time_on_page_seconds;
 	}
+	if (input.eventType === "page_exit" && details.scroll_depth != null) metadata.scroll_depth = details.scroll_depth;
 	if (input.eventType === "submit_error" && details.error) metadata.error = details.error;
 	return metadata;
 }

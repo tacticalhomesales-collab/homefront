@@ -6,7 +6,7 @@ import { consultationOfferHref } from "@/lib/consultationOffer";
 import { HOME_KIENAN_NOTE } from "@/lib/homeIntro";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_TITLE, MARKET_REPORT_YOUR_AREA } from "@/lib/marketReport";
 import { isMarketReportCity, type VisitorLocation } from "@/lib/visitorLocation";
-import { ChartIcon, IconBadge, KeyHomeIcon, TrendIcon } from "./HomeIcons";
+import { BriefIcon, ChartIcon, IconBadge, KeyHomeIcon, TrendIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
 import SavingsCard from "./SavingsCard";
@@ -42,7 +42,12 @@ export default function HomeScreen({
 							event.currentTarget.href = consultationOfferHref("seller", window.location.search);
 						}}
 					/>
-					<OfferCard href="/market-report" label="Market report" icon={<ChartIcon />} />
+					<OfferCard
+						href="/blog"
+						label="Market Brief"
+						subtitle="2027 Camp Pendleton BAH, PCS guides, and North County answers."
+						icon={<BriefIcon />}
+					/>
 				</div>
 				<Reveal className="mt-5">
 					<Link href="/market-report" className={`${OPTION3_CARD} block p-4 text-white md:p-5`}>
@@ -87,11 +92,13 @@ export default function HomeScreen({
 function OfferCard({
 	href,
 	label,
+	subtitle,
 	icon,
 	onClick,
 }: {
 	href: string;
 	label: string;
+	subtitle?: string;
 	icon: ReactNode;
 	onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
@@ -103,7 +110,10 @@ function OfferCard({
 		>
 			<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8] sm:inset-x-0 sm:inset-y-auto sm:top-0 sm:h-1 sm:w-auto" aria-hidden="true" />
 			<IconBadge>{icon}</IconBadge>
-			<span className="text-[15px] font-bold leading-tight">{label}</span>
+			<span className="min-w-0">
+				<span className="block text-[15px] font-bold leading-tight">{label}</span>
+				{subtitle ? <span className="mt-1 block text-[12px] leading-snug font-medium text-[#cbd5e1]">{subtitle}</span> : null}
+			</span>
 		</a>
 	);
 }

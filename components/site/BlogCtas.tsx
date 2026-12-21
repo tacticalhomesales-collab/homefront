@@ -5,7 +5,7 @@ export default function BlogCtas({
 	variant = "default",
 	note,
 }: {
-	variant?: "default" | "buyer";
+	variant?: "default" | "pcs" | "buyer";
 	note?: string;
 }) {
 	if (variant === "buyer") {
@@ -32,6 +32,20 @@ export default function BlogCtas({
 						Buyer consultation
 					</Link>
 				</p>
+			</div>
+		);
+	}
+
+	if (variant === "pcs") {
+		return (
+			<div className="mt-8">
+				<HomeWorthCta label="Talk through a 2027 PCS purchase" href="/consultation?offer=pcs" />
+				<Link
+					href="/buying"
+					className="mt-3 flex min-h-12 w-full items-center justify-center rounded-[16px] border border-[#2b4568] bg-[#172840] px-4 text-base font-bold text-white"
+				>
+					See homes with HomeFront
+				</Link>
 			</div>
 		);
 	}

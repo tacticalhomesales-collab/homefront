@@ -53,6 +53,8 @@ export type OneTapRequestBody = {
 	utm_source?: unknown;
 	utm_medium?: unknown;
 	utm_campaign?: unknown;
+	utm_content?: unknown;
+	utm_term?: unknown;
 	gclid?: unknown;
 	hf_test?: unknown;
 	page_url?: unknown;
@@ -144,6 +146,8 @@ export type OneTapPostBody = {
 	utm_source: string | null;
 	utm_medium: string | null;
 	utm_campaign: string | null;
+	utm_content: string | null;
+	utm_term: string | null;
 	gclid: string | null;
 	hf_test?: "1";
 	page_url?: string;
@@ -166,6 +170,8 @@ export function buildOneTapPostBody(input: {
 		utm_source: clipAttr(attribution.utm_source),
 		utm_medium: clipAttr(attribution.utm_medium),
 		utm_campaign: clipAttr(attribution.utm_campaign),
+		utm_content: clipAttr(attribution.utm_content),
+		utm_term: clipAttr(attribution.utm_term),
 		gclid: clipAttr(attribution.gclid),
 	};
 	if (queryFlag(search, "hf_test") || (typeof input.pageUrl === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(input.pageUrl))) {
@@ -175,20 +181,41 @@ export function buildOneTapPostBody(input: {
 	return body;
 }
 
-const IGNORED_DISMISS_REASONS = new Set(["cancel_called", "flow_restarted", "issuing_failed", "credential_returned"]);
+const INTENTIONAL_DISMISS_REASONS = new Set(["user_cancel", "tap_outside", "dismissed"]);
+const SIGNED_OUT_OR_UNAVAILABLE_REASONS = new Set([
+	"opt_out_or_no_session",
+	"browser_not_supported",
+	"unregistered_origin",
+	"invalid_client",
+	"missing_client_id",
+	"secure_http_required",
+	"unknown_reason",
+	"auto_cancel",
+	"issuing_failed",
+	"cancel_called",
+	"flow_restarted",
+	"credential_returned",
+	"suppressed_by_user",
+]);
 
 export function shouldRememberOneTapDismiss(notification: {
 	isDismissedMoment?: () => boolean;
 	isSkippedMoment?: () => boolean;
+	isNotDisplayed?: () => boolean;
 	getDismissedReason?: () => string;
 	getSkippedReason?: () => string;
+	getNotDisplayedReason?: () => string;
 } | null | undefined): boolean {
 	if (!notification) return false;
+	if (notification.isNotDisplayed?.() === true) return false;
+	const notDisplayedReason = notification.getNotDisplayedReason?.() || "";
+	if (notDisplayedReason && SIGNED_OUT_OR_UNAVAILABLE_REASONS.has(notDisplayedReason)) return false;
 	const dismissed = notification.isDismissedMoment?.() === true;
 	const skipped = notification.isSkippedMoment?.() === true;
 	if (!dismissed && !skipped) return false;
-	const reason = (dismissed ? notification.getDismissedReason?.() : notification.getSkippedReason?.()) || "";
-	return !IGNORED_DISMISS_REASONS.has(reason);
+	const reason = ((dismissed ? notification.getDismissedReason?.() : notification.getSkippedReason?.()) || "").trim();
+	if (!reason || SIGNED_OUT_OR_UNAVAILABLE_REASONS.has(reason)) return false;
+	return INTENTIONAL_DISMISS_REASONS.has(reason);
 }
 
 export function clipAttr(value: unknown, max = 200): string | null {
@@ -221,11 +248,15 @@ export function buildGoogleOneTapJourney(body: OneTapRequestBody): Record<string
 	const utmSource = clipAttr(body.utm_source);
 	const utmMedium = clipAttr(body.utm_medium);
 	const utmCampaign = clipAttr(body.utm_campaign);
+	const utmContent = clipAttr(body.utm_content);
+	const utmTerm = clipAttr(body.utm_term);
 	const gclid = clipAttr(body.gclid);
 	const referrer = clipAttr(body.referrer, 500);
 	if (utmSource) journey.utm_source = utmSource;
 	if (utmMedium) journey.utm_medium = utmMedium;
 	if (utmCampaign) journey.utm_campaign = utmCampaign;
+	if (utmContent) journey.utm_content = utmContent;
+	if (utmTerm) journey.utm_term = utmTerm;
 	if (gclid) journey.gclid = gclid;
 	if (referrer) journey.referrer = referrer;
 	if (body.hf_test === 1 || body.hf_test === "1" || body.hf_test === true) journey.hf_test = "1";

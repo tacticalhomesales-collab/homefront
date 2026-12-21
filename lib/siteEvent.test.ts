@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { parseSiteEvent, siteEventFromLocation } from "./siteEvent";
+import { parseSiteEvent, siteEventFromLocation, utmTermValue } from "./siteEvent";
 
 const row = siteEventFromLocation(
 	"page_view",
@@ -174,5 +174,44 @@ const hidden = parseSiteEvent({
 	metadata: { error: "save_failed", session_id: visit },
 });
 assert.equal(hidden.ok && hidden.skipped, true);
+
+const spacedTerm = siteEventFromLocation(
+	"page_view",
+	"https://www.thehomefront.ai/consultation?offer=buyer&utm_source=google&utm_medium=cpc&utm_term=fallbrook+real+estate",
+	null,
+);
+assert.equal(spacedTerm?.utm_term, "fallbrook real estate");
+
+const blankTerm = parseSiteEvent({ event_type: "page_view", path: "/", utm_term: "   " });
+assert.equal(blankTerm.ok && !blankTerm.skipped && blankTerm.row.utm_term, null);
+
+const paddedTerm = parseSiteEvent({
+	event_type: "scroll_depth",
+	path: "/buying",
+	utm_term: "  fallbrook real estate  ",
+	metadata: { scroll_depth: 50 },
+});
+assert.equal(paddedTerm.ok && !paddedTerm.skipped && paddedTerm.row.utm_term, "fallbrook real estate");
+
+const longTerm = "k".repeat(240);
+assert.equal(utmTermValue(`  ${longTerm}  `)?.length, 200);
+const clipped = parseSiteEvent({ event_type: "page_exit", path: "/sell", utm_term: longTerm, metadata: { time_on_page_seconds: 9 } });
+assert.equal(clipped.ok && !clipped.skipped && clipped.row.utm_term, "k".repeat(200));
+
+const adminSkip = parseSiteEvent({ event_type: "page_view", path: "/admin/lead-test", utm_term: "fallbrook real estate" });
+assert.equal(adminSkip.ok && adminSkip.skipped, true);
+const apiSkip = parseSiteEvent({ event_type: "page_view", path: "/api/event" });
+assert.equal(apiSkip.ok && apiSkip.skipped, true);
+
+const exitScroll = parseSiteEvent({
+	event_type: "page_exit",
+	path: "/market-report",
+	utm_term: "oceanside realtor",
+	metadata: { time_on_page_seconds: 18, scroll_depth: 75, session_id: visit },
+});
+assert.equal(exitScroll.ok && !exitScroll.skipped && exitScroll.row.utm_term, "oceanside realtor");
+assert.equal(exitScroll.ok && !exitScroll.skipped && exitScroll.row.metadata.time_on_page_seconds, 18);
+assert.equal(exitScroll.ok && !exitScroll.skipped && exitScroll.row.metadata.scroll_depth, 75);
+assert.equal(exitScroll.ok && !exitScroll.skipped && exitScroll.row.metadata.session_id, visit);
 
 console.log("siteEvent tests passed");

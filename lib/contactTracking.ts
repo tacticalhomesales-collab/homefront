@@ -1,6 +1,7 @@
 import { browserVisitId, claimStep, consultationStepToken, funnelMetadata, sessionStorageOrNull, type FunnelDetails } from "@/lib/funnelEvent";
 import { mergeLandingAttribution, readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
-import { siteEventFromLocation, withClickIdMetadata, type SiteEventInsert, type SiteEventType } from "@/lib/siteEvent";
+import { shouldTrackPublicPage } from "@/lib/pageEngagement";
+import { siteEventFromLocation, utmTermValue, withClickIdMetadata, type SiteEventInsert, type SiteEventType } from "@/lib/siteEvent";
 
 export const GOOGLE_ADS_ID = "AW-18483340182";
 
@@ -184,6 +185,7 @@ export function planSiteEvent(eventType: SiteEventType, href: string, referrer: 
     gclid,
     gbraid,
     wbraid,
+    utm_term: utmTermValue(merged.utm_term) || utmTermValue(stored?.utm_term),
     metadata: withClickIdMetadata(row.metadata, { eventType, gclid, gbraid, wbraid }),
   };
 }
@@ -192,17 +194,32 @@ function clickIdOrNull(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim().slice(0, 200) : null;
 }
 
+export type SiteEventPage = {
+  href?: string;
+};
+
 /** Page views and taps. sendBeacon so a tap that leaves the page still logs. hf_test=1 skips the write and the Ads label. */
-export function logSiteEvent(eventType: SiteEventType, details?: FunnelDetails) {
+export function logSiteEvent(eventType: SiteEventType, details?: FunnelDetails, page?: SiteEventPage) {
   if (typeof window === "undefined") return;
   try {
+    const href = page?.href || window.location.href;
+    let pathname = window.location.pathname;
+    let search = window.location.search;
+    try {
+      const url = new URL(href);
+      pathname = url.pathname;
+      search = url.search;
+    } catch {
+      // Keep the live location when the override is not a valid URL.
+    }
+    if (!shouldTrackPublicPage(pathname)) return;
     rememberLandingAttribution(window.location.href);
-    const row = planSiteEvent(eventType, window.location.href, document.referrer || null);
+    const row = planSiteEvent(eventType, href, document.referrer || null);
     const stored = readLandingAttribution();
     const metadata = withClickIdMetadata(
       funnelMetadata({
         eventType,
-        search: window.location.search,
+        search,
         sessionId: browserVisitId(),
         width: window.innerWidth,
         userAgent: navigator.userAgent,
@@ -218,7 +235,7 @@ export function logSiteEvent(eventType: SiteEventType, details?: FunnelDetails) 
     const enriched = row ? { ...row, metadata } : null;
     (window as Window & { __hfLastSiteEvent?: SiteEventInsert | null }).__hfLastSiteEvent = enriched;
     if (readTestMode() || !enriched) return;
-    const token = consultationStepToken(window.location.pathname, window.location.search, eventType, details);
+    const token = consultationStepToken(pathname, search, eventType, details);
     if (token && !claimStep(sessionStorageOrNull(), token)) return;
     const body = JSON.stringify(enriched);
     const url = "/api/event";

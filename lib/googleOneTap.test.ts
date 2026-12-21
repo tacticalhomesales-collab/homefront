@@ -185,18 +185,35 @@ const postBody = buildOneTapPostBody({
 	referrer: "https://www.google.com/",
 	search: "?utm_source=google&gclid=abc&hf_test=1",
 	pageUrl: "https://www.thehomefront.ai/consultation?hf_test=1",
-	attribution: { utm_source: "google", utm_medium: "cpc", utm_campaign: "va", gclid: "abc" },
+	attribution: { utm_source: "google", utm_medium: "cpc", utm_campaign: "va", utm_content: "buyer", utm_term: "fallbrook real estate", gclid: "abc" },
 });
 assert.equal(postBody.credential, "aaa.bbb.ccc");
 assert.equal(postBody.pagePath, "/consultation");
 assert.equal(postBody.utm_source, "google");
+assert.equal(postBody.utm_term, "fallbrook real estate");
 assert.equal(postBody.gclid, "abc");
 assert.equal(postBody.hf_test, "1");
 
 assert.equal(shouldRememberOneTapDismiss({ isDismissedMoment: () => true, getDismissedReason: () => "credential_returned" }), false);
 assert.equal(shouldRememberOneTapDismiss({ isDismissedMoment: () => true, getDismissedReason: () => "cancel_called" }), false);
 assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true, getSkippedReason: () => "user_cancel" }), true);
+assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true, getSkippedReason: () => "tap_outside" }), true);
+assert.equal(shouldRememberOneTapDismiss({ isDismissedMoment: () => true, getDismissedReason: () => "dismissed" }), true);
 assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => false, isDismissedMoment: () => false }), false);
+assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true, getSkippedReason: () => "" }), false);
+assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true }), false);
+assert.equal(shouldRememberOneTapDismiss({ isNotDisplayed: () => true, getNotDisplayedReason: () => "opt_out_or_no_session" }), false);
+assert.equal(shouldRememberOneTapDismiss({ isNotDisplayed: () => true, getNotDisplayedReason: () => "browser_not_supported" }), false);
+assert.equal(shouldRememberOneTapDismiss({ isNotDisplayed: () => true, getNotDisplayedReason: () => "unregistered_origin" }), false);
+assert.equal(shouldRememberOneTapDismiss({ isSkippedMoment: () => true, getSkippedReason: () => "auto_cancel" }), false);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/",
+		dismissedAt: null,
+	}),
+	true,
+);
 
 const validCheck = validateGoogleTokenPayload(validPayload(), CLIENT_ID, NOW);
 assert.equal(validCheck.ok, true);
@@ -262,6 +279,8 @@ async function runApiTests() {
 			utm_source: "google",
 			utm_medium: "cpc",
 			utm_campaign: "va",
+			utm_content: "buyer_shortlist",
+			utm_term: "fallbrook real estate",
 			gclid: "abc",
 		}),
 		deps,
@@ -279,6 +298,8 @@ async function runApiTests() {
 	assert.equal(events.length, 1);
 	assert.equal(events[0]?.event_type, "submit_success");
 	assert.equal(events[0]?.path, "/consultation");
+	assert.equal(events[0]?.utm_term, "fallbrook real estate");
+	assert.equal(events[0]?.utm_content, "buyer_shortlist");
 	assert.equal(alerts.length, 1);
 	assert.equal(alerts[0]?.lead_email, "ada@example.com");
 }
