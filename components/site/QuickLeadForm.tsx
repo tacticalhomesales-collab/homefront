@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { buildApiUrl } from "@/lib/publicApp";
 import SuccessNext from "./SuccessNext";
 
@@ -88,6 +89,7 @@ export default function QuickLeadForm({
 		}
 		setSaving(false);
 		setStep("done");
+		rememberLeadFormSubmit({ name: name.trim(), email: email.trim() });
 		trackContactAction("lead");
 	}
 

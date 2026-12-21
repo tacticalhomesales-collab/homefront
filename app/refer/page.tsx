@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import AppShell from "../../components/AppShell";
 import { attributionFromSearch } from "@/lib/leadAttribution";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import BulkReferralForm from "./BulkReferralForm";
 
 const MISSIONS = [
@@ -78,6 +79,7 @@ export default function ReferPage() {
       })
       .then(() => {
         // Lead is fully captured; go straight to referral thank-you.
+        rememberLeadFormSubmit();
         router.push("/refer-confirmation");
       })
       .catch(() => {

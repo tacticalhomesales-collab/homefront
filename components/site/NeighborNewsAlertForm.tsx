@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { EITHER_CHANNEL_CONSENT, resolveLeadContact } from "@/lib/leadContact";
 import {
 	NEIGHBOR_NEWS_ALERT_HEADING,
@@ -93,6 +94,7 @@ export default function NeighborNewsAlertForm() {
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: name.trim(), email: resolved.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}

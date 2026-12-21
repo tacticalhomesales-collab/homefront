@@ -20,6 +20,7 @@ import {
 	buyingLeadName,
 	buyingLeadNotes,
 } from "@/lib/buyingPage";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { buyingServingBadge, formatVisitorPlace, type VisitorLocation } from "@/lib/visitorLocation";
@@ -144,6 +145,7 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: buyingLeadName(name), email: resolved.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}

@@ -8,6 +8,7 @@ import ChatMount from "@/components/ChatMount";
 import ChatPillStatic from "@/components/ChatPillStatic";
 import GetTheAppBar from "@/components/GetTheAppBar";
 import StickyContactBar from "@/components/site/StickyContactBar";
+import GoogleOneTap from "@/components/site/GoogleOneTap";
 import { resolveIosAppStoreId } from "@/lib/appBar";
 import { metaPixelNoscriptSrc, metaPixelSnippet, resolveMetaPixelId } from "@/lib/metaPixel";
 import MetaPixelPageViews from "@/components/MetaPixelPageViews";
@@ -144,6 +145,7 @@ if (!hfTest && !sensitive) {
           <ChatMount />
           <SiteEventTracker />
           <MetaPixelPageViews />
+          <GoogleOneTap />
         </Suspense>
         <Suspense fallback={<div className="min-h-[100dvh] bg-[#0b0f14]" />}>
           {children}
