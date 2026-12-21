@@ -6,6 +6,12 @@ import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
+import {
+	homeValueCaptureAlreadySaved,
+	readHomeValueLeadId,
+	rememberHomeValueCapture,
+	rememberHomeValueSession,
+} from "@/lib/homeValueCaptureClient";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
@@ -72,6 +78,9 @@ type HomeValuePayload = {
 	label?: string | null;
 	note?: string | null;
 	fallback?: string | null;
+	lead_id?: string | null;
+	capture_session?: string | null;
+	duplicate?: boolean;
 };
 
 type AddressSuggestion = {
@@ -237,6 +246,7 @@ export default function SellerLeadForm({
 	const suggestBox = useRef<HTMLDivElement>(null);
 	const pickedAddress = useRef("");
 	const suggestSeq = useRef(0);
+	const captureInFlight = useRef<Promise<void> | null>(null);
 	const [lookedUpAddress, setLookedUpAddress] = useState("");
 	const [name, setName] = useState("");
 	const [contact, setContact] = useState("");
@@ -297,6 +307,39 @@ export default function SellerLeadForm({
 		return () => document.removeEventListener("pointerdown", closeOnOutside);
 	}, []);
 
+	function attributionPayload() {
+		rememberLandingAttribution(window.location.href);
+		const stored = readLandingAttribution();
+		return attributionWithLanding(window.location.search, stored);
+	}
+
+	async function captureAddress(propertyAddress: string, selectedRadarId: string | null) {
+		if (!sellerAddressOk(propertyAddress) || company.trim()) return;
+		if (homeValueCaptureAlreadySaved(propertyAddress) && readHomeValueLeadId(propertyAddress)) return;
+		const session = rememberHomeValueSession();
+		try {
+			const response = await fetch(buildApiUrl("/api/home-value"), {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					property_address: propertyAddress,
+					radar_id: selectedRadarId,
+					company,
+					page_url: window.location.href,
+					capture_only: true,
+					capture_session: session,
+					lead_id: readHomeValueLeadId(propertyAddress),
+					...attributionPayload(),
+				}),
+			});
+			const payload = (await response.json().catch(() => null)) as HomeValuePayload | null;
+			if (!response.ok || payload?.ok !== true) return;
+			if (payload.lead_id || payload.duplicate) rememberHomeValueCapture(propertyAddress, payload.lead_id);
+		} catch {
+			// Next still saves the address if this early capture misses.
+		}
+	}
+
 	function pickSuggestion(suggestion: AddressSuggestion) {
 		suggestSeq.current += 1;
 		pickedAddress.current = suggestion.address;
@@ -305,6 +348,7 @@ export default function SellerLeadForm({
 		setSuggestions([]);
 		setSuggestOpen(false);
 		setActiveSuggestion(-1);
+		captureInFlight.current = captureAddress(suggestion.address, suggestion.radarId || null);
 	}
 
 	async function lookup(event?: FormEvent<HTMLFormElement>) {
@@ -324,9 +368,9 @@ export default function SellerLeadForm({
 		looking.current = true;
 		setStep("loading");
 		setError("");
-		rememberLandingAttribution(window.location.href);
-		const stored = readLandingAttribution();
-		const attribution = attributionWithLanding(window.location.search, stored);
+		if (captureInFlight.current) await captureInFlight.current;
+		const session = rememberHomeValueSession();
+		const attribution = attributionPayload();
 		try {
 			const response = await fetch(buildApiUrl("/api/home-value"), {
 				method: "POST",
@@ -336,11 +380,14 @@ export default function SellerLeadForm({
 					radar_id: radarId,
 					company,
 					page_url: window.location.href,
+					capture_session: session,
+					lead_id: readHomeValueLeadId(propertyAddress),
 					...attribution,
 				}),
 			});
 			const payload = (await response.json().catch(() => null)) as HomeValuePayload | null;
 			if (!response.ok || payload?.ok !== true) throw new Error("lookup");
+			rememberHomeValueCapture(propertyAddress, payload.lead_id);
 			setEstimate(payload.estimate ?? null);
 			setSpecsLine(payload.estimate ? payload.specsLine ?? null : null);
 			setSpecs(payload.estimate ? payload.specs ?? null : null);
@@ -388,8 +435,9 @@ export default function SellerLeadForm({
 		}
 		setSaving(true);
 		setError("");
-		rememberLandingAttribution(window.location.href);
-		const stored = readLandingAttribution();
+		if (captureInFlight.current) await captureInFlight.current;
+		const session = rememberHomeValueSession();
+		const stored = attributionPayload();
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
@@ -402,8 +450,10 @@ export default function SellerLeadForm({
 					company,
 					ref_code: new URLSearchParams(window.location.search).get("ref"),
 					page_url: window.location.href,
+					home_value_lead_id: readHomeValueLeadId(propertyAddress),
+					capture_session: session,
 					journey: {
-						...attributionWithLanding(window.location.search, stored),
+						...stored,
 						source: "seller_consultation",
 						offer: "seller",
 						property_address: propertyAddress,
@@ -412,6 +462,8 @@ export default function SellerLeadForm({
 						sms_consent: true,
 						consent_text: SELLER_CONSENT,
 						consented_at: consentedAt,
+						capture_session: session,
+						home_value_lead_id: readHomeValueLeadId(propertyAddress),
 					},
 				}),
 			});

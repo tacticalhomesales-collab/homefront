@@ -206,6 +206,7 @@ if (parsed.ok && !parsed.honeypot) {
 	const row = homeValueLeadRow(parsed.address, parsed.attribution);
 	assert.equal(row.journey.property_address, parsed.address);
 	assert.equal(row.journey.source, "home_value");
+	assert.equal(row.journey.page_path, "/consultation");
 	assert.equal(row.journey.gclid, "GCLID-SECRET-99");
 	assert.equal(row.journey.gbraid, "gb");
 	assert.equal(row.journey.wbraid, "wb");
@@ -238,7 +239,9 @@ if (alertParsed.ok && !alertParsed.honeypot) {
 		{ RESEND_API_KEY: "re_example" },
 	);
 	assert.equal(queued.status, "queued");
+	assert.equal(queued.message?.subject, "Address-only seller lookup (PropertyRadar ready): 123 Main Street, Fallbrook, CA");
 	assert.equal(queued.message?.text.includes("123 Main Street, Fallbrook, CA"), true);
+	assert.equal(queued.message?.text.includes("Page: /consultation"), true);
 	assert.equal(queued.message?.text.includes("GCLID-SECRET-99"), false);
 	assert.equal(queued.message?.text.includes("gclid: yes"), true);
 
@@ -279,8 +282,21 @@ const message = buildHomeValueAlertMessage("123 Main Street, Fallbrook, CA", {
 	page_url: "https://www.thehomefront.ai/consultation?offer=seller",
 	hf_test: false,
 });
-assert.equal(message.subject.startsWith("Seller address:"), true);
+assert.equal(message.subject, "Address-only seller lookup (PropertyRadar ready): 123 Main Street, Fallbrook, CA");
+assert.equal(message.text.includes("Ad source: google"), true);
+assert.equal(message.text.includes("Page: /consultation"), true);
 assert.equal(message.html.includes("GCLID-SECRET-99"), false);
+
+const selectParsed = parseHomeValueRequest({
+	property_address: "123 Main Street, Fallbrook, CA",
+	capture_only: true,
+	capture_session: "session-abc-123",
+	lead_id: "lead_99",
+});
+assert.equal(selectParsed.ok && !selectParsed.honeypot && selectParsed.captureOnly, true);
+assert.equal(selectParsed.ok && !selectParsed.honeypot && selectParsed.captureSession, "session-abc-123");
+assert.equal(selectParsed.ok && !selectParsed.honeypot && selectParsed.leadId, "lead_99");
+assert.equal(selectParsed.ok && !selectParsed.honeypot && selectParsed.captureTrigger, "autocomplete");
 
 async function assertProviders() {
 	clearHomeValueLookupCache();

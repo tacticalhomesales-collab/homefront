@@ -181,20 +181,41 @@ export function buildOneTapPostBody(input: {
 	return body;
 }
 
-const IGNORED_DISMISS_REASONS = new Set(["cancel_called", "flow_restarted", "issuing_failed", "credential_returned"]);
+const INTENTIONAL_DISMISS_REASONS = new Set(["user_cancel", "tap_outside", "dismissed"]);
+const SIGNED_OUT_OR_UNAVAILABLE_REASONS = new Set([
+	"opt_out_or_no_session",
+	"browser_not_supported",
+	"unregistered_origin",
+	"invalid_client",
+	"missing_client_id",
+	"secure_http_required",
+	"unknown_reason",
+	"auto_cancel",
+	"issuing_failed",
+	"cancel_called",
+	"flow_restarted",
+	"credential_returned",
+	"suppressed_by_user",
+]);
 
 export function shouldRememberOneTapDismiss(notification: {
 	isDismissedMoment?: () => boolean;
 	isSkippedMoment?: () => boolean;
+	isNotDisplayed?: () => boolean;
 	getDismissedReason?: () => string;
 	getSkippedReason?: () => string;
+	getNotDisplayedReason?: () => string;
 } | null | undefined): boolean {
 	if (!notification) return false;
+	if (notification.isNotDisplayed?.() === true) return false;
+	const notDisplayedReason = notification.getNotDisplayedReason?.() || "";
+	if (notDisplayedReason && SIGNED_OUT_OR_UNAVAILABLE_REASONS.has(notDisplayedReason)) return false;
 	const dismissed = notification.isDismissedMoment?.() === true;
 	const skipped = notification.isSkippedMoment?.() === true;
 	if (!dismissed && !skipped) return false;
-	const reason = (dismissed ? notification.getDismissedReason?.() : notification.getSkippedReason?.()) || "";
-	return !IGNORED_DISMISS_REASONS.has(reason);
+	const reason = ((dismissed ? notification.getDismissedReason?.() : notification.getSkippedReason?.()) || "").trim();
+	if (!reason || SIGNED_OUT_OR_UNAVAILABLE_REASONS.has(reason)) return false;
+	return INTENTIONAL_DISMISS_REASONS.has(reason);
 }
 
 export function clipAttr(value: unknown, max = 200): string | null {
