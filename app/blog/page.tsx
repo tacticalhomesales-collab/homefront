@@ -5,7 +5,7 @@ import BlogCtas from "@/components/site/BlogCtas";
 import { BlogCardCover } from "@/components/site/BlogCover";
 import OrganicPage from "@/components/site/OrganicPage";
 import { homeDisplay } from "@/components/site/homeFont";
-import { BLOG_POSTS, blogIndexJsonLd, blogPostPath } from "@/lib/blogPosts";
+import { BLOG_POSTS, blogIndexJsonLd, blogPostHeading, blogPostPath } from "@/lib/blogPosts";
 import { pageMeta } from "@/lib/pageMeta";
 
 const title = "Market Brief | Camp Pendleton BAH, buying, and selling in North County";
@@ -38,7 +38,7 @@ export default function BlogIndexPage() {
 								<div className="relative p-4 md:p-5">
 									<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
 									<p className="text-[12px] font-semibold tracking-[0.16em] text-[#38bdf8] uppercase">{post.eyebrow}</p>
-									<h2 className="mt-2 text-[22px] font-bold leading-snug tracking-[-0.02em] text-white">{post.title}</h2>
+									<h2 className="mt-2 text-[22px] font-bold leading-snug tracking-[-0.02em] text-white">{blogPostHeading(post)}</h2>
 									<p className="mt-2 text-[15px] leading-relaxed text-[#cbd5e1]">{post.description}</p>
 									<p className="mt-3 text-sm font-bold text-[#fbbf24]">Read the answer →</p>
 								</div>

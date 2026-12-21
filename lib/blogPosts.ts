@@ -1,4 +1,5 @@
 import { CAMP_PENDLETON_BAH_POST } from "@/lib/blogCampPendletonPost";
+import { FALLBROOK_BONSALL_POST } from "@/lib/blogFallbrookBonsallPost";
 import { campPendletonBahCopy } from "@/lib/campPendletonBah2027";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_SOURCE_NOTE } from "@/lib/marketReport";
 
@@ -27,6 +28,19 @@ export type BlogCard = {
 	icon?: BlogCardIcon;
 };
 
+export type BlogComparisonRow = {
+	label: string;
+	fallbrook: string;
+	bonsall: string;
+};
+
+export type BlogComparison = {
+	heading: string;
+	caption: string;
+	columns: [string, string, string];
+	rows: BlogComparisonRow[];
+};
+
 export type BlogSection = {
 	heading: string;
 	paragraphs: string[];
@@ -37,7 +51,11 @@ export type BlogSection = {
 
 export type BlogPost = {
 	slug: string;
+	/** SEO document title and JSON-LD headline. */
 	title: string;
+	/** Visible H1 and /blog card title. Falls back to `title`. */
+	heading?: string;
+	subtitle?: string;
 	description: string;
 	published: string;
 	updated: string;
@@ -50,8 +68,10 @@ export type BlogPost = {
 	authorDetail?: string;
 	takeaways?: string[];
 	stats?: BlogStat[];
+	comparison?: BlogComparison;
 	disclaimer?: string;
-	cta?: "default" | "pcs";
+	cta?: "default" | "pcs" | "buyer";
+	ctaNote?: string;
 };
 
 export const BLOG_AUTHOR_BYLINE = "Kienan Wubs, DRE #02044387 · Marine Corps veteran, HomeFront Realty Group";
@@ -68,10 +88,12 @@ if (!fallbrookMarket || !oceansideMarket || !temeculaMarket) {
 /**
  * Question-style local and PCS articles. Add about two posts a month.
  * Keep copy on buying, selling, PCS, and neighborhoods.
- * Do not invent home prices, counts, or market stats. Market figures must come from lib/marketReport.ts.
+ * Do not invent home prices, counts, or market stats. Market figures must come from lib/marketReport.ts
+ * or from a sourced Market Brief extract stored with the post.
  * Official BAH tables may be published when every pay-grade figure is sourced.
  */
 export const BLOG_POSTS: readonly BlogPost[] = [
+	FALLBROOK_BONSALL_POST,
 	CAMP_PENDLETON_BAH_POST,
 	{
 		slug: "how-does-selling-a-home-in-fallbrook-or-north-county-work",
@@ -234,6 +256,10 @@ export function blogPostBySlug(slug: string, posts: readonly BlogPost[] = BLOG_P
 	return posts.find((post) => post.slug === slug);
 }
 
+export function blogPostHeading(post: BlogPost): string {
+	return post.heading?.trim() || post.title;
+}
+
 export function formatBlogDate(isoDate: string): string {
 	const [year, month, day] = isoDate.split("-").map(Number);
 	return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
@@ -248,6 +274,8 @@ export function blogPostCopy(post: BlogPost): string {
 	return [
 		post.slug,
 		post.title,
+		post.heading ?? "",
+		post.subtitle ?? "",
 		post.description,
 		post.eyebrow,
 		post.lede,
@@ -257,6 +285,10 @@ export function blogPostCopy(post: BlogPost): string {
 		post.cover.alt,
 		...(post.takeaways ?? []),
 		...(post.stats ?? []).flatMap((stat) => [stat.value, stat.label]),
+		post.comparison?.heading ?? "",
+		post.comparison?.caption ?? "",
+		...(post.comparison?.columns ?? []),
+		...(post.comparison?.rows ?? []).flatMap((row) => [row.label, row.fallbrook, row.bonsall]),
 		...post.sections.flatMap((section) => [
 			section.heading,
 			...section.paragraphs,
@@ -264,6 +296,7 @@ export function blogPostCopy(post: BlogPost): string {
 		]),
 		...post.faqs.flatMap((faq) => [faq.question, faq.answer]),
 		post.disclaimer ?? "",
+		post.ctaNote ?? "",
 		post.sections.some((section) => section.showBahTable) ? campPendletonBahCopy() : "",
 	].join("\n");
 }

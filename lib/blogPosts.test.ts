@@ -7,10 +7,12 @@ import {
 	blogIndexJsonLd,
 	blogPostBySlug,
 	blogPostCopy,
+	blogPostHeading,
 	blogSitemapPaths,
 	formatBlogDate,
 } from "./blogPosts";
 import { CAMP_PENDLETON_BAH_POST_SLUG } from "./blogCampPendletonPost";
+import { FALLBROOK_BONSALL_POST_SLUG } from "./blogFallbrookBonsallPost";
 import {
 	CAMP_PENDLETON_BAH_2027,
 	bahChange,
@@ -20,19 +22,27 @@ import {
 } from "./campPendletonBah2027";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD } from "./marketReport";
 import { indexableSitemapPaths } from "./siteSitemap";
+import { pageMeta } from "./pageMeta";
 
 const banned = /\bmortgage\b|\bloan\b|\brate\b|VA loan|contractor|gunnery|gunny|gysgt|\bBAH\b/i;
 const bahPostBanned =
 	/\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt|\bnmls\b|loan originator|interest rate|monthly payment|\bapr\b/i;
+const buyerBanned = /\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt/i;
 
-assert.equal(BLOG_POSTS.length, 3);
-assert.equal(BLOG_POSTS[0]?.slug, CAMP_PENDLETON_BAH_POST_SLUG);
-assert.equal(BLOG_POSTS[0]?.title, "2027 Camp Pendleton BAH Rates & VA Home Buying Guide");
-assert.equal(BLOG_POSTS[0]?.cover.src, "/photos/hero-dusk.jpg");
-assert.equal(BLOG_POSTS[1]?.title, "How Does Selling a Home in Fallbrook or North County Work?");
-assert.equal(BLOG_POSTS[1]?.cover.src, "/photos/hero-luxury.jpg");
-assert.equal(BLOG_POSTS[2]?.title, "PCSing to Camp Pendleton? How to Choose Between Fallbrook, Oceanside, and Temecula");
-assert.equal(BLOG_POSTS[2]?.cover.src, "/photos/hero-d3.jpg");
+assert.equal(BLOG_POSTS.length, 4);
+assert.equal(BLOG_POSTS[0]?.slug, FALLBROOK_BONSALL_POST_SLUG);
+assert.equal(BLOG_POSTS[0]?.title, "Buying in Fallbrook vs. Bonsall: Horse Creek Ridge, Citro, De Luz");
+assert.equal(BLOG_POSTS[0]?.heading, "Buying in Fallbrook vs. Bonsall");
+assert.equal(BLOG_POSTS[0]?.subtitle, "Comparing Horse Creek Ridge, Citro, and De Luz");
+assert.equal(blogPostHeading(BLOG_POSTS[0]!), "Buying in Fallbrook vs. Bonsall");
+assert.equal(BLOG_POSTS[0]?.cover.src, "/photos/hero-luxury.jpg");
+assert.equal(BLOG_POSTS[1]?.slug, CAMP_PENDLETON_BAH_POST_SLUG);
+assert.equal(BLOG_POSTS[1]?.title, "2027 Camp Pendleton BAH Rates & VA Home Buying Guide");
+assert.equal(BLOG_POSTS[1]?.cover.src, "/photos/hero-dusk.jpg");
+assert.equal(BLOG_POSTS[2]?.title, "How Does Selling a Home in Fallbrook or North County Work?");
+assert.equal(BLOG_POSTS[2]?.cover.src, "/photos/hero-luxury.jpg");
+assert.equal(BLOG_POSTS[3]?.title, "PCSing to Camp Pendleton? How to Choose Between Fallbrook, Oceanside, and Temecula");
+assert.equal(BLOG_POSTS[3]?.cover.src, "/photos/hero-d3.jpg");
 
 for (const post of BLOG_POSTS) {
 	assert.ok(post.slug.length > 8, post.slug);
@@ -47,6 +57,9 @@ for (const post of BLOG_POSTS) {
 	} else {
 		assert.equal(banned.test(copy), false, `${post.slug} contains banned copy`);
 	}
+	if (post.slug === FALLBROOK_BONSALL_POST_SLUG) {
+		assert.equal(buyerBanned.test(copy), false, `${post.slug} contains buyer-banned copy`);
+	}
 	const article = blogArticleJsonLd(post);
 	assert.equal(article["@type"], "Article");
 	assert.equal(article.headline, post.title);
@@ -55,13 +68,96 @@ for (const post of BLOG_POSTS) {
 	assert.equal(faq?.["@type"], "FAQPage");
 }
 
-const selling = blogPostCopy(BLOG_POSTS[1]!);
+const sellingPost = blogPostBySlug("how-does-selling-a-home-in-fallbrook-or-north-county-work");
+const pcsPost = blogPostBySlug("pcsing-to-camp-pendleton-fallbrook-oceanside-or-temecula");
+assert.ok(sellingPost);
+assert.ok(pcsPost);
+const selling = blogPostCopy(sellingPost!);
 assert.equal(selling.includes(MARKET_REPORT_PERIOD), true);
 for (const city of MARKET_REPORT_CITIES) {
 	assert.equal(selling.includes(city.medianSalePrice), true, city.name);
 	assert.equal(selling.includes(String(city.homesSold)), true, city.name);
 }
-assert.equal(/\$[0-9]/.test(blogPostCopy(BLOG_POSTS[2]!)), false);
+assert.equal(/\$[0-9]/.test(blogPostCopy(pcsPost!)), false);
+
+const marketBrief = blogPostBySlug(FALLBROOK_BONSALL_POST_SLUG);
+assert.ok(marketBrief);
+assert.equal(marketBrief?.published, "2026-12-21");
+assert.equal(marketBrief?.cover.src, "/photos/hero-luxury.jpg");
+assert.equal(marketBrief?.cover.alt.toLowerCase().includes("fallbrook"), true);
+assert.equal(marketBrief?.cover.alt.toLowerCase().includes("bonsall"), true);
+assert.equal(marketBrief?.author, "Kienan Wubs, DRE #02044387");
+assert.equal(marketBrief?.authorDetail?.includes("Marine Corps veteran"), true);
+assert.equal(marketBrief?.cta, "buyer");
+assert.equal(marketBrief?.stats?.length, 3);
+assert.equal(marketBrief?.stats?.[0]?.value, "$920K");
+assert.equal(marketBrief?.stats?.[1]?.value, "$1.324M");
+assert.equal(marketBrief?.stats?.[2]?.value, "$853K");
+assert.equal(marketBrief?.stats?.[0]?.label, "Fallbrook 92028");
+assert.equal(marketBrief?.stats?.[1]?.label, "Bonsall 92003");
+assert.equal(marketBrief?.stats?.[2]?.label, "Horse Creek");
+assert.equal(marketBrief?.comparison?.rows.length, 4);
+assert.equal(marketBrief?.faqs.length, 4);
+
+const briefCopy = blogPostCopy(marketBrief!);
+for (const phrase of [
+	"Fallbrook vs Bonsall real estate",
+	"Horse Creek Ridge vs Citro Fallbrook",
+	"Buying a home in Fallbrook CA 92028",
+	"De Luz Fallbrook homes",
+	"$920,000",
+	"$540,000",
+	"$890,000",
+	"$1,324,000",
+	"$499,500",
+	"$1,105,000",
+	"$949,511",
+	"$853,000",
+	"CFD 2013-01",
+	"Bonsall Unified",
+	"Fallbrook Union",
+	"/buying",
+	"/real-estate/fallbrook",
+	"/consultation?offer=buyer",
+	"DRE #02160224",
+	"Marine Corps veteran",
+	"92028",
+	"92003",
+]) {
+	assert.equal(briefCopy.includes(phrase), true, phrase);
+}
+
+const briefWords = [
+	marketBrief!.lede,
+	...marketBrief!.sections.flatMap((section) => [section.heading, ...section.paragraphs]),
+	...marketBrief!.faqs.flatMap((faq) => [faq.question, faq.answer]),
+]
+	.join(" ")
+	.replace(/\[[^\]]+\]\([^)]+\)/g, " ")
+	.split(/\s+/)
+	.filter(Boolean).length;
+assert.equal(briefWords >= 850, true, `word count ${briefWords} is below 850`);
+assert.equal(briefWords <= 1000, true, `word count ${briefWords} is above 1000`);
+
+const briefMeta = pageMeta({
+	title: `${marketBrief!.title} | HomeFront`,
+	description: marketBrief!.description,
+	path: `/blog/${FALLBROOK_BONSALL_POST_SLUG}`,
+	type: "article",
+	image: {
+		url: "/photos/hero-luxury.jpg",
+		width: 1600,
+		height: 1067,
+		alt: marketBrief!.cover.alt,
+	},
+});
+assert.equal(briefMeta.title, "Buying in Fallbrook vs. Bonsall: Horse Creek Ridge, Citro, De Luz | HomeFront");
+assert.equal(briefMeta.alternates?.canonical, `/blog/${FALLBROOK_BONSALL_POST_SLUG}`);
+assert.equal(briefMeta.openGraph?.url, `https://www.thehomefront.ai/blog/${FALLBROOK_BONSALL_POST_SLUG}`);
+const briefLd = blogArticleJsonLd(marketBrief!);
+assert.equal(briefLd.headline, "Buying in Fallbrook vs. Bonsall: Horse Creek Ridge, Citro, De Luz");
+assert.equal(briefLd.image, "https://www.thehomefront.ai/photos/hero-luxury.jpg");
+assert.equal(briefLd.url, `https://www.thehomefront.ai/blog/${FALLBROOK_BONSALL_POST_SLUG}`);
 
 const bahPost = blogPostBySlug(CAMP_PENDLETON_BAH_POST_SLUG);
 assert.ok(bahPost);
@@ -168,6 +264,7 @@ for (const post of BLOG_POSTS) {
 const sitemap = indexableSitemapPaths();
 assert.equal(sitemap.includes("/blog"), true);
 assert.equal(sitemap.includes("/blog/2027-camp-pendleton-bah-rates-va-buying-guide"), true);
+assert.equal(sitemap.includes(`/blog/${FALLBROOK_BONSALL_POST_SLUG}`), true);
 assert.equal(sitemap.includes("/neighbor-news"), true);
 for (const post of BLOG_POSTS) {
 	assert.equal(sitemap.includes(`/blog/${post.slug}`), true);
@@ -181,6 +278,7 @@ const blogCover = readFileSync(new URL("../components/site/BlogCover.tsx", impor
 const blogByline = readFileSync(new URL("../components/site/BlogAuthorByline.tsx", import.meta.url), "utf8");
 const blogStats = readFileSync(new URL("../components/site/BlogStatStrip.tsx", import.meta.url), "utf8");
 const blogCards = readFileSync(new URL("../components/site/BlogCards.tsx", import.meta.url), "utf8");
+const blogTable = readFileSync(new URL("../components/site/BlogCompareTable.tsx", import.meta.url), "utf8");
 const homeWorthCta = readFileSync(new URL("../components/site/HomeWorthCta.tsx", import.meta.url), "utf8");
 const organic = readFileSync(new URL("../components/site/OrganicPage.tsx", import.meta.url), "utf8");
 const sitemapFile = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
@@ -226,12 +324,23 @@ assert.equal(blogByline.includes("overflow-hidden rounded-full"), true);
 assert.equal(blogByline.includes("#2b4568"), true);
 assert.equal(blogStats.includes("#172840"), true);
 assert.equal(blogStats.includes("#2b4568"), true);
+assert.equal(blogStats.includes("grid-cols-3"), true);
+assert.equal(blogStats.includes("gap-2"), true);
 assert.equal(blogCards.includes("#172840"), true);
+assert.equal(blogIndex.includes("blogPostHeading"), true);
+assert.equal(blogArticle.includes("blogPostHeading"), true);
+assert.equal(blogArticle.includes("← Market Brief"), true);
+assert.equal(blogArticle.includes("BlogCompareTable"), true);
+assert.equal(blogArticle.includes("text-slate-300"), true);
+assert.equal(blogTable.includes("md:hidden"), true);
+assert.equal(blogTable.includes("md:block"), true);
 assert.equal(bahTable.includes("md:hidden"), true);
 assert.equal(bahTable.includes("overflow-x-auto"), true);
 assert.equal(blogCtas.includes("/consultation?offer=seller") || homeWorthCta.includes("/consultation?offer=seller"), true);
 assert.equal(blogCtas.includes("/consultation?offer=pcs"), true);
+assert.equal(blogCtas.includes("/consultation?offer=buyer"), true);
 assert.equal(blogCtas.includes("/buying"), true);
+assert.equal(blogCtas.includes("/real-estate/fallbrook"), true);
 assert.equal(sitemapFile.includes("indexableSitemapPaths"), true);
 assert.equal(/\bmortgage\b|\bloan\b|VA loan|contractor|gunnery|gunny|gysgt/i.test(blogIndex + organic), false);
 assert.equal(/\bfree\b|no[- ]obligation|local realtor/i.test(blogIndex), false);

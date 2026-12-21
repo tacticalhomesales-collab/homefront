@@ -5,6 +5,7 @@ import ContactTrackingReady from "@/components/ContactTrackingReady";
 import BahRateTable from "@/components/site/BahRateTable";
 import BlogAuthorByline from "@/components/site/BlogAuthorByline";
 import BlogCards from "@/components/site/BlogCards";
+import BlogCompareTable from "@/components/site/BlogCompareTable";
 import { BlogArticleHero } from "@/components/site/BlogCover";
 import BlogCtas from "@/components/site/BlogCtas";
 import BlogIcon from "@/components/site/BlogIcons";
@@ -12,7 +13,15 @@ import BlogRichText from "@/components/site/BlogRichText";
 import BlogStatStrip from "@/components/site/BlogStatStrip";
 import OrganicPage from "@/components/site/OrganicPage";
 import { homeDisplay } from "@/components/site/homeFont";
-import { BLOG_POSTS, blogArticleJsonLd, blogFaqJsonLd, blogPostBySlug, blogPostPath, type BlogCardIcon } from "@/lib/blogPosts";
+import {
+	BLOG_POSTS,
+	blogArticleJsonLd,
+	blogFaqJsonLd,
+	blogPostBySlug,
+	blogPostHeading,
+	blogPostPath,
+	type BlogCardIcon,
+} from "@/lib/blogPosts";
 import { pageMeta } from "@/lib/pageMeta";
 
 const TAKEAWAY_ICONS: BlogCardIcon[] = ["range", "wallet", "shield", "calendar"];
@@ -55,7 +64,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 			<ContactTrackingReady />
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogArticleJsonLd(post)) }} />
 			{faqLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} /> : null}
-			<article className="mx-auto max-w-3xl px-4 pb-8 pt-4 md:px-8 md:pt-8">
+			<article className="mx-auto max-w-3xl px-4 pb-28 pt-4 md:px-8 md:pt-8">
 				<p className="text-sm font-bold">
 					<Link href="/blog" className="inline-flex min-h-11 items-center text-white underline underline-offset-2">
 						← Market Brief
@@ -63,13 +72,15 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 				</p>
 				<BlogArticleHero cover={post.cover} category={post.eyebrow} />
 				<h1 className={`${homeDisplay.className} mt-4 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-white md:text-[40px]`}>
-					{post.title}
+					{blogPostHeading(post)}
 				</h1>
+				{post.subtitle ? <p className="mt-2 text-base font-normal text-slate-300 sm:text-lg">{post.subtitle}</p> : null}
 				<BlogAuthorByline published={post.published} />
 				{post.stats && post.stats.length > 0 ? <BlogStatStrip stats={post.stats} /> : null}
 				<p className="mt-4 text-base leading-relaxed text-[#e2e8f0]">
 					<BlogRichText text={post.lede} />
 				</p>
+				{post.comparison ? <BlogCompareTable comparison={post.comparison} /> : null}
 				{post.takeaways && post.takeaways.length > 0 ? (
 					<section className="relative mt-6 overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840] p-4 md:p-5" aria-labelledby="blog-takeaways-heading">
 						<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
@@ -122,7 +133,10 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 						</details>
 					))}
 				</section>
-				<BlogCtas variant={post.cta === "pcs" ? "pcs" : "default"} />
+				<BlogCtas
+					variant={post.cta === "buyer" ? "buyer" : post.cta === "pcs" ? "pcs" : "default"}
+					note={post.ctaNote}
+				/>
 			</article>
 		</OrganicPage>
 	);
