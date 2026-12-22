@@ -15,6 +15,8 @@ import {
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
+import ListingsStrip from "@/components/listings/ListingsStrip";
+import type { ListingsProvider } from "@/lib/listingsSample";
 import ContactTiles from "./ContactTiles";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
@@ -26,17 +28,30 @@ const field =
 	"mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const card = "mt-2 rounded-[18px] border border-[#2b4568] bg-[#172840] p-3 text-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
-export default function BuyerTextLanding({ headline = BUYER_HEADLINE }: { headline?: string }) {
+export default function BuyerTextLanding({
+	headline = BUYER_HEADLINE,
+	listingsProvider = null,
+}: {
+	headline?: string;
+	listingsProvider?: ListingsProvider | null;
+}) {
+	const showSampleListings = listingsProvider?.kind === "sample";
 	return (
 		<div className={`${homeDisplay.variable} hf-site min-h-screen bg-[#101c2e] text-white`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<NavyPageClass />
 			<SiteHeader locked dense homeLink />
 			<main className="mx-auto max-w-lg px-4 pb-4 pt-2">
-				<h1 className={`${homeDisplay.className} text-[32px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>{headline}</h1>
+				{showSampleListings && listingsProvider ? <ListingsStrip provider={listingsProvider} /> : null}
+				{showSampleListings ? (
+					<ContactTiles offer="buyer" className="mt-2" layout="row" onNavy draft={BUYER_ADDRESS_DRAFT} />
+				) : null}
+				<h1 className={`${homeDisplay.className} ${showSampleListings ? "mt-3 text-[26px]" : "text-[32px]"} leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>{headline}</h1>
 				<BuyerForm />
 				<SavingsCard className="mt-3 !pb-3" />
 				<TeamPhoto className="mt-4 block" />
-				<ContactTiles offer="buyer" className="mt-3" layout="row" onNavy draft={BUYER_ADDRESS_DRAFT} />
+				{showSampleListings ? null : (
+					<ContactTiles offer="buyer" className="mt-3" layout="row" onNavy draft={BUYER_ADDRESS_DRAFT} />
+				)}
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
 				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
