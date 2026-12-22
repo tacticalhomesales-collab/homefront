@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
@@ -15,7 +15,9 @@ import {
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
+import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialLeadSave } from "@/lib/partialLeadClient";
 import ContactTiles from "./ContactTiles";
+import PartialSaveNotice from "./PartialSaveNotice";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
 import SavingsCard from "./SavingsCard";
@@ -47,6 +49,7 @@ export default function BuyerTextLanding({ headline = BUYER_HEADLINE }: { headli
 
 function BuyerForm() {
 	const sent = useRef(false);
+	const partialTimer = useRef<number | null>(null);
 	const [name, setName] = useState("");
 	const [phone, setPhone] = useState("");
 	const [email, setEmail] = useState("");
@@ -54,6 +57,15 @@ function BuyerForm() {
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [done, setDone] = useState(false);
+	const draft = { name, phone, email };
+
+	useEffect(() => {
+		const timer = partialTimer;
+		schedulePartialLeadSave("buyer", { name, phone, email }, timer);
+		return () => {
+			if (timer.current) window.clearTimeout(timer.current);
+		};
+	}, [name, phone, email]);
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -108,6 +120,7 @@ function BuyerForm() {
 		setSaving(false);
 		setDone(true);
 		rememberLeadFormSubmit({ name: buyerLeadName(name), email: contact.email });
+		void markPartialLeadSubmitted("buyer", { name, phone: contact.phone, email: contact.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}
@@ -124,7 +137,7 @@ function BuyerForm() {
 		<form className={card} onSubmit={(event) => void submit(event)}>
 			<label className="block text-[13px] font-bold leading-none text-white">
 				Name
-				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+				<input className={field} value={name} onChange={(event) => setName(event.target.value)} onBlur={() => flushPartialLeadSave("buyer", draft, partialTimer)} autoComplete="name" maxLength={100} />
 			</label>
 			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
 				{PHONE_OR_EMAIL_LABEL}
@@ -132,6 +145,7 @@ function BuyerForm() {
 					className={field}
 					value={phone}
 					onChange={(event) => setPhone(event.target.value)}
+					onBlur={() => flushPartialLeadSave("buyer", draft, partialTimer)}
 					inputMode="tel"
 					autoComplete="tel"
 					maxLength={24}
@@ -143,6 +157,7 @@ function BuyerForm() {
 					className={field}
 					value={email}
 					onChange={(event) => setEmail(event.target.value)}
+					onBlur={() => flushPartialLeadSave("buyer", draft, partialTimer)}
 					inputMode="email"
 					autoComplete="email"
 					maxLength={120}
@@ -167,6 +182,7 @@ function BuyerForm() {
 			<p id="buyer-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
 				{BUYER_SEND_DISCLOSURE}
 			</p>
+			<PartialSaveNotice />
 		</form>
 	);
 }

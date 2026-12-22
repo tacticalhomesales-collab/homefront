@@ -1,0 +1,86 @@
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import { missingPartialLeadsTable, parsePartialLead } from "./partialLead";
+import { handlePartialLeadRequest, shouldWritePartialLead } from "./partialLeadApi";
+
+const session = "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83";
+
+const parsed = parsePartialLead({
+	session_id: session,
+	form_name: "buyer",
+	name: "Ada",
+	phone: "4425550100",
+	page_path: "/consultation",
+	gclid: "abc",
+	utm_term: "fallbrook real estate",
+	sms_consent: true,
+});
+assert.equal(parsed.ok && !parsed.skipped && parsed.row.source, "partial");
+assert.equal(parsed.ok && !parsed.skipped && parsed.row.sms_consent, false);
+assert.equal(parsed.ok && !parsed.skipped && parsed.row.utm_term, "fallbrook real estate");
+
+const empty = parsePartialLead({ session_id: session, form_name: "buyer" });
+assert.equal(empty.ok && empty.skipped, true);
+
+const testSkip = parsePartialLead({
+	session_id: session,
+	form_name: "seller",
+	address: "123 Main Street, Fallbrook, CA",
+	hf_test: "1",
+});
+assert.equal(testSkip.ok && testSkip.skipped, true);
+
+assert.equal(parsePartialLead({ session_id: "no", form_name: "buyer", name: "Ada" }).ok, false);
+assert.equal(shouldWritePartialLead({ vercelEnv: "preview" }), false);
+assert.equal(shouldWritePartialLead({ vercelEnv: "production" }), true);
+assert.equal(missingPartialLeadsTable({ code: "42P01", message: "relation partial_leads does not exist" }), true);
+
+const sql = readFileSync(new URL("../supabase/migrations/20261222180100_create_partial_leads.sql", import.meta.url), "utf8");
+assert.match(sql, /create table public\.partial_leads/);
+assert.match(sql, /enable row level security/i);
+assert.match(sql, /force row level security/i);
+assert.equal(sql.includes("create policy"), false);
+assert.equal(/grant select on table public\.partial_leads to anon/i.test(sql), false);
+assert.equal(/alter table public\."Leads"/i.test(sql), false);
+
+const eventsSql = readFileSync(new URL("../supabase/migrations/20261222180000_site_events_one_tap_partial.sql", import.meta.url), "utf8");
+assert.match(eventsSql, /one_tap_shown/);
+assert.match(eventsSql, /address_captured/);
+assert.match(eventsSql, /partial_saved/);
+assert.equal(/alter table public\."Leads"/i.test(eventsSql), false);
+
+async function runApiTests() {
+	const missing = await handlePartialLeadRequest(
+		new Request("https://preview.example/api/partial-lead", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ session_id: session, form_name: "buyer", name: "Ada" }),
+		}),
+		{
+			vercelEnv: "production",
+			upsert: async () => ({ ok: false, missingTable: true, error: "42P01" }),
+		},
+	);
+	assert.equal(missing.status, 200);
+	assert.equal(((await missing.json()) as { ok?: boolean; stored?: boolean }).ok, true);
+
+	const preview = await handlePartialLeadRequest(
+		new Request("https://preview.example/api/partial-lead", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ session_id: session, form_name: "home_value", address: "123 Main" }),
+		}),
+		{ vercelEnv: "preview" },
+	);
+	assert.equal(preview.status, 200);
+	assert.equal(((await preview.json()) as { stored?: boolean }).stored, false);
+}
+
+runApiTests()
+	.then(() => {
+		console.log("partialLead tests passed");
+	})
+	.catch((error) => {
+		console.error(error);
+		process.exit(1);
+	});

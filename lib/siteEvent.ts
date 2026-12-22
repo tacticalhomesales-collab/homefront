@@ -15,6 +15,14 @@ export const SITE_EVENT_TYPES = [
 	"submit_error",
 	"scroll_depth",
 	"page_exit",
+	"address_captured",
+	"one_tap_shown",
+	"one_tap_not_displayed",
+	"one_tap_skipped",
+	"one_tap_dismissed",
+	"one_tap_signed_in",
+	"one_tap_suppressed",
+	"partial_saved",
 ] as const;
 
 export type SiteEventType = (typeof SITE_EVENT_TYPES)[number];
@@ -26,6 +34,9 @@ const REFERRER_MAX = 500;
 const AREA_MAX = 80;
 const BUDGET_MAX = 60;
 const ERROR_MAX = 120;
+const REASON_MAX = 80;
+const UA_FAMILIES = new Set(["chrome", "samsung", "safari", "in-app", "other"]);
+const PARTIAL_FORMS = new Set(["buyer", "seller", "home_value"]);
 const SENSITIVE_KEY = /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -38,9 +49,17 @@ export type SiteEventMetadata = {
 	scroll_depth?: 25 | 50 | 75 | 100;
 	time_on_page_seconds?: number;
 	error?: string;
+	reason?: string;
+	ua_family?: "chrome" | "samsung" | "safari" | "in-app" | "other";
+	form?: "buyer" | "seller" | "home_value";
 	gclid?: string;
 	gbraid?: string;
 	wbraid?: string;
+	utm_source?: string;
+	utm_medium?: string;
+	utm_campaign?: string;
+	utm_content?: string;
+	utm_term?: string;
 };
 
 export type SiteEventInsert = {
@@ -88,13 +107,24 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 
 	const referrer = cleanOptional(referrerValue.value);
 	const gclid = clickIdValue(record.gclid);
-	const metadata = withClickIdMetadata(sanitizeSiteEventMetadata(record.metadata), {
-		eventType: record.event_type,
-		gclid,
-		gbraid: clickIdValue(record.gbraid) || clickIdFromMetadata(record.metadata, "gbraid"),
-		wbraid: clickIdValue(record.wbraid) || clickIdFromMetadata(record.metadata, "wbraid"),
-		metadataGclid: clickIdFromMetadata(record.metadata, "gclid"),
-	});
+	const metadata = withAttributionMetadata(
+		withClickIdMetadata(sanitizeSiteEventMetadata(record.metadata), {
+			eventType: record.event_type,
+			gclid,
+			gbraid: clickIdValue(record.gbraid) || clickIdFromMetadata(record.metadata, "gbraid"),
+			wbraid: clickIdValue(record.wbraid) || clickIdFromMetadata(record.metadata, "wbraid"),
+			metadataGclid: clickIdFromMetadata(record.metadata, "gclid"),
+		}),
+		{
+			eventType: record.event_type,
+			gclid,
+			utm_source: attributionValue(record.utm_source),
+			utm_medium: attributionValue(record.utm_medium),
+			utm_campaign: attributionValue(record.utm_campaign),
+			utm_content: attributionValue(record.utm_content),
+			utm_term: utmTermValue(record.utm_term),
+		},
+	);
 	return {
 		ok: true,
 		skipped: false,
@@ -139,6 +169,41 @@ export function withClickIdMetadata(
 	return next;
 }
 
+const ATTRIBUTION_METADATA_EVENTS = new Set<SiteEventType>([
+	"address_captured",
+	"one_tap_shown",
+	"one_tap_not_displayed",
+	"one_tap_skipped",
+	"one_tap_dismissed",
+	"one_tap_signed_in",
+	"one_tap_suppressed",
+	"partial_saved",
+]);
+
+/** New funnel events keep click ids and UTMs in metadata as well as the columns. */
+export function withAttributionMetadata(
+	metadata: SiteEventMetadata,
+	ids: {
+		eventType: SiteEventType;
+		gclid: string | null;
+		utm_source: string | null;
+		utm_medium: string | null;
+		utm_campaign: string | null;
+		utm_content: string | null;
+		utm_term: string | null;
+	},
+): SiteEventMetadata {
+	if (!ATTRIBUTION_METADATA_EVENTS.has(ids.eventType)) return metadata;
+	const next = { ...metadata };
+	if (ids.gclid) next.gclid = ids.gclid;
+	if (ids.utm_source) next.utm_source = ids.utm_source;
+	if (ids.utm_medium) next.utm_medium = ids.utm_medium;
+	if (ids.utm_campaign) next.utm_campaign = ids.utm_campaign;
+	if (ids.utm_content) next.utm_content = ids.utm_content;
+	if (ids.utm_term) next.utm_term = ids.utm_term;
+	return next;
+}
+
 /** Keep allowlisted metadata. Drop names, phones, emails, and every other key. */
 export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (!input || typeof input !== "object" || Array.isArray(input)) return {};
@@ -161,6 +226,24 @@ export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (seconds != null) metadata.time_on_page_seconds = seconds;
 	const error = metaText(record.error, ERROR_MAX);
 	if (error) metadata.error = error;
+	const reason = metaText(record.reason, REASON_MAX);
+	if (reason) metadata.reason = reason;
+	if (typeof record.ua_family === "string" && UA_FAMILIES.has(record.ua_family)) {
+		metadata.ua_family = record.ua_family as SiteEventMetadata["ua_family"];
+	}
+	if (typeof record.form === "string" && PARTIAL_FORMS.has(record.form)) {
+		metadata.form = record.form as SiteEventMetadata["form"];
+	}
+	const utmSource = metaText(record.utm_source, ATTR_MAX);
+	if (utmSource) metadata.utm_source = utmSource;
+	const utmMedium = metaText(record.utm_medium, ATTR_MAX);
+	if (utmMedium) metadata.utm_medium = utmMedium;
+	const utmCampaign = metaText(record.utm_campaign, ATTR_MAX);
+	if (utmCampaign) metadata.utm_campaign = utmCampaign;
+	const utmContent = metaText(record.utm_content, ATTR_MAX);
+	if (utmContent) metadata.utm_content = utmContent;
+	const utmTerm = utmTermValue(record.utm_term);
+	if (utmTerm) metadata.utm_term = utmTerm;
 	const gclid = clickIdValue(record.gclid);
 	if (gclid) metadata.gclid = gclid;
 	const gbraid = clickIdValue(record.gbraid);

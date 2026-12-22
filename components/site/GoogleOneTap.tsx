@@ -19,10 +19,14 @@ import {
 	rememberCapturedLead,
 	rememberOneTapDismissed,
 } from "@/lib/googleOneTapStorage";
+import { logAnalyticsEvent } from "@/lib/analyticsEvents";
+import { oneTapAnalyticsDetails, oneTapMomentLog, oneTapSuppressionReason } from "@/lib/oneTapAnalytics";
 
 const TOAST_MS = 5000;
 
 type GooglePromptNotification = {
+	isDisplayMoment?: () => boolean;
+	isDisplayed?: () => boolean;
 	isDismissedMoment?: () => boolean;
 	isSkippedMoment?: () => boolean;
 	isNotDisplayed?: () => boolean;
@@ -87,7 +91,17 @@ export default function GoogleOneTap() {
 	}, [toast]);
 
 	useEffect(() => {
-		if (!clientId) return;
+		const suppression = oneTapSuppressionReason({
+			clientId,
+			pathname,
+			search,
+			identity: readCapturedLeadIdentity(),
+			dismissedAt: readOneTapDismissedAt(),
+		});
+		if (suppression) {
+			logAnalyticsEvent("one_tap_suppressed", oneTapAnalyticsDetails({ reason: suppression, userAgent: navigator.userAgent }));
+			return;
+		}
 		const eligible = shouldPromptGoogleOneTap({
 			clientId,
 			pathname,
@@ -123,6 +137,10 @@ export default function GoogleOneTap() {
 			});
 			accounts.prompt((notification) => {
 				if (cancelled) return;
+				const moment = oneTapMomentLog(notification);
+				if (moment) {
+					logAnalyticsEvent(moment.event, oneTapAnalyticsDetails({ reason: moment.reason, userAgent: navigator.userAgent }));
+				}
 				if (shouldRememberOneTapDismiss(notification)) rememberOneTapDismissed();
 			});
 		}
@@ -154,6 +172,7 @@ export default function GoogleOneTap() {
 				const name = typeof payload.name === "string" ? payload.name : "";
 				const email = typeof payload.email === "string" ? payload.email : "";
 				rememberCapturedLead({ name, email, source: "google_one_tap" });
+				logAnalyticsEvent("one_tap_signed_in", oneTapAnalyticsDetails({ userAgent: navigator.userAgent }));
 				if (!cancelled) setToast(oneTapSuccessMessage(name));
 			} catch {
 				// Keep the visit quiet if the save fails; the visitor can still use a form.

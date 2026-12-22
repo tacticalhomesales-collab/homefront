@@ -45,6 +45,30 @@ const rejected = parseSiteEvent({ event_type: "purchase", path: "/" });
 assert.equal(rejected.ok, false);
 if (!rejected.ok) assert.equal(rejected.error, "invalid_event");
 
+const oneTap = parseSiteEvent({
+	event_type: "one_tap_suppressed",
+	path: "/consultation",
+	gclid: "click-id",
+	utm_term: "fallbrook real estate",
+	metadata: { session_id: "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83", reason: "hf_test", ua_family: "chrome" },
+});
+assert.equal(oneTap.ok && !oneTap.skipped && oneTap.row.event_type, "one_tap_suppressed");
+assert.equal(oneTap.ok && !oneTap.skipped && oneTap.row.metadata.reason, "hf_test");
+assert.equal(oneTap.ok && !oneTap.skipped && oneTap.row.metadata.ua_family, "chrome");
+assert.equal(oneTap.ok && !oneTap.skipped && oneTap.row.metadata.gclid, "click-id");
+assert.equal(oneTap.ok && !oneTap.skipped && oneTap.row.metadata.utm_term, "fallbrook real estate");
+
+const captured = parseSiteEvent({
+	event_type: "address_captured",
+	path: "/consultation",
+	gclid: "gclid-1",
+	utm_source: "google",
+	utm_term: "oceanside realtor",
+	metadata: { session_id: "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83" },
+});
+assert.equal(captured.ok && !captured.skipped && captured.row.metadata.gclid, "gclid-1");
+assert.equal(captured.ok && !captured.skipped && captured.row.metadata.utm_term, "oceanside realtor");
+
 const longPath = parseSiteEvent({ event_type: "page_view", path: `/${"a".repeat(400)}` });
 assert.equal(longPath.ok, false);
 if (!longPath.ok) assert.equal(longPath.error, "over_length");

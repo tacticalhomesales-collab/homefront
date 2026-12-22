@@ -14,6 +14,9 @@ export type FunnelDetails = {
 	scroll_depth?: ScrollDepth;
 	time_on_page_seconds?: number;
 	error?: string;
+	reason?: string;
+	ua_family?: "chrome" | "samsung" | "safari" | "in-app" | "other";
+	form?: "buyer" | "seller" | "home_value";
 };
 
 const memoryClaims = new Set<string>();
@@ -99,6 +102,9 @@ export function funnelMetadata(input: {
 	}
 	if (input.eventType === "page_exit" && details.scroll_depth != null) metadata.scroll_depth = details.scroll_depth;
 	if (input.eventType === "submit_error" && details.error) metadata.error = details.error;
+	if (details.reason) metadata.reason = details.reason;
+	if (details.ua_family) metadata.ua_family = details.ua_family;
+	if (details.form) metadata.form = details.form;
 	return metadata;
 }
 
