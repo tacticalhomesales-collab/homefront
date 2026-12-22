@@ -1,3 +1,6 @@
+/** Open visitor chat and the reply desk. Stays under the per-minute read limit with both sides polling. */
+export const CHAT_THREAD_POLL_MS = 2000;
+
 /** Soft contact prompt. At most two appearances per conversation. */
 
 export type PromptMessage = { id: string; sender: string; created_at: string };

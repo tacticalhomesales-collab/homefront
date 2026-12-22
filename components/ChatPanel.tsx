@@ -3,24 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { planChatStartedEvents } from "@/lib/chatAnalytics";
 import { readTestMode } from "@/lib/contactTracking";
-import {
-	CONTACT_PROMPT_WAIT_MS,
-	initialPromptState,
-	normalizePrompt,
-	onAgentReply,
-	onContactSaved,
-	onNoThanks,
-	onTimeout,
-	requestClose,
-	unansweredVisitorMessage,
-	type PromptState,
-} from "@/lib/chatPrompt";
+import { CHAT_THREAD_POLL_MS } from "@/lib/chatPrompt";
 import { clearChatSession, readChatSession, writeChatSession, type ChatSession } from "@/lib/chatSession";
 
 type Message = { id: string; sender: "visitor" | "agent"; body: string; created_at: string };
-
-const CONSENT =
-	"By sending, you agree HomeFront Realty Group may text, call or email you about homes. Msg & data rates may apply. Reply STOP anytime.";
 
 type ChatPanelProps = {
 	onClose: () => void;
@@ -30,32 +16,23 @@ type ChatPanelProps = {
 export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 	const [session, setSession] = useState<ChatSession | null>(null);
 	const [messages, setMessages] = useState<Message[]>([]);
-	const [prompt, setPrompt] = useState<PromptState>(initialPromptState());
 	const [draft, setDraft] = useState("");
-	const [name, setName] = useState("");
-	const [contact, setContact] = useState("");
 	const [error, setError] = useState("");
-	const [contactError, setContactError] = useState("");
 	const [sending, setSending] = useState(false);
-	const [saving, setSaving] = useState(false);
 	const panelRef = useRef<HTMLDivElement>(null);
 	const logRef = useRef<HTMLDivElement>(null);
-	const promptRef = useRef(prompt);
 	const sessionRef = useRef(session);
 	const messagesRef = useRef(messages);
-	const shownAtRef = useRef(0);
-	promptRef.current = prompt;
 	sessionRef.current = session;
 	messagesRef.current = messages;
 
 	useEffect(() => {
 		const existing = readChatSession();
 		if (!existing) return;
-		const nextPrompt = normalizePrompt(existing.prompt);
-		setSession(existing);
-		setPrompt(nextPrompt);
-		sessionRef.current = existing;
-		promptRef.current = nextPrompt;
+		const next = { ...existing, prompt: null };
+		setSession(next);
+		sessionRef.current = next;
+		writeChatSession(next);
 	}, []);
 
 	useEffect(() => {
@@ -101,24 +78,8 @@ export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 
 	useEffect(() => {
 		if (!session) return;
-		writeChatSession({ ...session, prompt });
-	}, [session, prompt]);
-
-	useEffect(() => {
-		const pending = unansweredVisitorMessage(messages);
-		if (!pending || prompt.contactSaved || prompt.visibleReason || prompt.shows >= 2) return;
-		if (prompt.timeoutShownFor === pending.id) return;
-		const elapsed = () => Date.now() - Date.parse(pending.created_at);
-		const timer = window.setTimeout(() => {
-			setPrompt((current) => {
-				const next = onTimeout(current, { messageId: pending.id, elapsedMs: elapsed() });
-				if (next.visibleReason === "timeout" && current.visibleReason !== "timeout") shownAtRef.current = Date.now();
-				promptRef.current = next;
-				return next;
-			});
-		}, Math.max(0, CONTACT_PROMPT_WAIT_MS - elapsed()));
-		return () => window.clearTimeout(timer);
-	}, [messages, prompt.contactSaved, prompt.shows, prompt.timeoutShownFor, prompt.visibleReason]);
+		writeChatSession({ ...session, prompt: null });
+	}, [session]);
 
 	useEffect(() => {
 		const latestAgent = [...messages].reverse().find((message) => message.sender === "agent");
@@ -129,16 +90,10 @@ export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 		const node = logRef.current;
 		if (!node) return;
 		node.scrollTop = node.scrollHeight;
-	}, [messages, prompt.visibleReason]);
+	}, [messages]);
 
 	const closePanel = useCallback(() => {
-		const previous = promptRef.current;
-		const elapsed = previous.visibleReason ? Date.now() - shownAtRef.current : null;
-		const result = requestClose(previous, Boolean(sessionRef.current), elapsed);
-		if (result.state.visibleReason === "close" && previous.visibleReason !== "close") shownAtRef.current = Date.now();
-		promptRef.current = result.state;
-		setPrompt(result.state);
-		if (result.close) onClose();
+		onClose();
 	}, [onClose]);
 
 	useEffect(() => {
@@ -162,7 +117,6 @@ export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 				const response = await fetch(`/api/chat/messages?${params.toString()}`, { cache: "no-store" });
 				const payload = (await response.json().catch(() => null)) as {
 					ok?: boolean;
-					contactSaved?: boolean;
 					messages?: Message[];
 				} | null;
 				if (!alive) return;
@@ -173,27 +127,13 @@ export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 					return;
 				}
 				if (!response.ok || !payload?.ok || !payload.messages) return;
-				if (payload.contactSaved) {
-					setPrompt((current) => {
-						const next = onContactSaved(current);
-						promptRef.current = next;
-						return next;
-					});
-				}
-				if (payload.messages.some((message) => message.sender === "agent")) {
-					setPrompt((current) => {
-						const next = onAgentReply(current);
-						promptRef.current = next;
-						return next;
-					});
-				}
 				setMessages((current) => mergeMessages(current, payload.messages ?? []));
 			} catch {
 				// The next poll retries.
 			}
 		};
 		void tick();
-		const timer = window.setInterval(() => void tick(), 3000);
+		const timer = window.setInterval(() => void tick(), CHAT_THREAD_POLL_MS);
 		return () => {
 			alive = false;
 			window.clearInterval(timer);
@@ -228,7 +168,7 @@ export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 					conversationId: payload.conversationId,
 					visitorToken: payload.visitorToken,
 					seenAt: null,
-					prompt: promptRef.current,
+					prompt: null,
 				};
 				sessionRef.current = next;
 				setSession(next);
@@ -264,40 +204,6 @@ export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 			setError("We couldn't send that. Please try again.");
 		} finally {
 			setSending(false);
-		}
-	}
-
-	async function saveContact(event: React.FormEvent) {
-		event.preventDefault();
-		const current = sessionRef.current;
-		if (!current || saving) return;
-		setSaving(true);
-		setContactError("");
-		try {
-			const response = await fetch("/api/chat/contact", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					conversationId: current.conversationId,
-					visitorToken: current.visitorToken,
-					name,
-					contact,
-				}),
-			});
-			const payload = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-			if (!response.ok || !payload?.ok) {
-				setContactError(payload?.error || "Enter a phone or email.");
-				return;
-			}
-			const next = onContactSaved(promptRef.current);
-			promptRef.current = next;
-			setPrompt(next);
-			setContact("");
-			setName("");
-		} catch {
-			setContactError("We couldn't save that. Please try again.");
-		} finally {
-			setSaving(false);
 		}
 	}
 
@@ -342,53 +248,6 @@ export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 					</div>
 				))}
 			</div>
-			{prompt.visibleReason ? (
-				<form onSubmit={(event) => void saveContact(event)} data-hf-chat-prompt="" className="shrink-0 border-t border-[rgba(20,35,58,0.08)] bg-[#f7f9fb] px-3 py-3">
-					<p className="text-sm font-bold text-[#14233a]">In case we miss you, where can we reach you?</p>
-					<label className="mt-3 block text-sm font-bold text-[#14233a]">
-						Name, optional
-						<input
-							value={name}
-							onChange={(event) => setName(event.target.value)}
-							autoComplete="name"
-							className="mt-1 w-full rounded-xl border border-[rgba(20,35,58,0.16)] bg-white px-3 py-3 text-base font-normal"
-						/>
-					</label>
-					<label className="mt-3 block text-sm font-bold text-[#14233a]">
-						Phone or email
-						<input
-							value={contact}
-							onChange={(event) => setContact(event.target.value)}
-							autoComplete="on"
-							className="mt-1 w-full rounded-xl border border-[rgba(20,35,58,0.16)] bg-white px-3 py-3 text-base font-normal"
-						/>
-					</label>
-					<p className="mt-3 text-[13px] leading-snug text-[#14233a]">{CONSENT}</p>
-					<button
-						type="submit"
-						disabled={saving}
-						className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#1f6fa8] text-sm font-bold text-white disabled:opacity-60"
-					>
-						{saving ? "Saving…" : "Save"}
-					</button>
-					<button
-						type="button"
-						className="mt-1 flex min-h-11 w-full items-center justify-center text-sm font-bold text-[#1f6fa8]"
-						onClick={() => {
-							const next = onNoThanks(promptRef.current);
-							promptRef.current = next;
-							setPrompt(next);
-						}}
-					>
-						No thanks
-					</button>
-					{contactError ? (
-						<p role="alert" className="mt-1 text-sm text-[#14233a]">
-							{contactError}
-						</p>
-					) : null}
-				</form>
-			) : null}
 			<form onSubmit={(event) => void send(event)} className="hf-chat-composer flex shrink-0 items-end gap-2 border-t border-[rgba(20,35,58,0.08)] bg-white px-3 pt-3">
 				<label className="sr-only" htmlFor="hf-chat-draft">
 					Message

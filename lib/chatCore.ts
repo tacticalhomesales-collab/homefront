@@ -3,9 +3,14 @@ import { LEAD_ALERT_TO } from "@/lib/leadAlert";
 
 export const MESSAGE_MAX = 2000;
 export const CHAT_QUIET_MS = 2 * 60 * 1000;
+export const CHAT_PUSH_PREVIEW = 200;
+export const NTFY_TIMEOUT_MS = 2500;
 const DEFAULT_FROM = "HomeFront <alerts@thehomefront.ai>";
+const DEFAULT_NTFY_SERVER = "https://ntfy.sh";
 const SMS_SUBJECT = ".";
 const ADMIN_PREFIX = "hf-chat-reply:";
+const NTFY_TOPIC_RE = /^[-_A-Za-z0-9]{1,64}$/;
+const NTFY_TOKEN_RE = /^[A-Za-z0-9._~+/=-]{1,256}$/;
 
 export type ChatEnv = {
 	CHAT_INBOX_KEY?: string;
@@ -13,6 +18,9 @@ export type ChatEnv = {
 	RESEND_FROM?: string;
 	LEAD_ALERT_SMS_TO?: string;
 	NEXT_PUBLIC_APP_URL?: string;
+	NTFY_TOPIC?: string;
+	NTFY_SERVER?: string;
+	NTFY_TOKEN?: string;
 };
 
 export type ChatSender = "visitor" | "agent";
@@ -170,6 +178,58 @@ export function chatEmailText(input: {
 	return lines.join("\n");
 }
 
+export function chatPushTitle(isTest: boolean): string {
+	return isTest ? "TEST Website chat" : "Website chat";
+}
+
+/** Path only, so a query string cannot add an email or phone to the lock screen. */
+export function chatPushPage(pageUrl: string | null): string | null {
+	if (!pageUrl) return null;
+	try {
+		const url = new URL(pageUrl);
+		if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+		return url.pathname || "/";
+	} catch {
+		return null;
+	}
+}
+
+export function chatPushBody(message: string, pageUrl: string | null): string {
+	const collapsed = message.replace(/\s+/g, " ").trim();
+	const preview =
+		collapsed.length > CHAT_PUSH_PREVIEW ? `${collapsed.slice(0, CHAT_PUSH_PREVIEW - 1)}…` : collapsed;
+	const page = chatPushPage(pageUrl);
+	return page ? `${preview}\n${page}` : preview;
+}
+
+type NtfyPlan =
+	| { ok: true; url: string; authorization: string | null }
+	| { ok: false; reason: "unset" | "bad_topic" | "bad_server" | "bad_token" };
+
+export function planNtfy(env: ChatEnv): NtfyPlan {
+	const topic = env.NTFY_TOPIC?.trim() ?? "";
+	if (!topic) return { ok: false, reason: "unset" };
+	if (!NTFY_TOPIC_RE.test(topic)) return { ok: false, reason: "bad_topic" };
+	const server = (env.NTFY_SERVER?.trim() || DEFAULT_NTFY_SERVER).replace(/\/$/, "");
+	let url: URL;
+	try {
+		url = new URL(server);
+	} catch {
+		return { ok: false, reason: "bad_server" };
+	}
+	if ((url.protocol !== "https:" && url.protocol !== "http:") || url.username || url.password) {
+		return { ok: false, reason: "bad_server" };
+	}
+	const token = env.NTFY_TOKEN?.trim() ?? "";
+	let authorization: string | null = null;
+	if (token) {
+		if (token.length > 256 || !NTFY_TOKEN_RE.test(token)) return { ok: false, reason: "bad_token" };
+		authorization = `Bearer ${token}`;
+	}
+	const prefix = url.pathname === "/" ? "" : url.pathname.replace(/\/$/, "");
+	return { ok: true, url: `${url.origin}${prefix}/${topic}`, authorization };
+}
+
 export function replyLinkFor(origin: string, conversationId: string, token: string): string {
 	const base = origin.replace(/\/$/, "");
 	return `${base}/chat/reply/${conversationId}?k=${encodeURIComponent(token)}`;
@@ -213,6 +273,8 @@ function escapeHtml(value: string): string {
 
 export type ChatAlertInput = {
 	isTest: boolean;
+	/** Email and SMS stay on the quiet-period backup. Push ignores this and still sends. */
+	notifyEmail?: boolean;
 	message: string;
 	replyLink: string;
 	pageUrl: string | null;
@@ -220,22 +282,22 @@ export type ChatAlertInput = {
 	contact: string | null;
 };
 
-/** Plain-text SMS to LEAD_ALERT_SMS_TO plus the office email. Contact is never added to the SMS. */
+/** Plain-text SMS to LEAD_ALERT_SMS_TO plus the office email. Contact is never added to the SMS or the push. */
 export function queueChatAlerts(
 	input: ChatAlertInput,
 	env: ChatEnv,
 	schedule: (task: () => Promise<void>) => void,
 	transport?: SmsTransport,
 ): void {
-	if (input.isTest) {
-		console.log("[chat-alert] suppressed");
-		return;
-	}
-	if (!env.RESEND_API_KEY?.trim()) {
-		console.error("[chat-alert] not sent reason=missing_RESEND_API_KEY");
-		return;
-	}
-	console.log("[chat-alert] queued");
+	const push = planNtfy(env);
+	if (!push.ok && push.reason !== "unset") console.warn(`[chat-push] skipped reason=${push.reason}`);
+	const emailWanted = !input.isTest && input.notifyEmail !== false;
+	if (input.isTest && input.notifyEmail !== false) console.log("[chat-alert] suppressed");
+	const canEmail = emailWanted && Boolean(env.RESEND_API_KEY?.trim());
+	if (emailWanted && !canEmail) console.error("[chat-alert] not sent reason=missing_RESEND_API_KEY");
+	if (!canEmail && !push.ok) return;
+	if (canEmail) console.log("[chat-alert] queued");
+	if (push.ok) console.log("[chat-push] queued");
 	schedule(async () => {
 		try {
 			await deliverChatAlerts(input, env, transport);
@@ -246,16 +308,17 @@ export function queueChatAlerts(
 }
 
 export async function deliverChatAlerts(input: ChatAlertInput, env: ChatEnv, transport?: SmsTransport): Promise<void> {
-	const apiKey = env.RESEND_API_KEY?.trim();
-	if (!apiKey || input.isTest) return;
-	const from = env.RESEND_FROM?.trim() || DEFAULT_FROM;
 	const send = transport ?? fetch;
-	const smsText = chatAlertText(input.message, input.replyLink);
-	const emailText = chatEmailText(input);
-	const tasks: Promise<void>[] = [
-		sendOfficeEmail(send, apiKey, from, emailText),
-		sendSms(send, apiKey, from, smsText, env.LEAD_ALERT_SMS_TO),
-	];
+	const tasks: Promise<void>[] = [];
+	const apiKey = env.RESEND_API_KEY?.trim();
+	if (apiKey && !input.isTest && input.notifyEmail !== false) {
+		const from = env.RESEND_FROM?.trim() || DEFAULT_FROM;
+		tasks.push(
+			sendOfficeEmail(send, apiKey, from, chatEmailText(input)),
+			sendSms(send, apiKey, from, chatAlertText(input.message, input.replyLink), env.LEAD_ALERT_SMS_TO),
+		);
+	}
+	if (planNtfy(env).ok) tasks.push(sendNtfy(send, env, input));
 	await Promise.allSettled(tasks);
 }
 
@@ -283,6 +346,37 @@ async function sendOfficeEmail(send: SmsTransport, apiKey: string, from: string,
 		console.log("[chat-alert] sent");
 	} catch (error) {
 		console.error("[chat-alert] failed", error instanceof Error ? error.name : "Error");
+	}
+}
+
+async function sendNtfy(send: SmsTransport, env: ChatEnv, input: ChatAlertInput): Promise<void> {
+	const push = planNtfy(env);
+	if (!push.ok) return;
+	const headers: Record<string, string> = {
+		Title: chatPushTitle(input.isTest),
+		Priority: "high",
+		Click: input.replyLink,
+		"Content-Type": "text/plain; charset=utf-8",
+	};
+	if (push.authorization) headers.Authorization = push.authorization;
+	try {
+		const response = await send(push.url, {
+			method: "POST",
+			headers,
+			body: chatPushBody(input.message, input.pageUrl),
+			signal: AbortSignal.timeout(NTFY_TIMEOUT_MS),
+		});
+		if (response.status === 429) {
+			console.warn("[chat-push] quota status=429");
+			return;
+		}
+		if (!response.ok) {
+			console.error(`[chat-push] provider rejected status=${response.status}`);
+			return;
+		}
+		console.log("[chat-push] sent");
+	} catch (error) {
+		console.error("[chat-push] failed", error instanceof Error ? error.name : "Error");
 	}
 }
 
