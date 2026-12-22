@@ -15,7 +15,7 @@ import {
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
-import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
+import { flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import ContactTiles from "./ContactTiles";
 import PartialSaveNotice from "./PartialSaveNotice";
 import { homeDisplay } from "./homeFont";
@@ -71,11 +71,25 @@ function BuyerForm() {
 		};
 	}, [name, phone, email]);
 
+	const draftRef = useRef(draft);
+	draftRef.current = draft;
+
 	useEffect(() => {
-		const flush = () => sendPartialIdleAlert("buyer", { name, phone, email });
+		const flush = () => {
+			flushPartialLeadBeacon("buyer", draftRef.current);
+			sendPartialIdleAlert("buyer", draftRef.current);
+		};
+		const onHide = () => {
+			if (document.visibilityState === "hidden") flush();
+		};
 		window.addEventListener("pagehide", flush);
-		return () => window.removeEventListener("pagehide", flush);
-	}, [name, phone, email]);
+		document.addEventListener("visibilitychange", onHide);
+		return () => {
+			flush();
+			window.removeEventListener("pagehide", flush);
+			document.removeEventListener("visibilitychange", onHide);
+		};
+	}, []);
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();

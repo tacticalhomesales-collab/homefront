@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { missingPartialLeadsTable, parsePartialLead } from "./partialLead";
+import { PARTIAL_SAVE_DEBOUNCE_MS, missingPartialLeadsTable, parsePartialLead } from "./partialLead";
+import { partialFieldsSignature, partialSaveUnchanged } from "./partialLeadClient";
 import { handlePartialLeadRequest, shouldWritePartialLead } from "./partialLeadApi";
 
 const session = "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83";
@@ -31,6 +32,9 @@ const testSkip = parsePartialLead({
 assert.equal(testSkip.ok && testSkip.skipped, true);
 
 assert.equal(parsePartialLead({ session_id: "no", form_name: "buyer", name: "Ada" }).ok, false);
+assert.equal(PARTIAL_SAVE_DEBOUNCE_MS, 300);
+assert.equal(partialFieldsSignature("buyer", { name: "Ada" }), partialFieldsSignature("buyer", { name: "Ada" }));
+assert.equal(partialSaveUnchanged("buyer", { name: "Ada" }), false);
 assert.equal(parsePartialLead({ session_id: session, form_name: "buying", name: "Ada", notes: "Fallbrook" }).ok, true);
 assert.equal(parsePartialLead({ session_id: session, form_name: "BAD NAME", name: "Ada" }).ok, false);
 assert.equal(shouldWritePartialLead({ vercelEnv: "preview" }), false);
@@ -102,6 +106,17 @@ async function runApiTests() {
 	assert.deepEqual(alerts, ["Unfinished form"]);
 	assert.equal((await handlePartialLeadRequest(idleBody("seller", "4425550100"), alertDeps)).status, 200);
 	assert.deepEqual(alerts, ["Unfinished form", "Unfinished form update"]);
+
+	const beacon = await handlePartialLeadRequest(
+		new Request("https://preview.example/api/partial-lead", {
+			method: "POST",
+			headers: { "Content-Type": "text/plain" },
+			body: JSON.stringify({ session_id: session, form_name: "buyer", name: "Ada", hf_test: "1" }),
+		}),
+		{ vercelEnv: "preview" },
+	);
+	assert.equal(beacon.status, 200);
+	assert.equal(((await beacon.json()) as { ok?: boolean }).ok, true);
 
 	const preview = await handlePartialLeadRequest(
 		new Request("https://preview.example/api/partial-lead", {

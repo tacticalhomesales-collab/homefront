@@ -10,6 +10,7 @@ import {
 	shouldCapturePartialPage,
 } from "@/lib/partialFormCapture";
 import {
+	flushPartialLeadBeacon,
 	flushPartialLeadSave,
 	markPartialLeadSubmitted,
 	schedulePartialIdleAlert,
@@ -103,11 +104,16 @@ export default function PartialSaveTracker() {
 			void markPartialLeadSubmitted(name, fieldsOf(form));
 		};
 
-		const flushIdle = () => {
+		const flushLeave = () => {
 			for (const form of forms()) {
 				const name = nameOf(form);
 				if (submitted.has(name)) continue;
-				sendPartialIdleAlert(name, fieldsOf(form));
+				const fields = fieldsOf(form);
+				const saveTimer = saveTimers.get(name);
+				if (saveTimer?.current) window.clearTimeout(saveTimer.current);
+				if (saveTimer) saveTimer.current = null;
+				flushPartialLeadBeacon(name, fields);
+				sendPartialIdleAlert(name, fields);
 			}
 		};
 
@@ -118,19 +124,20 @@ export default function PartialSaveTracker() {
 		document.addEventListener("change", onInput, true);
 		document.addEventListener("focusout", onBlur, true);
 		document.addEventListener("submit", onSubmit, true);
-		window.addEventListener("pagehide", flushIdle);
+		window.addEventListener("pagehide", flushLeave);
 		const onHide = () => {
-			if (document.visibilityState === "hidden") flushIdle();
+			if (document.visibilityState === "hidden") flushLeave();
 		};
 		document.addEventListener("visibilitychange", onHide);
 
 		return () => {
+			flushLeave();
 			observer.disconnect();
 			document.removeEventListener("input", onInput, true);
 			document.removeEventListener("change", onInput, true);
 			document.removeEventListener("focusout", onBlur, true);
 			document.removeEventListener("submit", onSubmit, true);
-			window.removeEventListener("pagehide", flushIdle);
+			window.removeEventListener("pagehide", flushLeave);
 			document.removeEventListener("visibilitychange", onHide);
 			for (const timer of saveTimers.values()) {
 				if (timer.current) window.clearTimeout(timer.current);

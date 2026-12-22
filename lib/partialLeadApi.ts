@@ -55,7 +55,8 @@ async function maybeAlert(
 export async function handlePartialLeadRequest(req: Request, deps: PartialLeadApiDeps = {}): Promise<Response> {
 	let body: unknown;
 	try {
-		body = await req.json();
+		const raw = await req.text();
+		body = raw ? JSON.parse(raw) : null;
 	} catch {
 		return json(400, { ok: false, error: "invalid_body" });
 	}

@@ -7,7 +7,7 @@ import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { logAnalyticsEvent } from "@/lib/analyticsEvents";
-import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
+import { flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import {
 	homeValueCaptureAlreadySaved,
 	readHomeValueLeadId,
@@ -298,14 +298,31 @@ export default function SellerLeadForm({
 		};
 	}, [name, contact, address]);
 
+	const leaveRef = useRef({ address, name, contact });
+	leaveRef.current = { address, name, contact };
+
 	useEffect(() => {
 		const flush = () => {
-			sendPartialIdleAlert("home_value", { address });
-			if (name.trim() || contact.trim()) sendPartialIdleAlert("seller", { name, phone: contact, address });
+			const current = leaveRef.current;
+			flushPartialLeadBeacon("home_value", { address: current.address });
+			sendPartialIdleAlert("home_value", { address: current.address });
+			if (current.name.trim() || current.contact.trim()) {
+				const sellerFields = { name: current.name, phone: current.contact, address: current.address };
+				flushPartialLeadBeacon("seller", sellerFields);
+				sendPartialIdleAlert("seller", sellerFields);
+			}
+		};
+		const onHide = () => {
+			if (document.visibilityState === "hidden") flush();
 		};
 		window.addEventListener("pagehide", flush);
-		return () => window.removeEventListener("pagehide", flush);
-	}, [address, name, contact]);
+		document.addEventListener("visibilitychange", onHide);
+		return () => {
+			flush();
+			window.removeEventListener("pagehide", flush);
+			document.removeEventListener("visibilitychange", onHide);
+		};
+	}, []);
 
 	useEffect(() => {
 		if (step !== "result") return;
