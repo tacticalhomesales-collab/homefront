@@ -43,7 +43,8 @@ export function readFormPartialFields(form: HTMLFormElement): PartialLeadFields 
 		if (control.tabIndex < 0 || control.getAttribute("aria-hidden") === "true") continue;
 		const value = control.value.trim();
 		if (!value) continue;
-		const hint = `${control.name} ${control.getAttribute("autocomplete") || ""} ${control.placeholder || ""} ${labelText(control)}`.toLowerCase();
+		const placeholder = "placeholder" in control ? control.placeholder : "";
+		const hint = `${control.name} ${control.getAttribute("autocomplete") || ""} ${placeholder || ""} ${labelText(control)}`.toLowerCase();
 		if (!fields.name && /(^|\b)(name|first name|full name)/.test(hint)) fields.name = value;
 		else if (!fields.phone && /(tel|phone|mobile)/.test(hint)) fields.phone = value;
 		else if (!fields.email && /(email)/.test(hint)) fields.email = value;

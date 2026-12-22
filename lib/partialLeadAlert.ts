@@ -71,7 +71,13 @@ export function buildPartialAlertText(row: PartialLeadRow, update = false): stri
 export async function deliverPartialAlert(
 	text: string,
 	title: string,
-	env: ChatEnv & { RESEND_API_KEY?: string; RESEND_FROM?: string } = process.env,
+	env: ChatEnv & { RESEND_API_KEY?: string; RESEND_FROM?: string } = {
+		NTFY_TOPIC: process.env.NTFY_TOPIC,
+		NTFY_SERVER: process.env.NTFY_SERVER,
+		NTFY_TOKEN: process.env.NTFY_TOKEN,
+		RESEND_API_KEY: process.env.RESEND_API_KEY,
+		RESEND_FROM: process.env.RESEND_FROM,
+	},
 	send: typeof fetch = fetch,
 ): Promise<void> {
 	const push = planNtfy(env);
