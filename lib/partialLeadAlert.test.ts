@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { buildPartialAlertText, planPartialAlert } from "./partialLeadAlert";
-import { isSecretPartialField, shouldCapturePartialPage } from "./partialFormCapture";
+import { isPartialManagedForm, isSecretPartialField, shouldCapturePartialPage } from "./partialFormCapture";
+import { readFileSync } from "node:fs";
 import type { PartialLeadRow } from "./partialLead";
 
 const row: PartialLeadRow = {
@@ -57,6 +58,18 @@ assert.equal(shouldCapturePartialPage("/chat"), false);
 assert.equal(isSecretPartialField({ type: "password", name: "password" }), true);
 assert.equal(isSecretPartialField({ type: "text", name: "card_number", autocomplete: "cc-number" }), true);
 assert.equal(isSecretPartialField({ type: "tel", name: "phone", autocomplete: "tel" }), false);
+assert.equal(isPartialManagedForm({ hasAttribute: (name) => name === "data-partial-managed" }), true);
+assert.equal(isPartialManagedForm({ hasAttribute: () => false }), false);
+
+const buyerForm = readFileSync(new URL("../components/site/BuyerTextLanding.tsx", import.meta.url), "utf8");
+const sellerForm = readFileSync(new URL("../components/site/SellerLeadForm.tsx", import.meta.url), "utf8");
+const tracker = readFileSync(new URL("../components/PartialSaveTracker.tsx", import.meta.url), "utf8");
+assert.equal(buyerForm.includes('data-partial-managed="buyer"'), true);
+assert.equal(sellerForm.includes('data-partial-managed="home_value"'), true);
+assert.equal(sellerForm.includes('data-partial-managed="seller"'), true);
+assert.equal(tracker.includes("isPartialManagedForm"), true);
+assert.equal(sellerForm.includes('schedulePartialLeadSave("seller"'), true);
+assert.equal(sellerForm.includes("if (!name.trim() && !contact.trim()) return;"), true);
 
 const sample = buildPartialAlertText(row);
 assert.equal(sample.startsWith("Form: buying"), true);

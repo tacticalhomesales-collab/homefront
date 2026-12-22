@@ -7,7 +7,7 @@ import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { logAnalyticsEvent } from "@/lib/analyticsEvents";
-import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialLeadSave } from "@/lib/partialLeadClient";
+import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import {
 	homeValueCaptureAlreadySaved,
 	readHomeValueLeadId,
@@ -243,6 +243,8 @@ export default function SellerLeadForm({
 	const looking = useRef(false);
 	const addressTimer = useRef<number | null>(null);
 	const sellerTimer = useRef<number | null>(null);
+	const addressIdleTimer = useRef<number | null>(null);
+	const sellerIdleTimer = useRef<number | null>(null);
 	const [step, setStep] = useState<Step>("address");
 	const [address, setAddress] = useState("");
 	const [radarId, setRadarId] = useState<string | null>(null);
@@ -276,18 +278,34 @@ export default function SellerLeadForm({
 	useEffect(() => {
 		const timer = addressTimer;
 		schedulePartialLeadSave("home_value", { address }, timer);
+		const idle = addressIdleTimer;
+		schedulePartialIdleAlert("home_value", { address }, idle);
 		return () => {
 			if (timer.current) window.clearTimeout(timer.current);
+			if (idle.current) window.clearTimeout(idle.current);
 		};
 	}, [address]);
 
 	useEffect(() => {
 		const timer = sellerTimer;
+		if (!name.trim() && !contact.trim()) return;
 		schedulePartialLeadSave("seller", { name, phone: contact, address }, timer);
+		const idle = sellerIdleTimer;
+		schedulePartialIdleAlert("seller", { name, phone: contact, address }, idle);
 		return () => {
 			if (timer.current) window.clearTimeout(timer.current);
+			if (idle.current) window.clearTimeout(idle.current);
 		};
 	}, [name, contact, address]);
+
+	useEffect(() => {
+		const flush = () => {
+			sendPartialIdleAlert("home_value", { address });
+			if (name.trim() || contact.trim()) sendPartialIdleAlert("seller", { name, phone: contact, address });
+		};
+		window.addEventListener("pagehide", flush);
+		return () => window.removeEventListener("pagehide", flush);
+	}, [address, name, contact]);
 
 	useEffect(() => {
 		if (step !== "result") return;
@@ -532,7 +550,7 @@ export default function SellerLeadForm({
 					{headline}
 				</h1>
 			)}
-			<form className={step1 ? "mt-4" : "mt-2"} onSubmit={(event) => void lookup(event)}>
+			<form className={step1 ? "mt-4" : "mt-2"} data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
 				<div className={step1 ? "rounded-[20px] border border-[#2b4568] bg-[#172840] p-4 shadow-xl" : undefined}>
 				<div className="relative" ref={suggestBox}>
 					<label className={`block font-bold leading-tight ${step1 ? "text-xs tracking-wider text-slate-400" : "text-sm text-white"}`}>
@@ -733,7 +751,7 @@ export default function SellerLeadForm({
 								</li>
 							))}
 						</ul>
-						<form className="mt-1.5" onSubmit={(event) => void submit(event)}>
+						<form className="mt-1.5" data-partial-managed="seller" onSubmit={(event) => void submit(event)}>
 							<label className="block text-[13px] font-bold leading-tight text-white">
 								Name
 								<input className={field} value={name} onChange={(event) => setName(event.target.value)} onBlur={() => flushPartialLeadSave("seller", { name, phone: contact, address }, sellerTimer)} autoComplete="name" maxLength={100} />

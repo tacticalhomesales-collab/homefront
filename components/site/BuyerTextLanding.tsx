@@ -15,7 +15,7 @@ import {
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
-import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialLeadSave } from "@/lib/partialLeadClient";
+import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import ContactTiles from "./ContactTiles";
 import PartialSaveNotice from "./PartialSaveNotice";
 import { homeDisplay } from "./homeFont";
@@ -50,6 +50,7 @@ export default function BuyerTextLanding({ headline = BUYER_HEADLINE }: { headli
 function BuyerForm() {
 	const sent = useRef(false);
 	const partialTimer = useRef<number | null>(null);
+	const idleTimer = useRef<number | null>(null);
 	const [name, setName] = useState("");
 	const [phone, setPhone] = useState("");
 	const [email, setEmail] = useState("");
@@ -62,9 +63,18 @@ function BuyerForm() {
 	useEffect(() => {
 		const timer = partialTimer;
 		schedulePartialLeadSave("buyer", { name, phone, email }, timer);
+		const idle = idleTimer;
+		schedulePartialIdleAlert("buyer", { name, phone, email }, idle);
 		return () => {
 			if (timer.current) window.clearTimeout(timer.current);
+			if (idle.current) window.clearTimeout(idle.current);
 		};
+	}, [name, phone, email]);
+
+	useEffect(() => {
+		const flush = () => sendPartialIdleAlert("buyer", { name, phone, email });
+		window.addEventListener("pagehide", flush);
+		return () => window.removeEventListener("pagehide", flush);
 	}, [name, phone, email]);
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
@@ -134,7 +144,7 @@ function BuyerForm() {
 	}
 
 	return (
-		<form className={card} onSubmit={(event) => void submit(event)}>
+		<form className={card} data-partial-managed="buyer" onSubmit={(event) => void submit(event)}>
 			<label className="block text-[13px] font-bold leading-none text-white">
 				Name
 				<input className={field} value={name} onChange={(event) => setName(event.target.value)} onBlur={() => flushPartialLeadSave("buyer", draft, partialTimer)} autoComplete="name" maxLength={100} />
