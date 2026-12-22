@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { PARTIAL_SAVE_NOTICE } from "@/lib/partialLead";
 import {
 	formNameFor,
+	isPartialManagedForm,
 	readFormPartialFields,
 	shouldCapturePartialPage,
 } from "@/lib/partialFormCapture";
@@ -42,6 +43,7 @@ export default function PartialSaveTracker() {
 
 		const forms = () =>
 			Array.from(document.querySelectorAll("form")).filter((form) => {
+				if (isPartialManagedForm(form)) return false;
 				if (form.closest("[data-hf-chat], .hf-chat-composer, #hf-chat-panel")) return false;
 				if (form.querySelector("input[type='password']") && !form.querySelector("input[autocomplete='name'], input[type='tel'], input[type='email']")) {
 					return false;

@@ -71,6 +71,38 @@ async function runApiTests() {
 	assert.equal(missing.status, 200);
 	assert.equal(((await missing.json()) as { ok?: boolean; stored?: boolean }).ok, true);
 
+	const alerts: string[] = [];
+	let sessionAlert: { submitted: boolean; alert_count: number; alert_fingerprint: string | null } | null = null;
+	const idleBody = (formName: string, phone?: string) =>
+		new Request("https://www.thehomefront.ai/api/partial-lead", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				session_id: session,
+				form_name: formName,
+				name: "Ada",
+				phone: phone || null,
+				idle_alert: true,
+			}),
+		});
+	const alertDeps = {
+		vercelEnv: "production",
+		findExisting: async () => null,
+		findSessionAlert: async () => sessionAlert,
+		upsert: async () => ({ ok: true as const, created: false, stored: true }),
+		notify: async (_text: string, title: string) => {
+			alerts.push(title);
+		},
+		markAlerted: async (_session: string, _form: string, fingerprint: string, alertCount: number) => {
+			sessionAlert = { submitted: false, alert_count: alertCount, alert_fingerprint: fingerprint };
+		},
+	};
+	assert.equal((await handlePartialLeadRequest(idleBody("buyer"), alertDeps)).status, 200);
+	assert.equal((await handlePartialLeadRequest(idleBody("consultation"), alertDeps)).status, 200);
+	assert.deepEqual(alerts, ["Unfinished form"]);
+	assert.equal((await handlePartialLeadRequest(idleBody("seller", "4425550100"), alertDeps)).status, 200);
+	assert.deepEqual(alerts, ["Unfinished form", "Unfinished form update"]);
+
 	const preview = await handlePartialLeadRequest(
 		new Request("https://preview.example/api/partial-lead", {
 			method: "POST",

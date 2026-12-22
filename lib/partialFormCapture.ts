@@ -15,6 +15,11 @@ export function isSecretPartialField(field: { type?: string; name?: string; auto
 	return BLOCKED_FIELD.test(haystack);
 }
 
+export function isPartialManagedForm(form: { getAttribute?: (name: string) => string | null; hasAttribute?: (name: string) => boolean }): boolean {
+	if (typeof form.hasAttribute === "function") return form.hasAttribute("data-partial-managed");
+	return Boolean(form.getAttribute?.("data-partial-managed"));
+}
+
 export function formNameFor(pathname: string, form: HTMLFormElement, index: number): string {
 	const marked = form.getAttribute("data-hf-partial-form");
 	if (marked) return slugPartialFormName(marked);

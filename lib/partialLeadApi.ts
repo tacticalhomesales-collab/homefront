@@ -9,6 +9,7 @@ export type PartialLeadRecord = PartialAlertState & { id: string };
 
 export type PartialLeadApiDeps = {
 	findExisting?: (sessionId: string, formName: string) => Promise<PartialLeadRecord | null>;
+	findSessionAlert?: (sessionId: string) => Promise<PartialAlertState | null>;
 	upsert?: (row: PartialLeadRow) => Promise<PartialLeadStoreResult>;
 	markAlerted?: (sessionId: string, formName: string, fingerprint: string, alertCount: number) => Promise<void>;
 	notify?: (text: string, title: string) => Promise<void>;
@@ -78,13 +79,14 @@ export async function handlePartialLeadRequest(req: Request, deps: PartialLeadAp
 
 	try {
 		const existing = deps.findExisting ? await deps.findExisting(parsed.row.session_id, parsed.row.form_name) : null;
+		const sessionAlert = deps.findSessionAlert ? await deps.findSessionAlert(parsed.row.session_id) : existing;
 		const saved = await deps.upsert(parsed.row);
 		if (!saved.ok) {
 			if (saved.missingTable) return json(200, { ok: true, stored: false, created: false });
 			console.error("[partial-lead] not stored", saved.error);
 			return json(200, { ok: true, stored: false, created: false });
 		}
-		if (parsed.idleAlert) await maybeAlert(parsed.row, existing, true, false, deps);
+		if (parsed.idleAlert) await maybeAlert(parsed.row, sessionAlert ? { id: existing?.id || "", ...sessionAlert } : existing, true, false, deps);
 		return json(200, { ok: true, stored: saved.stored, created: saved.created || !existing });
 	} catch (error) {
 		const message = error instanceof Error ? error.message : "Error";
