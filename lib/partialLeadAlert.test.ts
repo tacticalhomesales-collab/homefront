@@ -33,7 +33,9 @@ assert.equal(first.send, true);
 if (first.send) {
 	assert.equal(first.update, false);
 	assert.equal(first.title, "Unfinished form");
-	assert.equal(first.text.includes("Unfinished form"), true);
+	assert.equal(first.text.startsWith("Form: buying"), true);
+	assert.equal(first.text.includes("Unfinished form"), false);
+	assert.equal(first.text.includes("Time: Dec 22, 10:40 AM PT"), true);
 	assert.equal(first.text.includes("gclid: yes"), true);
 	assert.equal(first.text.includes("utm_term: yes"), true);
 	assert.equal(first.text.includes("not consent"), true);
@@ -57,6 +59,7 @@ assert.equal(isSecretPartialField({ type: "text", name: "card_number", autocompl
 assert.equal(isSecretPartialField({ type: "tel", name: "phone", autocomplete: "tel" }), false);
 
 const sample = buildPartialAlertText(row);
-assert.equal(sample.startsWith("Unfinished form"), true);
+assert.equal(sample.startsWith("Form: buying"), true);
+assert.equal(sample.includes("2026-12-22T18:40:00.000Z"), false);
 console.log("partialLeadAlert tests passed");
 console.log(sample);

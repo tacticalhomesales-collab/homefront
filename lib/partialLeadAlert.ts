@@ -43,12 +43,27 @@ export function materialPartialChange(previous: string, next: string): boolean {
 	return Boolean(next) && next !== previous && [...next].some((flag) => !previous.includes(flag));
 }
 
+export function formatPartialAlertTime(value: string): string {
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) return value;
+	const parts = new Intl.DateTimeFormat("en-US", {
+		timeZone: "America/Los_Angeles",
+		month: "short",
+		day: "numeric",
+		hour: "numeric",
+		minute: "2-digit",
+		hour12: true,
+	}).formatToParts(date);
+	const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value || "";
+	return `${pick("month")} ${pick("day")}, ${pick("hour")}:${pick("minute")} ${pick("dayPeriod")} PT`;
+}
+
 export function buildPartialAlertText(row: PartialLeadRow, update = false): string {
+	void update;
 	const extra = Object.entries(row.fields || {})
 		.map(([key, value]) => `${key}: ${value}`)
 		.join("\n");
 	return [
-		update ? "Unfinished form update" : "Unfinished form",
 		`Form: ${row.form_name}`,
 		`Page: ${row.page_path || "/"}`,
 		`Name: ${row.name || "—"}`,
@@ -61,7 +76,7 @@ export function buildPartialAlertText(row: PartialLeadRow, update = false): stri
 		extra,
 		`gclid: ${row.gclid ? "yes" : "no"}`,
 		`utm_term: ${row.utm_term ? "yes" : "no"}`,
-		`Time: ${row.updated_at}`,
+		`Time: ${formatPartialAlertTime(row.updated_at)}`,
 		"Not a submitted lead. Typing is not consent to text or call.",
 	]
 		.filter(Boolean)
