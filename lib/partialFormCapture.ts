@@ -48,8 +48,8 @@ export function readFormPartialFields(form: HTMLFormElement): PartialLeadFields 
 		if (!fields.name && /(^|\b)(name|first name|full name)/.test(hint)) fields.name = value;
 		else if (!fields.phone && /(tel|phone|mobile)/.test(hint)) fields.phone = value;
 		else if (!fields.email && /(email)/.test(hint)) fields.email = value;
-		else if (!fields.address && /(street-address|property address|address)/.test(hint)) fields.address = value;
 		else if (!fields.area && /(address-level2|city|area|zip|location|neighborhood)/.test(hint)) fields.area = value;
+		else if (!fields.address && /(street-address|property address|\baddress\b)/.test(hint)) fields.address = value;
 		else if (!fields.budget && /(budget|price)/.test(hint)) fields.budget = value;
 		else if (!fields.notes && (control instanceof HTMLTextAreaElement || /note|message|looking/.test(hint))) fields.notes = value;
 		else extras[slugPartialFormName(control.name || labelText(control) || "field")] = value;
