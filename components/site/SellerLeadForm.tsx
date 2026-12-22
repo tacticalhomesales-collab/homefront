@@ -6,6 +6,8 @@ import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
+import { logAnalyticsEvent } from "@/lib/analyticsEvents";
+import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialLeadSave } from "@/lib/partialLeadClient";
 import {
 	homeValueCaptureAlreadySaved,
 	readHomeValueLeadId,
@@ -18,6 +20,7 @@ import { SMS_DRAFTS, smsHref } from "@/lib/smsLink";
 import { ChatBubbleIcon, PhoneHandsetIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 import TeamPhoto from "./TeamPhoto";
+import PartialSaveNotice from "./PartialSaveNotice";
 import {
 	SELLER_ADDRESS_ERROR,
 	SELLER_CALL_NOW,
@@ -81,6 +84,7 @@ type HomeValuePayload = {
 	lead_id?: string | null;
 	capture_session?: string | null;
 	duplicate?: boolean;
+	captured?: boolean;
 };
 
 type AddressSuggestion = {
@@ -237,6 +241,8 @@ export default function SellerLeadForm({
 }) {
 	const sent = useRef(false);
 	const looking = useRef(false);
+	const addressTimer = useRef<number | null>(null);
+	const sellerTimer = useRef<number | null>(null);
 	const [step, setStep] = useState<Step>("address");
 	const [address, setAddress] = useState("");
 	const [radarId, setRadarId] = useState<string | null>(null);
@@ -266,6 +272,22 @@ export default function SellerLeadForm({
 		document.body.classList.add("hf-navy-page");
 		return () => document.body.classList.remove("hf-navy-page");
 	}, []);
+
+	useEffect(() => {
+		const timer = addressTimer;
+		schedulePartialLeadSave("home_value", { address }, timer);
+		return () => {
+			if (timer.current) window.clearTimeout(timer.current);
+		};
+	}, [address]);
+
+	useEffect(() => {
+		const timer = sellerTimer;
+		schedulePartialLeadSave("seller", { name, phone: contact, address }, timer);
+		return () => {
+			if (timer.current) window.clearTimeout(timer.current);
+		};
+	}, [name, contact, address]);
 
 	useEffect(() => {
 		if (step !== "result") return;
@@ -335,6 +357,9 @@ export default function SellerLeadForm({
 			const payload = (await response.json().catch(() => null)) as HomeValuePayload | null;
 			if (!response.ok || payload?.ok !== true) return;
 			if (payload.lead_id || payload.duplicate) rememberHomeValueCapture(propertyAddress, payload.lead_id);
+			if (payload.captured || payload.lead_id || payload.duplicate || payload.ok) {
+				logAnalyticsEvent("address_captured");
+			}
 		} catch {
 			// Next still saves the address if this early capture misses.
 		}
@@ -388,6 +413,7 @@ export default function SellerLeadForm({
 			const payload = (await response.json().catch(() => null)) as HomeValuePayload | null;
 			if (!response.ok || payload?.ok !== true) throw new Error("lookup");
 			rememberHomeValueCapture(propertyAddress, payload.lead_id);
+			logAnalyticsEvent("address_captured");
 			setEstimate(payload.estimate ?? null);
 			setSpecsLine(payload.estimate ? payload.specsLine ?? null : null);
 			setSpecs(payload.estimate ? payload.specs ?? null : null);
@@ -479,6 +505,8 @@ export default function SellerLeadForm({
 		setSaving(false);
 		setDone(true);
 		rememberLeadFormSubmit({ name: name.trim() || "Homeowner", email: resolved.email });
+		void markPartialLeadSubmitted("seller", { name, phone: resolved.phone, email: resolved.email, address: propertyAddress });
+		void markPartialLeadSubmitted("home_value", { address: propertyAddress });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}
@@ -522,6 +550,7 @@ export default function SellerLeadForm({
 								setAddress(event.target.value);
 								setRadarId(null);
 							}}
+							onBlur={() => flushPartialLeadSave("home_value", { address }, addressTimer)}
 							onFocus={() => {
 								if (suggestions.length) setSuggestOpen(true);
 							}}
@@ -602,6 +631,7 @@ export default function SellerLeadForm({
 					</button>
 				) : null}
 				{step1 ? <p className="mt-3 text-center text-xs text-slate-400">{sellerLookupNoteFor(visitor, SELLER_LOOKUP_NOTE)}</p> : null}
+				{step1 ? <PartialSaveNotice /> : null}
 				</div>
 			</form>
 
@@ -706,7 +736,7 @@ export default function SellerLeadForm({
 						<form className="mt-1.5" onSubmit={(event) => void submit(event)}>
 							<label className="block text-[13px] font-bold leading-tight text-white">
 								Name
-								<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+								<input className={field} value={name} onChange={(event) => setName(event.target.value)} onBlur={() => flushPartialLeadSave("seller", { name, phone: contact, address }, sellerTimer)} autoComplete="name" maxLength={100} />
 							</label>
 							<label className="mt-1 block text-[13px] font-bold leading-tight text-white">
 								{SELLER_CONTACT_LABEL}
@@ -714,6 +744,7 @@ export default function SellerLeadForm({
 									className={field}
 									value={contact}
 									onChange={(event) => setContact(event.target.value)}
+									onBlur={() => flushPartialLeadSave("seller", { name, phone: contact, address }, sellerTimer)}
 									autoComplete="tel"
 									maxLength={200}
 								/>
@@ -738,6 +769,7 @@ export default function SellerLeadForm({
 							<p id="seller-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
 								{SELLER_CONSENT}
 							</p>
+							<PartialSaveNotice />
 						</form>
 					</details>
 					)}

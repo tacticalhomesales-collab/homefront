@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import PWARegister from "./pwa-register";
 import SiteEventTracker from "@/components/SiteEventTracker";
+import PartialSaveTracker from "@/components/PartialSaveTracker";
 import ChatMount from "@/components/ChatMount";
 import ChatPillStatic from "@/components/ChatPillStatic";
 import GetTheAppBar from "@/components/GetTheAppBar";
@@ -144,6 +145,7 @@ if (!hfTest && !sensitive) {
         <Suspense fallback={null}>
           <ChatMount />
           <SiteEventTracker />
+          <PartialSaveTracker />
           <MetaPixelPageViews />
           <GoogleOneTap />
         </Suspense>
