@@ -36,7 +36,7 @@ const BUDGET_MAX = 60;
 const ERROR_MAX = 120;
 const REASON_MAX = 80;
 const UA_FAMILIES = new Set(["chrome", "samsung", "safari", "in-app", "other"]);
-const PARTIAL_FORMS = new Set(["buyer", "seller", "home_value"]);
+const PARTIAL_FORM_RE = /^[a-z0-9_/-]{1,80}$/;
 const SENSITIVE_KEY = /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -51,7 +51,7 @@ export type SiteEventMetadata = {
 	error?: string;
 	reason?: string;
 	ua_family?: "chrome" | "samsung" | "safari" | "in-app" | "other";
-	form?: "buyer" | "seller" | "home_value";
+	form?: string;
 	gclid?: string;
 	gbraid?: string;
 	wbraid?: string;
@@ -231,8 +231,8 @@ export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (typeof record.ua_family === "string" && UA_FAMILIES.has(record.ua_family)) {
 		metadata.ua_family = record.ua_family as SiteEventMetadata["ua_family"];
 	}
-	if (typeof record.form === "string" && PARTIAL_FORMS.has(record.form)) {
-		metadata.form = record.form as SiteEventMetadata["form"];
+	if (typeof record.form === "string" && PARTIAL_FORM_RE.test(record.form)) {
+		metadata.form = record.form;
 	}
 	const utmSource = metaText(record.utm_source, ATTR_MAX);
 	if (utmSource) metadata.utm_source = utmSource;

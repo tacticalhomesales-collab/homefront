@@ -10,7 +10,7 @@ const sentThisView = new Set<string>();
 export type AnalyticsEventDetails = {
 	reason?: string;
 	ua_family?: SiteEventInsert["metadata"]["ua_family"];
-	form?: SiteEventInsert["metadata"]["form"];
+	form?: string;
 };
 
 function pageViewToken(eventType: string): string {

@@ -16,7 +16,7 @@ export type FunnelDetails = {
 	error?: string;
 	reason?: string;
 	ua_family?: "chrome" | "samsung" | "safari" | "in-app" | "other";
-	form?: "buyer" | "seller" | "home_value";
+	form?: string;
 };
 
 const memoryClaims = new Set<string>();

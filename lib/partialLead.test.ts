@@ -31,12 +31,19 @@ const testSkip = parsePartialLead({
 assert.equal(testSkip.ok && testSkip.skipped, true);
 
 assert.equal(parsePartialLead({ session_id: "no", form_name: "buyer", name: "Ada" }).ok, false);
+assert.equal(parsePartialLead({ session_id: session, form_name: "buying", name: "Ada", notes: "Fallbrook" }).ok, true);
+assert.equal(parsePartialLead({ session_id: session, form_name: "BAD NAME", name: "Ada" }).ok, false);
 assert.equal(shouldWritePartialLead({ vercelEnv: "preview" }), false);
 assert.equal(shouldWritePartialLead({ vercelEnv: "production" }), true);
 assert.equal(missingPartialLeadsTable({ code: "42P01", message: "relation partial_leads does not exist" }), true);
 
 const sql = readFileSync(new URL("../supabase/migrations/20261222180100_create_partial_leads.sql", import.meta.url), "utf8");
 assert.match(sql, /create table public\.partial_leads/);
+assert.match(sql, /alerted_at/);
+assert.match(sql, /alert_count/);
+assert.match(sql, /notes text/);
+assert.match(sql, /char_length\(form_name\) between 1 and 80/);
+assert.equal(sql.includes("form_name in ('buyer', 'seller', 'home_value')"), false);
 assert.match(sql, /enable row level security/i);
 assert.match(sql, /force row level security/i);
 assert.equal(sql.includes("create policy"), false);
