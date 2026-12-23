@@ -40,7 +40,7 @@ export const SELLER_CONTACT_LABEL = "Phone or email";
 export const SELLER_CMA_REVEAL_TITLE = "FREE";
 export const SELLER_CMA_VALUE = "$250";
 export const SELLER_CMA_BADGE_SUFFIX = "IN-DEPTH MARKET ANALYSIS";
-export const SELLER_CMA_REVEAL_SUBHEAD = "Free Individualized Market Analysis";
+export const SELLER_CMA_REVEAL_SUBHEAD = "Want the full picture? Free in-depth 8+ page analysis, delivered within 24 hours";
 export const SELLER_CMA_POINTS = [
 	"Free 8+ page market analysis, delivered within 24 hours",
 	"Includes a free consultation to walk through it",

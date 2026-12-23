@@ -9,7 +9,7 @@ export const CHAT_ABOVE_BAR_PX = 12;
 export const CHAT_STICKY_FALLBACK_PX = 64;
 export const PILL_OVERLAP_MIN_PX = 8;
 
-export const CHAT_OBSTACLE_SELECTOR = "button, a, input[type='submit'], [data-hf-consent], [data-hf-cta]";
+export const CHAT_OBSTACLE_SELECTOR = "button, a, input[type='submit'], [data-hf-consent], [data-hf-cta], [data-hf-chat-obstacle]";
 
 const PRIVATE_PREFIXES = ["/admin", "/partner", "/chat"];
 

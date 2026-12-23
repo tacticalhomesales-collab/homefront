@@ -74,9 +74,7 @@ function sellerFormHasNameField(): boolean {
 assert.equal(SELLER_CMA_REVEAL_TITLE, "FREE");
 assert.equal(SELLER_CMA_VALUE, "$250");
 assert.equal(SELLER_CMA_BADGE_SUFFIX, "IN-DEPTH MARKET ANALYSIS");
-assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "Free Individualized Market Analysis");
-assert.equal(SELLER_CMA_REVEAL_SUBHEAD.includes("In-Depth"), false);
-assert.equal(SELLER_CMA_REVEAL_SUBHEAD.includes("IN-DEPTH"), false);
+assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "Want the full picture? Free in-depth 8+ page analysis, delivered within 24 hours");
 assert.deepEqual([...SELLER_CMA_POINTS], [
 	"Free 8+ page market analysis, delivered within 24 hours",
 	"Includes a free consultation to walk through it",

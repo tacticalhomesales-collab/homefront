@@ -418,10 +418,12 @@ export default function SellerLeadForm({
 			setError(SELLER_ADDRESS_ERROR);
 			return;
 		}
-		const resolved = contactFromSingleField(contact);
-		if (!resolved.ok) {
-			setError(resolved.message);
-			return;
+		if (contact.trim()) {
+			const resolved = contactFromSingleField(contact);
+			if (!resolved.ok) {
+				setError(resolved.message);
+				return;
+			}
 		}
 		if (company.trim()) {
 			setLookedUpAddress(propertyAddress);
@@ -577,7 +579,7 @@ export default function SellerLeadForm({
 				<div className="mt-3 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
 					<SellerVideo />
 					<div className="mt-3 md:mt-0">
-			<form className="mt-0" data-partial-managed="home_value" onSubmit={(event) => void submit(event)}>
+			<form className="mt-0" data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
 				<div className="rounded-[20px] border border-[#2b4568] bg-[#172840] p-4 shadow-xl">
 				<div className="relative" ref={suggestBox}>
 					<label className="block font-bold leading-tight text-xs tracking-wider text-slate-400">
@@ -669,14 +671,19 @@ export default function SellerLeadForm({
 						{error}
 					</p>
 				) : null}
-				<TcpaDisclosure id="seller-step1-consent" buttonLabel={SELLER_SUBMIT_LABEL} />
 				<button
-					disabled={saving}
-					aria-describedby="seller-step1-consent"
+					disabled={step === "loading"}
 					data-hf-cta=""
 					className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[13px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
 				>
-					{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
+					{step === "loading" ? (
+						<>
+							<span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-[#0f172a]/25 border-t-[#0f172a]" aria-hidden="true" />
+							{SELLER_LOADING_LABEL}
+						</>
+					) : (
+						SELLER_ESTIMATE_LABEL
+					)}
 				</button>
 				<ul className="mt-3 space-y-1">
 					{SELLER_CHECK_LINES.map((line) => (
