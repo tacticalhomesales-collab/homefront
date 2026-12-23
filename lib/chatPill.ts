@@ -131,6 +131,25 @@ export function placeChatPill(input: {
 		if (fits(input.baseBottom, right, circle)) return { bottom: input.baseBottom, right, circle: true };
 		if (fits(maxBottom, right, circle)) return { bottom: maxBottom, right, circle: true };
 	}
+	const corner = restingPillRect({
+		viewportWidth: input.viewportWidth,
+		viewportHeight: input.viewportHeight,
+		bottom: input.baseBottom,
+		right: input.baseRight,
+		width: circle,
+		height,
+	});
+	const blocking = cleared
+		.filter((box) => {
+			const overlapX = Math.min(corner.right, box.right) - Math.max(corner.left, box.left);
+			const overlapY = Math.min(corner.bottom, box.bottom) - Math.max(corner.top, box.top);
+			return overlapX > 0 && overlapY > 0;
+		})
+		.sort((a, b) => a.top - b.top)[0];
+	if (blocking) {
+		const lifted = Math.min(maxBottom, Math.max(input.baseBottom, input.viewportHeight - blocking.top + gap));
+		if (fits(lifted, input.baseRight, circle)) return { bottom: lifted, right: input.baseRight, circle: true };
+	}
 	return { bottom: input.baseBottom, right: input.baseRight, circle: true };
 }
 

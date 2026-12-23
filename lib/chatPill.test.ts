@@ -138,4 +138,21 @@ const headerSafeBox = restingPillRect({
 });
 assert.equal(headerSafeBox.top >= 72, true);
 
+const photoLift = placeChatPill({
+	viewportWidth: 390,
+	viewportHeight: 844,
+	baseBottom: 76,
+	baseRight: 16,
+	obstacles: [{ top: 506, right: 374, bottom: 844, left: 16 }],
+});
+const photoLiftBox = restingPillRect({
+	viewportWidth: 390,
+	viewportHeight: 844,
+	bottom: photoLift.bottom,
+	right: photoLift.right,
+	width: photoLift.circle ? CHAT_PILL_PX : CHAT_PILL_WIDTH,
+	height: CHAT_PILL_PX,
+});
+assert.equal(photoLiftBox.bottom <= 506, true);
+
 console.log("chat pill tests passed");
