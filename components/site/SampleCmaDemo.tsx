@@ -98,7 +98,7 @@ export default function SampleCmaDemo() {
 					height={SAMPLE_CMA_COVER_THUMB_HEIGHT}
 					loading="lazy"
 					sizes="(min-width: 640px) 280px, 70vw"
-					className="mx-auto h-auto w-[min(100%,180px)]"
+					className="mx-auto h-auto w-[min(100%,132px)]"
 				/>
 			</button>
 
