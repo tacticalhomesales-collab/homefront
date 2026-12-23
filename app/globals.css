@@ -236,6 +236,13 @@ html, body {
   }
 }
 
+body.hf-sample-cma-open #hf-chat-pill,
+body.hf-sample-cma-open .hf-chat-panel,
+body.hf-sample-cma-open .hf-chat-backdrop {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .hf-sticky-contact-bar {
   box-sizing: border-box;
   min-height: var(--hf-sticky-bar);

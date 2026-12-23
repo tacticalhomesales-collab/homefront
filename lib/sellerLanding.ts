@@ -6,6 +6,13 @@ export const SELLER_HERO_LINE_ONE = "Instant Home";
 export const SELLER_HERO_LINE_TWO = "Estimate.";
 export const SELLER_ADDRESS_LABEL = "PROPERTY ADDRESS";
 export const SELLER_LOOKUP_NOTE = "Nationwide data · Takes 5 seconds";
+export const SELLER_OFFER_LINE = "Free 8+ page market analysis, delivered within 24 hours";
+export const SELLER_CONSULT_LINE = "Includes a free consultation to walk through it";
+export const SELLER_CHECK_LINES = [
+	"Free 8+ page market analysis",
+	"Delivered within 24 hours",
+	"Free consultation to walk through it",
+] as const;
 export const SELLER_TALK_PROMPT = "Prefer to talk with our team directly?";
 export const SELLER_PAGE_TITLE = "What Is My Home Worth? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =
@@ -13,6 +20,9 @@ export const SELLER_META_DESCRIPTION =
 export const SELLER_SUBMIT_LABEL = "Send My Free Report →";
 export const SELLER_CONSENT = tcpaClickToAgreeText(SELLER_SUBMIT_LABEL);
 export const SELLER_REPORT_HEADING = "Where should we send your full report?";
+export const SELLER_SEND_TO_LABEL = "Where should we send your report?";
+export const SELLER_SEND_TO_PLACEHOLDER = "Phone or email";
+export const SELLER_SEND_TO_CONFIRM = "We'll send your report to";
 export const SELLER_THANKS = "Thank you — we received your request";
 export const SELLER_THANKS_BODY =
 	"A HomeFront representative has your address and is starting on your custom in-depth market analysis and seller net sheet. We'll reach out soon.";
@@ -30,11 +40,11 @@ export const SELLER_CONTACT_LABEL = "Phone or email";
 export const SELLER_CMA_REVEAL_TITLE = "FREE";
 export const SELLER_CMA_VALUE = "$250";
 export const SELLER_CMA_BADGE_SUFFIX = "IN-DEPTH MARKET ANALYSIS";
-export const SELLER_CMA_REVEAL_SUBHEAD = "Free Individualized Market Analysis";
+export const SELLER_CMA_REVEAL_SUBHEAD = "Want the full picture? Free in-depth 8+ page analysis, delivered within 24 hours";
 export const SELLER_CMA_POINTS = [
-	"8+ page custom CMA from real nearby sales",
+	"Free 8+ page market analysis, delivered within 24 hours",
+	"Includes a free consultation to walk through it",
 	"Custom seller net sheet — what you'd walk away with",
-	"Built by our team, not an automated algorithm",
 ] as const;
 export const SELLER_LOADING_LABEL = "Looking up your home...";
 export const SELLER_PREVIEW_LABEL =

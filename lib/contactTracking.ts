@@ -147,6 +147,28 @@ export function prepareContactTracking() {
   ensureGa4();
 }
 
+/** GA4 / dataLayer event. hf_test=1 still fires, marked so Ads conversions stay off. */
+export function trackGa4Event(name: string, extra?: Record<string, string | number>) {
+  if (typeof window === "undefined" || !name) return;
+  try {
+    const ga4Id = configuredGa4Id();
+    prepareContactTracking();
+    const pageLocation = contactQueryIsSensitive(window.location.search)
+      ? locationWithoutContactDetails(window.location.href)
+      : undefined;
+    const params: Record<string, string | number> = {
+      transport_type: "beacon",
+      ...(readTestMode() ? { hf_test: "1" } : {}),
+      ...(ga4Id ? { send_to: ga4Id } : {}),
+      ...(pageLocation ? { page_location: pageLocation } : {}),
+      ...extra,
+    };
+    getGtag()("event", name, params);
+  } catch {
+    // Sample viewing must not depend on analytics.
+  }
+}
+
 export function trackContactAction(action: ContactAction) {
   if (typeof window === "undefined") return;
   try {

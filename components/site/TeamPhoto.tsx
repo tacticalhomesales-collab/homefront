@@ -1,7 +1,7 @@
 /** 1080px team photo from main. Same 4:3 frame, so the box does not shift. */
 export default function TeamPhoto({ className = "mt-6 block" }: { className?: string }) {
 	return (
-		<picture className={className}>
+		<picture className={className} data-hf-chat-obstacle="">
 			<source srcSet="/photos/team-four-1080.webp" type="image/webp" />
 			<img
 				src="/photos/team-four-1080.jpg"

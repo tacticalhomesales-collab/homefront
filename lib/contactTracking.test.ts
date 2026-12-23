@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, contactQueryIsSensitive, locationWithoutContactDetails, planContactEvents, planSiteEvent } from "./contactTracking";
+import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, contactQueryIsSensitive, locationWithoutContactDetails, planContactEvents, planSiteEvent, trackGa4Event } from "./contactTracking";
 import { LANDING_ATTR_KEY } from "./landingAttribution";
 
 const smsLabel = "AW-18483340182/DcFGCNTeusodEJbHxe1E";
@@ -138,5 +138,7 @@ assert.equal(adminPlan, null);
 
 const testPlan = planSiteEvent("page_view", "https://www.thehomefront.ai/consultation?hf_test=1&utm_term=fallbrook+real+estate", null);
 assert.equal(testPlan?.utm_term, "fallbrook real estate");
+
+assert.equal(typeof trackGa4Event, "function");
 
 console.log("contactTracking tests passed");

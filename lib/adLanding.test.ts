@@ -15,7 +15,7 @@ import {
 	pcsLeadNotes,
 	pcsPageHeadline,
 } from "./pcsLanding";
-import { SELLER_ADDRESS_ERROR, SELLER_ADDRESS_LABEL, SELLER_CALL_NOW, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_LOOKUP_NOTE, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_PAGE_TITLE, SELLER_REPORT_HEADING, SELLER_SUBMIT_LABEL, SELLER_TALK_PROMPT, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
+import { SELLER_ADDRESS_ERROR, SELLER_ADDRESS_LABEL, SELLER_CALL_NOW, SELLER_CHECK_LINES, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONSULT_LINE, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_LOOKUP_NOTE, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_OFFER_LINE, SELLER_PAGE_TITLE, SELLER_REPORT_HEADING, SELLER_SEND_TO_LABEL, SELLER_SEND_TO_PLACEHOLDER, SELLER_SUBMIT_LABEL, SELLER_TALK_PROMPT, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
 import { tcpaClickToAgreeText } from "./tcpaDisclosure";
 
 assert.equal(normalizeAdKeyword("  What   is my HOUSE worth? "), "what is my house worth");
@@ -38,6 +38,13 @@ assert.equal(SELLER_HERO_LINE_ONE, "Instant Home");
 assert.equal(SELLER_HERO_LINE_TWO, "Estimate.");
 assert.equal(SELLER_ADDRESS_LABEL, "PROPERTY ADDRESS");
 assert.equal(SELLER_LOOKUP_NOTE, "Nationwide data · Takes 5 seconds");
+assert.equal(SELLER_OFFER_LINE, "Free 8+ page market analysis, delivered within 24 hours");
+assert.equal(SELLER_CONSULT_LINE, "Includes a free consultation to walk through it");
+assert.deepEqual([...SELLER_CHECK_LINES], [
+	"Free 8+ page market analysis",
+	"Delivered within 24 hours",
+	"Free consultation to walk through it",
+]);
 assert.equal(SELLER_TALK_PROMPT, "Prefer to talk with our team directly?");
 assert.equal(SELLER_PAGE_TITLE.includes("North County"), false);
 assert.equal(SELLER_PAGE_TITLE.includes("What Is My Home Worth?"), true);
@@ -46,6 +53,8 @@ assert.equal(SELLER_SUBMIT_LABEL, "Send My Free Report →");
 assert.equal(SELLER_CONSENT, tcpaClickToAgreeText(SELLER_SUBMIT_LABEL));
 assert.equal(SELLER_CONSENT.includes(`By tapping ${SELLER_SUBMIT_LABEL},`), true);
 assert.equal(SELLER_REPORT_HEADING, "Where should we send your full report?");
+assert.equal(SELLER_SEND_TO_LABEL, "Where should we send your report?");
+assert.equal(SELLER_SEND_TO_PLACEHOLDER, "Phone or email");
 assert.equal(sellerAddressOk("1"), false);
 assert.equal(sellerAddressOk("Fallbrook CA"), false);
 assert.equal(sellerAddressOk("12 Main Street, Fallbrook"), true);
@@ -65,13 +74,11 @@ function sellerFormHasNameField(): boolean {
 assert.equal(SELLER_CMA_REVEAL_TITLE, "FREE");
 assert.equal(SELLER_CMA_VALUE, "$250");
 assert.equal(SELLER_CMA_BADGE_SUFFIX, "IN-DEPTH MARKET ANALYSIS");
-assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "Free Individualized Market Analysis");
-assert.equal(SELLER_CMA_REVEAL_SUBHEAD.includes("In-Depth"), false);
-assert.equal(SELLER_CMA_REVEAL_SUBHEAD.includes("IN-DEPTH"), false);
+assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "Want the full picture? Free in-depth 8+ page analysis, delivered within 24 hours");
 assert.deepEqual([...SELLER_CMA_POINTS], [
-	"8+ page custom CMA from real nearby sales",
+	"Free 8+ page market analysis, delivered within 24 hours",
+	"Includes a free consultation to walk through it",
 	"Custom seller net sheet — what you'd walk away with",
-	"Built by our team, not an automated algorithm",
 ]);
 assert.equal(SELLER_ESTIMATE_FALLBACK.includes("8+ page"), true);
 assert.equal(SELLER_ESTIMATE_FALLBACK.includes("10+ page"), false);
@@ -113,7 +120,7 @@ assert.equal(/\b(kienan|wubs)\b/i.test(PCS_SMS), false);
 assert.equal(PCS_SMS.startsWith("Hi HomeFront"), false);
 assert.equal(pcsCopy.includes("no contract"), false);
 
-const sellerCopy = [SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_ADDRESS_LABEL, SELLER_LOOKUP_NOTE, SELLER_TALK_PROMPT, SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, SELLER_SUBMIT_LABEL, SELLER_CONSENT, SELLER_REPORT_HEADING, SELLER_THANKS, SELLER_THANKS_BODY, SELLER_NEXT_LABEL, ...SELLER_NEXT_STEPS, SELLER_TEXT_NOW, SELLER_CALL_NOW, SELLER_ESTIMATE_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_REVEAL_SUBHEAD, ...SELLER_CMA_POINTS, ...Object.values(SELLER_KEYWORD_HEADLINES)].join("\n");
+const sellerCopy = [SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_ADDRESS_LABEL, SELLER_LOOKUP_NOTE, SELLER_OFFER_LINE, SELLER_CONSULT_LINE, SELLER_TALK_PROMPT, SELLER_PAGE_TITLE, SELLER_META_DESCRIPTION, SELLER_SUBMIT_LABEL, SELLER_CONSENT, SELLER_REPORT_HEADING, SELLER_SEND_TO_LABEL, SELLER_SEND_TO_PLACEHOLDER, SELLER_THANKS, SELLER_THANKS_BODY, SELLER_NEXT_LABEL, ...SELLER_NEXT_STEPS, SELLER_TEXT_NOW, SELLER_CALL_NOW, SELLER_ESTIMATE_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_REVEAL_SUBHEAD, ...SELLER_CMA_POINTS, ...Object.values(SELLER_KEYWORD_HEADLINES)].join("\n");
 assert.equal(sellerCopy.includes("INSTANT HOME ESTIMATE"), false);
 assert.equal(sellerCopy.includes("Enter your property address"), false);
 assert.equal(sellerCopy.includes("Enter any US address"), false);
@@ -180,6 +187,14 @@ assert.equal(sellerPage.includes("pb-28"), true);
 assert.equal(sellerForm.includes("type=\"checkbox\""), false);
 assert.equal(sellerForm.includes("SELLER_REPORT_HEADING"), true);
 assert.equal(sellerForm.includes("SELLER_CONTACT_LABEL"), true);
+assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
+assert.equal(sellerForm.includes("SELLER_SEND_TO_PLACEHOLDER"), true);
+assert.equal(sellerForm.includes("SampleCmaDemo"), true);
+assert.equal(sellerForm.includes("SellerVideo"), true);
+assert.equal(sellerForm.includes("SELLER_CHECK_LINES"), true);
+assert.equal(sellerForm.includes("SELLER_SUBMIT_LABEL"), true);
+assert.equal(sellerForm.includes("contactReady"), true);
+assert.equal(sellerPage.includes("md:max-w-5xl"), true);
 assert.equal(sellerForm.includes("autoComplete=\"name\""), false);
 assert.equal(sellerForm.includes("disclosure_version") || sellerForm.includes("tapConsentRecord"), true);
 assert.equal(sellerForm.includes("TcpaDisclosure"), true);
