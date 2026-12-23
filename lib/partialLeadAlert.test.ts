@@ -69,7 +69,7 @@ assert.equal(sellerForm.includes('data-partial-managed="home_value"'), true);
 assert.equal(sellerForm.includes('data-partial-managed="seller"'), true);
 assert.equal(tracker.includes("isPartialManagedForm"), true);
 assert.equal(sellerForm.includes('schedulePartialLeadSave("seller"'), true);
-assert.equal(sellerForm.includes("if (!name.trim() && !contact.trim()) return;"), true);
+assert.equal(sellerForm.includes("if (!contact.trim()) return;"), true);
 
 const sample = buildPartialAlertText(row);
 assert.equal(sample.startsWith("Form: buying"), true);

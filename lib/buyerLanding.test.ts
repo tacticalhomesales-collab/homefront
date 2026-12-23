@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { BUYER_ADDRESS_DRAFT, BUYER_HEADLINE, BUYER_META_DESCRIPTION, BUYER_NAME_FALLBACK, BUYER_PAGE_TITLE, BUYER_SEND_DISCLOSURE, BUYER_SUBMIT_LABEL, BUYER_THANKS, buyerHeadline, buyerInitialAreas, buyerLeadName, buyerPageHeadline, buyerPlaceName, buyerRequestNotes, buyerSmsDraft, buyerTapConsent } from "./buyerLanding";
+import { TCPA_DISCLOSURE_VERSION, tcpaClickToAgreeText } from "./tcpaDisclosure";
 import { areaFromNotes, budgetFromNotes } from "./leadAlert";
 
 assert.equal(buyerPlaceName(undefined), "North County");
@@ -34,14 +35,13 @@ assert.equal(/\bfree\b|no[- ]obligation|\bmortgage\b|\bloan\b|\bva\b|gunnery|gun
 assert.equal(/\brate\b|\blien\b|contractor/i.test(buyerCopy), false);
 assert.equal(BUYER_THANKS, "Got it. We'll be in touch soon.");
 assert.equal(BUYER_SUBMIT_LABEL, "Connect with HomeFront");
-assert.equal(
-	BUYER_SEND_DISCLOSURE,
-	"By submitting, you agree HomeFront Realty Group may call, text, or email you. Reply STOP anytime.",
-);
+assert.equal(BUYER_SEND_DISCLOSURE, tcpaClickToAgreeText(BUYER_SUBMIT_LABEL));
+assert.equal(BUYER_SEND_DISCLOSURE.includes(`By tapping ${BUYER_SUBMIT_LABEL},`), true);
 const consent = buyerTapConsent("2026-12-14T22:30:00.000Z");
 assert.equal(consent.sms_consent, true);
 assert.equal(consent.consent_text, BUYER_SEND_DISCLOSURE);
 assert.equal(consent.consented_at, "2026-12-14T22:30:00.000Z");
+assert.equal(consent.disclosure_version, TCPA_DISCLOSURE_VERSION);
 assert.equal(BUYER_ADDRESS_DRAFT, "Hi, I'd like homes that match my area and budget.");
 assert.equal(/\b(homefront|kienan|wubs)\b/i.test(BUYER_ADDRESS_DRAFT), false);
 assert.equal(BUYER_ADDRESS_DRAFT.startsWith("Hi HomeFront"), false);

@@ -1,5 +1,5 @@
 import { matchedAdHeadline } from "@/lib/adKeyword";
-import { EITHER_CHANNEL_CONSENT } from "@/lib/leadContact";
+import { tcpaClickToAgreeText } from "@/lib/tcpaDisclosure";
 
 export const SELLER_HEADLINE = "What is my home worth?";
 export const SELLER_HERO_LINE_ONE = "Instant Home";
@@ -11,7 +11,8 @@ export const SELLER_PAGE_TITLE = "What Is My Home Worth? | HomeFront Realty Grou
 export const SELLER_META_DESCRIPTION =
 	"What is my home worth? Get an instant home-value estimate, then request an in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
 export const SELLER_SUBMIT_LABEL = "Send My Free Report →";
-export const SELLER_CONSENT = EITHER_CHANNEL_CONSENT;
+export const SELLER_CONSENT = tcpaClickToAgreeText(SELLER_SUBMIT_LABEL);
+export const SELLER_REPORT_HEADING = "Where should we send your full report?";
 export const SELLER_THANKS = "Thank you — we received your request";
 export const SELLER_THANKS_BODY =
 	"A HomeFront representative has your address and is starting on your custom in-depth market analysis and seller net sheet. We'll reach out soon.";

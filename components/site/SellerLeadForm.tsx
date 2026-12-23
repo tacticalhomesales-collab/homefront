@@ -43,6 +43,7 @@ import {
 	SELLER_HERO_LINE_ONE,
 	SELLER_HERO_LINE_TWO,
 	SELLER_LOOKUP_NOTE,
+	SELLER_REPORT_HEADING,
 	SELLER_SUBMIT_LABEL,
 	SELLER_TALK_PROMPT,
 	SELLER_TEXT_NOW,
@@ -51,6 +52,8 @@ import {
 	sellerAddressOk,
 } from "@/lib/sellerLanding";
 import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation";
+import { tapConsentRecord } from "@/lib/tcpaDisclosure";
+import TcpaDisclosure from "./TcpaDisclosure";
 
 const field = "mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal leading-tight text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const addressField = "h-14 min-h-[56px] w-full rounded-full border-2 border-[#2b4568] bg-white py-4 pl-12 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
@@ -232,6 +235,12 @@ function contactFromSingleField(raw: string) {
 	return resolveLeadContact(value, "");
 }
 
+function sellerPartialContact(raw: string, address: string) {
+	const value = raw.trim();
+	if (value.includes("@")) return { email: value, address };
+	return { phone: value, address };
+}
+
 export default function SellerLeadForm({
 	headline = SELLER_HEADLINE,
 	visitor = null,
@@ -256,7 +265,6 @@ export default function SellerLeadForm({
 	const suggestSeq = useRef(0);
 	const captureInFlight = useRef<Promise<void> | null>(null);
 	const [lookedUpAddress, setLookedUpAddress] = useState("");
-	const [name, setName] = useState("");
 	const [contact, setContact] = useState("");
 	const [company, setCompany] = useState("");
 	const [revealOpen, setRevealOpen] = useState(false);
@@ -288,24 +296,25 @@ export default function SellerLeadForm({
 
 	useEffect(() => {
 		const timer = sellerTimer;
-		if (!name.trim() && !contact.trim()) return;
-		schedulePartialLeadSave("seller", { name, phone: contact, address }, timer);
+		if (!contact.trim()) return;
+		const draft = sellerPartialContact(contact, address);
+		schedulePartialLeadSave("seller", draft, timer);
 		const idle = sellerIdleTimer;
-		schedulePartialIdleAlert("seller", { name, phone: contact, address }, idle);
+		schedulePartialIdleAlert("seller", draft, idle);
 		return () => {
 			if (timer.current) window.clearTimeout(timer.current);
 			if (idle.current) window.clearTimeout(idle.current);
 		};
-	}, [name, contact, address]);
+	}, [contact, address]);
 
 	useEffect(() => {
 		const flush = () => {
 			sendPartialIdleAlert("home_value", { address });
-			if (name.trim() || contact.trim()) sendPartialIdleAlert("seller", { name, phone: contact, address });
+			if (contact.trim()) sendPartialIdleAlert("seller", sellerPartialContact(contact, address));
 		};
 		window.addEventListener("pagehide", flush);
 		return () => window.removeEventListener("pagehide", flush);
-	}, [address, name, contact]);
+	}, [address, contact]);
 
 	useEffect(() => {
 		if (step !== "result") return;
@@ -482,12 +491,13 @@ export default function SellerLeadForm({
 		if (captureInFlight.current) await captureInFlight.current;
 		const session = rememberHomeValueSession();
 		const stored = attributionPayload();
+		const consent = tapConsentRecord(consentedAt, SELLER_CONSENT);
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
-					lead_name: name.trim() || "Homeowner",
+					lead_name: "Homeowner",
 					lead_phone: resolved.phone,
 					lead_email: resolved.email,
 					sms_consent: true,
@@ -503,9 +513,7 @@ export default function SellerLeadForm({
 						property_address: propertyAddress,
 						notes: `Property for market analysis: ${propertyAddress}`,
 						page_path: window.location.pathname,
-						sms_consent: true,
-						consent_text: SELLER_CONSENT,
-						consented_at: consentedAt,
+						...consent,
 						capture_session: session,
 						home_value_lead_id: readHomeValueLeadId(propertyAddress),
 					},
@@ -522,8 +530,8 @@ export default function SellerLeadForm({
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
-		rememberLeadFormSubmit({ name: name.trim() || "Homeowner", email: resolved.email });
-		void markPartialLeadSubmitted("seller", { name, phone: resolved.phone, email: resolved.email, address: propertyAddress });
+		rememberLeadFormSubmit({ name: "Homeowner", email: resolved.email });
+		void markPartialLeadSubmitted("seller", { phone: resolved.phone, email: resolved.email, address: propertyAddress });
 		void markPartialLeadSubmitted("home_value", { address: propertyAddress });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
@@ -752,18 +760,15 @@ export default function SellerLeadForm({
 							))}
 						</ul>
 						<form className="mt-1.5" data-partial-managed="seller" onSubmit={(event) => void submit(event)}>
-							<label className="block text-[13px] font-bold leading-tight text-white">
-								Name
-								<input className={field} value={name} onChange={(event) => setName(event.target.value)} onBlur={() => flushPartialLeadSave("seller", { name, phone: contact, address }, sellerTimer)} autoComplete="name" maxLength={100} />
-							</label>
+							<p className="text-[15px] font-extrabold leading-tight text-white">{SELLER_REPORT_HEADING}</p>
 							<label className="mt-1 block text-[13px] font-bold leading-tight text-white">
 								{SELLER_CONTACT_LABEL}
 								<input
 									className={field}
 									value={contact}
 									onChange={(event) => setContact(event.target.value)}
-									onBlur={() => flushPartialLeadSave("seller", { name, phone: contact, address }, sellerTimer)}
-									autoComplete="tel"
+									onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(contact, address), sellerTimer)}
+									autoComplete="on"
 									maxLength={200}
 								/>
 							</label>
@@ -776,6 +781,7 @@ export default function SellerLeadForm({
 									{error}
 								</p>
 							) : null}
+							<TcpaDisclosure id="seller-lead-consent" buttonLabel={SELLER_SUBMIT_LABEL} />
 							<button
 								disabled={saving}
 								aria-describedby="seller-lead-consent"
@@ -784,9 +790,6 @@ export default function SellerLeadForm({
 							>
 								{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
 							</button>
-							<p id="seller-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
-								{SELLER_CONSENT}
-							</p>
 							<PartialSaveNotice />
 						</form>
 					</details>

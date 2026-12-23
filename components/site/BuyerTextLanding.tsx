@@ -11,6 +11,7 @@ import {
 	BUYER_SUBMIT_LABEL,
 	BUYER_THANKS,
 	buyerLeadName,
+	buyerTapConsent,
 } from "@/lib/buyerLanding";
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
@@ -18,6 +19,7 @@ import { buildApiUrl } from "@/lib/publicApp";
 import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import ContactTiles from "./ContactTiles";
 import PartialSaveNotice from "./PartialSaveNotice";
+import TcpaDisclosure from "./TcpaDisclosure";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
 import SavingsCard from "./SavingsCard";
@@ -93,6 +95,7 @@ function BuyerForm() {
 		const live = attributionFromSearch(window.location.search);
 		const stored = readLandingAttribution() || {};
 		const consentedAt = new Date().toISOString();
+		const consent = buyerTapConsent(consentedAt, BUYER_SEND_DISCLOSURE);
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
@@ -112,9 +115,7 @@ function BuyerForm() {
 						offer: "buyer",
 						notes: "Buyer consultation",
 						page_path: window.location.pathname,
-						sms_consent: true,
-						consent_text: BUYER_SEND_DISCLOSURE,
-						consented_at: consentedAt,
+						...consent,
 					},
 				}),
 			});
@@ -182,16 +183,14 @@ function BuyerForm() {
 					{error}
 				</p>
 			) : null}
+			<TcpaDisclosure id="buyer-lead-consent" buttonLabel={BUYER_SUBMIT_LABEL} />
 			<button
 				disabled={saving}
 				aria-describedby="buyer-lead-consent"
-				className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
+				className="mt-1.5 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
-			<p id="buyer-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
-				{BUYER_SEND_DISCLOSURE}
-			</p>
 			<PartialSaveNotice />
 		</form>
 	);
