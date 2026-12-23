@@ -199,7 +199,7 @@ assert.equal(sellerForm.includes("autoComplete=\"name\""), false);
 assert.equal(sellerForm.includes("disclosure_version") || sellerForm.includes("tapConsentRecord"), true);
 assert.equal(sellerForm.includes("TcpaDisclosure"), true);
 assert.equal(sellerForm.includes("buttonLabel={SELLER_SUBMIT_LABEL}"), true);
-assert.equal(sellerForm.includes("SELLER_CHECK_LINES"), true);
+assert.equal(sellerForm.includes("sellerLookupNoteFor"), true);
 assert.equal(sellerForm.includes("SELLER_HERO_LINE_ONE"), true);
 assert.equal(sellerForm.includes("SELLER_HERO_LINE_TWO"), true);
 assert.equal(sellerForm.includes("data-hf-cta=\"\""), true);

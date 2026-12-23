@@ -43,6 +43,7 @@ import {
 	SELLER_HERO_LINE_ONE,
 	SELLER_HERO_LINE_TWO,
 	SELLER_CHECK_LINES,
+	SELLER_LOOKUP_NOTE,
 	SELLER_REPORT_HEADING,
 	SELLER_SEND_TO_CONFIRM,
 	SELLER_SEND_TO_LABEL,
@@ -54,7 +55,7 @@ import {
 	SELLER_THANKS_BODY,
 	sellerAddressOk,
 } from "@/lib/sellerLanding";
-import { type VisitorLocation } from "@/lib/visitorLocation";
+import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation";
 import { tapConsentRecord } from "@/lib/tcpaDisclosure";
 import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
 import SampleCmaDemo from "./SampleCmaDemo";
@@ -254,7 +255,6 @@ export default function SellerLeadForm({
 	headline?: string;
 	visitor?: VisitorLocation | null;
 }) {
-	void visitor;
 	const sent = useRef(false);
 	const looking = useRef(false);
 	const addressTimer = useRef<number | null>(null);
@@ -693,6 +693,7 @@ export default function SellerLeadForm({
 						</li>
 					))}
 				</ul>
+				<p className="mt-2 text-center text-xs text-slate-400">{sellerLookupNoteFor(visitor, SELLER_LOOKUP_NOTE)}</p>
 				<PartialSaveNotice />
 				</div>
 			</form>
