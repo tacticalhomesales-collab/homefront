@@ -27,7 +27,7 @@ const STATIC_PATHS = [
 	"/terms",
 ] as const;
 
-/** Indexable pages only. Noindex funnels, /consultation, /partner, /admin, and redirects stay out. */
+/** Indexable pages only. Noindex funnels, /consultation, /partner, /admin, /report, and redirects stay out. */
 export function indexableSitemapPaths(
 	posts: readonly BlogPost[] = BLOG_POSTS,
 	entries: readonly NeighborNewsEntry[] = NEIGHBOR_NEWS,

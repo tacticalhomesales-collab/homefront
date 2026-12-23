@@ -45,7 +45,7 @@ export default function GetTheAppBar() {
 		setLink(storeLink(userAgent, preview));
 	}, [preview]);
 
-	if (!link || pathname === "/chat" || pathname.startsWith("/chat/")) return null;
+	if (!link || pathname === "/chat" || pathname.startsWith("/chat/") || pathname === "/report" || pathname.startsWith("/report/")) return null;
 
 	return (
 		<div className="flex items-center gap-3 border-b border-[rgba(20,35,58,0.14)] bg-white px-3 py-2 text-[#14233a]">

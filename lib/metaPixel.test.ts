@@ -40,7 +40,7 @@ type QueueCall = unknown[];
 function runSnippet(search: string, storage: Record<string, string>) {
   const created: { src: string }[] = [];
   const sandbox: Record<string, unknown> = {
-    location: { search },
+    location: { search, pathname: "/" },
     sessionStorage: {
       getItem: (key: string) => (key in storage ? storage[key] : null),
       setItem: (key: string, value: string) => {
@@ -75,6 +75,8 @@ const remembered = runSnippet("?offer=buyer", { [HF_TEST_STORAGE_KEY]: "1" });
 assert.equal(remembered.created.length, 0);
 assert.equal(remembered.queue.length, 0);
 assert.equal(remembered.fbq, undefined);
+
+assert.equal(snippet.includes('path === "/report"'), true);
 
 const live = runSnippet("?offer=buyer", {});
 assert.equal(live.created.length, 1);

@@ -7,7 +7,7 @@ export const ONE_TAP_DISMISS_STORAGE_KEY = "hf_onetap_dismissed_at";
 export const ONE_TAP_DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
 export const ONE_TAP_EVENT_TYPE = "submit_success" as const;
 
-const BLOCKED_PREFIXES = ["/admin", "/api", "/chat", "/inbox", "/partner"];
+const BLOCKED_PREFIXES = ["/admin", "/api", "/chat", "/inbox", "/partner", "/report"];
 
 export type CapturedLeadIdentity = {
 	name: string;

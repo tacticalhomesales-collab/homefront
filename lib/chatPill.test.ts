@@ -77,6 +77,7 @@ assert.equal(isPublicChatPath("/partner/signup"), false);
 assert.equal(isPublicChatPath("/chat"), false);
 assert.equal(isPublicChatPath("/chat/inbox"), false);
 assert.equal(isPublicChatPath("/chat/reply/abc"), false);
+assert.equal(isPublicChatPath("/report/abc"), false);
 
 const openCorner = placeChatPill({
 	viewportWidth: 384,

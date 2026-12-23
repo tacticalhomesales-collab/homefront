@@ -73,6 +73,7 @@ assert.equal(isAllowedOneTapPath("/chat/inbox"), false);
 assert.equal(isAllowedOneTapPath("/inbox"), false);
 assert.equal(isAllowedOneTapPath("/partner"), false);
 assert.equal(isAllowedOneTapPath("/api/lead"), false);
+assert.equal(isAllowedOneTapPath("/report/abc"), false);
 
 assert.equal(
 	shouldPromptGoogleOneTap({

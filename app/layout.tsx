@@ -113,7 +113,8 @@ try { hfTest = new URLSearchParams(location.search).get('hf_test') === '1'; } ca
 if (hfTest) { try { sessionStorage.setItem('hf_test', '1'); } catch (e) {} }
 else { try { hfTest = sessionStorage.getItem('hf_test') === '1'; } catch (e) { hfTest = false; } }
 var sensitive = Array.from(new URLSearchParams(window.location.search).keys()).some(key => /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i.test(key));
-if (!hfTest && !sensitive) {
+var reportPage = location.pathname === '/report' || location.pathname.indexOf('/report/') === 0;
+if (!hfTest && !sensitive && !reportPage) {
   gtag('config', 'AW-18483340182');
 }`}
         </Script>

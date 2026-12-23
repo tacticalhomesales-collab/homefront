@@ -11,7 +11,7 @@ export const PILL_OVERLAP_MIN_PX = 8;
 
 export const CHAT_OBSTACLE_SELECTOR = "button, a, input[type='submit'], [data-hf-consent], [data-hf-cta], [data-hf-chat-obstacle]";
 
-const PRIVATE_PREFIXES = ["/admin", "/partner", "/chat"];
+const PRIVATE_PREFIXES = ["/admin", "/partner", "/chat", "/report"];
 
 export type Box = { top: number; right: number; bottom: number; left: number };
 
