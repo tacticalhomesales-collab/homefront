@@ -8,6 +8,11 @@ export const SELLER_ADDRESS_LABEL = "PROPERTY ADDRESS";
 export const SELLER_LOOKUP_NOTE = "Nationwide data · Takes 5 seconds";
 export const SELLER_OFFER_LINE = "Free 8+ page market analysis, delivered within 24 hours";
 export const SELLER_CONSULT_LINE = "Includes a free consultation to walk through it";
+export const SELLER_CHECK_LINES = [
+	"Free 8+ page market analysis",
+	"Delivered within 24 hours",
+	"Free consultation to walk through it",
+] as const;
 export const SELLER_TALK_PROMPT = "Prefer to talk with our team directly?";
 export const SELLER_PAGE_TITLE = "What Is My Home Worth? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =

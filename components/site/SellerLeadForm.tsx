@@ -42,9 +42,7 @@ import {
 	SELLER_HEADLINE,
 	SELLER_HERO_LINE_ONE,
 	SELLER_HERO_LINE_TWO,
-	SELLER_CONSULT_LINE,
-	SELLER_LOOKUP_NOTE,
-	SELLER_OFFER_LINE,
+	SELLER_CHECK_LINES,
 	SELLER_REPORT_HEADING,
 	SELLER_SEND_TO_CONFIRM,
 	SELLER_SEND_TO_LABEL,
@@ -56,7 +54,7 @@ import {
 	SELLER_THANKS_BODY,
 	sellerAddressOk,
 } from "@/lib/sellerLanding";
-import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation";
+import { type VisitorLocation } from "@/lib/visitorLocation";
 import { tapConsentRecord } from "@/lib/tcpaDisclosure";
 import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
 import SampleCmaDemo from "./SampleCmaDemo";
@@ -256,6 +254,7 @@ export default function SellerLeadForm({
 	headline?: string;
 	visitor?: VisitorLocation | null;
 }) {
+	void visitor;
 	const sent = useRef(false);
 	const looking = useRef(false);
 	const addressTimer = useRef<number | null>(null);
@@ -496,6 +495,7 @@ export default function SellerLeadForm({
 			return;
 		}
 		if (company.trim()) {
+			setStep("result");
 			setDone(true);
 			return;
 		}
@@ -542,6 +542,7 @@ export default function SellerLeadForm({
 		}
 		sent.current = true;
 		setSaving(false);
+		setStep("result");
 		setDone(true);
 		rememberLeadFormSubmit({ name: "Homeowner", email: resolved.email });
 		void markPartialLeadSubmitted("seller", { phone: resolved.phone, email: resolved.email, address: propertyAddress });
@@ -576,7 +577,7 @@ export default function SellerLeadForm({
 				<div className="mt-3 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
 					<SellerVideo />
 					<div className="mt-3 md:mt-0">
-			<form className="mt-0" data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
+			<form className="mt-0" data-partial-managed="home_value" onSubmit={(event) => void submit(event)}>
 				<div className="rounded-[20px] border border-[#2b4568] bg-[#172840] p-4 shadow-xl">
 				<div className="relative" ref={suggestBox}>
 					<label className="block font-bold leading-tight text-xs tracking-wider text-slate-400">
@@ -668,25 +669,23 @@ export default function SellerLeadForm({
 						{error}
 					</p>
 				) : null}
-				{showLookup ? (
-					<button
-						disabled={step === "loading"}
-						data-hf-cta=""
-						className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[13px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
-					>
-						{step === "loading" ? (
-							<>
-								<span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-[#0f172a]/25 border-t-[#0f172a]" aria-hidden="true" />
-								{SELLER_LOADING_LABEL}
-							</>
-						) : (
-							SELLER_ESTIMATE_LABEL
-						)}
-					</button>
-				) : null}
-				<p className="mt-3 text-center text-[13px] font-bold leading-snug text-white">{SELLER_OFFER_LINE}</p>
-				<p className="mt-1 text-center text-[13px] leading-snug text-slate-300">{SELLER_CONSULT_LINE}</p>
-				<p className="mt-2 text-center text-xs text-slate-400">{sellerLookupNoteFor(visitor, SELLER_LOOKUP_NOTE)}</p>
+				<TcpaDisclosure id="seller-step1-consent" buttonLabel={SELLER_SUBMIT_LABEL} />
+				<button
+					disabled={saving}
+					aria-describedby="seller-step1-consent"
+					data-hf-cta=""
+					className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[13px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+				>
+					{saving ? "Sending…" : SELLER_SUBMIT_LABEL}
+				</button>
+				<ul className="mt-3 space-y-1">
+					{SELLER_CHECK_LINES.map((line) => (
+						<li key={line} className="flex items-start gap-1.5 text-[13px] font-medium leading-snug text-slate-200">
+							<span className="font-extrabold text-[#38bdf8]" aria-hidden="true">✓</span>
+							<span>{line}</span>
+						</li>
+					))}
+				</ul>
 				<PartialSaveNotice />
 				</div>
 			</form>

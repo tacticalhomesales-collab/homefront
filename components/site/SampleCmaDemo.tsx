@@ -9,7 +9,6 @@ import {
 	SAMPLE_CMA_COVER_THUMB_WIDTH,
 	SAMPLE_CMA_DOWNLOAD_EVENT,
 	SAMPLE_CMA_DOWNLOAD_LABEL,
-	SAMPLE_CMA_GET_REPORT_LABEL,
 	SAMPLE_CMA_HEADING,
 	SAMPLE_CMA_NOTE,
 	SAMPLE_CMA_PAGES,
@@ -17,7 +16,6 @@ import {
 	SAMPLE_CMA_PAGE_WIDTH,
 	SAMPLE_CMA_PDF_HREF,
 	SAMPLE_CMA_VIEW_EVENT,
-	SELLER_ADDRESS_FIELD_ID,
 } from "@/lib/sampleCma";
 
 const OPEN_CLASS = "hf-sample-cma-open";
@@ -75,40 +73,20 @@ export default function SampleCmaDemo() {
 		};
 	}, [open, openIndex, closeViewer, showPage]);
 
-	function scrollToAddress() {
-		const field = document.getElementById(SELLER_ADDRESS_FIELD_ID);
-		field?.scrollIntoView({ behavior: "smooth", block: "center" });
-		if (field instanceof HTMLElement) field.focus();
-	}
-
 	return (
-		<section className="mt-4 rounded-[18px] border border-[#2b4568] bg-[#172840] p-4 text-white" data-hf-sample-cma="">
-			<h2 className="text-[20px] font-extrabold leading-tight text-white">{SAMPLE_CMA_HEADING}</h2>
-			<p className="mt-1 text-[13px] leading-snug text-slate-400">{SAMPLE_CMA_NOTE}</p>
+		<section className="mt-3 text-white" data-hf-sample-cma="">
+			<div className="flex items-baseline justify-between gap-2">
+				<h2 className="text-[15px] font-extrabold leading-tight text-white">{SAMPLE_CMA_HEADING}</h2>
+				<p className="text-[11px] leading-tight text-slate-400">{SAMPLE_CMA_NOTE}</p>
+			</div>
 
-			<button
-				type="button"
-				onClick={() => openViewer(0)}
-				className="mt-3 block w-full overflow-hidden rounded-[12px] border border-[#2b4568] bg-[#101c2e] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
-			>
-				<Image
-					src={SAMPLE_CMA_COVER_THUMB}
-					alt={SAMPLE_CMA_PAGES[0]?.alt || "Sample market analysis page 1: Cover"}
-					width={SAMPLE_CMA_COVER_THUMB_WIDTH}
-					height={SAMPLE_CMA_COVER_THUMB_HEIGHT}
-					loading="lazy"
-					sizes="(min-width: 640px) 280px, 70vw"
-					className="mx-auto h-auto w-[min(100%,132px)]"
-				/>
-			</button>
-
-			<div className="mt-3 mr-16 flex gap-2 overflow-x-auto pb-2" data-hf-sample-cma-strip="">
+			<div className="mt-2 mr-14 flex h-[110px] gap-2 overflow-x-auto" data-hf-sample-cma-strip="">
 				{SAMPLE_CMA_PAGES.map((page, index) => (
 					<button
 						key={page.src}
 						type="button"
 						onClick={() => openViewer(index)}
-						className="w-[88px] shrink-0 overflow-hidden rounded-[10px] border border-[#2b4568] bg-[#101c2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
+						className="h-[110px] w-[78px] shrink-0 overflow-hidden rounded-[8px] border border-[#2b4568] bg-[#172840] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
 					>
 						<Image
 							src={page.page === 1 ? SAMPLE_CMA_COVER_THUMB : page.src}
@@ -116,12 +94,9 @@ export default function SampleCmaDemo() {
 							width={page.page === 1 ? SAMPLE_CMA_COVER_THUMB_WIDTH : SAMPLE_CMA_PAGE_WIDTH}
 							height={page.page === 1 ? SAMPLE_CMA_COVER_THUMB_HEIGHT : SAMPLE_CMA_PAGE_HEIGHT}
 							loading="lazy"
-							sizes="88px"
-							className="h-auto w-full"
+							sizes="78px"
+							className="h-full w-full object-cover object-top"
 						/>
-						<span className="block truncate px-1 py-1 text-center text-[10px] font-bold leading-tight text-[#94b8db]">
-							{page.page}
-						</span>
 					</button>
 				))}
 			</div>
@@ -130,18 +105,10 @@ export default function SampleCmaDemo() {
 				href={SAMPLE_CMA_PDF_HREF}
 				download
 				onClick={() => trackGa4Event(SAMPLE_CMA_DOWNLOAD_EVENT)}
-				className="mt-1 inline-flex min-h-11 items-center text-[14px] font-bold text-[#38bdf8] underline underline-offset-2"
+				className="mt-1 inline-flex min-h-11 items-center text-[13px] font-bold text-[#38bdf8] underline underline-offset-2"
 			>
 				{SAMPLE_CMA_DOWNLOAD_LABEL}
 			</a>
-
-			<button
-				type="button"
-				onClick={scrollToAddress}
-				className="mt-3 flex h-11 w-full items-center justify-center rounded-[12px] border border-[#fbbf24] bg-[#fbbf24]/15 px-4 text-[14px] font-extrabold text-[#fbbf24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fbbf24]"
-			>
-				{SAMPLE_CMA_GET_REPORT_LABEL}
-			</button>
 
 			{open && current ? (
 				<div

@@ -1,7 +1,6 @@
-export const SAMPLE_CMA_HEADING = "See a sample report";
-export const SAMPLE_CMA_NOTE = "Sample report with made-up example data. Yours uses real sales near your home.";
-export const SAMPLE_CMA_DOWNLOAD_LABEL = "Download the sample (PDF)";
-export const SAMPLE_CMA_GET_REPORT_LABEL = "Get my report";
+export const SAMPLE_CMA_HEADING = "Here's what you'll get";
+export const SAMPLE_CMA_NOTE = "Sample report · example data";
+export const SAMPLE_CMA_DOWNLOAD_LABEL = "Download sample (PDF)";
 export const SAMPLE_CMA_PDF_HREF = "/sample-cma/HomeFront-Sample-Market-Analysis-web.pdf";
 export const SAMPLE_CMA_COVER_THUMB = "/sample-cma/pages/page-01-cover-thumb.webp";
 export const SAMPLE_CMA_PAGE_WIDTH = 1200;

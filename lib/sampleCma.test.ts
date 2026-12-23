@@ -4,7 +4,6 @@ import {
 	SAMPLE_CMA_COVER_THUMB,
 	SAMPLE_CMA_DOWNLOAD_EVENT,
 	SAMPLE_CMA_DOWNLOAD_LABEL,
-	SAMPLE_CMA_GET_REPORT_LABEL,
 	SAMPLE_CMA_HEADING,
 	SAMPLE_CMA_NOTE,
 	SAMPLE_CMA_PAGES,
@@ -14,10 +13,9 @@ import {
 	SELLER_ADDRESS_FIELD_ID,
 } from "./sampleCma";
 
-assert.equal(SAMPLE_CMA_HEADING, "See a sample report");
-assert.equal(SAMPLE_CMA_NOTE, "Sample report with made-up example data. Yours uses real sales near your home.");
-assert.equal(SAMPLE_CMA_DOWNLOAD_LABEL, "Download the sample (PDF)");
-assert.equal(SAMPLE_CMA_GET_REPORT_LABEL, "Get my report");
+assert.equal(SAMPLE_CMA_HEADING, "Here's what you'll get");
+assert.equal(SAMPLE_CMA_NOTE, "Sample report · example data");
+assert.equal(SAMPLE_CMA_DOWNLOAD_LABEL, "Download sample (PDF)");
 assert.equal(SAMPLE_CMA_PDF_HREF, "/sample-cma/HomeFront-Sample-Market-Analysis-web.pdf");
 assert.equal(SAMPLE_CMA_VIEW_EVENT, "sample_cma_view");
 assert.equal(SAMPLE_CMA_DOWNLOAD_EVENT, "sample_cma_download");
@@ -44,6 +42,8 @@ assert.equal(demo.includes("priority"), false);
 assert.equal(demo.includes("SAMPLE_CMA_VIEW_EVENT"), true);
 assert.equal(demo.includes("SAMPLE_CMA_DOWNLOAD_EVENT"), true);
 assert.equal(demo.includes("Escape"), true);
+assert.equal(demo.includes("Get my report"), false);
+assert.equal(demo.includes("SAMPLE_CMA_HEADING"), true);
 assert.equal(/\bmortgage\b|\bloan\b|\brate\b|\bpayment\b|gunnery|gunny|gysgt/i.test(demo), false);
 
 const sellerForm = readFileSync(new URL("../components/site/SellerLeadForm.tsx", import.meta.url), "utf8");
