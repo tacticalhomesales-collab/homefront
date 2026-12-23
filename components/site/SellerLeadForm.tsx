@@ -268,6 +268,7 @@ export default function SellerLeadForm({
 	const [suggestOpen, setSuggestOpen] = useState(false);
 	const [activeSuggestion, setActiveSuggestion] = useState(-1);
 	const suggestBox = useRef<HTMLDivElement>(null);
+	const estimateCard = useRef<HTMLDivElement>(null);
 	const pickedAddress = useRef("");
 	const suggestSeq = useRef(0);
 	const captureInFlight = useRef<Promise<void> | null>(null);
@@ -559,6 +560,11 @@ export default function SellerLeadForm({
 	const step1 = step !== "result" && !done;
 	const contactReady = contactFromSingleField(contact).ok;
 
+	useEffect(() => {
+		if (step !== "result" || done) return;
+		estimateCard.current?.scrollIntoView({ block: "start", behavior: "auto" });
+	}, [step, done, estimate]);
+
 	return (
 		<div className="mt-2 pb-16">
 			{step1 ? (
@@ -802,7 +808,7 @@ export default function SellerLeadForm({
 			)}
 
 			{step === "result" ? (
-				<div className="mt-1">
+				<div ref={estimateCard} className="mt-1 scroll-mt-16">
 					{estimate ? (
 						<section
 							className="rounded-[16px] border border-[#2b4568] border-l-4 border-l-[#38bdf8] bg-[#172840] px-3 py-2 text-white"
