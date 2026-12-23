@@ -200,11 +200,11 @@ export default function SellerVideo() {
 	const showPlay = !started && !ended && (reducedMotion || autoplayFailed);
 
 	return (
-		<div className="mx-auto w-[min(100%,190px)] md:w-full md:max-w-[320px]" data-hf-seller-video="">
+		<div className="mx-auto w-[min(100%,190px)] md:w-full md:max-w-[320px]" data-hf-seller-video="" data-hf-chat-obstacle="">
 			<div className="relative overflow-hidden rounded-[18px] border border-[#2b4568] bg-[#172840] shadow-xl">
 				<video
 					ref={videoRef}
-					className="mx-auto block h-auto max-h-[45vh] w-full object-contain md:max-h-[70vh]"
+					className="mx-auto block h-auto max-h-[min(34vh,250px)] w-full object-contain md:max-h-[70vh]"
 					poster={SELLER_VIDEO_POSTER}
 					muted={muted}
 					playsInline
