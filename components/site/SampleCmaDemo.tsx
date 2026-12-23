@@ -102,7 +102,7 @@ export default function SampleCmaDemo() {
 				/>
 			</button>
 
-			<div className="mt-3 -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 pr-16" data-hf-sample-cma-strip="">
+			<div className="mt-3 -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 pr-40" data-hf-sample-cma-strip="">
 				{SAMPLE_CMA_PAGES.map((page, index) => (
 					<button
 						key={page.src}
