@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { trackGa4Event } from "@/lib/contactTracking";
 import {
+	SELLER_VIDEO_AUTOPLAY_MUTED_EVENT,
+	SELLER_VIDEO_AUTOPLAY_SOUND_EVENT,
 	SELLER_VIDEO_COMPLETE_EVENT,
 	SELLER_VIDEO_MUTE,
 	SELLER_VIDEO_PLAY,
@@ -14,9 +16,10 @@ import {
 	SELLER_VIDEO_REPLAY,
 	SELLER_VIDEO_SRC,
 	SELLER_VIDEO_TAP_FOR_SOUND,
-	SELLER_VIDEO_UNMUTE,
 	SELLER_VIDEO_UNMUTE_EVENT,
 } from "@/lib/sellerVideo";
+
+const RESTART_UNDER_SECONDS = 3;
 
 function subscribeReducedMotion(onStoreChange: () => void) {
 	const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -32,37 +35,14 @@ export default function SellerVideo() {
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const playSent = useRef(false);
 	const completeSent = useRef(false);
+	const autoplayPathSent = useRef(false);
+	const soundLocked = useRef(false);
 	const reducedMotion = useSyncExternalStore(subscribeReducedMotion, reducedMotionSnapshot, () => false);
 	const [started, setStarted] = useState(false);
-	const [muted, setMuted] = useState(true);
+	const [muted, setMuted] = useState(false);
 	const [ended, setEnded] = useState(false);
-	const [soundUnlocked, setSoundUnlocked] = useState(false);
+	const [needsSoundTap, setNeedsSoundTap] = useState(false);
 	const [autoplayFailed, setAutoplayFailed] = useState(false);
-
-	useEffect(() => {
-		const video = videoRef.current;
-		if (!video) return;
-		video.muted = true;
-		if (reducedMotion) {
-			video.pause();
-			return;
-		}
-		const play = video.play();
-		if (play) {
-			void play
-				.then(() => {
-					setStarted(true);
-					if (!playSent.current) {
-						playSent.current = true;
-						trackGa4Event(SELLER_VIDEO_PLAY_EVENT);
-					}
-				})
-				.catch(() => {
-					setStarted(false);
-					setAutoplayFailed(true);
-				});
-		}
-	}, [reducedMotion]);
 
 	function markPlay() {
 		setStarted(true);
@@ -73,12 +53,105 @@ export default function SellerVideo() {
 		}
 	}
 
+	function trackAutoplayPath(withSound: boolean) {
+		if (autoplayPathSent.current) return;
+		autoplayPathSent.current = true;
+		trackGa4Event(withSound ? SELLER_VIDEO_AUTOPLAY_SOUND_EVENT : SELLER_VIDEO_AUTOPLAY_MUTED_EVENT);
+	}
+
+	async function playMutedFallback(video: HTMLVideoElement) {
+		video.muted = true;
+		setMuted(true);
+		setNeedsSoundTap(true);
+		try {
+			await video.play();
+			markPlay();
+			trackAutoplayPath(false);
+		} catch {
+			setStarted(false);
+			setAutoplayFailed(true);
+			trackAutoplayPath(false);
+		}
+	}
+
+	useEffect(() => {
+		const video = videoRef.current;
+		if (!video) return;
+		if (reducedMotion) {
+			video.pause();
+			return;
+		}
+		let cancelled = false;
+		video.muted = false;
+		setMuted(false);
+		const attempt = video.play();
+		if (!attempt) return;
+		void attempt
+			.then(() => {
+				if (cancelled) return;
+				soundLocked.current = true;
+				setNeedsSoundTap(false);
+				setMuted(false);
+				markPlay();
+				trackAutoplayPath(true);
+			})
+			.catch((error: unknown) => {
+				if (cancelled) return;
+				if (error instanceof DOMException && error.name === "AbortError") return;
+				if (error instanceof DOMException && error.name !== "NotAllowedError") {
+					setStarted(false);
+					setAutoplayFailed(true);
+					return;
+				}
+				void playMutedFallback(video);
+			});
+		return () => {
+			cancelled = true;
+		};
+		// Autoplay is started once per motion preference. Play helpers close over refs.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [reducedMotion]);
+
+	useEffect(() => {
+		if (!needsSoundTap || soundLocked.current) return;
+
+		function unlockFromGesture() {
+			const video = videoRef.current;
+			if (!video || soundLocked.current) return;
+			soundLocked.current = true;
+			if (video.currentTime < RESTART_UNDER_SECONDS) video.currentTime = 0;
+			video.muted = false;
+			setMuted(false);
+			setNeedsSoundTap(false);
+			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			void video
+				.play()
+				.then(() => markPlay())
+				.catch(() => {
+					// A later tap on the video controls can start playback again.
+				});
+		}
+
+		window.addEventListener("pointerdown", unlockFromGesture);
+		window.addEventListener("touchend", unlockFromGesture);
+		window.addEventListener("keydown", unlockFromGesture);
+		return () => {
+			window.removeEventListener("pointerdown", unlockFromGesture);
+			window.removeEventListener("touchend", unlockFromGesture);
+			window.removeEventListener("keydown", unlockFromGesture);
+		};
+	}, [needsSoundTap]);
+
 	async function playFromStart(withSound: boolean) {
 		const video = videoRef.current;
 		if (!video) return;
 		video.currentTime = 0;
 		video.muted = !withSound;
 		setMuted(!withSound);
+		if (withSound) {
+			soundLocked.current = true;
+			setNeedsSoundTap(false);
+		}
 		try {
 			await video.play();
 			markPlay();
@@ -91,44 +164,40 @@ export default function SellerVideo() {
 		const video = videoRef.current;
 		if (!video) return;
 		if (ended || video.ended) {
-			setSoundUnlocked(true);
 			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
 			await playFromStart(true);
 			return;
 		}
-		if (!soundUnlocked) {
+		if (needsSoundTap || video.muted) {
+			soundLocked.current = true;
+			if (video.currentTime < RESTART_UNDER_SECONDS) video.currentTime = 0;
 			video.muted = false;
 			setMuted(false);
-			setSoundUnlocked(true);
+			setNeedsSoundTap(false);
 			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
-			if (video.paused) {
-				try {
-					await video.play();
-					markPlay();
-				} catch {
-					setStarted(false);
-				}
+			try {
+				await video.play();
+				markPlay();
+			} catch {
+				setStarted(false);
 			}
 			return;
 		}
-		const nextMuted = !video.muted;
-		video.muted = nextMuted;
-		setMuted(nextMuted);
-		if (!nextMuted) trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+		video.muted = true;
+		setMuted(true);
 	}
 
 	async function onPlayTap() {
-		await playFromStart(false);
+		await playFromStart(true);
 	}
 
 	async function onReplay() {
 		completeSent.current = false;
-		await playFromStart(!muted && soundUnlocked);
+		await playFromStart(!muted);
 	}
 
 	const showPoster = !started;
 	const showPlay = !started && !ended && (reducedMotion || autoplayFailed);
-	const soundLabel = !soundUnlocked ? SELLER_VIDEO_TAP_FOR_SOUND : muted ? SELLER_VIDEO_UNMUTE : SELLER_VIDEO_MUTE;
 
 	return (
 		<div className="mx-auto w-[min(100%,168px)] md:w-full md:max-w-[320px]" data-hf-seller-video="">
@@ -140,7 +209,6 @@ export default function SellerVideo() {
 					muted={muted}
 					playsInline
 					preload="metadata"
-					autoPlay={!reducedMotion}
 					controls={false}
 					onPlay={() => markPlay()}
 					onEnded={() => {
@@ -184,22 +252,22 @@ export default function SellerVideo() {
 						{SELLER_VIDEO_REPLAY}
 					</button>
 				) : null}
-				{!ended ? (
+				{needsSoundTap && !ended ? (
+					<button
+						type="button"
+						onClick={() => void onSoundTap()}
+						className="absolute inset-x-2 bottom-3 z-20 flex min-h-12 items-center justify-center rounded-full bg-[#fbbf24] px-3 text-[15px] font-extrabold text-[#101c2e] shadow-[0_8px_20px_rgba(0,0,0,0.35)]"
+					>
+						{SELLER_VIDEO_TAP_FOR_SOUND}
+					</button>
+				) : null}
+				{!needsSoundTap && started && !ended ? (
 					<button
 						type="button"
 						onClick={() => void onSoundTap()}
 						className="absolute bottom-3 left-3 z-20 rounded-full bg-[#101c2e]/90 px-3 py-2 text-[13px] font-extrabold text-white ring-1 ring-[#38bdf8]"
 					>
-						{soundLabel}
-					</button>
-				) : null}
-				{ended ? (
-					<button
-						type="button"
-						onClick={() => void onSoundTap()}
-						className="absolute bottom-3 right-3 z-20 rounded-full bg-[#101c2e]/90 px-3 py-2 text-[13px] font-extrabold text-white ring-1 ring-[#38bdf8]"
-					>
-						{SELLER_VIDEO_TAP_FOR_SOUND}
+						{muted ? SELLER_VIDEO_TAP_FOR_SOUND : SELLER_VIDEO_MUTE}
 					</button>
 				) : null}
 			</div>

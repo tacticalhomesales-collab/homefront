@@ -10,3 +10,5 @@ export const SELLER_VIDEO_PLAY = "Play video";
 export const SELLER_VIDEO_PLAY_EVENT = "seller_video_play";
 export const SELLER_VIDEO_UNMUTE_EVENT = "seller_video_unmute";
 export const SELLER_VIDEO_COMPLETE_EVENT = "seller_video_complete";
+export const SELLER_VIDEO_AUTOPLAY_SOUND_EVENT = "seller_video_autoplay_sound";
+export const SELLER_VIDEO_AUTOPLAY_MUTED_EVENT = "seller_video_autoplay_muted";
