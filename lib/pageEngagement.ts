@@ -14,10 +14,17 @@ export type PageExitDetails = {
 	scroll_depth?: ScrollDepth;
 };
 
-/** Public pages only. `/admin`, `/admin/*`, `/api`, and `/api/*` stay out of the visit log. */
+/** Public pages only. `/admin`, `/api`, and private `/report` links stay out of the visit log. */
 export function isInternalTrackingPath(pathname: string): boolean {
 	const path = pathname.split("?")[0] || "";
-	return path === "/admin" || path.startsWith("/admin/") || path === "/api" || path.startsWith("/api/");
+	return (
+		path === "/admin" ||
+		path.startsWith("/admin/") ||
+		path === "/api" ||
+		path.startsWith("/api/") ||
+		path === "/report" ||
+		path.startsWith("/report/")
+	);
 }
 
 export function shouldTrackPublicPage(pathname: string): boolean {

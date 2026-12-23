@@ -1,8 +1,16 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { isPublicChatPath } from "@/lib/chatPill";
+
 /**
  * The Chat now pill is plain HTML so it paints with the page.
  * The click handler and the panel load after the first paint.
  */
 export default function ChatPillStatic() {
+	const pathname = usePathname() || "/";
+	if (!isPublicChatPath(pathname)) return null;
+
 	return (
 		<>
 			<button
@@ -20,7 +28,7 @@ export default function ChatPillStatic() {
 			</button>
 			<script
 				dangerouslySetInnerHTML={{
-					__html: `(function(){try{var path=location.pathname;var quiet=path==="/admin"||path.indexOf("/admin/")===0||path==="/partner"||path.indexOf("/partner/")===0||path==="/chat"||path.indexOf("/chat/")===0;var pill=document.getElementById("hf-chat-pill");if(!pill)return;if(quiet){pill.remove();return;}pill.addEventListener("click",function(){window.__hfChatWanted=1;pill.setAttribute("aria-busy","true");window.dispatchEvent(new Event("hf-chat-open"));});}catch(e){}})();`,
+					__html: `(function(){try{var path=location.pathname;var quiet=path==="/admin"||path.indexOf("/admin/")===0||path==="/partner"||path.indexOf("/partner/")===0||path==="/chat"||path.indexOf("/chat/")===0||path==="/report"||path.indexOf("/report/")===0;var pill=document.getElementById("hf-chat-pill");if(!pill)return;if(quiet){pill.remove();return;}pill.addEventListener("click",function(){window.__hfChatWanted=1;pill.setAttribute("aria-busy","true");window.dispatchEvent(new Event("hf-chat-open"));});}catch(e){}})();`,
 				}}
 			/>
 		</>
