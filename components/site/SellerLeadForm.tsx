@@ -586,7 +586,7 @@ export default function SellerLeadForm({
 					<SellerVideo />
 					<div className="mt-3 md:mt-0">
 			<form className="mt-0" data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
-				<div className="rounded-[20px] border border-[#2b4568] bg-[#172840] p-4 shadow-xl">
+				<div className="rounded-[20px] border border-[#2b4568] bg-[#172840] p-4 shadow-xl" data-hf-seller-form="">
 				<div className="relative" ref={suggestBox}>
 					<label className="block font-bold leading-tight text-xs tracking-wider text-slate-400">
 						{SELLER_ADDRESS_LABEL}
@@ -708,7 +708,7 @@ export default function SellerLeadForm({
 					</div>
 				</div>
 			) : (
-			<form className="mt-2" data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
+			<form className="mt-2" data-partial-managed="home_value" data-hf-seller-form="" onSubmit={(event) => void lookup(event)}>
 				<div>
 				<div className="relative" ref={suggestBox}>
 					<label className={`block font-bold leading-tight ${step === "result" && !done ? "text-sm text-white" : "text-sm text-white"}`}>
@@ -808,7 +808,7 @@ export default function SellerLeadForm({
 			)}
 
 			{step === "result" ? (
-				<div ref={estimateCard} className="mt-1 scroll-mt-16">
+				<div ref={estimateCard} className="mt-1 scroll-mt-16" data-hf-seller-form="">
 					{estimate ? (
 						<section
 							className="rounded-[16px] border border-[#2b4568] border-l-4 border-l-[#38bdf8] bg-[#172840] px-3 py-2 text-white"
