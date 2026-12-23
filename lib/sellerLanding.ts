@@ -13,6 +13,9 @@ export const SELLER_META_DESCRIPTION =
 export const SELLER_SUBMIT_LABEL = "Send My Free Report →";
 export const SELLER_CONSENT = tcpaClickToAgreeText(SELLER_SUBMIT_LABEL);
 export const SELLER_REPORT_HEADING = "Where should we send your full report?";
+export const SELLER_SEND_TO_LABEL = "Where should we send your report?";
+export const SELLER_SEND_TO_PLACEHOLDER = "Phone or email";
+export const SELLER_SEND_TO_CONFIRM = "We'll send your report to";
 export const SELLER_THANKS = "Thank you — we received your request";
 export const SELLER_THANKS_BODY =
 	"A HomeFront representative has your address and is starting on your custom in-depth market analysis and seller net sheet. We'll reach out soon.";

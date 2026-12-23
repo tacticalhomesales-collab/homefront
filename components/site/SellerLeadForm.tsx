@@ -44,6 +44,9 @@ import {
 	SELLER_HERO_LINE_TWO,
 	SELLER_LOOKUP_NOTE,
 	SELLER_REPORT_HEADING,
+	SELLER_SEND_TO_CONFIRM,
+	SELLER_SEND_TO_LABEL,
+	SELLER_SEND_TO_PLACEHOLDER,
 	SELLER_SUBMIT_LABEL,
 	SELLER_TALK_PROMPT,
 	SELLER_TEXT_NOW,
@@ -53,6 +56,8 @@ import {
 } from "@/lib/sellerLanding";
 import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation";
 import { tapConsentRecord } from "@/lib/tcpaDisclosure";
+import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
+import SampleCmaDemo from "./SampleCmaDemo";
 import TcpaDisclosure from "./TcpaDisclosure";
 
 const field = "mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal leading-tight text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
@@ -411,6 +416,11 @@ export default function SellerLeadForm({
 			setError(SELLER_ADDRESS_ERROR);
 			return;
 		}
+		const resolved = contactFromSingleField(contact);
+		if (!resolved.ok) {
+			setError(resolved.message);
+			return;
+		}
 		if (company.trim()) {
 			setLookedUpAddress(propertyAddress);
 			setStep("result");
@@ -541,6 +551,7 @@ export default function SellerLeadForm({
 	const showLookup = !done && (step === "address" || step === "loading" || addressChanged);
 	const confirmedAddress = (lookedUpAddress || address).trim();
 	const step1 = step !== "result" && !done;
+	const contactReady = contactFromSingleField(contact).ok;
 
 	return (
 		<div className="mt-2 pb-16">
@@ -568,6 +579,7 @@ export default function SellerLeadForm({
 								<PinIcon className="h-5 w-5" />
 							</span>
 						<input
+							id={SELLER_ADDRESS_FIELD_ID}
 							className={step1 ? step1AddressField : step === "result" && !done ? resultAddressField : addressField}
 							value={address}
 							readOnly={done}
@@ -625,6 +637,23 @@ export default function SellerLeadForm({
 						</ul>
 					) : null}
 				</div>
+				{step1 ? (
+					<label className="mt-3 block text-xs font-bold tracking-wider text-slate-400">
+						{SELLER_SEND_TO_LABEL}
+						<input
+							className={`${step1AddressField} mt-1.5 pl-4`}
+							value={contact}
+							onChange={(event) => setContact(event.target.value)}
+							onBlur={() => {
+								if (!contact.trim()) return;
+								flushPartialLeadSave("seller", sellerPartialContact(contact, address), sellerTimer);
+							}}
+							autoComplete="on"
+							maxLength={200}
+							placeholder={SELLER_SEND_TO_PLACEHOLDER}
+						/>
+					</label>
+				) : null}
 				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 					Company
 					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
@@ -660,6 +689,8 @@ export default function SellerLeadForm({
 				{step1 ? <PartialSaveNotice /> : null}
 				</div>
 			</form>
+
+			{step1 ? <SampleCmaDemo /> : null}
 
 			{step === "result" ? (
 				<div className="mt-1">
@@ -760,18 +791,27 @@ export default function SellerLeadForm({
 							))}
 						</ul>
 						<form className="mt-1.5" data-partial-managed="seller" onSubmit={(event) => void submit(event)}>
-							<p className="text-[15px] font-extrabold leading-tight text-white">{SELLER_REPORT_HEADING}</p>
-							<label className="mt-1 block text-[13px] font-bold leading-tight text-white">
-								{SELLER_CONTACT_LABEL}
-								<input
-									className={field}
-									value={contact}
-									onChange={(event) => setContact(event.target.value)}
-									onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(contact, address), sellerTimer)}
-									autoComplete="on"
-									maxLength={200}
-								/>
-							</label>
+							{contactReady ? (
+								<p className="text-[13px] font-medium leading-snug text-slate-200">
+									{SELLER_SEND_TO_CONFIRM} {contact.trim()}
+								</p>
+							) : (
+								<>
+									<p className="text-[15px] font-extrabold leading-tight text-white">{SELLER_REPORT_HEADING}</p>
+									<label className="mt-1 block text-[13px] font-bold leading-tight text-white">
+										{SELLER_CONTACT_LABEL}
+										<input
+											className={field}
+											value={contact}
+											onChange={(event) => setContact(event.target.value)}
+											onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(contact, address), sellerTimer)}
+											autoComplete="on"
+											maxLength={200}
+											placeholder={SELLER_SEND_TO_PLACEHOLDER}
+										/>
+									</label>
+								</>
+							)}
 							<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 								Company
 								<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
