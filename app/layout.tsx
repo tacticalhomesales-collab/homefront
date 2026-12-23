@@ -142,7 +142,9 @@ if (!hfTest && !sensitive && !reportPage) {
         </Suspense>
         <StickyContactBar />
         <PWARegister />
-        <ChatPillStatic />
+        <Suspense fallback={null}>
+          <ChatPillStatic />
+        </Suspense>
         <Suspense fallback={null}>
           <ChatMount />
           <SiteEventTracker />

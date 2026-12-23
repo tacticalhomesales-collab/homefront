@@ -1,8 +1,16 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { isPublicChatPath } from "@/lib/chatPill";
+
 /**
  * The Chat now pill is plain HTML so it paints with the page.
  * The click handler and the panel load after the first paint.
  */
 export default function ChatPillStatic() {
+	const pathname = usePathname() || "/";
+	if (!isPublicChatPath(pathname)) return null;
+
 	return (
 		<>
 			<button
