@@ -6,6 +6,8 @@ export const SELLER_HERO_LINE_ONE = "Instant Home";
 export const SELLER_HERO_LINE_TWO = "Estimate.";
 export const SELLER_ADDRESS_LABEL = "PROPERTY ADDRESS";
 export const SELLER_LOOKUP_NOTE = "Nationwide data · Takes 5 seconds";
+export const SELLER_OFFER_LINE = "Free 8+ page market analysis, delivered within 24 hours";
+export const SELLER_CONSULT_LINE = "Includes a free consultation to walk through it";
 export const SELLER_TALK_PROMPT = "Prefer to talk with our team directly?";
 export const SELLER_PAGE_TITLE = "What Is My Home Worth? | HomeFront Realty Group";
 export const SELLER_META_DESCRIPTION =
@@ -35,9 +37,9 @@ export const SELLER_CMA_VALUE = "$250";
 export const SELLER_CMA_BADGE_SUFFIX = "IN-DEPTH MARKET ANALYSIS";
 export const SELLER_CMA_REVEAL_SUBHEAD = "Free Individualized Market Analysis";
 export const SELLER_CMA_POINTS = [
-	"8+ page custom CMA from real nearby sales",
+	"Free 8+ page market analysis, delivered within 24 hours",
+	"Includes a free consultation to walk through it",
 	"Custom seller net sheet — what you'd walk away with",
-	"Built by our team, not an automated algorithm",
 ] as const;
 export const SELLER_LOADING_LABEL = "Looking up your home...";
 export const SELLER_PREVIEW_LABEL =

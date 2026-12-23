@@ -52,5 +52,7 @@ assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
 assert.equal(sellerForm.includes("SELLER_SEND_TO_PLACEHOLDER"), true);
 assert.equal(sellerForm.includes("SELLER_ADDRESS_FIELD_ID"), true);
 assert.equal(sellerForm.includes("contactReady"), true);
+assert.equal(sellerForm.includes("SellerVideo"), true);
+assert.equal(sellerForm.indexOf("<SellerVideo") < sellerForm.indexOf("<SampleCmaDemo"), true);
 
 console.log("sampleCma tests passed");

@@ -42,7 +42,9 @@ import {
 	SELLER_HEADLINE,
 	SELLER_HERO_LINE_ONE,
 	SELLER_HERO_LINE_TWO,
+	SELLER_CONSULT_LINE,
 	SELLER_LOOKUP_NOTE,
+	SELLER_OFFER_LINE,
 	SELLER_REPORT_HEADING,
 	SELLER_SEND_TO_CONFIRM,
 	SELLER_SEND_TO_LABEL,
@@ -58,6 +60,7 @@ import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation
 import { tapConsentRecord } from "@/lib/tcpaDisclosure";
 import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
 import SampleCmaDemo from "./SampleCmaDemo";
+import SellerVideo from "./SellerVideo";
 import TcpaDisclosure from "./TcpaDisclosure";
 
 const field = "mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal leading-tight text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
@@ -569,18 +572,22 @@ export default function SellerLeadForm({
 					{headline}
 				</h1>
 			)}
-			<form className={step1 ? "mt-4" : "mt-2"} data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
-				<div className={step1 ? "rounded-[20px] border border-[#2b4568] bg-[#172840] p-4 shadow-xl" : undefined}>
+			{step1 ? (
+				<div className="mt-3 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
+					<SellerVideo />
+					<div className="mt-3 md:mt-0">
+			<form className="mt-0" data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
+				<div className="rounded-[20px] border border-[#2b4568] bg-[#172840] p-4 shadow-xl">
 				<div className="relative" ref={suggestBox}>
-					<label className={`block font-bold leading-tight ${step1 ? "text-xs tracking-wider text-slate-400" : "text-sm text-white"}`}>
-						{step === "result" && !done ? <span className="sr-only">Property address</span> : step1 ? SELLER_ADDRESS_LABEL : "Property address"}
-						<span className={`relative block ${step === "result" && !done ? "" : "mt-1.5"}`}>
+					<label className="block font-bold leading-tight text-xs tracking-wider text-slate-400">
+						{SELLER_ADDRESS_LABEL}
+						<span className="relative block mt-1.5">
 							<span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
 								<PinIcon className="h-5 w-5" />
 							</span>
 						<input
 							id={SELLER_ADDRESS_FIELD_ID}
-							className={step1 ? step1AddressField : step === "result" && !done ? resultAddressField : addressField}
+							className={step1AddressField}
 							value={address}
 							readOnly={done}
 							onChange={(event) => {
@@ -637,7 +644,6 @@ export default function SellerLeadForm({
 						</ul>
 					) : null}
 				</div>
-				{step1 ? (
 					<label className="mt-3 block text-xs font-bold tracking-wider text-slate-400">
 						{SELLER_SEND_TO_LABEL}
 						<input
@@ -653,7 +659,6 @@ export default function SellerLeadForm({
 							placeholder={SELLER_SEND_TO_PLACEHOLDER}
 						/>
 					</label>
-				) : null}
 				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 					Company
 					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
@@ -667,15 +672,115 @@ export default function SellerLeadForm({
 					<button
 						disabled={step === "loading"}
 						data-hf-cta=""
-						className={
-							step1
-								? "mt-3 flex h-[52px] w-full items-center justify-center rounded-[13px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
-								: "mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
-						}
+						className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[13px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
 					>
 						{step === "loading" ? (
 							<>
-								<span className={`mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 ${step1 ? "border-[#0f172a]/25 border-t-[#0f172a]" : "border-white/35 border-t-white"}`} aria-hidden="true" />
+								<span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-[#0f172a]/25 border-t-[#0f172a]" aria-hidden="true" />
+								{SELLER_LOADING_LABEL}
+							</>
+						) : (
+							SELLER_ESTIMATE_LABEL
+						)}
+					</button>
+				) : null}
+				<p className="mt-3 text-center text-[13px] font-bold leading-snug text-white">{SELLER_OFFER_LINE}</p>
+				<p className="mt-1 text-center text-[13px] leading-snug text-slate-300">{SELLER_CONSULT_LINE}</p>
+				<p className="mt-2 text-center text-xs text-slate-400">{sellerLookupNoteFor(visitor, SELLER_LOOKUP_NOTE)}</p>
+				<PartialSaveNotice />
+				</div>
+			</form>
+
+			<SampleCmaDemo />
+					</div>
+				</div>
+			) : (
+			<form className="mt-2" data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
+				<div>
+				<div className="relative" ref={suggestBox}>
+					<label className={`block font-bold leading-tight ${step === "result" && !done ? "text-sm text-white" : "text-sm text-white"}`}>
+						{step === "result" && !done ? <span className="sr-only">Property address</span> : "Property address"}
+						<span className={`relative block ${step === "result" && !done ? "" : "mt-1.5"}`}>
+							<span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
+								<PinIcon className="h-5 w-5" />
+							</span>
+						<input
+							id={SELLER_ADDRESS_FIELD_ID}
+							className={step === "result" && !done ? resultAddressField : addressField}
+							value={address}
+							readOnly={done}
+							onChange={(event) => {
+								pickedAddress.current = "";
+								setAddress(event.target.value);
+								setRadarId(null);
+							}}
+							onBlur={() => flushPartialLeadSave("home_value", { address }, addressTimer)}
+							onFocus={() => {
+								if (suggestions.length) setSuggestOpen(true);
+							}}
+							onKeyDown={(event) => {
+								if (!suggestOpen || !suggestions.length) return;
+								if (event.key === "ArrowDown") {
+									event.preventDefault();
+									setActiveSuggestion((current) => (current + 1) % suggestions.length);
+								} else if (event.key === "ArrowUp") {
+									event.preventDefault();
+									setActiveSuggestion((current) => (current <= 0 ? suggestions.length - 1 : current - 1));
+								} else if (event.key === "Enter" && activeSuggestion >= 0) {
+									event.preventDefault();
+									pickSuggestion(suggestions[activeSuggestion]);
+								} else if (event.key === "Escape") {
+									setSuggestOpen(false);
+								}
+							}}
+							role="combobox"
+							aria-expanded={suggestOpen}
+							aria-controls="seller-address-suggest"
+							aria-autocomplete="list"
+							autoComplete="off"
+							maxLength={200}
+							placeholder="Start typing your address..."
+						/>
+						</span>
+					</label>
+					{suggestOpen && suggestions.length ? (
+						<ul
+							id="seller-address-suggest"
+							role="listbox"
+							className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-[18px] border border-white/10 bg-white py-1 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
+						>
+							{suggestions.map((suggestion, index) => (
+								<li key={`${suggestion.radarId || suggestion.address}-${index}`} role="option" aria-selected={index === activeSuggestion}>
+									<button
+										type="button"
+										className={`flex min-h-11 w-full items-center px-3 text-left text-sm font-medium ${index === activeSuggestion ? "bg-[#f3f6fa]" : "bg-white"}`}
+										onClick={() => pickSuggestion(suggestion)}
+									>
+										{suggestion.address}
+									</button>
+								</li>
+							))}
+						</ul>
+					) : null}
+				</div>
+				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+					Company
+					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
+				</label>
+				{error && showLookup ? (
+					<p role="alert" className="mt-1 text-sm text-white">
+						{error}
+					</p>
+				) : null}
+				{showLookup ? (
+					<button
+						disabled={step === "loading"}
+						data-hf-cta=""
+						className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-[#1f6fa8] px-4 text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+					>
+						{step === "loading" ? (
+							<>
+								<span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" aria-hidden="true" />
 								{SELLER_LOADING_LABEL}
 							</>
 						) : addressChanged ? (
@@ -685,12 +790,9 @@ export default function SellerLeadForm({
 						)}
 					</button>
 				) : null}
-				{step1 ? <p className="mt-3 text-center text-xs text-slate-400">{sellerLookupNoteFor(visitor, SELLER_LOOKUP_NOTE)}</p> : null}
-				{step1 ? <PartialSaveNotice /> : null}
 				</div>
 			</form>
-
-			{step1 ? <SampleCmaDemo /> : null}
+			)}
 
 			{step === "result" ? (
 				<div className="mt-1">
