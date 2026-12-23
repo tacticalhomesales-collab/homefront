@@ -4,9 +4,10 @@ import { useRef, useState, type FormEvent } from "react";
 import SuccessNext from "@/components/site/SuccessNext";
 import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
-import { EITHER_CHANNEL_CONSENT } from "@/lib/leadContact";
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { buildApiUrl } from "@/lib/publicApp";
+import { tapConsentRecord, tcpaClickToAgreeText } from "@/lib/tcpaDisclosure";
+import TcpaDisclosure from "@/components/site/TcpaDisclosure";
 
 const field = "mt-0.5 w-full rounded-full border-0 bg-[#f3f6fa] px-4 py-1.5 text-base font-normal text-[#14233a] focus:outline-2 focus:outline-[#1f6fa8]";
 
@@ -39,12 +40,15 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     setState("saving");
     setError("");
     const query = new URLSearchParams(window.location.search);
-    const journey: Record<string, string> = {
+    const consentedAt = new Date().toISOString();
+    const consent = tapConsentRecord(consentedAt, tcpaClickToAgreeText(button));
+    const journey: Record<string, string | boolean> = {
       ...attributionFromSearch(window.location.search),
       source: "consultation",
       intent: specific ? offer : String(form.get("interest")),
       consent_contact: "1",
       page_path: window.location.pathname,
+      ...consent,
     };
     if (specific) {
       journey.offer = buyer ? "home_shortlist" : "seller_cma";
@@ -106,12 +110,10 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
         </select>
       </label>}
       {error && <p role="alert">{error}</p>}
+      <TcpaDisclosure id="consultation-lead-consent" buttonLabel={button} tone="light" />
       <button disabled={state === "saving"} aria-describedby="consultation-lead-consent" className="rounded-full bg-[#1d6fa5] px-5 py-2.5 text-base font-bold text-white hover:bg-[#1a6296] disabled:opacity-60">
         {state === "saving" ? "Sending request…" : button}
       </button>
-      <p id="consultation-lead-consent" data-hf-consent="" className="text-center text-[11px] leading-[14px] text-slate-400">
-        {EITHER_CHANNEL_CONSENT}
-      </p>
     </form>
     </div>
   );

@@ -1,3 +1,5 @@
+import { tapConsentRecord, tcpaClickToAgreeText } from "@/lib/tcpaDisclosure";
+
 /** Precompressed 1080px team photo. WebP is the LCP file; JPEG is the fallback. */
 export const BUYER_TEAM_PHOTO_WEBP = "/photos/team-four-1080.webp";
 export const BUYER_TEAM_PHOTO_JPEG = "/photos/team-four-1080.jpg";
@@ -10,20 +12,16 @@ export const BUYER_PAGE_TITLE = "Buy with a plan | HomeFront Realty Group";
 export const BUYER_META_DESCRIPTION = "Text or call HomeFront to talk through buying your next home.";
 export const BUYER_THANKS = "Got it. We'll be in touch soon.";
 export const BUYER_SUBMIT_LABEL = "Connect with HomeFront";
-export const BUYER_SEND_DISCLOSURE =
-	"By submitting, you agree HomeFront Realty Group may call, text, or email you. Reply STOP anytime.";
+export const BUYER_SEND_DISCLOSURE = tcpaClickToAgreeText(BUYER_SUBMIT_LABEL);
 export const BUYER_NAME_FALLBACK = "Website lead";
 
 export function buyerTapConsent(consentedAt: string, consentText = BUYER_SEND_DISCLOSURE): {
 	sms_consent: true;
 	consent_text: string;
 	consented_at: string;
+	disclosure_version: string;
 } {
-	return {
-		sms_consent: true,
-		consent_text: consentText,
-		consented_at: consentedAt,
-	};
+	return tapConsentRecord(consentedAt, consentText);
 }
 export const BUYER_TEXT_LABEL = "Text us";
 
