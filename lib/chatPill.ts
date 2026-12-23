@@ -33,6 +33,30 @@ export function isPublicChatPath(pathname: string): boolean {
 	return !PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
+/** Seller ads page only. Other consultation offers keep the normal launcher. */
+export function isSellerConsultationPage(pathname: string, search: string): boolean {
+	const raw = pathname.split("?")[0]?.split("#")[0] || "/";
+	const path = raw.startsWith("/") ? raw : `/${raw}`;
+	if (path !== "/consultation") return false;
+	const query = search.startsWith("?") ? search.slice(1) : search;
+	return new URLSearchParams(query).get("offer") === "seller";
+}
+
+export function boxIntersectsViewport(box: Box, viewportWidth: number, viewportHeight: number): boolean {
+	return box.bottom > 0 && box.top < viewportHeight && box.right > 0 && box.left < viewportWidth;
+}
+
+/** Phone seller page: hide the launcher while the form card is on screen. */
+export function sellerChatHiddenWhileFormVisible(input: {
+	sellerPage: boolean;
+	viewportWidth: number;
+	viewportHeight: number;
+	form: Box | null;
+}): boolean {
+	if (!input.sellerPage || input.viewportWidth >= 768 || !input.form) return false;
+	return boxIntersectsViewport(input.form, input.viewportWidth, input.viewportHeight);
+}
+
 export function pageHasStickyContact(doc: Document): boolean {
 	return doc.body?.classList?.contains("hf-sticky-contact") === true;
 }

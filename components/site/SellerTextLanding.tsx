@@ -12,7 +12,7 @@ export default function SellerTextLanding({
 	visitor?: VisitorLocation | null;
 }) {
 	return (
-		<div className="min-h-screen bg-[#101c2e] text-white" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+		<div className="min-h-screen bg-[#101c2e] text-white" data-hf-seller-page="" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader locked homeLink />
 			<main className="mx-auto max-w-xl px-4 pb-8 pt-3 md:max-w-5xl">
 				<SellerLeadForm headline={headline} visitor={visitor} />

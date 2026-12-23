@@ -184,6 +184,8 @@ assert.equal(pcsPage.indexOf("<TeamPhoto") < pcsPage.indexOf("<ContactTiles"), t
 assert.equal(buyerPage.includes("pb-28"), true);
 assert.equal(pcsPage.includes("pb-28"), true);
 assert.equal(sellerPage.includes("pb-28"), true);
+assert.equal(sellerPage.includes("data-hf-seller-page"), true);
+assert.equal(sellerForm.includes("data-hf-seller-form"), true);
 assert.equal(sellerForm.includes("type=\"checkbox\""), false);
 assert.equal(sellerForm.includes("SELLER_REPORT_HEADING"), true);
 assert.equal(sellerForm.includes("SELLER_CONTACT_LABEL"), true);
