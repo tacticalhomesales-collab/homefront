@@ -42,7 +42,7 @@ export default function PcsTextLanding({ headline = PCS_HEADLINE }: { headline?:
 				<ContactTiles offer="general" className="mt-3" layout="row" onNavy draft={PCS_SMS} />
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
+				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
 			</footer>
 		</div>
 	);

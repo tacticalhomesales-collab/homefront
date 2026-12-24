@@ -18,7 +18,7 @@ export default function SellerTextLanding({
 				<SellerLeadForm headline={headline} visitor={visitor} />
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
+				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
 			</footer>
 		</div>
 	);

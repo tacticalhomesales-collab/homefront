@@ -63,7 +63,7 @@ export default function BuyingLanding({ visitor = null }: { visitor?: VisitorLoc
 				</div>
 			</main>
 			<footer className="px-4 pb-32 text-center text-xs leading-relaxed text-white/80 max-md:pr-[10.75rem]">
-				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
+				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
 			</footer>
 		</div>
 	);

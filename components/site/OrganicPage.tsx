@@ -15,7 +15,7 @@ export default function OrganicPage({ children }: { children: ReactNode }) {
 			<SiteHeader locked homeLink />
 			{children}
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				<p>Kienan Wubs, DRE #02044387, Stemmerman Realty Group</p>
+				<p>Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224</p>
 				<p className="mt-2">
 					<Link href="/blog" className="underline underline-offset-2 hover:text-white">
 						Market Brief

@@ -26,7 +26,7 @@ export default function SiteFooter() {
 					/>
 				</div>
 				<p className={`${home ? "mt-2" : "mt-4"} text-sm font-semibold leading-relaxed text-white`}>
-					HomeFront Realty Group · Kienan Wubs, REALTOR® · DRE #02044387 · Brokered by Stemmerman Realty Group
+					HomeFront Realty Group · Kienan Wubs, REALTOR® · DRE #02044387 · Brokered by Stemmerman Realty Group, DRE #02160224
 				</p>
 				<p className="mt-2 text-xs">Equal Housing Opportunity</p>
 				{showMortgageTeaser ? <p className="mt-2 text-xs">Coming in 2027: mortgage services.</p> : null}
