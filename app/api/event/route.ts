@@ -1,6 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseServer";
 import { parseSiteEvent } from "@/lib/siteEvent";
+import { shouldWritePartialLead } from "@/lib/partialLeadApi";
+import { deliverPartialAlert } from "@/lib/partialLeadAlert";
+import { claimPartialAlert, listPartialSession } from "@/lib/partialLeadStore";
+import { alertPartialSession } from "@/lib/partialLeadSweep";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +41,26 @@ export async function POST(req: Request) {
 		if (error) {
 			console.error("[site-event] not stored", error.code || "error");
 			return NextResponse.json({ ok: true, stored: false });
+		}
+		const sessionId = parsed.row.metadata.session_id;
+		if (
+			parsed.row.event_type === "page_exit" &&
+			sessionId &&
+			shouldWritePartialLead({ vercelEnv: process.env.VERCEL_ENV, hfDemo: process.env.HF_DEMO })
+		) {
+			after(() =>
+				alertPartialSession(
+					sessionId,
+					{
+						listSession: listPartialSession,
+						claimAlert: claimPartialAlert,
+						notify: (text, title) => deliverPartialAlert(text, title),
+					},
+					0,
+				).catch((error) => {
+					console.error("[partial-alert] exit sweep failed", error instanceof Error ? error.name : "Error");
+				}),
+			);
 		}
 		return NextResponse.json({ ok: true, stored: true });
 	} catch (error) {

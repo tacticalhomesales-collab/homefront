@@ -7,7 +7,7 @@ import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { logAnalyticsEvent } from "@/lib/analyticsEvents";
-import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
+import { bindPartialPageExit, flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import {
 	homeValueCaptureAlreadySaved,
 	readHomeValueLeadId,
@@ -269,6 +269,9 @@ export default function SellerLeadForm({
 	const pickedAddress = useRef("");
 	const suggestSeq = useRef(0);
 	const captureInFlight = useRef<Promise<void> | null>(null);
+	const addressRef = useRef("");
+	const contactRef = useRef("");
+	const doneRef = useRef(false);
 	const [lookedUpAddress, setLookedUpAddress] = useState("");
 	const [contact, setContact] = useState("");
 	const [company, setCompany] = useState("");
@@ -312,14 +315,29 @@ export default function SellerLeadForm({
 		};
 	}, [contact, address]);
 
+	addressRef.current = address;
+	contactRef.current = contact;
+	doneRef.current = done;
+
 	useEffect(() => {
 		const flush = () => {
-			sendPartialIdleAlert("home_value", { address });
-			if (contact.trim()) sendPartialIdleAlert("seller", sellerPartialContact(contact, address));
+			if (doneRef.current) return;
+			const nextAddress = addressRef.current;
+			const nextContact = contactRef.current;
+			flushPartialLeadBeacon("home_value", { address: nextAddress });
+			sendPartialIdleAlert("home_value", { address: nextAddress }, true);
+			if (nextContact.trim()) {
+				const sellerFields = sellerPartialContact(nextContact, nextAddress);
+				flushPartialLeadBeacon("seller", sellerFields);
+				sendPartialIdleAlert("seller", sellerFields, true);
+			}
 		};
-		window.addEventListener("pagehide", flush);
-		return () => window.removeEventListener("pagehide", flush);
-	}, [address, contact]);
+		const unbind = bindPartialPageExit(flush);
+		return () => {
+			flush();
+			unbind();
+		};
+	}, []);
 
 	useEffect(() => {
 		if (step !== "result") return;

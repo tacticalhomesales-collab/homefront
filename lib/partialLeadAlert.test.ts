@@ -69,8 +69,18 @@ assert.equal(buyerForm.includes('data-partial-managed="buyer"'), true);
 assert.equal(sellerForm.includes('data-partial-managed="home_value"'), true);
 assert.equal(sellerForm.includes('data-partial-managed="seller"'), true);
 assert.equal(tracker.includes("isPartialManagedForm"), true);
+assert.equal(tracker.includes("bindPartialPageExit"), true);
+assert.equal(tracker.includes("flushIdle()"), true);
 assert.equal(sellerForm.includes('schedulePartialLeadSave("seller"'), true);
 assert.equal(sellerForm.includes("if (!contact.trim()) return;"), true);
+assert.equal(sellerForm.includes("bindPartialPageExit"), true);
+assert.equal(sellerForm.includes('data-partial-managed="seller"'), true);
+assert.equal(buyerForm.includes("bindPartialPageExit"), true);
+const client = readFileSync(new URL("./partialLeadClient.ts", import.meta.url), "utf8");
+assert.equal(client.includes("visibilitychange"), true);
+assert.equal(client.includes("keepalive: true"), true);
+assert.equal(client.includes('"/api/partial-lead"'), true);
+assert.equal(client.includes("sendBeacon"), true);
 
 const sample = buildPartialAlertText(row);
 assert.equal(sample.startsWith("Form: buying"), true);

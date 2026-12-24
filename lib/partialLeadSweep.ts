@@ -1,0 +1,121 @@
+import {
+	PARTIAL_SWEEP_IDLE_MS,
+	partialHasMeaningfulContent,
+	type PartialLeadRow,
+} from "@/lib/partialLead";
+import { planPartialAlert, type PartialAlertState } from "@/lib/partialLeadAlert";
+
+export type PartialSweepRow = PartialLeadRow & {
+	submitted: boolean;
+	alert_count: number;
+	alert_fingerprint: string | null;
+};
+
+export type PartialSweepPlan =
+	| { send: false; reason: string }
+	| { send: true; sessionId: string; formName: string; fingerprint: string; title: string; text: string; update: boolean };
+
+function contactScore(row: PartialSweepRow): number {
+	return (row.email ? 4 : 0) + (row.phone ? 4 : 0) + (row.name ? 2 : 0) + (row.address ? 1 : 0);
+}
+
+export function pickPartialSweepRow(rows: PartialSweepRow[]): PartialSweepRow | null {
+	const open = rows.filter((row) => !row.submitted && partialHasMeaningfulContent(row));
+	if (!open.length) return null;
+	return [...open].sort((a, b) => contactScore(b) - contactScore(a) || b.updated_at.localeCompare(a.updated_at))[0] || null;
+}
+
+export function sessionPartialAlertState(rows: PartialSweepRow[]): PartialAlertState {
+	const alerted = rows
+		.filter((row) => row.alert_count > 0)
+		.sort((a, b) => b.alert_count - a.alert_count)[0];
+	return {
+		submitted: rows.some((row) => row.submitted),
+		alert_count: alerted?.alert_count || 0,
+		alert_fingerprint: alerted?.alert_fingerprint || null,
+	};
+}
+
+export function planPartialSweep(input: {
+	rows: PartialSweepRow[];
+	nowMs?: number;
+	minIdleMs?: number;
+}): PartialSweepPlan {
+	if (!input.rows.length) return { send: false, reason: "missing" };
+	if (input.rows.some((row) => row.submitted)) return { send: false, reason: "submitted" };
+	const row = pickPartialSweepRow(input.rows);
+	if (!row) return { send: false, reason: "no_contact" };
+	const minIdleMs = input.minIdleMs ?? PARTIAL_SWEEP_IDLE_MS;
+	const updatedMs = Date.parse(row.updated_at);
+	const nowMs = input.nowMs ?? Date.now();
+	if (minIdleMs > 0 && (!Number.isFinite(updatedMs) || nowMs - updatedMs < minIdleMs)) {
+		return { send: false, reason: "too_recent" };
+	}
+	const plan = planPartialAlert({
+		row,
+		existing: sessionPartialAlertState(input.rows),
+		hfTest: false,
+		idleAlert: true,
+	});
+	if (!plan.send) return plan;
+	return {
+		send: true,
+		sessionId: row.session_id,
+		formName: row.form_name,
+		fingerprint: plan.fingerprint,
+		title: plan.title,
+		text: plan.text,
+		update: plan.update,
+	};
+}
+
+export type PartialSweepDeps = {
+	listIdle?: (beforeIso: string) => Promise<PartialSweepRow[]>;
+	listSession?: (sessionId: string) => Promise<PartialSweepRow[]>;
+	claimAlert?: (sessionId: string, formName: string, fingerprint: string, alertCount: number) => Promise<boolean>;
+	notify?: (text: string, title: string) => Promise<void>;
+	nowMs?: number;
+};
+
+async function deliverSweepPlan(plan: Extract<PartialSweepPlan, { send: true }>, deps: PartialSweepDeps): Promise<boolean> {
+	if (deps.claimAlert) {
+		const claimed = await deps.claimAlert(plan.sessionId, plan.formName, plan.fingerprint, plan.update ? 2 : 1);
+		if (!claimed) return false;
+	}
+	if (deps.notify) await deps.notify(plan.text, plan.title);
+	console.log(`[partial-alert] sent form=${plan.formName} update=${plan.update ? "1" : "0"} source=sweep`);
+	return true;
+}
+
+export async function alertPartialSession(
+	sessionId: string,
+	deps: PartialSweepDeps,
+	minIdleMs = 0,
+): Promise<{ sent: boolean; reason?: string }> {
+	if (!deps.listSession) return { sent: false, reason: "unconfigured" };
+	const rows = await deps.listSession(sessionId);
+	const plan = planPartialSweep({ rows, nowMs: deps.nowMs, minIdleMs });
+	if (!plan.send) return { sent: false, reason: plan.reason };
+	const sent = await deliverSweepPlan(plan, deps);
+	return sent ? { sent: true } : { sent: false, reason: "already_alerted" };
+}
+
+export async function sweepIdlePartialAlerts(deps: PartialSweepDeps): Promise<{ checked: number; sent: number }> {
+	if (!deps.listIdle) return { checked: 0, sent: 0 };
+	const nowMs = deps.nowMs ?? Date.now();
+	const beforeIso = new Date(nowMs - PARTIAL_SWEEP_IDLE_MS).toISOString();
+	const rows = await deps.listIdle(beforeIso);
+	const sessions = new Map<string, PartialSweepRow[]>();
+	for (const row of rows) {
+		const list = sessions.get(row.session_id) || [];
+		list.push(row);
+		sessions.set(row.session_id, list);
+	}
+	let sent = 0;
+	for (const sessionRows of sessions.values()) {
+		const plan = planPartialSweep({ rows: sessionRows, nowMs, minIdleMs: PARTIAL_SWEEP_IDLE_MS });
+		if (!plan.send) continue;
+		if (await deliverSweepPlan(plan, deps)) sent += 1;
+	}
+	return { checked: sessions.size, sent };
+}
