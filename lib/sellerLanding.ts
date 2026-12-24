@@ -19,6 +19,9 @@ export const SELLER_META_DESCRIPTION =
 	"What is my home worth? Get an instant home-value estimate, then request an in-depth 8+ page Comparative Market Analysis built from real nearby sales.";
 export const SELLER_SUBMIT_LABEL = "Send My Free Report →";
 export const SELLER_CONSENT = tcpaClickToAgreeText(SELLER_SUBMIT_LABEL);
+export const SELLER_FULL_TERMS_ID = "seller-full-terms";
+export const SELLER_CONSENT_SHORT = `By tapping ${SELLER_SUBMIT_LABEL}, you agree HomeFront Realty Group may call or text you about your report.`;
+export const SELLER_FULL_TERMS_LINK = "Full terms below";
 export const SELLER_REPORT_HEADING = "Where should we send your full report?";
 export const SELLER_SEND_TO_LABEL = "Where should we send your report?";
 export const SELLER_SEND_TO_PLACEHOLDER = "Phone or email";
