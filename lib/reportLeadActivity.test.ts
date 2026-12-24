@@ -115,17 +115,23 @@ const merged = mergeMissingActivity(withCreated, [created, opened]);
 assert.equal(merged.added.length, 1);
 assert.equal((merged.journey.activity as unknown[]).length, 2);
 
-assert.equal(formatOpenedHistory(3, "2026-12-24T00:40:00.000Z"), "Opened 3 times, first Dec 23 4:40 PM PT");
-assert.equal(formatOpenedHistory(1, "2026-12-24T00:40:00.000Z"), "Opened 1 time, first Dec 23 4:40 PM PT");
+assert.equal(
+	formatOpenedHistory(3, "2026-12-24T00:24:59.000Z", "2026-12-24T00:36:04.000Z"),
+	"Opened 3 times · first Dec 23 4:24 PM PT · latest Dec 23 4:36 PM PT",
+);
+assert.equal(
+	formatOpenedHistory(1, "2026-12-24T00:40:00.000Z"),
+	"Opened 1 time · first Dec 23 4:40 PM PT · latest Dec 23 4:40 PM PT",
+);
 
 const alert = reportAlertBody({
 	leadName: "Kienan & Morgan Wubs",
 	propertyAddress: "4657 Silent Knoll Dr, Fallbrook, CA 92028",
 	leadEmail: "kienan@thehomefront.ai",
-	viewedAt: new Date("2026-12-24T00:40:00.000Z"),
+	viewedAt: new Date("2026-12-24T00:36:04.000Z"),
 	viewNumber: 3,
 	userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/120.0.0.0 Mobile Safari/537.36",
-	firstViewedAt: "2026-12-24T00:40:00.000Z",
+	firstViewedAt: "2026-12-24T00:24:59.000Z",
 	matchedLead: {
 		id: silentKnoll.id,
 		name: "Home value request",
@@ -133,10 +139,34 @@ const alert = reportAlertBody({
 		email: null,
 	},
 });
-assert.equal(alert.includes("Opened 3 times, first Dec 23 4:40 PM PT"), true);
-assert.equal(alert.includes("Lead name: Home value request"), true);
-assert.equal(alert.includes("Lead phone: (none)"), true);
-assert.equal(alert.includes("Lead email: (none)"), true);
+assert.equal(alert.includes("Opened 3 times · first Dec 23 4:24 PM PT · latest Dec 23 4:36 PM PT"), true);
+assert.equal(alert.includes("View number:"), false);
+assert.equal(alert.includes("Lead name:"), false);
+assert.equal(alert.includes("Home value request"), false);
+assert.equal(alert.includes("(none)"), false);
+assert.equal(alert.includes("Lead email:"), false);
+assert.equal(alert.includes("Phone:"), false);
+assert.equal(alert.includes("Email: kienan@thehomefront.ai"), true);
+assert.equal(alert.split("\n").length, 5);
+
+const alertWithLeadContact = reportAlertBody({
+	leadName: "Steven & Wendy Proffitt",
+	propertyAddress: "37548 Coffeeberry Ct, Murrieta, CA 92563",
+	leadEmail: "steveproffitt70@gmail.com",
+	viewedAt: new Date("2026-12-24T00:36:04.000Z"),
+	viewNumber: 1,
+	userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+	firstViewedAt: "2026-12-24T00:36:04.000Z",
+	matchedLead: {
+		id: "9815219e-2ea6-42b5-92c8-45d9d0f5a297",
+		name: "Steven Proffitt",
+		phone: "7605550100",
+		email: "steven@example.com",
+	},
+});
+assert.equal(alertWithLeadContact.includes("Phone: 7605550100"), true);
+assert.equal(alertWithLeadContact.includes("Email: steven@example.com"), true);
+assert.equal(alertWithLeadContact.includes("steveproffitt70@gmail.com"), false);
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const downloadRoute = readFileSync(path.join(root, "../app/api/reports/download/route.ts"), "utf8");

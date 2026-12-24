@@ -147,13 +147,25 @@ export function mergeMissingActivity(
 	return { journey: next, added };
 }
 
-export function formatOpenedHistory(viewCount: number, firstViewedAt: string | Date | null): string {
+export function formatOpenedHistory(
+	viewCount: number,
+	firstViewedAt: string | Date | null,
+	latestViewedAt?: string | Date | null,
+): string {
 	const count = Number.isFinite(viewCount) && viewCount > 0 ? viewCount : 1;
 	const times = count === 1 ? "1 time" : `${count} times`;
-	if (!firstViewedAt) return `Opened ${times}`;
-	const date = firstViewedAt instanceof Date ? firstViewedAt : new Date(firstViewedAt);
-	if (Number.isNaN(date.getTime())) return `Opened ${times}`;
-	return `Opened ${times}, first ${formatShortPt(date)}`;
+	const parts = [`Opened ${times}`];
+	const first = asDate(firstViewedAt);
+	const latest = asDate(latestViewedAt ?? firstViewedAt);
+	if (first) parts.push(`first ${formatShortPt(first)}`);
+	if (latest) parts.push(`latest ${formatShortPt(latest)}`);
+	return parts.join(" · ");
+}
+
+function asDate(value: string | Date | null | undefined): Date | null {
+	if (!value) return null;
+	const date = value instanceof Date ? value : new Date(value);
+	return Number.isNaN(date.getTime()) ? null : date;
 }
 
 export function formatShortPt(date: Date): string {
@@ -167,11 +179,19 @@ export function formatShortPt(date: Date): string {
 	return `${formatted.replace(",", "")} PT`;
 }
 
-export function matchedLeadAlertLines(lead: MatchedLeadContact | null): string[] {
-	if (!lead) return [];
-	return [
-		`Lead name: ${lead.name || "(none)"}`,
-		`Lead phone: ${lead.phone || "(none)"}`,
-		`Lead email: ${lead.email || "(none)"}`,
-	];
+export function knownContactValue(value: string | null | undefined): string | null {
+	const text = (value || "").trim();
+	return text ? text : null;
+}
+
+export function reportAlertContactLines(input: {
+	leadEmail: string | null;
+	matchedLead?: MatchedLeadContact | null;
+}): string[] {
+	const phone = knownContactValue(input.matchedLead?.phone);
+	const email = knownContactValue(input.matchedLead?.email) || knownContactValue(input.leadEmail);
+	const lines: string[] = [];
+	if (phone) lines.push(`Phone: ${phone}`);
+	if (email) lines.push(`Email: ${email}`);
+	return lines;
 }

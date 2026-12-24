@@ -16,7 +16,7 @@ import {
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
-import { flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
+import { bindPartialPageExit, flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import ContactTiles from "./ContactTiles";
 import PartialSaveNotice from "./PartialSaveNotice";
 import TcpaDisclosure from "./TcpaDisclosure";
@@ -53,6 +53,7 @@ function BuyerForm() {
 	const sent = useRef(false);
 	const partialTimer = useRef<number | null>(null);
 	const idleTimer = useRef<number | null>(null);
+	const draftRef = useRef({ name: "", phone: "", email: "" });
 	const [name, setName] = useState("");
 	const [phone, setPhone] = useState("");
 	const [email, setEmail] = useState("");
@@ -61,6 +62,7 @@ function BuyerForm() {
 	const [saving, setSaving] = useState(false);
 	const [done, setDone] = useState(false);
 	const draft = { name, phone, email };
+	draftRef.current = draft;
 
 	useEffect(() => {
 		const timer = partialTimer;
@@ -74,10 +76,17 @@ function BuyerForm() {
 	}, [name, phone, email]);
 
 	useEffect(() => {
-		const flush = () => sendPartialIdleAlert("buyer", { name, phone, email });
-		window.addEventListener("pagehide", flush);
-		return () => window.removeEventListener("pagehide", flush);
-	}, [name, phone, email]);
+		const flush = () => {
+			if (sent.current) return;
+			flushPartialLeadBeacon("buyer", draftRef.current);
+			sendPartialIdleAlert("buyer", draftRef.current, true);
+		};
+		const unbind = bindPartialPageExit(flush);
+		return () => {
+			flush();
+			unbind();
+		};
+	}, []);
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();

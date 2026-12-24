@@ -3,7 +3,7 @@ import { LEAD_ALERT_TO } from "@/lib/leadAlert";
 import { planNtfy, type ChatEnv } from "@/lib/chatCore";
 import {
 	formatOpenedHistory,
-	matchedLeadAlertLines,
+	reportAlertContactLines,
 	type MatchedLeadContact,
 } from "@/lib/reportLeadActivity";
 
@@ -142,6 +142,15 @@ export function urlHasHfTest(value: string | null | undefined): boolean {
 	}
 }
 
+export function splitReportAddress(address: string): { street: string; locality: string } {
+	const comma = address.indexOf(",");
+	if (comma < 0) return { street: address.trim(), locality: "" };
+	return {
+		street: address.slice(0, comma).trim(),
+		locality: address.slice(comma + 1).trim(),
+	};
+}
+
 export function isPrivateReportPath(pathname: string): boolean {
 	const path = (pathname.split("?")[0] || "").split("#")[0] || "";
 	return path === "/report" || path.startsWith("/report/");
@@ -205,12 +214,9 @@ export function reportAlertBody(input: {
 	return [
 		`Who: ${input.leadName}`,
 		`Address: ${input.propertyAddress}`,
-		`Time: ${formatReportAlertTime(input.viewedAt)}`,
-		`View number: ${input.viewNumber}`,
-		formatOpenedHistory(input.viewNumber, input.firstViewedAt ?? input.viewedAt),
+		formatOpenedHistory(input.viewNumber, input.firstViewedAt ?? input.viewedAt, input.viewedAt),
 		`Device: ${deviceFromUserAgent(input.userAgent)}`,
-		`Lead email: ${input.leadEmail || "(none)"}`,
-		...matchedLeadAlertLines(input.matchedLead ?? null),
+		...reportAlertContactLines({ leadEmail: input.leadEmail, matchedLead: input.matchedLead ?? null }),
 	].join("\n");
 }
 
