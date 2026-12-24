@@ -857,7 +857,7 @@ export async function fetchPropertyRadarLookup(
 			const total = typeof record?.totalResultCount === "number" ? record.totalResultCount : "unknown";
 			console.error(`[home-value] propertyradar no_avm results=${count} total=${total}`);
 		}
-		const lookup = {
+		const lookup: PropertyRadarLookup = {
 			estimate,
 			specs,
 			specsLine: formatPropertySpecs(specs),
