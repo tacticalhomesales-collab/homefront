@@ -58,9 +58,10 @@ export async function insertReportView(row: {
 	is_bot: boolean;
 	is_test: boolean;
 	source: ReportViewSource;
-}): Promise<void> {
-	const { error } = await supabaseAdmin.from("report_views").insert(row);
-	if (error) throw new Error("report_store");
+}): Promise<string> {
+	const { data, error } = await supabaseAdmin.from("report_views").insert(row).select("id").single();
+	if (error || !data?.id) throw new Error("report_store");
+	return String(data.id);
 }
 
 export async function listReportViews(reportLinkId: string): Promise<ReportViewRow[]> {
