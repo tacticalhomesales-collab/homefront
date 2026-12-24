@@ -135,6 +135,7 @@ export function mergeHomeValueStepTwoJourney(
 	if (!merged.capture_session && prior.capture_session) merged.capture_session = prior.capture_session;
 	if (!merged.normalized_address && prior.normalized_address) merged.normalized_address = prior.normalized_address;
 	if (prior.hf_test && !merged.hf_test) merged.hf_test = prior.hf_test;
+	if (prior.estimate && !merged.estimate) merged.estimate = prior.estimate;
 	merged.home_value_step1 = true;
 	if (!merged.source) merged.source = "seller_consultation";
 	return merged;

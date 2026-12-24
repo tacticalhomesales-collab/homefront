@@ -58,6 +58,7 @@ import {
 import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation";
 import { tapConsentRecord } from "@/lib/tcpaDisclosure";
 import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
+import { reportSellerEstimateOutcome } from "@/lib/sellerEstimateClient";
 import {
 	didYouMeanSuggestion,
 	pickSameHouseCityState,
@@ -305,6 +306,9 @@ export default function SellerLeadForm({
 	const addressRef = useRef("");
 	const contactRef = useRef("");
 	const doneRef = useRef(false);
+	const stepRef = useRef<Step>("address");
+	const lookupFailedRef = useRef(false);
+	const estimateReportKey = useRef("");
 	const [lookedUpAddress, setLookedUpAddress] = useState("");
 	const [contact, setContact] = useState("");
 	const [company, setCompany] = useState("");
@@ -351,12 +355,20 @@ export default function SellerLeadForm({
 	addressRef.current = address;
 	contactRef.current = contact;
 	doneRef.current = done;
+	stepRef.current = step;
 
 	useEffect(() => {
 		const flush = () => {
 			if (doneRef.current) return;
 			const nextAddress = addressRef.current;
 			const nextContact = contactRef.current;
+			if (stepRef.current === "loading" && nextAddress.trim()) {
+				reportSellerEstimateOutcome({
+					address: nextAddress,
+					outcome: "left_before_loaded",
+					leaving: true,
+				});
+			}
 			flushPartialLeadBeacon("home_value", { address: nextAddress });
 			sendPartialIdleAlert("home_value", { address: nextAddress }, true);
 			if (nextContact.trim()) {
@@ -376,6 +388,24 @@ export default function SellerLeadForm({
 		if (step !== "result") return;
 		window.dispatchEvent(new Event("resize"));
 	}, [step, revealOpen, estimate]);
+
+	useEffect(() => {
+		if (step !== "result" || done) return;
+		const shownAddress = (lookedUpAddress || address).trim();
+		if (!shownAddress) return;
+		const outcome = estimate ? "shown" : lookupFailedRef.current ? "error" : "no_value";
+		const key = `${shownAddress}|${outcome}|${estimate?.mid ?? ""}`;
+		if (estimateReportKey.current === key) return;
+		estimateReportKey.current = key;
+		reportSellerEstimateOutcome({
+			address: shownAddress,
+			outcome,
+			low: estimate?.low,
+			mid: estimate?.mid,
+			high: estimate?.high,
+			matchedAddress: shownAddress,
+		});
+	}, [step, done, estimate, lookedUpAddress, address]);
 
 	useEffect(() => {
 		const query = address.trim();
@@ -518,6 +548,7 @@ export default function SellerLeadForm({
 				// Keep the typed address if suggestions are unavailable.
 			}
 		}
+		lookupFailedRef.current = false;
 		setStep("loading");
 		if (captureInFlight.current) await captureInFlight.current;
 		const session = rememberHomeValueSession();
@@ -551,6 +582,7 @@ export default function SellerLeadForm({
 			setRevealOpen(true);
 			setStep("result");
 		} catch {
+			lookupFailedRef.current = true;
 			logSiteEvent("estimate_failed", { error: "lookup" });
 			setEstimate(null);
 			setSpecsLine(null);

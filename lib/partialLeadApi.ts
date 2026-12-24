@@ -1,4 +1,4 @@
-import { missingPartialLeadsTable, parsePartialLead, type PartialLeadRow } from "@/lib/partialLead";
+import { markPartialLeadSaveEnv, missingPartialLeadsTable, parsePartialLead, type PartialLeadRow } from "@/lib/partialLead";
 import { deliverPartialAlert, planPartialAlert, type PartialAlertState } from "@/lib/partialLeadAlert";
 
 export type PartialLeadStoreResult =
@@ -85,7 +85,12 @@ export async function handlePartialLeadRequest(req: Request, deps: PartialLeadAp
 			});
 			let stored = false;
 			if (writeTest && deps.upsert) {
-				const saved = await deps.upsert(parsed.preview);
+				const saved = await deps.upsert(
+					markPartialLeadSaveEnv(parsed.preview, {
+						hfTest: true,
+						vercelEnv: deps.vercelEnv ?? process.env.VERCEL_ENV,
+					}),
+				);
 				stored = saved.ok && saved.stored;
 			}
 			if (parsed.idleAlert) await maybeAlert(parsed.preview, null, true, true, deps);
@@ -105,7 +110,12 @@ export async function handlePartialLeadRequest(req: Request, deps: PartialLeadAp
 	try {
 		const existing = deps.findExisting ? await deps.findExisting(parsed.row.session_id, parsed.row.form_name) : null;
 		const sessionAlert = deps.findSessionAlert ? await deps.findSessionAlert(parsed.row.session_id) : existing;
-		const saved = await deps.upsert(parsed.row);
+		const saved = await deps.upsert(
+			markPartialLeadSaveEnv(parsed.row, {
+				hfTest: false,
+				vercelEnv: deps.vercelEnv ?? process.env.VERCEL_ENV,
+			}),
+		);
 		if (!saved.ok) {
 			if (saved.missingTable) return json(200, { ok: true, stored: false, created: false });
 			console.error("[partial-lead] not stored", saved.error);

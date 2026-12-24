@@ -4,6 +4,9 @@ import {
 	type PartialLeadRow,
 } from "@/lib/partialLead";
 import { planPartialAlert, type PartialAlertState } from "@/lib/partialLeadAlert";
+import { normalizeSweepAddress, partialRowIsTestSave } from "@/lib/sellerEstimateRecord";
+
+export const PARTIAL_SWEEP_ADDRESS_WINDOW_MS = 30 * 60 * 1000;
 
 export type PartialSweepRow = PartialLeadRow & {
 	submitted: boolean;
@@ -20,7 +23,7 @@ function contactScore(row: PartialSweepRow): number {
 }
 
 export function pickPartialSweepRow(rows: PartialSweepRow[]): PartialSweepRow | null {
-	const open = rows.filter((row) => !row.submitted && partialHasMeaningfulContent(row));
+	const open = rows.filter((row) => !row.submitted && partialHasMeaningfulContent(row) && !partialRowIsTestSave(row.fields));
 	if (!open.length) return null;
 	return [...open].sort((a, b) => contactScore(b) - contactScore(a) || b.updated_at.localeCompare(a.updated_at))[0] || null;
 }
@@ -43,8 +46,9 @@ export function planPartialSweep(input: {
 }): PartialSweepPlan {
 	if (!input.rows.length) return { send: false, reason: "missing" };
 	if (input.rows.some((row) => row.submitted)) return { send: false, reason: "submitted" };
+	if (input.rows.length && input.rows.every((row) => partialRowIsTestSave(row.fields))) return { send: false, reason: "hf_test" };
 	const row = pickPartialSweepRow(input.rows);
-	if (!row) return { send: false, reason: "no_contact" };
+	if (!row) return { send: false, reason: input.rows.some((item) => partialRowIsTestSave(item.fields)) ? "hf_test" : "no_contact" };
 	const minIdleMs = input.minIdleMs ?? PARTIAL_SWEEP_IDLE_MS;
 	const updatedMs = Date.parse(row.updated_at);
 	const nowMs = input.nowMs ?? Date.now();
@@ -72,6 +76,7 @@ export function planPartialSweep(input: {
 export type PartialSweepDeps = {
 	listIdle?: (beforeIso: string) => Promise<PartialSweepRow[]>;
 	listSession?: (sessionId: string) => Promise<PartialSweepRow[]>;
+	listRecentAlerts?: (sinceIso: string) => Promise<{ address: string | null; form_name: string }[]>;
 	claimAlert?: (sessionId: string, formName: string, fingerprint: string, alertCount: number) => Promise<boolean>;
 	notify?: (text: string, title: string) => Promise<void>;
 	nowMs?: number;
@@ -111,11 +116,32 @@ export async function sweepIdlePartialAlerts(deps: PartialSweepDeps): Promise<{ 
 		list.push(row);
 		sessions.set(row.session_id, list);
 	}
+	const seen = new Set<string>();
+	if (deps.listRecentAlerts) {
+		const sinceIso = new Date(nowMs - PARTIAL_SWEEP_ADDRESS_WINDOW_MS).toISOString();
+		const recent = await deps.listRecentAlerts(sinceIso);
+		for (const item of recent) {
+			const key = sweepAddressKey(item.address, item.form_name);
+			if (key) seen.add(key);
+		}
+	}
 	let sent = 0;
 	for (const sessionRows of sessions.values()) {
 		const plan = planPartialSweep({ rows: sessionRows, nowMs, minIdleMs: PARTIAL_SWEEP_IDLE_MS });
 		if (!plan.send) continue;
-		if (await deliverSweepPlan(plan, deps)) sent += 1;
+		const picked = sessionRows.find((row) => row.session_id === plan.sessionId && row.form_name === plan.formName);
+		const key = sweepAddressKey(picked?.address, plan.formName);
+		if (key && seen.has(key)) continue;
+		if (await deliverSweepPlan(plan, deps)) {
+			sent += 1;
+			if (key) seen.add(key);
+		}
 	}
 	return { checked: sessions.size, sent };
+}
+
+function sweepAddressKey(address: string | null | undefined, formName: string): string {
+	const normalized = normalizeSweepAddress(address);
+	if (!normalized) return "";
+	return `${formName}|${normalized}`;
 }
