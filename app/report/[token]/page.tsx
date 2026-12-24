@@ -10,6 +10,7 @@ import {
 	clipHeader,
 	isBotUserAgent,
 	isReportToken,
+	splitReportAddress,
 	urlHasHfTest,
 } from "@/lib/reportLinks";
 import { getReportLinkByToken, insertReportView } from "@/lib/reportStore";
@@ -57,15 +58,26 @@ export default async function ReportPage({
 
 	const fileSrc = `/api/reports/file/${encodeURIComponent(token)}`;
 	const downloadHref = `${fileSrc}?download=1`;
+	const address = splitReportAddress(link.property_address);
 
 	return (
-		<main className="min-h-[100dvh] bg-[#101c2e] px-4 py-6 text-white">
-			<div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-				<header className="rounded-2xl border border-[#2b4568] bg-[#172840] px-4 py-5">
-					<p className="text-sm font-semibold tracking-wide text-[#38bdf8]">HomeFront Realty Group</p>
-					<h1 className="mt-1 text-[28px] font-bold leading-tight text-white">Your Market Analysis</h1>
-					<p className="mt-3 text-lg font-semibold text-[#fbbf24]">{link.property_address}</p>
-					<p className="mt-3 text-sm leading-relaxed text-slate-200">{REPORT_PREPARED_BY}</p>
+		<main className="min-h-[100dvh] bg-[#101c2e] px-4 py-4 text-white">
+			<div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+				<header className="flex items-center gap-3 px-0.5 pb-1">
+					<img
+						src="/homefront-badge.png"
+						alt="HomeFront"
+						width={40}
+						height={36}
+						className="h-9 w-9 shrink-0 object-contain"
+					/>
+					<div className="min-w-0">
+						<p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fbbf24]">Market Analysis</p>
+						<h1 className="mt-0.5 text-[21px] font-semibold leading-snug text-white">{address.street}</h1>
+						{address.locality ? (
+							<p className="mt-0.5 whitespace-nowrap text-[13px] leading-snug text-slate-400">{address.locality}</p>
+						) : null}
+					</div>
 				</header>
 
 				<ReportPdfViewer src={fileSrc} />
@@ -94,6 +106,10 @@ export default async function ReportPage({
 						</a>
 					</div>
 				</section>
+
+				<footer className="px-1 pb-3 pt-1">
+					<p className="text-center text-[11px] leading-relaxed text-slate-400">{REPORT_PREPARED_BY}</p>
+				</footer>
 			</div>
 			<ReportViewBeacon token={token} isTest={isTest} />
 		</main>
