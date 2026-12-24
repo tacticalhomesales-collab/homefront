@@ -115,4 +115,20 @@ assert.equal(/cma-reports/.test(sql), true);
 assert.equal(/public = false/.test(sql) || /false,\s*26214400/.test(sql), true);
 assert.equal(/grant .* to anon/i.test(sql), false);
 
+const reportPage = readFileSync(
+	path.join(path.dirname(fileURLToPath(import.meta.url)), "../app/report/[token]/page.tsx"),
+	"utf8",
+);
+assert.equal(reportPage.includes("<iframe"), false);
+assert.equal(reportPage.includes("ReportPdfViewer"), true);
+assert.equal(reportPage.includes("Download PDF"), true);
+
+const viewer = readFileSync(
+	path.join(path.dirname(fileURLToPath(import.meta.url)), "../components/report/ReportPdfViewer.tsx"),
+	"utf8",
+);
+assert.equal(viewer.includes("/pdfjs/pdf.worker.min.mjs"), true);
+assert.equal(viewer.includes("cdn"), false);
+assert.equal(/https?:\/\//.test(viewer), false);
+
 console.log("reportLinks tests passed");
