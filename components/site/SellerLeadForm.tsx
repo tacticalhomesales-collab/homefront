@@ -30,7 +30,6 @@ import {
 	SELLER_CMA_REVEAL_TITLE,
 	SELLER_CMA_VALUE,
 	SELLER_CONSENT,
-	SELLER_CONTACT_LABEL,
 	SELLER_ESTIMATE_FALLBACK,
 	SELLER_ESTIMATE_LABEL,
 	SELLER_ESTIMATE_NOTE,
@@ -44,8 +43,6 @@ import {
 	SELLER_HERO_LINE_TWO,
 	SELLER_CHECK_LINES,
 	SELLER_LOOKUP_NOTE,
-	SELLER_REPORT_HEADING,
-	SELLER_SEND_TO_CONFIRM,
 	SELLER_SEND_TO_LABEL,
 	SELLER_SEND_TO_PLACEHOLDER,
 	SELLER_SUBMIT_LABEL,
@@ -62,10 +59,10 @@ import SampleCmaDemo from "./SampleCmaDemo";
 import SellerVideo from "./SellerVideo";
 import TcpaDisclosure from "./TcpaDisclosure";
 
-const field = "mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal leading-tight text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const field = "mt-0.5 h-11 min-h-[44px] w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-2 text-base font-normal leading-tight text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const addressField = "h-14 min-h-[56px] w-full rounded-full border-2 border-[#2b4568] bg-white py-4 pl-12 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const resultAddressField = "h-11 min-h-[44px] w-full rounded-full border-2 border-[#2b4568] bg-white py-2 pl-11 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
-const step1AddressField = "h-[54px] w-full rounded-[13px] border border-[#d7e0ea] bg-white py-3 pl-11 pr-4 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const step1AddressField = "h-11 min-h-[44px] w-full rounded-[12px] border border-[#d7e0ea] bg-white py-2 pl-10 pr-3 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const card = "rounded-[18px] border border-white/10 bg-white text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 type Step = "address" | "loading" | "result";
@@ -558,17 +555,15 @@ export default function SellerLeadForm({
 	const showLookup = !done && (step === "address" || step === "loading" || addressChanged);
 	const confirmedAddress = (lookedUpAddress || address).trim();
 	const step1 = step !== "result" && !done;
-	const contactReady = contactFromSingleField(contact).ok;
-
 	useEffect(() => {
 		if (step !== "result" || done) return;
 		estimateCard.current?.scrollIntoView({ block: "start", behavior: "auto" });
 	}, [step, done, estimate]);
 
 	return (
-		<div className="mt-2 pb-16">
+		<div className="mt-1 pb-16">
 			{step1 ? (
-				<h1 className={`${homeDisplay.className} text-center text-[32px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
+				<h1 className={`${homeDisplay.className} text-center text-[28px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
 					{SELLER_HERO_LINE_ONE}
 					<br />
 					<span className="text-[#38bdf8]">{SELLER_HERO_LINE_TWO}</span>
@@ -582,17 +577,17 @@ export default function SellerLeadForm({
 				</h1>
 			)}
 			{step1 ? (
-				<div className="mt-3 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
+				<div className="mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
 					<SellerVideo />
-					<div className="mt-3 md:mt-0">
+					<div className="mt-2 md:mt-0">
 			<form className="mt-0" data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
-				<div className="rounded-[20px] border border-[#2b4568] bg-[#172840] p-4 shadow-xl" data-hf-seller-form="">
+				<div className="rounded-[16px] border border-[#2b4568] bg-[#172840] p-3 shadow-xl" data-hf-seller-form="">
 				<div className="relative" ref={suggestBox}>
-					<label className="block font-bold leading-tight text-xs tracking-wider text-slate-400">
+					<label className="block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
 						{SELLER_ADDRESS_LABEL}
-						<span className="relative block mt-1.5">
-							<span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
-								<PinIcon className="h-5 w-5" />
+						<span className="relative block mt-1">
+							<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
+								<PinIcon className="h-4 w-4" />
 							</span>
 						<input
 							id={SELLER_ADDRESS_FIELD_ID}
@@ -653,21 +648,6 @@ export default function SellerLeadForm({
 						</ul>
 					) : null}
 				</div>
-					<label className="mt-3 block text-xs font-bold tracking-wider text-slate-400">
-						{SELLER_SEND_TO_LABEL}
-						<input
-							className={`${step1AddressField} mt-1.5 pl-4`}
-							value={contact}
-							onChange={(event) => setContact(event.target.value)}
-							onBlur={() => {
-								if (!contact.trim()) return;
-								flushPartialLeadSave("seller", sellerPartialContact(contact, address), sellerTimer);
-							}}
-							autoComplete="on"
-							maxLength={200}
-							placeholder={SELLER_SEND_TO_PLACEHOLDER}
-						/>
-					</label>
 				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 					Company
 					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
@@ -680,7 +660,7 @@ export default function SellerLeadForm({
 				<button
 					disabled={step === "loading"}
 					data-hf-cta=""
-					className="mt-3 flex h-[52px] w-full items-center justify-center rounded-[13px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+					className="mt-2 flex h-11 min-h-[44px] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
 				>
 					{step === "loading" ? (
 						<>
@@ -691,7 +671,7 @@ export default function SellerLeadForm({
 						SELLER_ESTIMATE_LABEL
 					)}
 				</button>
-				<ul className="mt-3 space-y-1">
+				<ul className="mt-2 space-y-0.5">
 					{SELLER_CHECK_LINES.map((line) => (
 						<li key={line} className="flex items-start gap-1.5 text-[13px] font-medium leading-snug text-slate-200">
 							<span className="font-extrabold text-[#38bdf8]" aria-hidden="true">✓</span>
@@ -906,27 +886,18 @@ export default function SellerLeadForm({
 							))}
 						</ul>
 						<form className="mt-1.5" data-partial-managed="seller" onSubmit={(event) => void submit(event)}>
-							{contactReady ? (
-								<p className="text-[13px] font-medium leading-snug text-slate-200">
-									{SELLER_SEND_TO_CONFIRM} {contact.trim()}
-								</p>
-							) : (
-								<>
-									<p className="text-[15px] font-extrabold leading-tight text-white">{SELLER_REPORT_HEADING}</p>
-									<label className="mt-1 block text-[13px] font-bold leading-tight text-white">
-										{SELLER_CONTACT_LABEL}
-										<input
-											className={field}
-											value={contact}
-											onChange={(event) => setContact(event.target.value)}
-											onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(contact, address), sellerTimer)}
-											autoComplete="on"
-											maxLength={200}
-											placeholder={SELLER_SEND_TO_PLACEHOLDER}
-										/>
-									</label>
-								</>
-							)}
+							<label className="block text-[12px] font-bold leading-tight text-white">
+								{SELLER_SEND_TO_LABEL}
+								<input
+									className={field}
+									value={contact}
+									onChange={(event) => setContact(event.target.value)}
+									onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(contact, address), sellerTimer)}
+									autoComplete="on"
+									maxLength={200}
+									placeholder={SELLER_SEND_TO_PLACEHOLDER}
+								/>
+							</label>
 							<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 								Company
 								<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
