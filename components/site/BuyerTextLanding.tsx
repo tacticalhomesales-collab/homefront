@@ -19,6 +19,8 @@ import { buildApiUrl } from "@/lib/publicApp";
 import { bindPartialPageExit, flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import ContactTiles from "./ContactTiles";
 import PartialSaveNotice from "./PartialSaveNotice";
+import LeadConsentShort from "./LeadConsentShort";
+import LeadFullTerms from "./LeadFullTerms";
 import TcpaDisclosure from "./TcpaDisclosure";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
@@ -41,6 +43,9 @@ export default function BuyerTextLanding({ headline = BUYER_HEADLINE }: { headli
 				<SavingsCard className="mt-3 !pb-3" />
 				<TeamPhoto className="mt-4 block" />
 				<ContactTiles offer="buyer" className="mt-3" layout="row" onNavy draft={BUYER_ADDRESS_DRAFT} />
+				<LeadFullTerms id="buyer-full-terms">
+					<TcpaDisclosure id="buyer-full-terms-text" buttonLabel={BUYER_SUBMIT_LABEL} />
+				</LeadFullTerms>
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
 				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
@@ -192,7 +197,7 @@ function BuyerForm() {
 					{error}
 				</p>
 			) : null}
-			<TcpaDisclosure id="buyer-lead-consent" buttonLabel={BUYER_SUBMIT_LABEL} />
+			<LeadConsentShort id="buyer-lead-consent" buttonLabel={BUYER_SUBMIT_LABEL} about="your homes" termsId="buyer-full-terms" />
 			<button
 				disabled={saving}
 				aria-describedby="buyer-lead-consent"
