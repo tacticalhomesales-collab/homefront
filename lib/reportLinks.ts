@@ -137,6 +137,15 @@ export function urlHasHfTest(value: string | null | undefined): boolean {
 	}
 }
 
+export function splitReportAddress(address: string): { street: string; locality: string } {
+	const comma = address.indexOf(",");
+	if (comma < 0) return { street: address.trim(), locality: "" };
+	return {
+		street: address.slice(0, comma).trim(),
+		locality: address.slice(comma + 1).trim(),
+	};
+}
+
 export function isPrivateReportPath(pathname: string): boolean {
 	const path = (pathname.split("?")[0] || "").split("#")[0] || "";
 	return path === "/report" || path.startsWith("/report/");

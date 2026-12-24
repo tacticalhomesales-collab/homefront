@@ -16,6 +16,7 @@ import {
 	reportAlertSubject,
 	reportKeyMatches,
 	shouldSendReportAlert,
+	splitReportAddress,
 	validateReportPdf,
 } from "./reportLinks";
 
@@ -101,6 +102,15 @@ assert.equal(
 
 assert.equal(reportAlertSubject("Test Lead", "123 Test St"), "Report opened: Test Lead – 123 Test St");
 assert.equal(deviceFromUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)"), "iPhone");
+assert.deepEqual(splitReportAddress("37548 Coffeeberry Ct, Murrieta, CA 92563"), {
+	street: "37548 Coffeeberry Ct",
+	locality: "Murrieta, CA 92563",
+});
+assert.deepEqual(splitReportAddress("1234 Sample Ridge Way, Fallbrook, CA (TEST)"), {
+	street: "1234 Sample Ridge Way",
+	locality: "Fallbrook, CA (TEST)",
+});
+assert.deepEqual(splitReportAddress("123 Test St"), { street: "123 Test St", locality: "" });
 assert.equal(isPrivateReportPath("/report/abc"), true);
 assert.equal(isPrivateReportPath("/report"), true);
 assert.equal(isPrivateReportPath("/sell"), false);
@@ -122,6 +132,10 @@ const reportPage = readFileSync(
 assert.equal(reportPage.includes("<iframe"), false);
 assert.equal(reportPage.includes("ReportPdfViewer"), true);
 assert.equal(reportPage.includes("Download PDF"), true);
+assert.equal(reportPage.includes("/homefront-badge.png"), true);
+assert.equal(reportPage.includes("REPORT_PREPARED_BY"), true);
+assert.equal(reportPage.includes("Your Market Analysis"), false);
+assert.equal(reportPage.includes("<footer"), true);
 
 const viewer = readFileSync(
 	path.join(path.dirname(fileURLToPath(import.meta.url)), "../components/report/ReportPdfViewer.tsx"),
