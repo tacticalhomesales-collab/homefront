@@ -305,7 +305,7 @@ assert.equal(complianceFooter.includes("Market Brief"), true);
 assert.equal(complianceFooter.includes('href="/areas"'), true);
 assert.equal(blogIndex.includes("#101c2e") || organic.includes("#101c2e"), true);
 assert.equal(organic.includes("← Home") || organic.includes("homeLink"), true);
-assert.equal(organic.includes("Kienan Wubs, DRE #02044387, Stemmerman Realty Group"), true);
+assert.equal(organic.includes("Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224"), true);
 assert.equal(blogArticle.includes("generateMetadata"), true);
 assert.equal(blogArticle.includes("dynamicParams = false"), true);
 assert.equal(blogArticle.includes("blogArticleJsonLd"), true);

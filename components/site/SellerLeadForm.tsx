@@ -942,7 +942,7 @@ export default function SellerLeadForm({
 			) : null}
 			{step1 ? (
 				<>
-					<TeamPhoto className="mt-4 mb-24 block overflow-hidden rounded-[18px] border border-[#2b4568]" />
+					<TeamPhoto className="mt-4 block overflow-hidden rounded-[18px] border border-[#2b4568]" />
 					<div className="mt-5">
 						<p className="text-center text-sm text-white/60">{SELLER_TALK_PROMPT}</p>
 						<div className="mt-2">
