@@ -23,6 +23,12 @@ export const SITE_EVENT_TYPES = [
 	"one_tap_signed_in",
 	"one_tap_suppressed",
 	"partial_saved",
+	"seller_video_play",
+	"seller_video_unmute",
+	"seller_video_complete",
+	"seller_video_autoplay_sound",
+	"seller_video_autoplay_muted",
+	"seller_video_progress",
 ] as const;
 
 export type SiteEventType = (typeof SITE_EVENT_TYPES)[number];
@@ -60,6 +66,10 @@ export type SiteEventMetadata = {
 	utm_campaign?: string;
 	utm_content?: string;
 	utm_term?: string;
+	watch_seconds?: number;
+	video_duration?: number;
+	muted?: boolean;
+	autoplay?: boolean;
 };
 
 export type SiteEventInsert = {
@@ -178,6 +188,12 @@ const ATTRIBUTION_METADATA_EVENTS = new Set<SiteEventType>([
 	"one_tap_signed_in",
 	"one_tap_suppressed",
 	"partial_saved",
+	"seller_video_play",
+	"seller_video_unmute",
+	"seller_video_complete",
+	"seller_video_autoplay_sound",
+	"seller_video_autoplay_muted",
+	"seller_video_progress",
 ]);
 
 /** New funnel events keep click ids and UTMs in metadata as well as the columns. */
@@ -234,6 +250,12 @@ export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (typeof record.form === "string" && PARTIAL_FORM_RE.test(record.form)) {
 		metadata.form = record.form;
 	}
+	const watchSeconds = pageSeconds(record.watch_seconds);
+	if (watchSeconds != null) metadata.watch_seconds = watchSeconds;
+	const videoDuration = pageSeconds(record.video_duration);
+	if (videoDuration != null) metadata.video_duration = videoDuration;
+	if (typeof record.muted === "boolean") metadata.muted = record.muted;
+	if (typeof record.autoplay === "boolean") metadata.autoplay = record.autoplay;
 	const utmSource = metaText(record.utm_source, ATTR_MAX);
 	if (utmSource) metadata.utm_source = utmSource;
 	const utmMedium = metaText(record.utm_medium, ATTR_MAX);

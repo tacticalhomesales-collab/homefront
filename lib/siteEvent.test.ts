@@ -222,6 +222,66 @@ assert.equal(utmTermValue(`  ${longTerm}  `)?.length, 200);
 const clipped = parseSiteEvent({ event_type: "page_exit", path: "/sell", utm_term: longTerm, metadata: { time_on_page_seconds: 9 } });
 assert.equal(clipped.ok && !clipped.skipped && clipped.row.utm_term, "k".repeat(200));
 
+const videoPlay = parseSiteEvent({
+	event_type: "seller_video_play",
+	path: "/consultation",
+	gclid: "gclid-video",
+	utm_source: "google",
+	utm_term: "fallbrook realtor",
+	metadata: {
+		session_id: visit,
+		offer: "seller",
+		watch_seconds: 3.6,
+		video_duration: 48,
+		muted: true,
+		autoplay: true,
+		name: "Ada",
+		phone: "4425550100",
+		email: "ada@example.com",
+		address: "1 Main St",
+		notes: "secret",
+		lead_name: "Ada",
+		lead_phone: "4425550100",
+		lead_email: "ada@example.com",
+	},
+});
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.event_type, "seller_video_play");
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.session_id, visit);
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.watch_seconds, 4);
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.video_duration, 48);
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.muted, true);
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.autoplay, true);
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.gclid, "gclid-video");
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.utm_term, "fallbrook realtor");
+assert.equal(videoPlay.ok && !videoPlay.skipped && "name" in videoPlay.row.metadata, false);
+assert.equal(videoPlay.ok && !videoPlay.skipped && "phone" in videoPlay.row.metadata, false);
+assert.equal(videoPlay.ok && !videoPlay.skipped && "email" in videoPlay.row.metadata, false);
+assert.equal(videoPlay.ok && !videoPlay.skipped && "address" in videoPlay.row.metadata, false);
+assert.equal(videoPlay.ok && !videoPlay.skipped && "notes" in videoPlay.row.metadata, false);
+assert.equal(videoPlay.ok && !videoPlay.skipped && "lead_name" in videoPlay.row.metadata, false);
+assert.equal(JSON.stringify(videoPlay).includes("Ada"), false);
+assert.equal(JSON.stringify(videoPlay).includes("4425550100"), false);
+
+const videoProgress = parseSiteEvent({
+	event_type: "seller_video_progress",
+	path: "/consultation",
+	hf_test: "1",
+	metadata: { session_id: visit, watch_seconds: 11, muted: false, autoplay: false },
+});
+assert.equal(videoProgress.ok && videoProgress.skipped, true);
+
+const videoTypes = [
+	"seller_video_unmute",
+	"seller_video_complete",
+	"seller_video_autoplay_sound",
+	"seller_video_autoplay_muted",
+	"seller_video_progress",
+] as const;
+for (const eventType of videoTypes) {
+	const parsed = parseSiteEvent({ event_type: eventType, path: "/consultation", metadata: { watch_seconds: 8 } });
+	assert.equal(parsed.ok && !parsed.skipped && parsed.row.event_type, eventType);
+}
+
 const adminSkip = parseSiteEvent({ event_type: "page_view", path: "/admin/lead-test", utm_term: "fallbrook real estate" });
 assert.equal(adminSkip.ok && adminSkip.skipped, true);
 const apiSkip = parseSiteEvent({ event_type: "page_view", path: "/api/event" });
