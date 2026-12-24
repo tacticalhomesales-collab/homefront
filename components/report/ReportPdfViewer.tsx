@@ -95,6 +95,7 @@ export default function ReportPdfViewer({ src }: { src: string }) {
 					wrap.className = "bg-white";
 					wrap.style.aspectRatio = `${viewport.width} / ${viewport.height}`;
 					const canvas = document.createElement("canvas");
+					canvas.dataset.page = String(pageNumber);
 					canvas.setAttribute("aria-label", `Market analysis page ${pageNumber}`);
 					canvas.className = "block h-auto w-full";
 					wrap.appendChild(canvas);

@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import ReportEngagementTracker from "@/components/report/ReportEngagementTracker";
 import ReportPdfViewer from "@/components/report/ReportPdfViewer";
 import ReportViewBeacon from "@/components/report/ReportViewBeacon";
 import {
@@ -42,13 +43,15 @@ export default async function ReportPage({
 	const forwarded = headerStore.get("x-forwarded-for");
 	const ip = forwarded?.split(",")[0]?.trim().slice(0, 80) || headerStore.get("x-real-ip")?.trim().slice(0, 80) || null;
 	const isTest = query.hf_test === "1" || urlHasHfTest(referrer);
+	const isBot = isBotUserAgent(userAgent);
+	let reportViewId: string | null = null;
 	try {
-		await insertReportView({
+		reportViewId = await insertReportView({
 			report_link_id: link.id,
 			ip,
 			user_agent: userAgent,
 			referrer,
-			is_bot: isBotUserAgent(userAgent),
+			is_bot: isBot,
 			is_test: isTest,
 			source: "page_get",
 		});
@@ -119,6 +122,9 @@ export default async function ReportPage({
 				</footer>
 			</div>
 			<ReportViewBeacon token={token} isTest={isTest} />
+			{reportViewId && !isTest && !isBot ? (
+				<ReportEngagementTracker token={token} viewId={reportViewId} isTest={isTest} />
+			) : null}
 		</main>
 	);
 }

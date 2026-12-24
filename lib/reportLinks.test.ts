@@ -131,6 +131,7 @@ const reportPage = readFileSync(
 );
 assert.equal(reportPage.includes("<iframe"), false);
 assert.equal(reportPage.includes("ReportPdfViewer"), true);
+assert.equal(reportPage.includes("ReportEngagementTracker"), true);
 assert.equal(reportPage.includes("Download PDF"), true);
 assert.equal(reportPage.includes("/homefront-badge.png"), true);
 assert.equal(reportPage.includes("REPORT_PREPARED_BY"), true);
@@ -142,6 +143,7 @@ const viewer = readFileSync(
 	"utf8",
 );
 assert.equal(viewer.includes("/pdfjs/pdf.worker.min.mjs"), true);
+assert.equal(viewer.includes("canvas.dataset.page"), true);
 assert.equal(viewer.includes("cdn"), false);
 assert.equal(/https?:\/\//.test(viewer), false);
 
