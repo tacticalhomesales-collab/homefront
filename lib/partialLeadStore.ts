@@ -1,4 +1,4 @@
-import { missingPartialLeadsTable, type PartialLeadRow } from "@/lib/partialLead";
+import { mergePartialLeadFields, missingPartialLeadsTable, type PartialLeadRow } from "@/lib/partialLead";
 import type { PartialLeadRecord, PartialLeadStoreResult } from "@/lib/partialLeadApi";
 import type { PartialAlertState } from "@/lib/partialLeadAlert";
 import type { PartialSweepRow } from "@/lib/partialLeadSweep";
@@ -9,7 +9,7 @@ const SWEEP_SELECT =
 
 function asSweepRow(data: Record<string, unknown>): PartialSweepRow | null {
 	if (typeof data.session_id !== "string" || typeof data.form_name !== "string") return null;
-	const fields = data.fields && typeof data.fields === "object" && !Array.isArray(data.fields) ? (data.fields as Record<string, string>) : {};
+	const fields = data.fields && typeof data.fields === "object" && !Array.isArray(data.fields) ? (data.fields as Record<string, unknown>) : {};
 	return {
 		session_id: data.session_id,
 		form_name: data.form_name,
@@ -80,7 +80,15 @@ export async function findPartialSessionAlert(sessionId: string): Promise<Partia
 }
 
 export async function upsertPartialLead(row: PartialLeadRow): Promise<PartialLeadStoreResult> {
-	const { error } = await supabaseAdmin.from("partial_leads").upsert(row, { onConflict: "session_id,form_name" });
+	const { data: existing } = await supabaseAdmin
+		.from("partial_leads")
+		.select("fields")
+		.eq("session_id", row.session_id)
+		.eq("form_name", row.form_name)
+		.maybeSingle();
+	const prior = existing?.fields && typeof existing.fields === "object" && !Array.isArray(existing.fields) ? (existing.fields as Record<string, unknown>) : {};
+	const merged = { ...row, fields: mergePartialLeadFields(prior, row.fields) };
+	const { error } = await supabaseAdmin.from("partial_leads").upsert(merged, { onConflict: "session_id,form_name" });
 	if (error) {
 		return { ok: false, missingTable: missingPartialLeadsTable(error), error: error.code || "error" };
 	}
@@ -127,6 +135,24 @@ export async function listPartialSession(sessionId: string): Promise<PartialSwee
 		throw error;
 	}
 	return (Array.isArray(data) ? data : []).map((row) => asSweepRow(row as Record<string, unknown>)).filter((row): row is PartialSweepRow => Boolean(row));
+}
+
+export async function listRecentPartialAlerts(sinceIso: string): Promise<{ address: string | null; form_name: string }[]> {
+	const { data, error } = await supabaseAdmin
+		.from("partial_leads")
+		.select("address, form_name, alerted_at")
+		.gte("alerted_at", sinceIso)
+		.limit(80);
+	if (error) {
+		if (missingPartialLeadsTable(error)) return [];
+		throw error;
+	}
+	return (Array.isArray(data) ? data : [])
+		.filter((row) => typeof row.form_name === "string")
+		.map((row) => ({
+			address: typeof row.address === "string" ? row.address : null,
+			form_name: String(row.form_name),
+		}));
 }
 
 export async function listIdlePartialLeads(beforeIso: string): Promise<PartialSweepRow[]> {

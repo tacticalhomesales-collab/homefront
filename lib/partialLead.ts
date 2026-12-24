@@ -1,3 +1,5 @@
+import { parseSellerEstimateRecord } from "@/lib/sellerEstimateRecord";
+
 export const PARTIAL_LEAD_SOURCE = "partial";
 export const PARTIAL_FORM_NAMES = ["buyer", "seller", "home_value"] as const;
 export type PartialFormName = string;
@@ -23,7 +25,7 @@ export type PartialLeadFields = {
 	area?: string | null;
 	budget?: string | null;
 	notes?: string | null;
-	fields?: Record<string, string> | null;
+	fields?: Record<string, unknown> | null;
 };
 
 export type PartialLeadInput = PartialLeadFields & {
@@ -56,7 +58,7 @@ export type PartialLeadRow = {
 	area: string | null;
 	budget: string | null;
 	notes: string | null;
-	fields: Record<string, string>;
+	fields: Record<string, unknown>;
 	page_path: string | null;
 	gclid: string | null;
 	utm_source: string | null;
@@ -102,16 +104,49 @@ export function clipPartial(value: unknown, max: number): string | null {
 	return trimmed.length > max ? trimmed.slice(0, max) : trimmed;
 }
 
-export function sanitizePartialFields(input: unknown): Record<string, string> {
+export function sanitizePartialFields(input: unknown): Record<string, unknown> {
 	if (!input || typeof input !== "object" || Array.isArray(input)) return {};
-	const out: Record<string, string> = {};
+	const out: Record<string, unknown> = {};
 	for (const [rawKey, rawValue] of Object.entries(input as Record<string, unknown>)) {
 		const key = rawKey.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40);
 		if (!FIELD_KEY_RE.test(key) || BLOCKED_FIELD.test(key) || BLOCKED_FIELD.test(rawKey)) continue;
+		if (key === "estimate" || key === "hf_test" || key === "saved_env") continue;
 		const value = clipPartial(rawValue, 200);
 		if (value) out[key] = value;
 	}
+	const record = input as Record<string, unknown>;
+	const estimate = parseSellerEstimateRecord(record.estimate);
+	if (estimate) out.estimate = estimate;
+	if (record.hf_test === true || record.hf_test === "true" || record.hf_test === "1" || record.hf_test === 1) out.hf_test = true;
+	const savedEnv = clipPartial(record.saved_env, 40);
+	if (savedEnv) out.saved_env = savedEnv;
 	return out;
+}
+
+export function mergePartialLeadFields(
+	existing: Record<string, unknown> | null | undefined,
+	incoming: Record<string, unknown> | null | undefined,
+): Record<string, unknown> {
+	const next = { ...(existing || {}), ...(incoming || {}) };
+	if (!incoming?.estimate && existing?.estimate) next.estimate = existing.estimate;
+	if (existing?.hf_test === true) next.hf_test = true;
+	if (!incoming?.saved_env && typeof existing?.saved_env === "string") next.saved_env = existing.saved_env;
+	return next;
+}
+
+export function markPartialLeadSaveEnv(
+	row: PartialLeadRow,
+	input: { hfTest?: boolean; vercelEnv?: string },
+): PartialLeadRow {
+	if (!input.hfTest && input.vercelEnv === "production") return row;
+	return {
+		...row,
+		fields: {
+			...row.fields,
+			hf_test: true,
+			saved_env: input.vercelEnv || "preview",
+		},
+	};
 }
 
 export function partialHasTypedFields(fields: PartialLeadFields): boolean {

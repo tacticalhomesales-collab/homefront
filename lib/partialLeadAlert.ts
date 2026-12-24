@@ -5,6 +5,7 @@ import {
 	partialHasMeaningfulContent,
 	type PartialLeadRow,
 } from "@/lib/partialLead";
+import { estimateRecordFromFields, sellerEstimateAlertLine } from "@/lib/sellerEstimateRecord";
 
 export const PARTIAL_ALERT_TITLE = "Unfinished form";
 
@@ -61,8 +62,10 @@ export function formatPartialAlertTime(value: string): string {
 export function buildPartialAlertText(row: PartialLeadRow, update = false): string {
 	void update;
 	const extra = Object.entries(row.fields || {})
+		.filter(([key, value]) => key !== "estimate" && key !== "hf_test" && key !== "saved_env" && typeof value === "string")
 		.map(([key, value]) => `${key}: ${value}`)
 		.join("\n");
+	const estimateLine = sellerEstimateAlertLine(estimateRecordFromFields(row.fields));
 	return [
 		`Form: ${row.form_name}`,
 		`Page: ${row.page_path || "/"}`,
@@ -70,6 +73,7 @@ export function buildPartialAlertText(row: PartialLeadRow, update = false): stri
 		`Phone: ${row.phone || "—"}`,
 		`Email: ${row.email || "—"}`,
 		`Address: ${row.address || "—"}`,
+		estimateLine || "",
 		row.area ? `Area: ${row.area}` : "",
 		row.budget ? `Budget: ${row.budget}` : "",
 		row.notes ? `Notes: ${row.notes}` : "",

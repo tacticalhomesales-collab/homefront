@@ -7,6 +7,7 @@ import {
 	findPartialSessionAlert,
 	listIdlePartialLeads,
 	listPartialSession,
+	listRecentPartialAlerts,
 	markPartialAlerted,
 	upsertPartialLead,
 } from "@/lib/partialLeadStore";
@@ -36,6 +37,7 @@ export async function POST(req: Request) {
 		after(() =>
 			sweepIdlePartialAlerts({
 				listIdle: listIdlePartialLeads,
+				listRecentAlerts: listRecentPartialAlerts,
 				claimAlert: claimPartialAlert,
 				notify: (text, title) => deliverPartialAlert(text, title),
 			}).catch((error) => {
@@ -58,6 +60,7 @@ export async function GET(req: Request) {
 	const result = await sweepIdlePartialAlerts({
 		listIdle: listIdlePartialLeads,
 		listSession: listPartialSession,
+		listRecentAlerts: listRecentPartialAlerts,
 		claimAlert: claimPartialAlert,
 		notify: (text, title) => deliverPartialAlert(text, title),
 	});
