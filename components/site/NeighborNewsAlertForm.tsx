@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { EITHER_CHANNEL_CONSENT, resolveLeadContact } from "@/lib/leadContact";
 import {
 	NEIGHBOR_NEWS_ALERT_HEADING,
@@ -12,6 +13,8 @@ import {
 	NEIGHBOR_NEWS_SUBMIT_LABEL,
 } from "@/lib/neighborNews";
 import { buildApiUrl } from "@/lib/publicApp";
+import LeadConsentShort from "./LeadConsentShort";
+import LeadFullTerms from "./LeadFullTerms";
 
 const field =
 	"mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-2 text-base font-normal text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
@@ -93,6 +96,7 @@ export default function NeighborNewsAlertForm() {
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: name.trim(), email: resolved.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}
@@ -148,6 +152,7 @@ export default function NeighborNewsAlertForm() {
 						{error}
 					</p>
 				) : null}
+				<LeadConsentShort id="neighbor-news-lead-consent" buttonLabel={NEIGHBOR_NEWS_SUBMIT_LABEL} about="your neighborhood alerts" termsId="neighbor-news-full-terms" />
 				<button
 					disabled={saving}
 					aria-describedby="neighbor-news-lead-consent"
@@ -156,10 +161,8 @@ export default function NeighborNewsAlertForm() {
 				>
 					{saving ? "Sending…" : NEIGHBOR_NEWS_SUBMIT_LABEL}
 				</button>
-				<p id="neighbor-news-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
-					{EITHER_CHANNEL_CONSENT}
-				</p>
 			</form>
+			<LeadFullTerms id="neighbor-news-full-terms">{EITHER_CHANNEL_CONSENT}</LeadFullTerms>
 		</section>
 	);
 }

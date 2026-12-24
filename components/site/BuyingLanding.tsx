@@ -20,12 +20,15 @@ import {
 	buyingLeadName,
 	buyingLeadNotes,
 } from "@/lib/buyingPage";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { buyingServingBadge, formatVisitorPlace, type VisitorLocation } from "@/lib/visitorLocation";
 import { homeDisplay } from "./homeFont";
 import LocalListingsCarousel from "./LocalListingsCarousel";
 import NavyPageClass from "./NavyPageClass";
+import LeadConsentShort from "./LeadConsentShort";
+import LeadFullTerms from "./LeadFullTerms";
 import SavingsCard from "./SavingsCard";
 import SiteHeader from "./SiteHeader";
 
@@ -62,9 +65,10 @@ export default function BuyingLanding({ visitor = null }: { visitor?: VisitorLoc
 					<SavingsCard compact className="!p-4" />
 				</div>
 				<LocalListingsCarousel pagePath="/buying" />
+				<LeadFullTerms id="buying-full-terms">{BUYING_CONSENT}</LeadFullTerms>
 			</main>
 			<footer className="px-4 pb-32 text-center text-xs leading-relaxed text-white/80 max-md:pr-[10.75rem]">
-				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
+				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
 			</footer>
 		</div>
 	);
@@ -146,6 +150,7 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: buyingLeadName(name), email: resolved.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}
@@ -204,6 +209,7 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 					{error}
 				</p>
 			) : null}
+			<LeadConsentShort id="buying-lead-consent" buttonLabel={BUYING_SUBMIT_LABEL} about="your homes" termsId="buying-full-terms" />
 			<button
 				disabled={saving}
 				aria-describedby="buying-lead-consent"
@@ -212,9 +218,6 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 			>
 				{saving ? "Sending…" : BUYING_SUBMIT_LABEL}
 			</button>
-			<p id="buying-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
-				{BUYING_CONSENT}
-			</p>
 		</form>
 	);
 }

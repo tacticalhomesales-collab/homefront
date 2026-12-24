@@ -22,7 +22,7 @@ function readFocusedControl(): boolean {
  */
 export default function StickyContactBar() {
 	const pathname = usePathname() || "/";
-	const quiet = pathname === "/chat" || pathname.startsWith("/chat/");
+	const quiet = pathname === "/chat" || pathname.startsWith("/chat/") || pathname === "/report" || pathname.startsWith("/report/");
 	const [offer, setOffer] = useState<SmsOffer>("general");
 	const [hideAdSticky, setHideAdSticky] = useState(false);
 	const [phone, setPhone] = useState(SMS_PHONE);

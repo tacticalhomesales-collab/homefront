@@ -21,6 +21,18 @@ const nextConfig: NextConfig = {
     qualities: [60, 75, 85],
   },
   // Removed invalid keys: swcMinify and experimental.turbopack
+  async headers() {
+    return [
+      {
+        source: "/report/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+      },
+      {
+        source: "/api/reports/file/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+      },
+    ];
+  },
   async redirects() {
     return [
       {

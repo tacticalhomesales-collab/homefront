@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import {
@@ -25,6 +26,8 @@ import {
 	sellLeadNotes,
 } from "@/lib/sellPage";
 import { homeDisplay } from "./homeFont";
+import LeadConsentShort from "./LeadConsentShort";
+import LeadFullTerms from "./LeadFullTerms";
 import NavyPageClass from "./NavyPageClass";
 import SiteHeader from "./SiteHeader";
 
@@ -56,9 +59,10 @@ export default function SellLanding() {
 						{SELL_ESTIMATE_LINK}
 					</Link>
 				</p>
+				<LeadFullTerms id="sell-full-terms">{SELL_CONSENT}</LeadFullTerms>
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
+				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
 			</footer>
 		</div>
 	);
@@ -135,6 +139,7 @@ function SellForm() {
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: sellLeadName(name), email: resolved.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}
@@ -193,6 +198,7 @@ function SellForm() {
 					{error}
 				</p>
 			) : null}
+			<LeadConsentShort id="sell-lead-consent" buttonLabel={SELL_SUBMIT_LABEL} about="your home" termsId="sell-full-terms" />
 			<button
 				disabled={saving}
 				aria-describedby="sell-lead-consent"
@@ -201,9 +207,6 @@ function SellForm() {
 			>
 				{saving ? "Sending…" : SELL_SUBMIT_LABEL}
 			</button>
-			<p id="sell-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
-				{SELL_CONSENT}
-			</p>
 		</form>
 	);
 }

@@ -24,6 +24,8 @@ import {
 	type PublicListing,
 } from "@/lib/localListings";
 import { buildApiUrl } from "@/lib/publicApp";
+import LeadConsentShort from "./LeadConsentShort";
+import LeadFullTerms from "./LeadFullTerms";
 import { homeDisplay } from "./homeFont";
 
 const CARD =
@@ -367,17 +369,16 @@ function ListingInquiryModal({
 								{error}
 							</p>
 						) : null}
+						<LeadConsentShort id="listing-lead-consent" buttonLabel={LOCAL_LISTINGS_SUBMIT} about="this listing" termsId="listing-full-terms" />
 						<button
 							disabled={saving}
 							aria-describedby="listing-lead-consent"
 							data-hf-cta=""
-							className="mt-3 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
+							className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
 						>
 							{saving ? "Sending…" : LOCAL_LISTINGS_SUBMIT}
 						</button>
-						<p id="listing-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
-							{LOCAL_LISTINGS_CONSENT}
-						</p>
+						<LeadFullTerms id="listing-full-terms">{LOCAL_LISTINGS_CONSENT}</LeadFullTerms>
 					</form>
 				)}
 			</div>

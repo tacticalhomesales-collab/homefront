@@ -9,9 +9,11 @@ import {
 	chatMobileYOffset,
 	isLinkStyledButton,
 	isPublicChatPath,
+	isSellerConsultationPage,
 	pillHitsControl,
 	placeChatPill,
 	restingPillRect,
+	sellerChatHiddenWhileFormVisible,
 } from "./chatPill";
 
 assert.equal(CHAT_PLAIN_Y_OFFSET, 16);
@@ -77,6 +79,49 @@ assert.equal(isPublicChatPath("/partner/signup"), false);
 assert.equal(isPublicChatPath("/chat"), false);
 assert.equal(isPublicChatPath("/chat/inbox"), false);
 assert.equal(isPublicChatPath("/chat/reply/abc"), false);
+assert.equal(isPublicChatPath("/report/abc"), false);
+
+assert.equal(isSellerConsultationPage("/consultation", "?offer=seller"), true);
+assert.equal(isSellerConsultationPage("/consultation", "offer=seller&hf_test=1"), true);
+assert.equal(isSellerConsultationPage("/consultation", "?offer=buyer"), false);
+assert.equal(isSellerConsultationPage("/consultation", ""), false);
+assert.equal(isSellerConsultationPage("/sell", "?offer=seller"), false);
+assert.equal(
+	sellerChatHiddenWhileFormVisible({
+		sellerPage: true,
+		viewportWidth: 390,
+		viewportHeight: 844,
+		form: { top: 120, right: 374, bottom: 900, left: 16 },
+	}),
+	true,
+);
+assert.equal(
+	sellerChatHiddenWhileFormVisible({
+		sellerPage: true,
+		viewportWidth: 390,
+		viewportHeight: 844,
+		form: { top: -400, right: 374, bottom: -8, left: 16 },
+	}),
+	false,
+);
+assert.equal(
+	sellerChatHiddenWhileFormVisible({
+		sellerPage: true,
+		viewportWidth: 1440,
+		viewportHeight: 900,
+		form: { top: 80, right: 900, bottom: 700, left: 400 },
+	}),
+	false,
+);
+assert.equal(
+	sellerChatHiddenWhileFormVisible({
+		sellerPage: false,
+		viewportWidth: 390,
+		viewportHeight: 844,
+		form: { top: 120, right: 374, bottom: 900, left: 16 },
+	}),
+	false,
+);
 
 const openCorner = placeChatPill({
 	viewportWidth: 384,
@@ -137,5 +182,22 @@ const headerSafeBox = restingPillRect({
 	height: CHAT_PILL_PX,
 });
 assert.equal(headerSafeBox.top >= 72, true);
+
+const photoLift = placeChatPill({
+	viewportWidth: 390,
+	viewportHeight: 844,
+	baseBottom: 76,
+	baseRight: 16,
+	obstacles: [{ top: 506, right: 374, bottom: 844, left: 16 }],
+});
+const photoLiftBox = restingPillRect({
+	viewportWidth: 390,
+	viewportHeight: 844,
+	bottom: photoLift.bottom,
+	right: photoLift.right,
+	width: photoLift.circle ? CHAT_PILL_PX : CHAT_PILL_WIDTH,
+	height: CHAT_PILL_PX,
+});
+assert.equal(photoLiftBox.bottom <= 506, true);
 
 console.log("chat pill tests passed");

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import {
 	CHAT_CIRCLE,
@@ -8,7 +8,9 @@ import {
 	CHAT_PILL_PX,
 	CHAT_PILL_WIDTH,
 	isPublicChatPath,
+	isSellerConsultationPage,
 	placeChatPill,
+	sellerChatHiddenWhileFormVisible,
 	type Box,
 } from "@/lib/chatPill";
 import { readChatSession, writeChatSession } from "@/lib/chatSession";
@@ -24,7 +26,9 @@ type PanelProps = {
  */
 export default function ChatLauncher() {
 	const pathname = usePathname() || "/";
+	const search = useSearchParams().toString();
 	const allowed = isPublicChatPath(pathname);
+	const sellerPage = isSellerConsultationPage(pathname, search);
 	const [open, setOpen] = useState(false);
 	const [unread, setUnread] = useState(false);
 	const [Panel, setPanel] = useState<ComponentType<PanelProps> | null>(null);
@@ -76,21 +80,30 @@ export default function ChatLauncher() {
 		const check = () => {
 			frame = 0;
 			if (stopped) return;
+			const sellerPhone = sellerPage && window.innerWidth < 768;
+			const formHidden = sellerPhone && sellerFormBlocksChat();
+			document.body.classList.toggle("hf-seller-chat-clear", sellerPhone && !formHidden);
+			if (!sellerPhone) document.body.classList.remove("hf-seller-chat-clear");
+			pill.hidden = formHidden;
+			if (formHidden) {
+				pill.dataset.away = "true";
+				return;
+			}
 			const place = placeChatPill({
 				viewportWidth: window.innerWidth,
 				viewportHeight: window.innerHeight,
 				baseBottom: launcherBaseBottom(),
 				baseRight: 16,
 				obstacles: obstacleBoxes(pill),
-				pillWidth: CHAT_PILL_WIDTH,
+				pillWidth: sellerPhone ? CHAT_CIRCLE : CHAT_PILL_WIDTH,
 				pillHeight: CHAT_PILL_PX,
 				circle: CHAT_CIRCLE,
 			});
 			pill.style.setProperty("--hf-chat-bottom", `${place.bottom}px`);
 			pill.style.setProperty("--hf-chat-right", `${place.right}px`);
-			pill.classList.toggle("hf-chat-pill-circle", place.circle);
+			pill.classList.toggle("hf-chat-pill-circle", sellerPhone || place.circle);
 			pill.classList.remove("hf-chat-pill-away");
-			pill.dataset.circle = place.circle ? "true" : "false";
+			pill.dataset.circle = sellerPhone || place.circle ? "true" : "false";
 			pill.dataset.away = "false";
 		};
 		const schedule = () => {
@@ -112,8 +125,9 @@ export default function ChatLauncher() {
 			window.removeEventListener("resize", schedule);
 			pill.removeEventListener("animationend", schedule);
 			mutations.disconnect();
+			document.body.classList.remove("hf-seller-chat-clear");
 		};
-	}, [allowed, open]);
+	}, [allowed, open, sellerPage]);
 
 	useEffect(() => {
 		const pill = document.getElementById("hf-chat-pill");
@@ -122,13 +136,14 @@ export default function ChatLauncher() {
 			pill.remove();
 			return;
 		}
-		pill.hidden = open;
+		const formHidden = !open && sellerPage && window.innerWidth < 768 && sellerFormBlocksChat();
+		pill.hidden = open || formHidden;
 		pill.classList.remove("hf-chat-pill-away");
-		pill.classList.toggle("hf-chat-has-unread", unread && !open);
+		pill.classList.toggle("hf-chat-has-unread", unread && !open && !formHidden);
 		pill.setAttribute("aria-label", unread ? "Chat now, new reply" : "Chat now");
-		pill.dataset.away = "false";
+		pill.dataset.away = formHidden ? "true" : "false";
 		if (!open) pill.removeAttribute("aria-busy");
-	}, [allowed, open, unread]);
+	}, [allowed, open, unread, sellerPage]);
 
 	useEffect(() => {
 		if (!allowed) return;
@@ -168,6 +183,24 @@ function launcherBaseBottom(): number {
 	const bar = document.querySelector<HTMLElement>(".hf-sticky-contact-bar");
 	const height = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
 	return (height > 0 ? height : 64) + 12;
+}
+
+function sellerFormBlocksChat(): boolean {
+	const forms = document.querySelectorAll<HTMLElement>("[data-hf-seller-form]");
+	for (const form of forms) {
+		const rect = form.getBoundingClientRect();
+		if (
+			sellerChatHiddenWhileFormVisible({
+				sellerPage: true,
+				viewportWidth: window.innerWidth,
+				viewportHeight: window.innerHeight,
+				form: { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left },
+			})
+		) {
+			return true;
+		}
+	}
+	return false;
 }
 
 function obstacleBoxes(pill: HTMLElement): Box[] {

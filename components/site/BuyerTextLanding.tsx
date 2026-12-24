@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
@@ -11,10 +11,17 @@ import {
 	BUYER_SUBMIT_LABEL,
 	BUYER_THANKS,
 	buyerLeadName,
+	buyerTapConsent,
 } from "@/lib/buyerLanding";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
+import { bindPartialPageExit, flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import ContactTiles from "./ContactTiles";
+import PartialSaveNotice from "./PartialSaveNotice";
+import LeadConsentShort from "./LeadConsentShort";
+import LeadFullTerms from "./LeadFullTerms";
+import TcpaDisclosure from "./TcpaDisclosure";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
 import SavingsCard from "./SavingsCard";
@@ -36,9 +43,12 @@ export default function BuyerTextLanding({ headline = BUYER_HEADLINE }: { headli
 				<SavingsCard className="mt-3 !pb-3" />
 				<TeamPhoto className="mt-4 block" />
 				<ContactTiles offer="buyer" className="mt-3" layout="row" onNavy draft={BUYER_ADDRESS_DRAFT} />
+				<LeadFullTerms id="buyer-full-terms">
+					<TcpaDisclosure id="buyer-full-terms-text" buttonLabel={BUYER_SUBMIT_LABEL} />
+				</LeadFullTerms>
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
+				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
 			</footer>
 		</div>
 	);
@@ -46,6 +56,9 @@ export default function BuyerTextLanding({ headline = BUYER_HEADLINE }: { headli
 
 function BuyerForm() {
 	const sent = useRef(false);
+	const partialTimer = useRef<number | null>(null);
+	const idleTimer = useRef<number | null>(null);
+	const draftRef = useRef({ name: "", phone: "", email: "" });
 	const [name, setName] = useState("");
 	const [phone, setPhone] = useState("");
 	const [email, setEmail] = useState("");
@@ -53,6 +66,32 @@ function BuyerForm() {
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [done, setDone] = useState(false);
+	const draft = { name, phone, email };
+	draftRef.current = draft;
+
+	useEffect(() => {
+		const timer = partialTimer;
+		schedulePartialLeadSave("buyer", { name, phone, email }, timer);
+		const idle = idleTimer;
+		schedulePartialIdleAlert("buyer", { name, phone, email }, idle);
+		return () => {
+			if (timer.current) window.clearTimeout(timer.current);
+			if (idle.current) window.clearTimeout(idle.current);
+		};
+	}, [name, phone, email]);
+
+	useEffect(() => {
+		const flush = () => {
+			if (sent.current) return;
+			flushPartialLeadBeacon("buyer", draftRef.current);
+			sendPartialIdleAlert("buyer", draftRef.current, true);
+		};
+		const unbind = bindPartialPageExit(flush);
+		return () => {
+			flush();
+			unbind();
+		};
+	}, []);
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -70,6 +109,7 @@ function BuyerForm() {
 		const live = attributionFromSearch(window.location.search);
 		const stored = readLandingAttribution() || {};
 		const consentedAt = new Date().toISOString();
+		const consent = buyerTapConsent(consentedAt, BUYER_SEND_DISCLOSURE);
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
@@ -89,9 +129,7 @@ function BuyerForm() {
 						offer: "buyer",
 						notes: "Buyer consultation",
 						page_path: window.location.pathname,
-						sms_consent: true,
-						consent_text: BUYER_SEND_DISCLOSURE,
-						consented_at: consentedAt,
+						...consent,
 					},
 				}),
 			});
@@ -106,6 +144,8 @@ function BuyerForm() {
 		sent.current = true;
 		setSaving(false);
 		setDone(true);
+		rememberLeadFormSubmit({ name: buyerLeadName(name), email: contact.email });
+		void markPartialLeadSubmitted("buyer", { name, phone: contact.phone, email: contact.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}
@@ -119,10 +159,10 @@ function BuyerForm() {
 	}
 
 	return (
-		<form className={card} onSubmit={(event) => void submit(event)}>
+		<form className={card} data-partial-managed="buyer" onSubmit={(event) => void submit(event)}>
 			<label className="block text-[13px] font-bold leading-none text-white">
 				Name
-				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+				<input className={field} value={name} onChange={(event) => setName(event.target.value)} onBlur={() => flushPartialLeadSave("buyer", draft, partialTimer)} autoComplete="name" maxLength={100} />
 			</label>
 			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
 				{PHONE_OR_EMAIL_LABEL}
@@ -130,6 +170,7 @@ function BuyerForm() {
 					className={field}
 					value={phone}
 					onChange={(event) => setPhone(event.target.value)}
+					onBlur={() => flushPartialLeadSave("buyer", draft, partialTimer)}
 					inputMode="tel"
 					autoComplete="tel"
 					maxLength={24}
@@ -141,6 +182,7 @@ function BuyerForm() {
 					className={field}
 					value={email}
 					onChange={(event) => setEmail(event.target.value)}
+					onBlur={() => flushPartialLeadSave("buyer", draft, partialTimer)}
 					inputMode="email"
 					autoComplete="email"
 					maxLength={120}
@@ -155,16 +197,15 @@ function BuyerForm() {
 					{error}
 				</p>
 			) : null}
+			<LeadConsentShort id="buyer-lead-consent" buttonLabel={BUYER_SUBMIT_LABEL} about="your homes" termsId="buyer-full-terms" />
 			<button
 				disabled={saving}
 				aria-describedby="buyer-lead-consent"
-				className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
+				className="mt-1.5 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
-			<p id="buyer-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
-				{BUYER_SEND_DISCLOSURE}
-			</p>
+			<PartialSaveNotice />
 		</form>
 	);
 }

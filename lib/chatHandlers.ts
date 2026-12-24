@@ -47,6 +47,9 @@ export function chatEnv(env: NodeJS.ProcessEnv = process.env): ChatEnv {
 		RESEND_FROM: env.RESEND_FROM,
 		LEAD_ALERT_SMS_TO: env.LEAD_ALERT_SMS_TO,
 		NEXT_PUBLIC_APP_URL: env.NEXT_PUBLIC_APP_URL,
+		NTFY_TOPIC: env.NTFY_TOPIC,
+		NTFY_SERVER: env.NTFY_SERVER,
+		NTFY_TOKEN: env.NTFY_TOKEN,
 	};
 }
 
@@ -241,13 +244,14 @@ export async function postVisitorMessage(req: Request, deps: ChatDeps): Promise<
 		return unavailable();
 	}
 	const key = inboxKey(deps.env);
-	if (key && shouldAlertVisitorMessage({ isNew: false, lastMessageAt: previous, now, isTest })) {
+	if (key) {
 		queueChatAlerts(
 			{
 				isTest,
+				notifyEmail: shouldAlertVisitorMessage({ isNew: false, lastMessageAt: previous, now, isTest }),
 				message: message.body,
 				replyLink: replyLinkFor(deps.origin, conversation.id, adminTokenFor(conversation.id, key)),
-				pageUrl: conversation.page_url,
+				pageUrl: cleanPageUrl(body.pageUrl) || conversation.page_url,
 				name: conversation.visitor_name,
 				contact: conversation.visitor_contact,
 			},

@@ -12,13 +12,13 @@ export default function SellerTextLanding({
 	visitor?: VisitorLocation | null;
 }) {
 	return (
-		<div className="min-h-screen bg-[#101c2e] text-white" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
+		<div className="min-h-screen bg-[#101c2e] text-white" data-hf-seller-page="" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader locked homeLink />
-			<main className="mx-auto max-w-xl px-4 pb-8 pt-3">
+			<main className="mx-auto max-w-xl px-4 pb-8 pt-3 md:max-w-5xl">
 				<SellerLeadForm headline={headline} visitor={visitor} />
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				Kienan Wubs, DRE #02044387, Stemmerman Realty Group
+				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
 			</footer>
 		</div>
 	);

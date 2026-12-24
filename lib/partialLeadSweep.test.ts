@@ -1,0 +1,80 @@
+import { strict as assert } from "node:assert";
+import { pickPartialSweepRow, planPartialSweep, sweepIdlePartialAlerts, type PartialSweepRow } from "./partialLeadSweep";
+
+function row(overrides: Partial<PartialSweepRow> = {}): PartialSweepRow {
+	return {
+		session_id: "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83",
+		form_name: "seller",
+		source: "partial",
+		name: null,
+		phone: null,
+		email: "test.visitor@example.com",
+		address: "100 Test Street, Fallbrook, CA",
+		area: null,
+		budget: null,
+		notes: null,
+		fields: {},
+		page_path: "/consultation",
+		gclid: null,
+		utm_source: "google",
+		utm_medium: "cpc",
+		utm_campaign: null,
+		utm_content: null,
+		utm_term: null,
+		sms_consent: false,
+		submitted: false,
+		lead_id: null,
+		updated_at: "2026-12-23T23:55:58.000Z",
+		alert_count: 0,
+		alert_fingerprint: null,
+		...overrides,
+	};
+}
+
+const nowMs = Date.parse("2026-12-23T23:58:30.000Z");
+
+assert.equal(planPartialSweep({ rows: [row()], nowMs, minIdleMs: 30_000 }).send, true);
+assert.equal(planPartialSweep({ rows: [row({ updated_at: "2026-12-23T23:58:10.000Z" })], nowMs, minIdleMs: 30_000 }).send, false);
+assert.equal(planPartialSweep({ rows: [row({ submitted: true })], nowMs, minIdleMs: 0 }).send, false);
+assert.equal(planPartialSweep({ rows: [row({ email: null, address: null, phone: null, name: null })], nowMs, minIdleMs: 0 }).send, false);
+assert.equal(planPartialSweep({ rows: [row({ alert_count: 1, alert_fingerprint: "ea" })], nowMs, minIdleMs: 0 }).send, false);
+assert.equal(planPartialSweep({ rows: [row({ email: null, address: "100 Test Street" })], nowMs, minIdleMs: 0 }).send, true);
+
+const home = row({ form_name: "home_value", email: null, alert_count: 0 });
+const seller = row({ form_name: "seller", email: "test.visitor@example.com" });
+assert.equal(pickPartialSweepRow([home, seller])?.form_name, "seller");
+const leave = planPartialSweep({ rows: [home, seller], nowMs, minIdleMs: 0 });
+assert.equal(leave.send, true);
+if (leave.send) {
+	assert.equal(leave.formName, "seller");
+	assert.equal(leave.title, "Unfinished form");
+	assert.equal(leave.text.includes("test.visitor@example.com"), true);
+}
+
+async function runSweep() {
+	const alerts: string[] = [];
+	const claimed = new Set<string>();
+	const result = await sweepIdlePartialAlerts({
+		nowMs,
+		listIdle: async () => [home, seller],
+		claimAlert: async (sessionId) => {
+			if (claimed.has(sessionId)) return false;
+			claimed.add(sessionId);
+			return true;
+		},
+		notify: async (_text, title) => {
+			alerts.push(title);
+		},
+	});
+	assert.equal(result.sent, 1);
+	assert.deepEqual(alerts, ["Unfinished form"]);
+}
+
+runSweep()
+	.then(() => {
+		console.log("partialLeadSweep tests passed");
+	})
+	.catch((error) => {
+		console.error(error);
+		process.exit(1);
+	});

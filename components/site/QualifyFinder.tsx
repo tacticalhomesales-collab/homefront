@@ -6,6 +6,7 @@ import { useState } from "react";
 import { trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { normalizeMobilePhone } from "@/lib/phone";
+import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { buildApiUrl } from "@/lib/publicApp";
 import { QUALIFY_AREAS, matchQualify, type FirstTime, type QualifyAnswers, type QualifyGoal, type ServiceStatus, type Timeline } from "@/lib/qualify/match";
 
@@ -86,6 +87,7 @@ export default function QualifyFinder() {
 		}
 		setSaving(false);
 		setSent(true);
+		rememberLeadFormSubmit({ name: name.trim(), email: email.trim() });
 		trackContactAction("lead");
 	}
 

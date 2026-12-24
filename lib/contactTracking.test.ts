@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
-import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, contactQueryIsSensitive, locationWithoutContactDetails, planContactEvents } from "./contactTracking";
+import { CONVERSION_SEND_TO, GA4_EVENT_NAMES, contactQueryIsSensitive, locationWithoutContactDetails, planContactEvents, planSiteEvent, trackGa4Event } from "./contactTracking";
+import { LANDING_ATTR_KEY } from "./landingAttribution";
 
 const smsLabel = "AW-18483340182/DcFGCNTeusodEJbHxe1E";
 const callLabel = "AW-18483340182/d9xZCNfeusodEJbHxe1E";
@@ -85,5 +86,59 @@ const guardedTest = planContactEvents("lead", {
 assert.equal(guardedTest[0].params.page_location, "https://www.thehomefront.ai/contact");
 assert.equal(guardedTest[0].params.hf_test, "1");
 assert.equal(guardedTest.some(event => event.name === "conversion"), false);
+
+const memory = new Map<string, string>();
+const sessionStorageMock = {
+	getItem: (key: string) => memory.get(key) ?? null,
+	setItem: (key: string, value: string) => {
+		memory.set(key, value);
+	},
+	removeItem: (key: string) => {
+		memory.delete(key);
+	},
+};
+Object.defineProperty(globalThis, "sessionStorage", { value: sessionStorageMock, configurable: true });
+
+const landing = planSiteEvent(
+	"page_view",
+	"https://www.thehomefront.ai/real-estate/fallbrook?utm_source=google&utm_medium=cpc&utm_campaign=north_county_local&utm_term=fallbrook+real+estate&gclid=GCLID-TERM",
+	null,
+);
+assert.equal(landing?.utm_term, "fallbrook real estate");
+assert.equal(landing?.utm_source, "google");
+assert.equal(landing?.path, "/real-estate/fallbrook");
+memory.set(
+	LANDING_ATTR_KEY,
+	JSON.stringify({
+		gclid: "GCLID-TERM",
+		utm_source: "google",
+		utm_medium: "cpc",
+		utm_campaign: "north_county_local",
+		utm_term: "fallbrook real estate",
+	}),
+);
+
+const later = planSiteEvent("scroll_depth", "https://www.thehomefront.ai/buying", null);
+assert.equal(later?.utm_term, "fallbrook real estate");
+assert.equal(later?.gclid, "GCLID-TERM");
+assert.equal(later?.event_type, "scroll_depth");
+
+const exitLater = planSiteEvent("page_exit", "https://www.thehomefront.ai/sell", null);
+assert.equal(exitLater?.utm_term, "fallbrook real estate");
+assert.equal(exitLater?.path, "/sell");
+
+const tapLater = planSiteEvent("text_tap", "https://www.thehomefront.ai/consultation?offer=buyer", null);
+assert.equal(tapLater?.utm_term, "fallbrook real estate");
+
+const blankTerm = planSiteEvent("page_view", "https://www.thehomefront.ai/?utm_source=google&utm_term=+++", null);
+assert.equal(blankTerm?.utm_term, "fallbrook real estate");
+
+const adminPlan = planSiteEvent("page_view", "https://www.thehomefront.ai/admin", null);
+assert.equal(adminPlan, null);
+
+const testPlan = planSiteEvent("page_view", "https://www.thehomefront.ai/consultation?hf_test=1&utm_term=fallbrook+real+estate", null);
+assert.equal(testPlan?.utm_term, "fallbrook real estate");
+
+assert.equal(typeof trackGa4Event, "function");
 
 console.log("contactTracking tests passed");

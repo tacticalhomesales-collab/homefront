@@ -4,10 +4,12 @@ import Script from "next/script";
 import "./globals.css";
 import PWARegister from "./pwa-register";
 import SiteEventTracker from "@/components/SiteEventTracker";
+import PartialSaveTracker from "@/components/PartialSaveTracker";
 import ChatMount from "@/components/ChatMount";
 import ChatPillStatic from "@/components/ChatPillStatic";
 import GetTheAppBar from "@/components/GetTheAppBar";
 import StickyContactBar from "@/components/site/StickyContactBar";
+import GoogleOneTap from "@/components/site/GoogleOneTap";
 import { resolveIosAppStoreId } from "@/lib/appBar";
 import { metaPixelNoscriptSrc, metaPixelSnippet, resolveMetaPixelId } from "@/lib/metaPixel";
 import MetaPixelPageViews from "@/components/MetaPixelPageViews";
@@ -111,7 +113,8 @@ try { hfTest = new URLSearchParams(location.search).get('hf_test') === '1'; } ca
 if (hfTest) { try { sessionStorage.setItem('hf_test', '1'); } catch (e) {} }
 else { try { hfTest = sessionStorage.getItem('hf_test') === '1'; } catch (e) { hfTest = false; } }
 var sensitive = Array.from(new URLSearchParams(window.location.search).keys()).some(key => /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i.test(key));
-if (!hfTest && !sensitive) {
+var reportPage = location.pathname === '/report' || location.pathname.indexOf('/report/') === 0;
+if (!hfTest && !sensitive && !reportPage) {
   gtag('config', 'AW-18483340182');
 }`}
         </Script>
@@ -139,11 +142,15 @@ if (!hfTest && !sensitive) {
         </Suspense>
         <StickyContactBar />
         <PWARegister />
-        <ChatPillStatic />
+        <Suspense fallback={null}>
+          <ChatPillStatic />
+        </Suspense>
         <Suspense fallback={null}>
           <ChatMount />
           <SiteEventTracker />
+          <PartialSaveTracker />
           <MetaPixelPageViews />
+          <GoogleOneTap />
         </Suspense>
         <Suspense fallback={<div className="min-h-[100dvh] bg-[#0b0f14]" />}>
           {children}

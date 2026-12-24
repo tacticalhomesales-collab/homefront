@@ -1,3 +1,5 @@
+import { isInternalTrackingPath } from "@/lib/pageEngagement";
+
 export const SITE_EVENT_TYPES = [
 	"page_view",
 	"text_tap",
@@ -13,16 +15,34 @@ export const SITE_EVENT_TYPES = [
 	"submit_error",
 	"scroll_depth",
 	"page_exit",
+	"address_captured",
+	"one_tap_shown",
+	"one_tap_not_displayed",
+	"one_tap_skipped",
+	"one_tap_dismissed",
+	"one_tap_signed_in",
+	"one_tap_suppressed",
+	"partial_saved",
+	"seller_video_play",
+	"seller_video_unmute",
+	"seller_video_complete",
+	"seller_video_autoplay_sound",
+	"seller_video_autoplay_muted",
+	"seller_video_progress",
 ] as const;
 
 export type SiteEventType = (typeof SITE_EVENT_TYPES)[number];
 
 const PATH_MAX = 300;
 const ATTR_MAX = 200;
+const UTM_TERM_MAX = 200;
 const REFERRER_MAX = 500;
 const AREA_MAX = 80;
 const BUDGET_MAX = 60;
 const ERROR_MAX = 120;
+const REASON_MAX = 80;
+const UA_FAMILIES = new Set(["chrome", "samsung", "safari", "in-app", "other"]);
+const PARTIAL_FORM_RE = /^[a-z0-9_/-]{1,80}$/;
 const SENSITIVE_KEY = /^(name|firstName|lastName|fullName|phone|email|notes|lead_name|lead_phone|lead_email|address)$/i;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -35,9 +55,21 @@ export type SiteEventMetadata = {
 	scroll_depth?: 25 | 50 | 75 | 100;
 	time_on_page_seconds?: number;
 	error?: string;
+	reason?: string;
+	ua_family?: "chrome" | "samsung" | "safari" | "in-app" | "other";
+	form?: string;
 	gclid?: string;
 	gbraid?: string;
 	wbraid?: string;
+	utm_source?: string;
+	utm_medium?: string;
+	utm_campaign?: string;
+	utm_content?: string;
+	utm_term?: string;
+	watch_seconds?: number;
+	video_duration?: number;
+	muted?: boolean;
+	autoplay?: boolean;
 };
 
 export type SiteEventInsert = {
@@ -73,6 +105,7 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 	const referrerValue = bounded(record.referrer, REFERRER_MAX);
 	if (!path.ok || !referrerValue.ok) return { ok: false, error: "over_length" };
 	for (const key of ATTR_KEYS) {
+		if (key === "utm_term") continue;
 		if (!bounded(record[key], ATTR_MAX).ok) return { ok: false, error: "over_length" };
 	}
 	for (const key of CLICK_ID_KEYS) {
@@ -80,16 +113,28 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 	}
 	const pathText = path.value;
 	if (!isSafePath(pathText)) return { ok: false, error: "invalid_path" };
+	if (isInternalTrackingPath(pathText)) return { ok: true, skipped: true };
 
 	const referrer = cleanOptional(referrerValue.value);
 	const gclid = clickIdValue(record.gclid);
-	const metadata = withClickIdMetadata(sanitizeSiteEventMetadata(record.metadata), {
-		eventType: record.event_type,
-		gclid,
-		gbraid: clickIdValue(record.gbraid) || clickIdFromMetadata(record.metadata, "gbraid"),
-		wbraid: clickIdValue(record.wbraid) || clickIdFromMetadata(record.metadata, "wbraid"),
-		metadataGclid: clickIdFromMetadata(record.metadata, "gclid"),
-	});
+	const metadata = withAttributionMetadata(
+		withClickIdMetadata(sanitizeSiteEventMetadata(record.metadata), {
+			eventType: record.event_type,
+			gclid,
+			gbraid: clickIdValue(record.gbraid) || clickIdFromMetadata(record.metadata, "gbraid"),
+			wbraid: clickIdValue(record.wbraid) || clickIdFromMetadata(record.metadata, "wbraid"),
+			metadataGclid: clickIdFromMetadata(record.metadata, "gclid"),
+		}),
+		{
+			eventType: record.event_type,
+			gclid,
+			utm_source: attributionValue(record.utm_source),
+			utm_medium: attributionValue(record.utm_medium),
+			utm_campaign: attributionValue(record.utm_campaign),
+			utm_content: attributionValue(record.utm_content),
+			utm_term: utmTermValue(record.utm_term),
+		},
+	);
 	return {
 		ok: true,
 		skipped: false,
@@ -101,7 +146,7 @@ export function parseSiteEvent(body: unknown): ParsedSiteEvent {
 			utm_medium: attributionValue(record.utm_medium),
 			utm_campaign: attributionValue(record.utm_campaign),
 			utm_content: attributionValue(record.utm_content),
-			utm_term: attributionValue(record.utm_term),
+			utm_term: utmTermValue(record.utm_term),
 			referrer,
 			metadata,
 		},
@@ -134,6 +179,47 @@ export function withClickIdMetadata(
 	return next;
 }
 
+const ATTRIBUTION_METADATA_EVENTS = new Set<SiteEventType>([
+	"address_captured",
+	"one_tap_shown",
+	"one_tap_not_displayed",
+	"one_tap_skipped",
+	"one_tap_dismissed",
+	"one_tap_signed_in",
+	"one_tap_suppressed",
+	"partial_saved",
+	"seller_video_play",
+	"seller_video_unmute",
+	"seller_video_complete",
+	"seller_video_autoplay_sound",
+	"seller_video_autoplay_muted",
+	"seller_video_progress",
+]);
+
+/** New funnel events keep click ids and UTMs in metadata as well as the columns. */
+export function withAttributionMetadata(
+	metadata: SiteEventMetadata,
+	ids: {
+		eventType: SiteEventType;
+		gclid: string | null;
+		utm_source: string | null;
+		utm_medium: string | null;
+		utm_campaign: string | null;
+		utm_content: string | null;
+		utm_term: string | null;
+	},
+): SiteEventMetadata {
+	if (!ATTRIBUTION_METADATA_EVENTS.has(ids.eventType)) return metadata;
+	const next = { ...metadata };
+	if (ids.gclid) next.gclid = ids.gclid;
+	if (ids.utm_source) next.utm_source = ids.utm_source;
+	if (ids.utm_medium) next.utm_medium = ids.utm_medium;
+	if (ids.utm_campaign) next.utm_campaign = ids.utm_campaign;
+	if (ids.utm_content) next.utm_content = ids.utm_content;
+	if (ids.utm_term) next.utm_term = ids.utm_term;
+	return next;
+}
+
 /** Keep allowlisted metadata. Drop names, phones, emails, and every other key. */
 export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (!input || typeof input !== "object" || Array.isArray(input)) return {};
@@ -156,6 +242,30 @@ export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (seconds != null) metadata.time_on_page_seconds = seconds;
 	const error = metaText(record.error, ERROR_MAX);
 	if (error) metadata.error = error;
+	const reason = metaText(record.reason, REASON_MAX);
+	if (reason) metadata.reason = reason;
+	if (typeof record.ua_family === "string" && UA_FAMILIES.has(record.ua_family)) {
+		metadata.ua_family = record.ua_family as SiteEventMetadata["ua_family"];
+	}
+	if (typeof record.form === "string" && PARTIAL_FORM_RE.test(record.form)) {
+		metadata.form = record.form;
+	}
+	const watchSeconds = pageSeconds(record.watch_seconds);
+	if (watchSeconds != null) metadata.watch_seconds = watchSeconds;
+	const videoDuration = videoDurationSeconds(record.video_duration);
+	if (videoDuration != null) metadata.video_duration = videoDuration;
+	if (typeof record.muted === "boolean") metadata.muted = record.muted;
+	if (typeof record.autoplay === "boolean") metadata.autoplay = record.autoplay;
+	const utmSource = metaText(record.utm_source, ATTR_MAX);
+	if (utmSource) metadata.utm_source = utmSource;
+	const utmMedium = metaText(record.utm_medium, ATTR_MAX);
+	if (utmMedium) metadata.utm_medium = utmMedium;
+	const utmCampaign = metaText(record.utm_campaign, ATTR_MAX);
+	if (utmCampaign) metadata.utm_campaign = utmCampaign;
+	const utmContent = metaText(record.utm_content, ATTR_MAX);
+	if (utmContent) metadata.utm_content = utmContent;
+	const utmTerm = utmTermValue(record.utm_term);
+	if (utmTerm) metadata.utm_term = utmTerm;
 	const gclid = clickIdValue(record.gclid);
 	if (gclid) metadata.gclid = gclid;
 	const gbraid = clickIdValue(record.gbraid);
@@ -187,7 +297,7 @@ export function siteEventFromLocation(
 		utm_medium: url.searchParams.get("utm_medium"),
 		utm_campaign: url.searchParams.get("utm_campaign"),
 		utm_content: url.searchParams.get("utm_content"),
-		utm_term: url.searchParams.get("utm_term"),
+		utm_term: utmTermValue(url.searchParams.get("utm_term")),
 		referrer: scrubReferrer(referrer),
 	});
 	if (!parsed.ok || parsed.skipped) return null;
@@ -222,6 +332,14 @@ function attributionValue(value: unknown): string | null {
 	const boundedValue = bounded(value, ATTR_MAX);
 	if (!boundedValue.ok) return null;
 	return cleanOptional(boundedValue.value);
+}
+
+/** Trim, drop blanks, and clip to the site_events.utm_term column (200). */
+export function utmTermValue(value: unknown): string | null {
+	if (typeof value !== "string") return null;
+	const trimmed = value.trim();
+	if (!trimmed) return null;
+	return cleanOptional(trimmed.slice(0, UTM_TERM_MAX));
 }
 
 /** Click ids are not phone numbers. A digit-heavy gclid must not be dropped. */
@@ -287,4 +405,11 @@ function pageSeconds(value: unknown): number | null {
 	const whole = Math.round(number);
 	if (whole < 0 || whole > 86400) return null;
 	return whole;
+}
+
+/** Seller video length can be fractional, such as the 30.5s v4m cut. */
+function videoDurationSeconds(value: unknown): number | null {
+	const number = typeof value === "number" ? value : typeof value === "string" && /^\d+(\.\d+)?$/.test(value) ? Number(value) : NaN;
+	if (!Number.isFinite(number) || number <= 0 || number > 86400) return null;
+	return Math.round(number * 10) / 10;
 }

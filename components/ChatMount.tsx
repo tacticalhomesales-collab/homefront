@@ -20,6 +20,8 @@ export default function ChatMount() {
 		const win = window as ChatWindow;
 		const start = () => {
 			if (!alive) return;
+			const path = window.location.pathname;
+			if (path === "/report" || path.startsWith("/report/")) return;
 			if (started) {
 				if (win.__hfChatWanted && win.__hfChatOpen) win.__hfChatOpen();
 				return;

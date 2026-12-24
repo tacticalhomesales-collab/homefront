@@ -3,48 +3,61 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { logSiteEvent, prepareContactTracking } from "@/lib/contactTracking";
+import {
+	claimPageExit,
+	noteScrollDepth,
+	pageExitDetails,
+	pageViewKey,
+	shouldTrackPublicPage,
+	startPageView,
+	type PageViewState,
+} from "@/lib/pageEngagement";
 
-/** Records a page view on each URL, and the first focus in a form. */
+function currentHref(): string {
+	return window.location.href;
+}
+
+function flushPageExit(view: PageViewState | null) {
+	if (!view || !claimPageExit(view)) return;
+	logSiteEvent("page_exit", pageExitDetails(view, performance.now()), { href: view.href });
+}
+
+/** Records a page view on each URL, scroll depth and time on page, and the first focus in a form. */
 export default function SiteEventTracker() {
 	const pathname = usePathname();
 	const search = useSearchParams();
 	const searchKey = search.toString();
 	const startedForms = useRef<WeakSet<Element>>(new WeakSet());
-
-	const startedKey = useRef("");
-	const startedAt = useRef(0);
+	const viewRef = useRef<PageViewState | null>(null);
 
 	useEffect(() => {
 		prepareContactTracking();
+		const key = pageViewKey(pathname, searchKey);
+		if (viewRef.current && viewRef.current.key !== key) flushPageExit(viewRef.current);
+		if (!shouldTrackPublicPage(pathname)) return;
 		logSiteEvent("page_view");
 	}, [pathname, searchKey]);
 
 	useEffect(() => {
-		const offer = new URLSearchParams(searchKey).get("offer");
-		if (pathname !== "/consultation" || (offer !== "buyer" && offer !== "seller")) return;
-		const pageKey = `${pathname}|${offer}`;
-		if (startedKey.current !== pageKey) {
-			startedKey.current = pageKey;
-			startedAt.current = performance.now();
+		const key = pageViewKey(pathname, searchKey);
+		if (viewRef.current && viewRef.current.key !== key) flushPageExit(viewRef.current);
+		if (!shouldTrackPublicPage(pathname)) {
+			viewRef.current = null;
+			return;
 		}
-		const sentDepths = new Set<number>();
-		let exited = false;
+		if (!viewRef.current || viewRef.current.key !== key || viewRef.current.exited) {
+			viewRef.current = startPageView(key, currentHref(), performance.now());
+		}
 		const reportScroll = () => {
+			const view = viewRef.current;
+			if (!view || view.exited || view.key !== key) return;
 			const root = document.documentElement;
-			const span = root.scrollHeight - window.innerHeight;
-			const ratio = span <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / span));
-			const percent = ratio * 100;
-			for (const depth of [25, 50, 75, 100] as const) {
-				if (sentDepths.has(depth) || percent + 0.5 < depth) continue;
-				sentDepths.add(depth);
-				logSiteEvent("scroll_depth", { scroll_depth: depth });
+			for (const depth of noteScrollDepth(view, window.scrollY, root.scrollHeight, window.innerHeight)) {
+				logSiteEvent("scroll_depth", { scroll_depth: depth }, { href: view.href });
 			}
 		};
 		const reportExit = () => {
-			if (exited) return;
-			exited = true;
-			const seconds = Math.max(0, Math.round((performance.now() - startedAt.current) / 1000));
-			logSiteEvent("page_exit", { time_on_page_seconds: seconds });
+			flushPageExit(viewRef.current);
 		};
 		const onVisibility = () => {
 			if (document.visibilityState === "hidden") reportExit();
@@ -62,6 +75,7 @@ export default function SiteEventTracker() {
 
 	useEffect(() => {
 		function onFocusIn(event: FocusEvent) {
+			if (!shouldTrackPublicPage(window.location.pathname)) return;
 			const target = event.target;
 			if (!(target instanceof Element)) return;
 			const form = target.closest("form");

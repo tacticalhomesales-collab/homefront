@@ -186,7 +186,9 @@ assert.equal(carousel.includes("z-[80]"), true);
 assert.equal(carousel.includes("type=\"checkbox\""), false);
 assert.equal(carousel.includes("zillow") || carousel.includes("redfin") || carousel.includes("Zillow") || carousel.includes("Redfin"), false);
 assert.equal(carousel.includes("LOCAL_LISTINGS_CONSENT"), true);
-assert.equal(carousel.lastIndexOf("LOCAL_LISTINGS_SUBMIT") < carousel.lastIndexOf("LOCAL_LISTINGS_CONSENT"), true);
+assert.equal(carousel.includes("LeadConsentShort"), true);
+assert.equal(carousel.includes("LeadFullTerms"), true);
+assert.equal(carousel.indexOf('id="listing-lead-consent"') < carousel.indexOf('{saving ? "Sending…" : LOCAL_LISTINGS_SUBMIT}'), true);
 
 assert.equal(homeHero.includes("/photos/team-four.jpg"), true);
 assert.equal(homeHero.includes("LocalListingsCarousel"), false);

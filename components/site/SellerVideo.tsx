@@ -1,0 +1,335 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { trackGa4Event } from "@/lib/contactTracking";
+import {
+	SELLER_VIDEO_AUTOPLAY_MUTED_EVENT,
+	SELLER_VIDEO_AUTOPLAY_SOUND_EVENT,
+	SELLER_VIDEO_COMPLETE_EVENT,
+	SELLER_VIDEO_MUTE,
+	SELLER_VIDEO_PLAY,
+	SELLER_VIDEO_PLAY_EVENT,
+	SELLER_VIDEO_POSTER,
+	SELLER_VIDEO_POSTER_HEIGHT,
+	SELLER_VIDEO_POSTER_WIDTH,
+	SELLER_VIDEO_PROGRESS_EVENT,
+	SELLER_VIDEO_REPLAY,
+	SELLER_VIDEO_SRC,
+	SELLER_VIDEO_TAP_FOR_SOUND,
+	SELLER_VIDEO_UNMUTE_EVENT,
+	emptySellerVideoWatchClock,
+	noteSellerVideoWatch,
+	shouldSendSellerVideoProgress,
+	type SellerVideoSiteEvent,
+} from "@/lib/sellerVideo";
+import { logSellerVideoSiteEvent, snapshotFromVideo } from "@/lib/sellerVideoEvents";
+
+const RESTART_UNDER_SECONDS = 3;
+
+function subscribeReducedMotion(onStoreChange: () => void) {
+	const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+	media.addEventListener("change", onStoreChange);
+	return () => media.removeEventListener("change", onStoreChange);
+}
+
+function reducedMotionSnapshot() {
+	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export default function SellerVideo() {
+	const videoRef = useRef<HTMLVideoElement>(null);
+	const playSent = useRef(false);
+	const completeSent = useRef(false);
+	const autoplayPathSent = useRef(false);
+	const soundLocked = useRef(false);
+	const autoplayStarted = useRef(false);
+	const watchClock = useRef(emptySellerVideoWatchClock());
+	const lastProgressSent = useRef<number | null>(null);
+	const reducedMotion = useSyncExternalStore(subscribeReducedMotion, reducedMotionSnapshot, () => false);
+	const [started, setStarted] = useState(false);
+	const [muted, setMuted] = useState(false);
+	const [ended, setEnded] = useState(false);
+	const [needsSoundTap, setNeedsSoundTap] = useState(false);
+	const [autoplayFailed, setAutoplayFailed] = useState(false);
+
+	function sampleWatch() {
+		const video = videoRef.current;
+		if (!video) return;
+		watchClock.current = noteSellerVideoWatch(watchClock.current, video.currentTime);
+	}
+
+	function currentSnapshot() {
+		sampleWatch();
+		return snapshotFromVideo(videoRef.current, watchClock.current.watched, autoplayStarted.current);
+	}
+
+	function logVideoEvent(eventType: SellerVideoSiteEvent) {
+		logSellerVideoSiteEvent(eventType, currentSnapshot());
+	}
+
+	function flushWatchProgress() {
+		const snapshot = currentSnapshot();
+		if (!shouldSendSellerVideoProgress(lastProgressSent.current, snapshot.watch_seconds)) return;
+		lastProgressSent.current = snapshot.watch_seconds;
+		logSellerVideoSiteEvent(SELLER_VIDEO_PROGRESS_EVENT, snapshot);
+	}
+
+	function markPlay() {
+		setStarted(true);
+		setEnded(false);
+		if (!playSent.current) {
+			playSent.current = true;
+			trackGa4Event(SELLER_VIDEO_PLAY_EVENT);
+			logVideoEvent(SELLER_VIDEO_PLAY_EVENT);
+		}
+	}
+
+	function trackAutoplayPath(withSound: boolean) {
+		if (autoplayPathSent.current) return;
+		autoplayPathSent.current = true;
+		autoplayStarted.current = true;
+		trackGa4Event(withSound ? SELLER_VIDEO_AUTOPLAY_SOUND_EVENT : SELLER_VIDEO_AUTOPLAY_MUTED_EVENT);
+		logVideoEvent(withSound ? SELLER_VIDEO_AUTOPLAY_SOUND_EVENT : SELLER_VIDEO_AUTOPLAY_MUTED_EVENT);
+	}
+
+	async function playMutedFallback(video: HTMLVideoElement) {
+		video.muted = true;
+		setMuted(true);
+		setNeedsSoundTap(true);
+		try {
+			await video.play();
+			markPlay();
+			trackAutoplayPath(false);
+		} catch {
+			setStarted(false);
+			setAutoplayFailed(true);
+			trackAutoplayPath(false);
+		}
+	}
+
+	useEffect(() => {
+		const video = videoRef.current;
+		if (!video) return;
+		if (reducedMotion) {
+			video.pause();
+			return;
+		}
+		let cancelled = false;
+		autoplayStarted.current = true;
+		video.muted = false;
+		setMuted(false);
+		const attempt = video.play();
+		if (!attempt) return;
+		void attempt
+			.then(() => {
+				if (cancelled) return;
+				soundLocked.current = true;
+				setNeedsSoundTap(false);
+				setMuted(false);
+				markPlay();
+				trackAutoplayPath(true);
+			})
+			.catch((error: unknown) => {
+				if (cancelled) return;
+				if (error instanceof DOMException && error.name === "AbortError") return;
+				if (error instanceof DOMException && error.name !== "NotAllowedError") {
+					setStarted(false);
+					setAutoplayFailed(true);
+					return;
+				}
+				void playMutedFallback(video);
+			});
+		return () => {
+			cancelled = true;
+			flushWatchProgress();
+		};
+		// Autoplay is started once per motion preference. Play helpers close over refs.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [reducedMotion]);
+
+	useEffect(() => {
+		if (!needsSoundTap || soundLocked.current) return;
+
+		function unlockFromGesture() {
+			const video = videoRef.current;
+			if (!video || soundLocked.current) return;
+			soundLocked.current = true;
+			if (video.currentTime < RESTART_UNDER_SECONDS) video.currentTime = 0;
+			video.muted = false;
+			setMuted(false);
+			setNeedsSoundTap(false);
+			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			logVideoEvent(SELLER_VIDEO_UNMUTE_EVENT);
+			void video
+				.play()
+				.then(() => markPlay())
+				.catch(() => {
+					// A later tap on the video controls can start playback again.
+				});
+		}
+
+		window.addEventListener("pointerdown", unlockFromGesture);
+		window.addEventListener("touchend", unlockFromGesture);
+		window.addEventListener("keydown", unlockFromGesture);
+		return () => {
+			window.removeEventListener("pointerdown", unlockFromGesture);
+			window.removeEventListener("touchend", unlockFromGesture);
+			window.removeEventListener("keydown", unlockFromGesture);
+		};
+		// Unlock helpers close over refs. Rebind only when the sound tap is showing.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [needsSoundTap]);
+
+	useEffect(() => {
+		const flushIfHidden = () => {
+			if (document.visibilityState === "hidden") flushWatchProgress();
+		};
+		window.addEventListener("pagehide", flushWatchProgress);
+		document.addEventListener("visibilitychange", flushIfHidden);
+		return () => {
+			window.removeEventListener("pagehide", flushWatchProgress);
+			document.removeEventListener("visibilitychange", flushIfHidden);
+			flushWatchProgress();
+		};
+		// Flush helpers read refs. Bind once for this video mount.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
+
+	async function playFromStart(withSound: boolean) {
+		const video = videoRef.current;
+		if (!video) return;
+		video.currentTime = 0;
+		video.muted = !withSound;
+		setMuted(!withSound);
+		if (withSound) {
+			soundLocked.current = true;
+			setNeedsSoundTap(false);
+		}
+		try {
+			await video.play();
+			markPlay();
+		} catch {
+			setStarted(false);
+		}
+	}
+
+	async function onSoundTap() {
+		const video = videoRef.current;
+		if (!video) return;
+		if (ended || video.ended) {
+			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			logVideoEvent(SELLER_VIDEO_UNMUTE_EVENT);
+			await playFromStart(true);
+			return;
+		}
+		if (needsSoundTap || video.muted) {
+			soundLocked.current = true;
+			if (video.currentTime < RESTART_UNDER_SECONDS) video.currentTime = 0;
+			video.muted = false;
+			setMuted(false);
+			setNeedsSoundTap(false);
+			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			logVideoEvent(SELLER_VIDEO_UNMUTE_EVENT);
+			try {
+				await video.play();
+				markPlay();
+			} catch {
+				setStarted(false);
+			}
+			return;
+		}
+		video.muted = true;
+		setMuted(true);
+	}
+
+	async function onPlayTap() {
+		await playFromStart(true);
+	}
+
+	async function onReplay() {
+		completeSent.current = false;
+		await playFromStart(!muted);
+	}
+
+	const showPoster = !started;
+	const showPlay = !started && !ended && (reducedMotion || autoplayFailed);
+
+	return (
+		<div className="mx-auto w-[min(100%,190px)] md:w-full md:max-w-[320px]" data-hf-seller-video="" data-hf-chat-obstacle="">
+			<div className="relative overflow-hidden rounded-[18px] border border-[#2b4568] bg-[#172840] shadow-xl">
+				<video
+					ref={videoRef}
+					className="mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-contain md:max-h-[70vh]"
+					poster={SELLER_VIDEO_POSTER}
+					muted={muted}
+					playsInline
+					preload="metadata"
+					controls={false}
+					onPlay={() => markPlay()}
+					onTimeUpdate={() => sampleWatch()}
+					onPause={() => flushWatchProgress()}
+					onEnded={() => {
+						setEnded(true);
+						setStarted(true);
+						if (!completeSent.current) {
+							completeSent.current = true;
+							trackGa4Event(SELLER_VIDEO_COMPLETE_EVENT);
+							logVideoEvent(SELLER_VIDEO_COMPLETE_EVENT);
+						}
+					}}
+				>
+					<source src={SELLER_VIDEO_SRC} type="video/mp4" />
+				</video>
+				{showPoster ? (
+					<Image
+						src={SELLER_VIDEO_POSTER}
+						alt="Kienan Wubs of HomeFront Realty Group introducing a free market analysis"
+						width={SELLER_VIDEO_POSTER_WIDTH}
+						height={SELLER_VIDEO_POSTER_HEIGHT}
+						priority
+						sizes="(min-width: 768px) 320px, 190px"
+						className="absolute inset-0 h-full w-full object-cover"
+					/>
+				) : null}
+				{showPlay ? (
+					<button
+						type="button"
+						onClick={() => void onPlayTap()}
+						className="absolute inset-0 z-10 flex items-center justify-center bg-black/25 text-white"
+						aria-label={SELLER_VIDEO_PLAY}
+					>
+						<span className="rounded-full bg-[#fbbf24] px-4 py-2 text-[14px] font-extrabold text-[#101c2e]">{SELLER_VIDEO_PLAY}</span>
+					</button>
+				) : null}
+				{ended ? (
+					<button
+						type="button"
+						onClick={() => void onReplay()}
+						className="absolute bottom-3 left-3 z-20 rounded-full bg-[#fbbf24] px-3 py-2 text-[13px] font-extrabold text-[#101c2e]"
+					>
+						{SELLER_VIDEO_REPLAY}
+					</button>
+				) : null}
+				{needsSoundTap && !ended ? (
+					<button
+						type="button"
+						onClick={() => void onSoundTap()}
+						className="absolute inset-x-2 bottom-3 z-20 flex min-h-12 items-center justify-center rounded-full bg-[#fbbf24] px-3 text-[15px] font-extrabold text-[#101c2e] shadow-[0_8px_20px_rgba(0,0,0,0.35)]"
+					>
+						{SELLER_VIDEO_TAP_FOR_SOUND}
+					</button>
+				) : null}
+				{!needsSoundTap && started && !ended ? (
+					<button
+						type="button"
+						onClick={() => void onSoundTap()}
+						className="absolute bottom-3 left-3 z-20 rounded-full bg-[#101c2e]/90 px-3 py-2 text-[13px] font-extrabold text-white ring-1 ring-[#38bdf8]"
+					>
+						{muted ? SELLER_VIDEO_TAP_FOR_SOUND : SELLER_VIDEO_MUTE}
+					</button>
+				) : null}
+			</div>
+		</div>
+	);
+}

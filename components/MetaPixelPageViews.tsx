@@ -24,6 +24,7 @@ export default function MetaPixelPageViews() {
 		const decision = nextMetaPageView(previousUrl.current, url);
 		previousUrl.current = decision.previousUrl;
 		if (!decision.track || test) return;
+		if (pathname === "/report" || (pathname || "").startsWith("/report/")) return;
 
 		if (sendPageView()) return;
 		const timer = window.setInterval(() => {

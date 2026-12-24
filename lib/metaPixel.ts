@@ -54,6 +54,8 @@ try {
   } else {
     try { hfTest = sessionStorage.getItem(${key}) === "1"; } catch (e) { hfTest = false; }
   }
+  var path = location.pathname || "";
+  if (path === "/report" || path.indexOf("/report/") === 0) return;
   if (hfTest || window.__hfMetaPixel) return;
   window.__hfMetaPixel = 1;
   !function(f,b,e,v,n,t,s)
