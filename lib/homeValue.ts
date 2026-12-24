@@ -50,6 +50,8 @@ export type PropertyRadarLookup = {
 	estimate: HomeValueEstimate | null;
 	specs: HomeValueSpecs | null;
 	specsLine: string | null;
+	matchedAddress?: string | null;
+	failReason?: "no match" | "API error" | null;
 };
 
 export type HomeValueAttribution = {
@@ -435,8 +437,26 @@ const US_STATES = new Set([
 	"WY",
 ]);
 
+const US_STATE_NAMES: Record<string, string> = {
+	ALABAMA: "AL", ALASKA: "AK", ARIZONA: "AZ", ARKANSAS: "AR", CALIFORNIA: "CA",
+	COLORADO: "CO", CONNECTICUT: "CT", DELAWARE: "DE", "DISTRICT OF COLUMBIA": "DC",
+	FLORIDA: "FL", GEORGIA: "GA", HAWAII: "HI", IDAHO: "ID", ILLINOIS: "IL",
+	INDIANA: "IN", IOWA: "IA", KANSAS: "KS", KENTUCKY: "KY", LOUISIANA: "LA",
+	MAINE: "ME", MARYLAND: "MD", MASSACHUSETTS: "MA", MICHIGAN: "MI", MINNESOTA: "MN",
+	MISSISSIPPI: "MS", MISSOURI: "MO", MONTANA: "MT", NEBRASKA: "NE", NEVADA: "NV",
+	"NEW HAMPSHIRE": "NH", "NEW JERSEY": "NJ", "NEW MEXICO": "NM", "NEW YORK": "NY",
+	"NORTH CAROLINA": "NC", "NORTH DAKOTA": "ND", OHIO: "OH", OKLAHOMA: "OK",
+	OREGON: "OR", PENNSYLVANIA: "PA", "RHODE ISLAND": "RI", "SOUTH CAROLINA": "SC",
+	"SOUTH DAKOTA": "SD", TENNESSEE: "TN", TEXAS: "TX", UTAH: "UT", VERMONT: "VT",
+	VIRGINIA: "VA", WASHINGTON: "WA", "WEST VIRGINIA": "WV", WISCONSIN: "WI",
+	WYOMING: "WY",
+};
+
+const US_STATE_NAME_LIST = Object.keys(US_STATE_NAMES).sort((a, b) => b.length - a.length);
+
 const STREET_SUFFIX_VALUES = new Set(Object.values(STREET_SUFFIXES));
 const STREET_DIRECTION_VALUES = new Set(Object.values(STREET_DIRECTIONS));
+const SUGGEST_FUZZY_RETRY_MAX = 2;
 
 /** US state from a normalized address, using a real state code rather than a street suffix. */
 export function usStateFromAddress(raw: string): string | null {
@@ -445,6 +465,20 @@ export function usStateFromAddress(raw: string): string | null {
 	if (withZip && US_STATES.has(withZip[1])) return withZip[1];
 	const atEnd = normalized.match(/\b([A-Z]{2})$/);
 	if (atEnd && US_STATES.has(atEnd[1])) return atEnd[1];
+	const upper = normalized.toUpperCase();
+	for (const name of US_STATE_NAME_LIST) {
+		if (upper === name || upper.endsWith(` ${name}`) || new RegExp(`\\b${name}\\s+\\d{5}$`).test(upper)) {
+			return US_STATE_NAMES[name] || null;
+		}
+	}
+	return null;
+}
+
+function trailingStateName(raw: string): string | null {
+	const upper = normalizeSellerAddress(raw).toUpperCase().replace(/\s+\d{5}$/, "");
+	for (const name of US_STATE_NAME_LIST) {
+		if (upper === name || upper.endsWith(` ${name}`)) return name;
+	}
 	return null;
 }
 
@@ -479,7 +513,16 @@ export function extractSellerStreet(raw: string): { withSuffix: string; withoutS
 	let strippedRegion = false;
 	while (tokens.length > 2) {
 		const last = tokens[tokens.length - 1] || "";
-		if (/^\d{5}$/.test(last) || US_STATES.has(last) || CITY_FIXES[last.toLowerCase()] || last === "Fallbrook") {
+		const lastTwo = tokens.length > 3 ? `${tokens[tokens.length - 2]} ${last}` : "";
+		if (
+			/^\d{5}$/.test(last) ||
+			US_STATES.has(last) ||
+			CITY_FIXES[last.toLowerCase()] ||
+			last === "Fallbrook" ||
+			US_STATE_NAMES[last.toUpperCase()] ||
+			(lastTwo && US_STATE_NAMES[lastTwo.toUpperCase()])
+		) {
+			if (lastTwo && US_STATE_NAMES[lastTwo.toUpperCase()] && !US_STATE_NAMES[last.toUpperCase()]) tokens.pop();
 			tokens.pop();
 			strippedRegion = true;
 		} else break;
@@ -600,14 +643,14 @@ export async function fetchPropertyRadarSuggestions(
 		const key = attempt.toLowerCase();
 		if (attempt.length < 4 || seen.has(key)) continue;
 		seen.add(key);
-		const payload = await requestPropertyRadarSuggestionPayload(attempt, propertyRadarSuggestionCriteria(input), apiKey, fetchImpl);
-		const suggestions = rankAddressSuggestions(usAddressSuggestions(listPropertyRadarSuggestions(payload)), input);
+		const suggestions = await suggestionsForAttempt(attempt, input, apiKey, fetchImpl);
 		const exact = house ? suggestions.filter((item) => houseNumber(item.address) === house) : suggestions;
-		if (exact.length) return exact;
+		if (exact.length) return preferLocalSuggestions(exact, input);
 		if (!house && suggestions.length) return suggestions;
-		if (attempt === streetNameQuery(street.withoutSuffix) && suggestions.length) return suggestions;
 	}
-	return [];
+	if (!house) return [];
+	const fuzzy = await fuzzyHouseSuggestions(input, seen, apiKey, fetchImpl);
+	return fuzzy;
 }
 
 function houseNumber(value: string): string | null {
@@ -624,6 +667,128 @@ function usAddressSuggestions(suggestions: AddressSuggestion[]): AddressSuggesti
 		const state = suggestionState(item);
 		return state == null || US_STATES.has(state);
 	});
+}
+
+function typedStateSuggestions(suggestions: AddressSuggestion[], query: string): AddressSuggestion[] {
+	const queryState = usStateFromAddress(query);
+	const local = usAddressSuggestions(suggestions);
+	if (!queryState) return local;
+	return local.filter((item) => {
+		const state = suggestionState(item);
+		return state == null || state === queryState;
+	});
+}
+
+export function cityFromAddress(raw: string): string | null {
+	const normalized = normalizeSellerAddress(raw);
+	const street = extractSellerStreet(normalized);
+	let rest = normalized;
+	const withSuffix = street.withSuffix;
+	if (withSuffix && rest.toUpperCase().startsWith(withSuffix.toUpperCase())) {
+		rest = rest.slice(withSuffix.length).trim();
+	} else if (street.withoutSuffix && rest.toUpperCase().startsWith(street.withoutSuffix.toUpperCase())) {
+		rest = rest.slice(street.withoutSuffix.length).trim();
+	}
+	rest = rest.replace(/\b\d{5}(?:-\d{4})?\b/g, " ").replace(/\s+/g, " ").trim();
+	const state = usStateFromAddress(normalized);
+	if (state) rest = rest.replace(new RegExp(`\\b${state}\\b`, "i"), " ").replace(/\s+/g, " ").trim();
+	const stateName = trailingStateName(normalized);
+	if (stateName) rest = rest.replace(new RegExp(`\\b${stateName}\\b`, "i"), " ").replace(/\s+/g, " ").trim();
+	return rest || null;
+}
+
+function suggestionCity(suggestion: AddressSuggestion): string | null {
+	const criteriaCity = suggestion.criteria?.find((entry) => entry.name === "City")?.value;
+	const fromCriteria = Array.isArray(criteriaCity) ? String(criteriaCity[0] || "").trim() : "";
+	if (fromCriteria) return fromCriteria;
+	return cityFromAddress(suggestion.label || suggestion.address);
+}
+
+function sameCity(left: string | null, right: string | null): boolean {
+	if (!left || !right) return false;
+	return left.replace(/\s+/g, " ").trim().toUpperCase() === right.replace(/\s+/g, " ").trim().toUpperCase();
+}
+
+function preferLocalSuggestions(suggestions: AddressSuggestion[], query: string): AddressSuggestion[] {
+	const city = cityFromAddress(query);
+	const state = usStateFromAddress(query);
+	const local = suggestions.filter((item) => {
+		const itemState = suggestionState(item);
+		if (state && itemState && itemState !== state) return false;
+		if (city && suggestionCity(item) && !sameCity(city, suggestionCity(item))) return false;
+		return true;
+	});
+	return rankAddressSuggestions(local.length ? local : suggestions, query);
+}
+
+async function suggestionsForAttempt(
+	attempt: string,
+	query: string,
+	apiKey: string,
+	fetchImpl: typeof fetch,
+): Promise<AddressSuggestion[]> {
+	const payload = await requestPropertyRadarSuggestionPayload(attempt, propertyRadarSuggestionCriteria(query), apiKey, fetchImpl);
+	return rankAddressSuggestions(typedStateSuggestions(listPropertyRadarSuggestions(payload), query), query);
+}
+
+function streetNameTokens(withoutSuffix: string): string[] {
+	return withoutSuffix.replace(/^\d+[A-Za-z]?\s+/, "").trim().split(" ").filter(Boolean);
+}
+
+function streetSpellingVariants(streetName: string): string[] {
+	const token = streetName.trim();
+	if (token.length < 4) return [];
+	const variants: string[] = [];
+	if (/[bcdfghjklmnpqrstvwxz]y$/i.test(token)) variants.push(`${token.slice(0, -1)}ey`);
+	if (/ey$/i.test(token) && token.length > 4) variants.push(`${token.slice(0, -2)}y`);
+	if (/ie$/i.test(token) && token.length > 4) variants.push(`${token.slice(0, -2)}y`);
+	return [...new Set(variants.map((item) => item.replace(/\b([a-z])/g, (letter) => letter.toUpperCase())))].filter(
+		(item) => item.toLowerCase() !== token.toLowerCase(),
+	);
+}
+
+function fuzzyRetryQueries(query: string): string[] {
+	const input = normalizeSellerAddress(query);
+	const street = extractSellerStreet(input);
+	const house = houseNumber(input);
+	const city = cityFromAddress(input);
+	const state = usStateFromAddress(input);
+	const zip = input.match(/\b(\d{5})\b/)?.[1] || "";
+	const suffix = street.withSuffix !== street.withoutSuffix ? street.withSuffix.slice(street.withoutSuffix.length).trim() : "";
+	const nameTokens = streetNameTokens(street.withoutSuffix);
+	const streetName = nameTokens[nameTokens.length - 1] || "";
+	const prefix = nameTokens.slice(0, -1).join(" ");
+	const queries: string[] = [];
+	const variant = streetSpellingVariants(streetName)[0];
+	if (house && variant) {
+		queries.push([house, prefix, variant, suffix, city, state, zip].filter(Boolean).join(" "));
+	}
+	if (house && (city || zip)) {
+		queries.push([house, city, state, zip].filter(Boolean).join(" "));
+	}
+	return queries.filter((item) => item.length >= 4).slice(0, SUGGEST_FUZZY_RETRY_MAX);
+}
+
+async function fuzzyHouseSuggestions(
+	query: string,
+	seen: Set<string>,
+	apiKey: string,
+	fetchImpl: typeof fetch,
+): Promise<AddressSuggestion[]> {
+	const house = houseNumber(query);
+	if (!house) return [];
+	let extras = 0;
+	for (const attempt of fuzzyRetryQueries(query)) {
+		if (extras >= SUGGEST_FUZZY_RETRY_MAX) break;
+		const key = attempt.toLowerCase();
+		if (seen.has(key)) continue;
+		seen.add(key);
+		extras += 1;
+		const suggestions = await suggestionsForAttempt(attempt, query, apiKey, fetchImpl);
+		const exact = suggestions.filter((item) => houseNumber(item.address) === house);
+		if (exact.length) return preferLocalSuggestions(exact, query);
+	}
+	return [];
 }
 
 export function rankAddressSuggestions(suggestions: AddressSuggestion[], query: string): AddressSuggestion[] {
@@ -666,11 +831,12 @@ export async function fetchPropertyRadarLookup(
 ): Promise<PropertyRadarLookup> {
 	const cached = readLookupCache(radarId ? `${address}|${radarId}` : address);
 	if (cached) return cached;
-	const empty: PropertyRadarLookup = { estimate: null, specs: null, specsLine: null };
+	const empty: PropertyRadarLookup = { estimate: null, specs: null, specsLine: null, matchedAddress: null, failReason: "API error" };
 	try {
 		const pickedId = parseRadarId(radarId || "");
 		const suggestion = pickedId ? null : await fetchPropertyRadarSuggestion(address, apiKey, fetchImpl);
 		const lookupId = pickedId || suggestion?.radarId || null;
+		const matchedAddress = suggestion?.label || (pickedId ? address : null);
 		const payload = lookupId
 			? await fetchPropertyRadarJson(propertyRadarPropertyUrl(lookupId), apiKey, fetchImpl, { method: "GET" })
 			: await fetchPropertyRadarJson(PROPERTYRADAR_LOOKUP_URL, apiKey, fetchImpl, {
@@ -679,7 +845,7 @@ export async function fetchPropertyRadarLookup(
 						Criteria: suggestion?.criteria ?? propertyRadarCriteria(address),
 					}),
 				});
-		if (!payload) return empty;
+		if (!payload) return { ...empty, matchedAddress, failReason: suggestion || pickedId ? "API error" : "no match" };
 		const avm = parsePropertyRadarAvm(payload);
 		const specs = parsePropertyRadarSpecs(payload);
 		const estimate = avm == null ? null : rangeFromAvm(avm);
@@ -691,7 +857,13 @@ export async function fetchPropertyRadarLookup(
 			const total = typeof record?.totalResultCount === "number" ? record.totalResultCount : "unknown";
 			console.error(`[home-value] propertyradar no_avm results=${count} total=${total}`);
 		}
-		const lookup = { estimate, specs, specsLine: formatPropertySpecs(specs) };
+		const lookup: PropertyRadarLookup = {
+			estimate,
+			specs,
+			specsLine: formatPropertySpecs(specs),
+			matchedAddress,
+			failReason: estimate ? null : "no match",
+		};
 		if (estimate || specs) writeLookupCache(radarId ? `${address}|${radarId}` : address, lookup);
 		return lookup;
 	} catch (error) {
@@ -709,14 +881,21 @@ async function fetchPropertyRadarSuggestion(
 	const street = extractSellerStreet(normalized);
 	const attempts = [normalized, street.withSuffix, street.withoutSuffix];
 	const seen = new Set<string>();
+	const house = houseNumber(normalized);
 	for (const attempt of attempts) {
 		const key = attempt.toLowerCase();
 		if (attempt.length < 4 || seen.has(key)) continue;
 		seen.add(key);
-		const payload = await requestPropertyRadarSuggestionPayload(attempt, propertyRadarSuggestionCriteria(normalized), apiKey, fetchImpl);
-		const house = houseNumber(normalized);
-		const matches = usAddressSuggestions(listPropertyRadarSuggestions(payload)).filter((item) => !house || houseNumber(item.address) === house);
-		const best = pickBestAddressSuggestion(matches, normalized);
+		const matches = (await suggestionsForAttempt(attempt, normalized, apiKey, fetchImpl)).filter(
+			(item) => !house || houseNumber(item.address) === house,
+		);
+		const local = preferLocalSuggestions(matches, normalized);
+		const best = pickBestAddressSuggestion(local, normalized);
+		if (best) return { radarId: best.radarId, criteria: best.criteria, label: best.label };
+	}
+	if (house) {
+		const fuzzy = await fuzzyHouseSuggestions(normalized, seen, apiKey, fetchImpl);
+		const best = pickBestAddressSuggestion(fuzzy, normalized);
 		if (best) return { radarId: best.radarId, criteria: best.criteria, label: best.label };
 	}
 	console.error("[home-value] propertyradar suggest empty");
@@ -826,7 +1005,14 @@ export async function resolveHomeValueEstimate(
 	env: HomeValueEnv,
 	fetchImpl: typeof fetch = fetch,
 	radarId?: string | null,
-): Promise<{ provider: HomeValueProvider; estimate: HomeValueEstimate | null; specs: HomeValueSpecs | null; specsLine: string | null }> {
+): Promise<{
+	provider: HomeValueProvider;
+	estimate: HomeValueEstimate | null;
+	specs: HomeValueSpecs | null;
+	specsLine: string | null;
+	matchedAddress?: string | null;
+	failReason?: "no match" | "API error" | null;
+}> {
 	const provider = selectHomeValueProvider(env);
 	if (provider === "propertyradar") {
 		const lookup = await fetchPropertyRadarLookup(address, env.PROPERTYRADAR_API_KEY!.trim(), fetchImpl, radarId);
@@ -836,7 +1022,7 @@ export async function resolveHomeValueEstimate(
 		const specs = previewSampleSpecs();
 		return { provider, estimate: previewSampleEstimate(), specs, specsLine: formatPropertySpecs(specs) };
 	}
-	return { provider, estimate: null, specs: null, specsLine: null };
+	return { provider, estimate: null, specs: null, specsLine: null, matchedAddress: null, failReason: "API error" };
 }
 
 const sharedHomeValueLimiter = createRateLimiter();

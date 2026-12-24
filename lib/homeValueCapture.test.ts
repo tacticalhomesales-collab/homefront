@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { homeValueLeadRow, parseHomeValueRequest } from "./homeValue";
 import { handleHomeValueRequest, resetHomeValueCaptureCache } from "./homeValueApi";
+import { resetEstimateFailedAlertCache } from "./estimateFailedAlert";
 import {
 	canEnrichHomeValueLead,
 	homeValueLeadMatchesCapture,
@@ -103,6 +104,7 @@ function request(body: unknown, url = "https://www.thehomefront.ai/api/home-valu
 
 async function runHandlerTests() {
 	resetHomeValueCaptureCache();
+	resetEstimateFailedAlertCache();
 	const saved: unknown[] = [];
 	const alerts: string[] = [];
 	let lookups = 0;

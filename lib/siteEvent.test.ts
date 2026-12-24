@@ -45,6 +45,39 @@ const rejected = parseSiteEvent({ event_type: "purchase", path: "/" });
 assert.equal(rejected.ok, false);
 if (!rejected.ok) assert.equal(rejected.error, "invalid_event");
 
+const estimateClick = parseSiteEvent({
+	event_type: "estimate_clicked",
+	path: "/consultation",
+	metadata: {
+		session_id: "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83",
+		offer: "seller",
+		name: "Ada",
+		phone: "4425550100",
+		email: "ada@example.com",
+		address: "1377 Maloney St",
+		notes: "secret",
+		lead_name: "Ada",
+		lead_phone: "4425550100",
+		lead_email: "ada@example.com",
+	},
+});
+assert.equal(estimateClick.ok && !estimateClick.skipped && estimateClick.row.event_type, "estimate_clicked");
+assert.equal(estimateClick.ok && !estimateClick.skipped && estimateClick.row.metadata.session_id, "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83");
+assert.equal(estimateClick.ok && !estimateClick.skipped && "name" in estimateClick.row.metadata, false);
+assert.equal(estimateClick.ok && !estimateClick.skipped && "phone" in estimateClick.row.metadata, false);
+assert.equal(estimateClick.ok && !estimateClick.skipped && "email" in estimateClick.row.metadata, false);
+assert.equal(estimateClick.ok && !estimateClick.skipped && "address" in estimateClick.row.metadata, false);
+assert.equal(JSON.stringify(estimateClick).includes("Ada"), false);
+assert.equal(JSON.stringify(estimateClick).includes("Maloney"), false);
+
+const estimateFail = parseSiteEvent({
+	event_type: "estimate_failed",
+	path: "/consultation",
+	metadata: { session_id: "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83", error: "no_estimate", offer: "seller" },
+});
+assert.equal(estimateFail.ok && !estimateFail.skipped && estimateFail.row.event_type, "estimate_failed");
+assert.equal(estimateFail.ok && !estimateFail.skipped && estimateFail.row.metadata.error, "no_estimate");
+
 const oneTap = parseSiteEvent({
 	event_type: "one_tap_suppressed",
 	path: "/consultation",
