@@ -493,6 +493,7 @@ export default function SellerLeadForm({
 		looking.current = true;
 		setError("");
 		setDidYouMean(null);
+		setSuggestOpen(false);
 		if (!selectedRadarId) {
 			try {
 				const next = await loadAddressSuggestions(propertyAddress);
@@ -726,7 +727,7 @@ export default function SellerLeadForm({
 						<ul
 							id="seller-address-suggest"
 							role="listbox"
-							className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-[18px] border border-white/10 bg-white py-1 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
+							className="relative z-20 mt-1 max-h-64 w-full overflow-auto rounded-[18px] border border-white/10 bg-white py-1 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
 						>
 							{suggestions.map((suggestion, index) => (
 								<li key={`${suggestion.radarId || suggestion.address}-${index}`} role="option" aria-selected={index === activeSuggestion}>
@@ -837,7 +838,7 @@ export default function SellerLeadForm({
 						<ul
 							id="seller-address-suggest"
 							role="listbox"
-							className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-[18px] border border-white/10 bg-white py-1 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
+							className="relative z-20 mt-1 max-h-64 w-full overflow-auto rounded-[18px] border border-white/10 bg-white py-1 text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
 						>
 							{suggestions.map((suggestion, index) => (
 								<li key={`${suggestion.radarId || suggestion.address}-${index}`} role="option" aria-selected={index === activeSuggestion}>
