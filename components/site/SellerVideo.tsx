@@ -116,6 +116,7 @@ export default function SellerVideo() {
 			return;
 		}
 		let cancelled = false;
+		autoplayStarted.current = true;
 		video.muted = false;
 		setMuted(false);
 		const attempt = video.play();
