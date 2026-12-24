@@ -50,6 +50,8 @@ export type PropertyRadarLookup = {
 	estimate: HomeValueEstimate | null;
 	specs: HomeValueSpecs | null;
 	specsLine: string | null;
+	matchedAddress?: string | null;
+	failReason?: "no match" | "API error" | null;
 };
 
 export type HomeValueAttribution = {
@@ -829,11 +831,12 @@ export async function fetchPropertyRadarLookup(
 ): Promise<PropertyRadarLookup> {
 	const cached = readLookupCache(radarId ? `${address}|${radarId}` : address);
 	if (cached) return cached;
-	const empty: PropertyRadarLookup = { estimate: null, specs: null, specsLine: null };
+	const empty: PropertyRadarLookup = { estimate: null, specs: null, specsLine: null, matchedAddress: null, failReason: "API error" };
 	try {
 		const pickedId = parseRadarId(radarId || "");
 		const suggestion = pickedId ? null : await fetchPropertyRadarSuggestion(address, apiKey, fetchImpl);
 		const lookupId = pickedId || suggestion?.radarId || null;
+		const matchedAddress = suggestion?.label || (pickedId ? address : null);
 		const payload = lookupId
 			? await fetchPropertyRadarJson(propertyRadarPropertyUrl(lookupId), apiKey, fetchImpl, { method: "GET" })
 			: await fetchPropertyRadarJson(PROPERTYRADAR_LOOKUP_URL, apiKey, fetchImpl, {
@@ -842,7 +845,7 @@ export async function fetchPropertyRadarLookup(
 						Criteria: suggestion?.criteria ?? propertyRadarCriteria(address),
 					}),
 				});
-		if (!payload) return empty;
+		if (!payload) return { ...empty, matchedAddress, failReason: suggestion || pickedId ? "API error" : "no match" };
 		const avm = parsePropertyRadarAvm(payload);
 		const specs = parsePropertyRadarSpecs(payload);
 		const estimate = avm == null ? null : rangeFromAvm(avm);
@@ -854,7 +857,13 @@ export async function fetchPropertyRadarLookup(
 			const total = typeof record?.totalResultCount === "number" ? record.totalResultCount : "unknown";
 			console.error(`[home-value] propertyradar no_avm results=${count} total=${total}`);
 		}
-		const lookup = { estimate, specs, specsLine: formatPropertySpecs(specs) };
+		const lookup = {
+			estimate,
+			specs,
+			specsLine: formatPropertySpecs(specs),
+			matchedAddress,
+			failReason: estimate ? null : "no match",
+		};
 		if (estimate || specs) writeLookupCache(radarId ? `${address}|${radarId}` : address, lookup);
 		return lookup;
 	} catch (error) {
@@ -996,7 +1005,14 @@ export async function resolveHomeValueEstimate(
 	env: HomeValueEnv,
 	fetchImpl: typeof fetch = fetch,
 	radarId?: string | null,
-): Promise<{ provider: HomeValueProvider; estimate: HomeValueEstimate | null; specs: HomeValueSpecs | null; specsLine: string | null }> {
+): Promise<{
+	provider: HomeValueProvider;
+	estimate: HomeValueEstimate | null;
+	specs: HomeValueSpecs | null;
+	specsLine: string | null;
+	matchedAddress?: string | null;
+	failReason?: "no match" | "API error" | null;
+}> {
 	const provider = selectHomeValueProvider(env);
 	if (provider === "propertyradar") {
 		const lookup = await fetchPropertyRadarLookup(address, env.PROPERTYRADAR_API_KEY!.trim(), fetchImpl, radarId);
@@ -1006,7 +1022,7 @@ export async function resolveHomeValueEstimate(
 		const specs = previewSampleSpecs();
 		return { provider, estimate: previewSampleEstimate(), specs, specsLine: formatPropertySpecs(specs) };
 	}
-	return { provider, estimate: null, specs: null, specsLine: null };
+	return { provider, estimate: null, specs: null, specsLine: null, matchedAddress: null, failReason: "API error" };
 }
 
 const sharedHomeValueLimiter = createRateLimiter();
