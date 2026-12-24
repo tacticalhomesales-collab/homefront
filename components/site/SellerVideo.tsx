@@ -13,11 +13,17 @@ import {
 	SELLER_VIDEO_POSTER,
 	SELLER_VIDEO_POSTER_HEIGHT,
 	SELLER_VIDEO_POSTER_WIDTH,
+	SELLER_VIDEO_PROGRESS_EVENT,
 	SELLER_VIDEO_REPLAY,
 	SELLER_VIDEO_SRC,
 	SELLER_VIDEO_TAP_FOR_SOUND,
 	SELLER_VIDEO_UNMUTE_EVENT,
+	emptySellerVideoWatchClock,
+	noteSellerVideoWatch,
+	shouldSendSellerVideoProgress,
+	type SellerVideoSiteEvent,
 } from "@/lib/sellerVideo";
+import { logSellerVideoSiteEvent, snapshotFromVideo } from "@/lib/sellerVideoEvents";
 
 const RESTART_UNDER_SECONDS = 3;
 
@@ -37,6 +43,9 @@ export default function SellerVideo() {
 	const completeSent = useRef(false);
 	const autoplayPathSent = useRef(false);
 	const soundLocked = useRef(false);
+	const autoplayStarted = useRef(false);
+	const watchClock = useRef(emptySellerVideoWatchClock());
+	const lastProgressSent = useRef<number | null>(null);
 	const reducedMotion = useSyncExternalStore(subscribeReducedMotion, reducedMotionSnapshot, () => false);
 	const [started, setStarted] = useState(false);
 	const [muted, setMuted] = useState(false);
@@ -44,19 +53,44 @@ export default function SellerVideo() {
 	const [needsSoundTap, setNeedsSoundTap] = useState(false);
 	const [autoplayFailed, setAutoplayFailed] = useState(false);
 
+	function sampleWatch() {
+		const video = videoRef.current;
+		if (!video) return;
+		watchClock.current = noteSellerVideoWatch(watchClock.current, video.currentTime);
+	}
+
+	function currentSnapshot() {
+		sampleWatch();
+		return snapshotFromVideo(videoRef.current, watchClock.current.watched, autoplayStarted.current);
+	}
+
+	function logVideoEvent(eventType: SellerVideoSiteEvent) {
+		logSellerVideoSiteEvent(eventType, currentSnapshot());
+	}
+
+	function flushWatchProgress() {
+		const snapshot = currentSnapshot();
+		if (!shouldSendSellerVideoProgress(lastProgressSent.current, snapshot.watch_seconds)) return;
+		lastProgressSent.current = snapshot.watch_seconds;
+		logSellerVideoSiteEvent(SELLER_VIDEO_PROGRESS_EVENT, snapshot);
+	}
+
 	function markPlay() {
 		setStarted(true);
 		setEnded(false);
 		if (!playSent.current) {
 			playSent.current = true;
 			trackGa4Event(SELLER_VIDEO_PLAY_EVENT);
+			logVideoEvent(SELLER_VIDEO_PLAY_EVENT);
 		}
 	}
 
 	function trackAutoplayPath(withSound: boolean) {
 		if (autoplayPathSent.current) return;
 		autoplayPathSent.current = true;
+		autoplayStarted.current = true;
 		trackGa4Event(withSound ? SELLER_VIDEO_AUTOPLAY_SOUND_EVENT : SELLER_VIDEO_AUTOPLAY_MUTED_EVENT);
+		logVideoEvent(withSound ? SELLER_VIDEO_AUTOPLAY_SOUND_EVENT : SELLER_VIDEO_AUTOPLAY_MUTED_EVENT);
 	}
 
 	async function playMutedFallback(video: HTMLVideoElement) {
@@ -82,6 +116,7 @@ export default function SellerVideo() {
 			return;
 		}
 		let cancelled = false;
+		autoplayStarted.current = true;
 		video.muted = false;
 		setMuted(false);
 		const attempt = video.play();
@@ -107,6 +142,7 @@ export default function SellerVideo() {
 			});
 		return () => {
 			cancelled = true;
+			flushWatchProgress();
 		};
 		// Autoplay is started once per motion preference. Play helpers close over refs.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -124,6 +160,7 @@ export default function SellerVideo() {
 			setMuted(false);
 			setNeedsSoundTap(false);
 			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			logVideoEvent(SELLER_VIDEO_UNMUTE_EVENT);
 			void video
 				.play()
 				.then(() => markPlay())
@@ -140,7 +177,24 @@ export default function SellerVideo() {
 			window.removeEventListener("touchend", unlockFromGesture);
 			window.removeEventListener("keydown", unlockFromGesture);
 		};
+		// Unlock helpers close over refs. Rebind only when the sound tap is showing.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [needsSoundTap]);
+
+	useEffect(() => {
+		const flushIfHidden = () => {
+			if (document.visibilityState === "hidden") flushWatchProgress();
+		};
+		window.addEventListener("pagehide", flushWatchProgress);
+		document.addEventListener("visibilitychange", flushIfHidden);
+		return () => {
+			window.removeEventListener("pagehide", flushWatchProgress);
+			document.removeEventListener("visibilitychange", flushIfHidden);
+			flushWatchProgress();
+		};
+		// Flush helpers read refs. Bind once for this video mount.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
 
 	async function playFromStart(withSound: boolean) {
 		const video = videoRef.current;
@@ -165,6 +219,7 @@ export default function SellerVideo() {
 		if (!video) return;
 		if (ended || video.ended) {
 			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			logVideoEvent(SELLER_VIDEO_UNMUTE_EVENT);
 			await playFromStart(true);
 			return;
 		}
@@ -175,6 +230,7 @@ export default function SellerVideo() {
 			setMuted(false);
 			setNeedsSoundTap(false);
 			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			logVideoEvent(SELLER_VIDEO_UNMUTE_EVENT);
 			try {
 				await video.play();
 				markPlay();
@@ -211,12 +267,15 @@ export default function SellerVideo() {
 					preload="metadata"
 					controls={false}
 					onPlay={() => markPlay()}
+					onTimeUpdate={() => sampleWatch()}
+					onPause={() => flushWatchProgress()}
 					onEnded={() => {
 						setEnded(true);
 						setStarted(true);
 						if (!completeSent.current) {
 							completeSent.current = true;
 							trackGa4Event(SELLER_VIDEO_COMPLETE_EVENT);
+							logVideoEvent(SELLER_VIDEO_COMPLETE_EVENT);
 						}
 					}}
 				>
