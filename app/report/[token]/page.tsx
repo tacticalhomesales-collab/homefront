@@ -107,8 +107,15 @@ export default async function ReportPage({
 					</div>
 				</section>
 
-				<footer className="px-1 pb-3 pt-1">
-					<p className="text-center text-[11px] leading-relaxed text-slate-400">{REPORT_PREPARED_BY}</p>
+				<footer className="px-2 pb-3 pt-1">
+					<p className="text-center text-[11px] leading-relaxed text-slate-400">
+						{REPORT_PREPARED_BY.split(" · ").map((part, index) => (
+							<span key={part}>
+								{index > 0 ? " · " : ""}
+								<span className="whitespace-nowrap">{part}</span>
+							</span>
+						))}
+					</p>
 				</footer>
 			</div>
 			<ReportViewBeacon token={token} isTest={isTest} />
