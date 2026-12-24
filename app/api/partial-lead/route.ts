@@ -1,74 +1,65 @@
 import { after } from "next/server";
-import { handlePartialLeadRequest } from "@/lib/partialLeadApi";
-import { missingPartialLeadsTable, type PartialLeadRow } from "@/lib/partialLead";
+import { handlePartialLeadRequest, shouldWritePartialLead } from "@/lib/partialLeadApi";
 import { deliverPartialAlert } from "@/lib/partialLeadAlert";
-import { supabaseAdmin } from "@/lib/supabaseServer";
+import {
+	claimPartialAlert,
+	findPartialLead,
+	findPartialSessionAlert,
+	listIdlePartialLeads,
+	listPartialSession,
+	markPartialAlerted,
+	upsertPartialLead,
+} from "@/lib/partialLeadStore";
+import { sweepIdlePartialAlerts } from "@/lib/partialLeadSweep";
 
 export const dynamic = "force-dynamic";
 
+function productionWrites(): boolean {
+	return shouldWritePartialLead({
+		vercelEnv: process.env.VERCEL_ENV,
+		hfDemo: process.env.HF_DEMO,
+	});
+}
+
 export async function POST(req: Request) {
-	return handlePartialLeadRequest(req, {
-		findExisting: async (sessionId, formName) => {
-			const { data, error } = await supabaseAdmin
-				.from("partial_leads")
-				.select("id, submitted, alert_count, alert_fingerprint")
-				.eq("session_id", sessionId)
-				.eq("form_name", formName)
-				.maybeSingle();
-			if (error) {
-				if (missingPartialLeadsTable(error)) return null;
-				throw error;
-			}
-			if (!data?.id) return null;
-			return {
-				id: String(data.id),
-				submitted: data.submitted === true,
-				alert_count: typeof data.alert_count === "number" ? data.alert_count : 0,
-				alert_fingerprint: typeof data.alert_fingerprint === "string" ? data.alert_fingerprint : null,
-			};
-		},
-		findSessionAlert: async (sessionId) => {
-			const { data, error } = await supabaseAdmin
-				.from("partial_leads")
-				.select("submitted, alert_count, alert_fingerprint")
-				.eq("session_id", sessionId);
-			if (error) {
-				if (missingPartialLeadsTable(error)) return null;
-				throw error;
-			}
-			const rows = Array.isArray(data) ? data : [];
-			if (!rows.length) return null;
-			const alerted = rows
-				.filter((row) => typeof row.alert_count === "number" && row.alert_count > 0)
-				.sort((a, b) => (b.alert_count || 0) - (a.alert_count || 0))[0];
-			return {
-				submitted: rows.some((row) => row.submitted === true),
-				alert_count: alerted?.alert_count || 0,
-				alert_fingerprint: typeof alerted?.alert_fingerprint === "string" ? alerted.alert_fingerprint : null,
-			};
-		},
-		upsert: async (row: PartialLeadRow) => {
-			const { error } = await supabaseAdmin.from("partial_leads").upsert(row, { onConflict: "session_id,form_name" });
-			if (error) {
-				return { ok: false, missingTable: missingPartialLeadsTable(error), error: error.code || "error" };
-			}
-			return { ok: true, created: false, stored: true };
-		},
-		markAlerted: async (sessionId, formName, fingerprint, alertCount) => {
-			const { error } = await supabaseAdmin
-				.from("partial_leads")
-				.update({
-					alerted_at: new Date().toISOString(),
-					alert_count: alertCount,
-					alert_fingerprint: fingerprint,
-				})
-				.eq("session_id", sessionId);
-			if (error && !missingPartialLeadsTable(error)) {
-				console.error("[partial-alert] state not stored", error.code || "error");
-			}
-		},
+	const response = await handlePartialLeadRequest(req, {
+		findExisting: findPartialLead,
+		findSessionAlert: findPartialSessionAlert,
+		upsert: upsertPartialLead,
+		markAlerted: markPartialAlerted,
+		claimAlert: claimPartialAlert,
 		notify: async (text, title) => {
 			after(() => deliverPartialAlert(text, title));
 		},
 	});
+	if (productionWrites()) {
+		after(() =>
+			sweepIdlePartialAlerts({
+				listIdle: listIdlePartialLeads,
+				claimAlert: claimPartialAlert,
+				notify: (text, title) => deliverPartialAlert(text, title),
+			}).catch((error) => {
+				console.error("[partial-alert] sweep failed", error instanceof Error ? error.name : "Error");
+			}),
+		);
+	}
+	return response;
+}
+
+export async function GET(req: Request) {
+	const secret = process.env.CRON_SECRET?.trim();
+	const auth = req.headers.get("authorization") || "";
+	if (!secret || auth !== `Bearer ${secret}`) {
+		return new Response(JSON.stringify({ ok: false }), { status: 401, headers: { "Content-Type": "application/json" } });
+	}
+	if (!productionWrites()) {
+		return new Response(JSON.stringify({ ok: true, skipped: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+	}
+	const result = await sweepIdlePartialAlerts({
+		listIdle: listIdlePartialLeads,
+		listSession: listPartialSession,
+		claimAlert: claimPartialAlert,
+		notify: (text, title) => deliverPartialAlert(text, title),
+	});
+	return new Response(JSON.stringify({ ok: true, ...result }), { status: 200, headers: { "Content-Type": "application/json" } });
 }

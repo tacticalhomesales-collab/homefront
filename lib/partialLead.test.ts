@@ -113,6 +113,25 @@ async function runApiTests() {
 	);
 	assert.equal(preview.status, 200);
 	assert.equal(((await preview.json()) as { stored?: boolean }).stored, false);
+
+	const beacon = await handlePartialLeadRequest(
+		new Request("https://www.thehomefront.ai/api/partial-lead", {
+			method: "POST",
+			headers: { "Content-Type": "text/plain;charset=UTF-8" },
+			body: JSON.stringify({
+				session_id: session,
+				form_name: "seller",
+				email: "test.visitor@example.com",
+				address: "100 Test Street, Fallbrook, CA",
+				idle_alert: true,
+				hf_test: "1",
+				page_url: "https://preview.example/consultation?offer=seller&hf_test=1",
+			}),
+		}),
+		{ vercelEnv: "preview" },
+	);
+	assert.equal(beacon.status, 200);
+	assert.equal(((await beacon.json()) as { skipped?: boolean }).skipped, true);
 }
 
 runApiTests()

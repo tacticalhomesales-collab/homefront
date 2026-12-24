@@ -10,9 +10,9 @@ import {
 	slugPartialFormName,
 	type PartialLeadFields,
 } from "@/lib/partialLead";
-import { buildApiUrl } from "@/lib/publicApp";
 
 const createdForms = new Set<string>();
+const PARTIAL_LEAD_PATH = "/api/partial-lead";
 
 function sessionFormKey(form: string): string {
 	return `${browserVisitId()}|${form}`;
@@ -47,19 +47,35 @@ export function buildPartialLeadBody(form: string, fields: PartialLeadFields, su
 	};
 }
 
-function postPartial(body: unknown, beacon: boolean) {
-	const url = buildApiUrl("/api/partial-lead");
+function postPartial(body: unknown, leaving: boolean) {
 	const payload = JSON.stringify(body);
-	if (beacon && typeof navigator.sendBeacon === "function") {
-		const blob = new Blob([payload], { type: "application/json" });
-		if (navigator.sendBeacon(url, blob)) return Promise.resolve(null);
+	if (leaving && typeof navigator.sendBeacon === "function") {
+		try {
+			navigator.sendBeacon(PARTIAL_LEAD_PATH, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+		} catch {
+			// keepalive fetch below is the backup when the beacon is dropped.
+		}
 	}
-	return fetch(url, {
+	return fetch(PARTIAL_LEAD_PATH, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: payload,
 		keepalive: true,
 	});
+}
+
+export function bindPartialPageExit(flush: () => void): () => void {
+	const onHide = () => {
+		if (document.visibilityState === "hidden") flush();
+	};
+	window.addEventListener("pagehide", flush);
+	window.addEventListener("freeze", flush);
+	document.addEventListener("visibilitychange", onHide);
+	return () => {
+		window.removeEventListener("pagehide", flush);
+		window.removeEventListener("freeze", flush);
+		document.removeEventListener("visibilitychange", onHide);
+	};
 }
 
 export async function savePartialLead(form: string, fields: PartialLeadFields, submitted = false): Promise<void> {
@@ -100,10 +116,10 @@ export function flushPartialLeadSave(form: string, fields: PartialLeadFields, ti
 	void savePartialLead(form, fields);
 }
 
-export function sendPartialIdleAlert(form: string, fields: PartialLeadFields): void {
+export function sendPartialIdleAlert(form: string, fields: PartialLeadFields, leaving = false): void {
 	if (typeof window === "undefined") return;
 	if (!partialHasTypedFields(fields)) return;
-	void postPartial(buildPartialLeadBody(form, fields, false, true), true);
+	void postPartial(buildPartialLeadBody(form, fields, false, true), leaving);
 }
 
 export function schedulePartialIdleAlert(
@@ -115,14 +131,14 @@ export function schedulePartialIdleAlert(
 	if (timer.current) window.clearTimeout(timer.current);
 	timer.current = window.setTimeout(() => {
 		timer.current = null;
-		sendPartialIdleAlert(form, fields);
+		sendPartialIdleAlert(form, fields, false);
 	}, PARTIAL_IDLE_ALERT_MS);
 }
 
 export async function markPartialLeadSubmitted(form: string, fields: PartialLeadFields, leadId?: string | null): Promise<void> {
 	if (typeof window === "undefined") return;
 	try {
-		await fetch(buildApiUrl("/api/partial-lead"), {
+		await fetch(PARTIAL_LEAD_PATH, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ ...buildPartialLeadBody(form, fields, true), lead_id: leadId || null }),

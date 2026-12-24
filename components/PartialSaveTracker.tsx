@@ -10,6 +10,7 @@ import {
 	shouldCapturePartialPage,
 } from "@/lib/partialFormCapture";
 import {
+	bindPartialPageExit,
 	flushPartialLeadSave,
 	markPartialLeadSubmitted,
 	schedulePartialIdleAlert,
@@ -107,7 +108,7 @@ export default function PartialSaveTracker() {
 			for (const form of forms()) {
 				const name = nameOf(form);
 				if (submitted.has(name)) continue;
-				sendPartialIdleAlert(name, fieldsOf(form));
+				sendPartialIdleAlert(name, fieldsOf(form), true);
 			}
 		};
 
@@ -118,20 +119,16 @@ export default function PartialSaveTracker() {
 		document.addEventListener("change", onInput, true);
 		document.addEventListener("focusout", onBlur, true);
 		document.addEventListener("submit", onSubmit, true);
-		window.addEventListener("pagehide", flushIdle);
-		const onHide = () => {
-			if (document.visibilityState === "hidden") flushIdle();
-		};
-		document.addEventListener("visibilitychange", onHide);
+		const unbindExit = bindPartialPageExit(flushIdle);
 
 		return () => {
+			flushIdle();
+			unbindExit();
 			observer.disconnect();
 			document.removeEventListener("input", onInput, true);
 			document.removeEventListener("change", onInput, true);
 			document.removeEventListener("focusout", onBlur, true);
 			document.removeEventListener("submit", onSubmit, true);
-			window.removeEventListener("pagehide", flushIdle);
-			document.removeEventListener("visibilitychange", onHide);
 			for (const timer of saveTimers.values()) {
 				if (timer.current) window.clearTimeout(timer.current);
 			}

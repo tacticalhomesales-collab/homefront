@@ -5,6 +5,7 @@ export type PartialFormName = string;
 export const PARTIAL_SAVE_NOTICE = "We save what you enter so we can help you.";
 export const PARTIAL_SAVE_DEBOUNCE_MS = 1000;
 export const PARTIAL_IDLE_ALERT_MS = 60_000;
+export const PARTIAL_SWEEP_IDLE_MS = 120_000;
 
 const SESSION_RE = /^[A-Za-z0-9_-]{8,80}$/;
 const FORM_RE = /^[a-z0-9_/-]{1,80}$/;
