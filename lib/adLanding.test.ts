@@ -191,6 +191,8 @@ assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
 assert.equal(sellerForm.includes("SELLER_SEND_TO_PLACEHOLDER"), true);
 assert.equal(sellerForm.includes("SampleCmaDemo"), true);
 assert.equal(sellerForm.includes("SellerVideo"), true);
+assert.equal(sellerForm.includes("mt-4 mb-24 block overflow-hidden rounded-[18px]"), false);
+assert.equal(sellerForm.includes("mt-4 block overflow-hidden rounded-[18px] border border-[#2b4568]"), true);
 assert.equal(sellerForm.includes("SELLER_CHECK_LINES"), true);
 assert.equal(sellerForm.includes("SELLER_SUBMIT_LABEL"), true);
 assert.equal(sellerForm.includes("contactReady"), false);

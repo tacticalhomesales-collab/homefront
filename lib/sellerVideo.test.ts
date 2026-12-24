@@ -11,8 +11,8 @@ import {
 	SELLER_VIDEO_UNMUTE_EVENT,
 } from "./sellerVideo";
 
-assert.equal(SELLER_VIDEO_SRC, "/seller-video/seller-video-v4-720.mp4");
-assert.equal(SELLER_VIDEO_POSTER, "/seller-video/seller-video-v4-poster.jpg");
+assert.equal(SELLER_VIDEO_SRC, "/seller-video/seller-video-v4m-720.mp4");
+assert.equal(SELLER_VIDEO_POSTER, "/seller-video/seller-video-v4m-poster.jpg");
 assert.equal(SELLER_VIDEO_TAP_FOR_SOUND, "Tap for sound");
 assert.equal(SELLER_VIDEO_PLAY_EVENT, "seller_video_play");
 assert.equal(SELLER_VIDEO_UNMUTE_EVENT, "seller_video_unmute");
