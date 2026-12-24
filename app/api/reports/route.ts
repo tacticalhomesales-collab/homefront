@@ -9,7 +9,8 @@ import {
 	requestOrigin,
 	validateReportPdf,
 } from "@/lib/reportLinks";
-import { insertReportLink, leadExists, uploadReportPdf } from "@/lib/reportStore";
+import { buildReportActivityEvent } from "@/lib/reportLeadActivity";
+import { insertReportLink, leadExists, logReportActivity, resolveReportLeadId, uploadReportPdf } from "@/lib/reportStore";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +64,11 @@ export async function POST(request: Request) {
 
 	try {
 		if (leadId && !(await leadExists(leadId))) return json(400, { error: "lead_id was not found." });
+		const matchedLeadId = await resolveReportLeadId({
+			leadId,
+			leadEmail,
+			propertyAddress,
+		});
 		const id = randomUUID();
 		const token = newReportToken();
 		const storagePath = `${id}.pdf`;
@@ -70,17 +76,29 @@ export async function POST(request: Request) {
 		const row = await insertReportLink({
 			id,
 			token,
-			lead_id: leadId,
+			lead_id: matchedLeadId,
 			lead_name: leadName,
 			property_address: propertyAddress,
 			lead_email: leadEmail,
 			storage_path: storagePath,
 			created_by: "report-upload-api",
 		});
+		await logReportActivity({
+			leadId: row.lead_id,
+			event: buildReportActivityEvent({
+				type: "report_created",
+				at: row.created_at,
+				reportLinkId: row.id,
+				propertyAddress: row.property_address,
+				userAgent: request.headers.get("user-agent"),
+				source: "upload",
+			}),
+		});
 		return json(200, {
 			url: reportPageUrl(row.token, requestOrigin(request)),
 			token: row.token,
 			id: row.id,
+			lead_id: row.lead_id,
 		});
 	} catch (error) {
 		console.error("[reports] upload failed", error instanceof Error ? error.name : "Error");

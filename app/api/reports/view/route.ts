@@ -10,7 +10,16 @@ import {
 	shouldSendReportAlert,
 	urlHasHfTest,
 } from "@/lib/reportLinks";
-import { getReportLinkByToken, insertReportView, markReportAlerted, recordCountedView } from "@/lib/reportStore";
+import { buildReportActivityEvent } from "@/lib/reportLeadActivity";
+import {
+	ensureReportLinkLead,
+	getMatchedLeadContact,
+	getReportLinkByToken,
+	insertReportView,
+	logReportActivity,
+	markReportAlerted,
+	recordCountedView,
+} from "@/lib/reportStore";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +67,19 @@ export async function POST(request: Request) {
 		if (!counted) return json(200, { ok: true, counted: false });
 
 		const viewedAt = new Date();
-		const updated = await recordCountedView(link, viewedAt.toISOString());
+		const linked = await ensureReportLinkLead(link);
+		const updated = await recordCountedView(linked, viewedAt.toISOString());
+		await logReportActivity({
+			leadId: updated.lead_id,
+			event: buildReportActivityEvent({
+				type: "report_opened",
+				at: viewedAt,
+				reportLinkId: updated.id,
+				propertyAddress: updated.property_address,
+				userAgent,
+				source: "beacon",
+			}),
+		});
 		const sendAlert = shouldSendReportAlert({
 			counted: true,
 			lastAlertedAt: updated.last_alerted_at,
@@ -66,6 +87,7 @@ export async function POST(request: Request) {
 		});
 		if (sendAlert) {
 			await markReportAlerted(updated.id, viewedAt.toISOString());
+			const matchedLead = await getMatchedLeadContact(updated.lead_id);
 			after(() =>
 				deliverReportAlert({
 					leadName: updated.lead_name,
@@ -74,6 +96,8 @@ export async function POST(request: Request) {
 					viewedAt,
 					viewNumber: updated.view_count,
 					userAgent,
+					firstViewedAt: updated.first_viewed_at,
+					matchedLead,
 				}),
 			);
 		}

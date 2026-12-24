@@ -1,6 +1,11 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { LEAD_ALERT_TO } from "@/lib/leadAlert";
 import { planNtfy, type ChatEnv } from "@/lib/chatCore";
+import {
+	formatOpenedHistory,
+	matchedLeadAlertLines,
+	type MatchedLeadContact,
+} from "@/lib/reportLeadActivity";
 
 export const REPORT_TOKEN_BYTES = 32;
 export const REPORT_PDF_MAX_BYTES = 25 * 1024 * 1024;
@@ -194,14 +199,18 @@ export function reportAlertBody(input: {
 	viewedAt: Date;
 	viewNumber: number;
 	userAgent: string | null;
+	firstViewedAt?: string | Date | null;
+	matchedLead?: MatchedLeadContact | null;
 }): string {
 	return [
 		`Who: ${input.leadName}`,
 		`Address: ${input.propertyAddress}`,
 		`Time: ${formatReportAlertTime(input.viewedAt)}`,
 		`View number: ${input.viewNumber}`,
+		formatOpenedHistory(input.viewNumber, input.firstViewedAt ?? input.viewedAt),
 		`Device: ${deviceFromUserAgent(input.userAgent)}`,
 		`Lead email: ${input.leadEmail || "(none)"}`,
+		...matchedLeadAlertLines(input.matchedLead ?? null),
 	].join("\n");
 }
 
@@ -246,6 +255,8 @@ export async function deliverReportAlert(
 		viewedAt: Date;
 		viewNumber: number;
 		userAgent: string | null;
+		firstViewedAt?: string | Date | null;
+		matchedLead?: MatchedLeadContact | null;
 	},
 	env: ReportAlertEnv = {
 		RESEND_API_KEY: process.env.RESEND_API_KEY,

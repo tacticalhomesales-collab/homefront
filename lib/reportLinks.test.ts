@@ -13,6 +13,7 @@ import {
 	isPrivateReportPath,
 	isReportToken,
 	newReportToken,
+	reportAlertBody,
 	reportAlertSubject,
 	reportKeyMatches,
 	shouldSendReportAlert,
@@ -100,6 +101,18 @@ assert.equal(
 );
 
 assert.equal(reportAlertSubject("Test Lead", "123 Test St"), "Report opened: Test Lead – 123 Test St");
+assert.equal(
+	reportAlertBody({
+		leadName: "Test Lead",
+		propertyAddress: "123 Test St",
+		leadEmail: null,
+		viewedAt: new Date("2026-12-24T00:40:00.000Z"),
+		viewNumber: 3,
+		userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+		firstViewedAt: "2026-12-24T00:40:00.000Z",
+	}).includes("Opened 3 times, first Dec 23 4:40 PM PT"),
+	true,
+);
 assert.equal(deviceFromUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)"), "iPhone");
 assert.equal(isPrivateReportPath("/report/abc"), true);
 assert.equal(isPrivateReportPath("/report"), true);
@@ -121,7 +134,8 @@ const reportPage = readFileSync(
 );
 assert.equal(reportPage.includes("<iframe"), false);
 assert.equal(reportPage.includes("ReportPdfViewer"), true);
-assert.equal(reportPage.includes("Download PDF"), true);
+assert.equal(reportPage.includes("Download PDF") || reportPage.includes("ReportDownloadButton"), true);
+assert.equal(reportPage.includes("ReportDownloadButton"), true);
 
 const viewer = readFileSync(
 	path.join(path.dirname(fileURLToPath(import.meta.url)), "../components/report/ReportPdfViewer.tsx"),
