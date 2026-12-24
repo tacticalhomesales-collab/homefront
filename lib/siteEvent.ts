@@ -407,7 +407,7 @@ function pageSeconds(value: unknown): number | null {
 	return whole;
 }
 
-/** Seller video length can be fractional, such as the 30.5s v4 cut. */
+/** Seller video length can be fractional, such as the 30.5s v4m cut. */
 function videoDurationSeconds(value: unknown): number | null {
 	const number = typeof value === "number" ? value : typeof value === "string" && /^\d+(\.\d+)?$/.test(value) ? Number(value) : NaN;
 	if (!Number.isFinite(number) || number <= 0 || number > 86400) return null;

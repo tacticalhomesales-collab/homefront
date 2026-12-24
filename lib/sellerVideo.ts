@@ -60,7 +60,7 @@ export function roundedSellerVideoSeconds(value: number): number {
 	return Math.min(86400, Math.round(value));
 }
 
-/** Keep one decimal so the 30.5s v4 cut is not rounded to 30. */
+/** Keep one decimal so the 30.5s v4m cut is not rounded to 31. */
 export function roundedSellerVideoDuration(duration: number): number | undefined {
 	if (!Number.isFinite(duration) || duration <= 0) return undefined;
 	return Math.min(86400, Math.round(duration * 10) / 10);

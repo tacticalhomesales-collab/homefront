@@ -62,7 +62,7 @@ assert.equal(Math.round(clock.watched * 10) / 10, 0.9);
 clock = noteSellerVideoWatch(clock, 12.3);
 assert.equal(Math.round(clock.watched * 10) / 10, 1.2);
 
-const snapshot = sellerVideoWatchSnapshot({ watched: 12.4, duration: 30.488005, muted: true, autoplay: true });
+const snapshot = sellerVideoWatchSnapshot({ watched: 12.4, duration: 30.546009, muted: true, autoplay: true });
 assert.deepEqual(snapshot, { watch_seconds: 12, video_duration: 30.5, muted: true, autoplay: true });
 assert.equal(shouldSendSellerVideoProgress(null, 0), false);
 assert.equal(shouldSendSellerVideoProgress(null, 4), true);
