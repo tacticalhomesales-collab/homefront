@@ -232,7 +232,7 @@ const videoPlay = parseSiteEvent({
 		session_id: visit,
 		offer: "seller",
 		watch_seconds: 3.6,
-		video_duration: 48,
+		video_duration: 30.5,
 		muted: true,
 		autoplay: true,
 		name: "Ada",
@@ -248,7 +248,7 @@ const videoPlay = parseSiteEvent({
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.event_type, "seller_video_play");
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.session_id, visit);
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.watch_seconds, 4);
-assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.video_duration, 48);
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.video_duration, 30.5);
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.muted, true);
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.autoplay, true);
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.gclid, "gclid-video");

@@ -252,7 +252,7 @@ export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	}
 	const watchSeconds = pageSeconds(record.watch_seconds);
 	if (watchSeconds != null) metadata.watch_seconds = watchSeconds;
-	const videoDuration = pageSeconds(record.video_duration);
+	const videoDuration = videoDurationSeconds(record.video_duration);
 	if (videoDuration != null) metadata.video_duration = videoDuration;
 	if (typeof record.muted === "boolean") metadata.muted = record.muted;
 	if (typeof record.autoplay === "boolean") metadata.autoplay = record.autoplay;
@@ -405,4 +405,11 @@ function pageSeconds(value: unknown): number | null {
 	const whole = Math.round(number);
 	if (whole < 0 || whole > 86400) return null;
 	return whole;
+}
+
+/** Seller video length can be fractional, such as the 30.5s v4 cut. */
+function videoDurationSeconds(value: unknown): number | null {
+	const number = typeof value === "number" ? value : typeof value === "string" && /^\d+(\.\d+)?$/.test(value) ? Number(value) : NaN;
+	if (!Number.isFinite(number) || number <= 0 || number > 86400) return null;
+	return Math.round(number * 10) / 10;
 }

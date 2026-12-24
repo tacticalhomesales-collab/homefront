@@ -37,7 +37,7 @@ memory.set(
 	}),
 );
 
-const snapshot = { watch_seconds: 7, video_duration: 48, muted: true, autoplay: true };
+const snapshot = { watch_seconds: 7, video_duration: 30.5, muted: true, autoplay: true };
 const href = "https://www.thehomefront.ai/consultation?offer=seller&hf_test=1";
 const events = [
 	SELLER_VIDEO_PLAY_EVENT,
@@ -68,7 +68,7 @@ for (const eventType of events) {
 	assert.equal(body?.hf_test, "1");
 	assert.equal(body?.metadata.session_id, visit);
 	assert.equal(body?.metadata.watch_seconds, 7);
-	assert.equal(body?.metadata.video_duration, 48);
+	assert.equal(body?.metadata.video_duration, 30.5);
 	assert.equal(body?.metadata.muted, true);
 	assert.equal(body?.metadata.autoplay, true);
 	assert.equal(body?.metadata.offer, "seller");
@@ -88,6 +88,7 @@ for (const eventType of events) {
 	const stored = parseSiteEvent({ ...body, hf_test: undefined });
 	assert.equal(stored.ok && !stored.skipped && stored.row.event_type, eventType);
 	assert.equal(stored.ok && !stored.skipped && stored.row.metadata.watch_seconds, 7);
+	assert.equal(stored.ok && !stored.skipped && stored.row.metadata.video_duration, 30.5);
 	assert.equal(stored.ok && !stored.skipped && stored.row.metadata.session_id, visit);
 }
 
