@@ -114,9 +114,9 @@ export function planHomeValueCapture(input: {
 	existing: HomeValueLeadRecord | null;
 	savedOk: boolean;
 }): { insert: boolean; alert: boolean; duplicate: boolean } {
-	if (!input.write || input.hfTest) return { insert: false, alert: false, duplicate: Boolean(input.existing) };
+	if (!input.write) return { insert: false, alert: false, duplicate: Boolean(input.existing) };
 	if (input.existing) return { insert: false, alert: false, duplicate: true };
-	return { insert: true, alert: input.savedOk, duplicate: false };
+	return { insert: true, alert: input.savedOk && !input.hfTest, duplicate: false };
 }
 
 export function mergeHomeValueStepTwoJourney(

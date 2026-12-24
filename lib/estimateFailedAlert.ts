@@ -1,6 +1,7 @@
 import { planNtfy, type ChatEnv } from "@/lib/chatCore";
 import { LEAD_ALERT_TO } from "@/lib/leadAlert";
 import { homeValueAddressKey, pagePathFromUrl, type HomeValueAttribution } from "@/lib/homeValue";
+import { alertsAllowedInThisEnv, isTestTraffic } from "@/lib/testTraffic";
 
 export const ESTIMATE_FAILED_ALERT_TO = LEAD_ALERT_TO;
 const DEFAULT_FROM = "HomeFront <alerts@thehomefront.ai>";
@@ -84,6 +85,17 @@ export function shouldSendEstimateFailedAlert(input: EstimateFailedAlertInput): 
 	if (input.hfTest) return false;
 	if (isEstimateAlertBot(input.userAgent)) return false;
 	if (input.vercelEnv !== "production") return false;
+	if (
+		isTestTraffic({
+			hfTest: input.hfTest,
+			pageUrl: input.pageUrl,
+			userAgent: input.userAgent,
+			vercelEnv: input.vercelEnv,
+			address: input.addressTyped || input.matchedAddress,
+		})
+	) {
+		return false;
+	}
 	return true;
 }
 
@@ -137,6 +149,10 @@ export async function deliverEstimateFailedAlert(
 	send: typeof fetch = fetch,
 ): Promise<void> {
 	const tasks: Promise<void>[] = [];
+	if (!alertsAllowedInThisEnv(env.VERCEL_ENV) || env.VERCEL_ENV !== "production") {
+		console.log("[estimate-failed] suppressed");
+		return;
+	}
 	if (env.VERCEL_ENV === "production") {
 		const push = planNtfy(env);
 		if (push.ok) {

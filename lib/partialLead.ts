@@ -1,4 +1,5 @@
 import { parseSellerEstimateRecord } from "@/lib/sellerEstimateRecord";
+import { isTestTraffic } from "@/lib/testTraffic";
 
 export const PARTIAL_LEAD_SOURCE = "partial";
 export const PARTIAL_FORM_NAMES = ["buyer", "seller", "home_value"] as const;
@@ -184,6 +185,28 @@ export function requestIsPartialHfTest(body: PartialLeadInput, requestUrl: strin
 	if (body.hf_test === 1 || body.hf_test === "1" || body.hf_test === true) return true;
 	if (typeof body.page_url === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(body.page_url)) return true;
 	return /(?:^|[?&])hf_test=1(?:&|$)/.test(requestUrl);
+}
+
+export function partialRequestIsTest(
+	body: PartialLeadInput,
+	requestUrl: string,
+	extra: { cookieHeader?: string | null; userAgent?: string | null; host?: string | null; origin?: string | null; vercelEnv?: string | null } = {},
+): boolean {
+	const address = typeof body.fields === "object" && body.fields && "address" in body.fields ? String((body.fields as { address?: unknown }).address || "") : "";
+	return (
+		requestIsPartialHfTest(body, requestUrl) ||
+		isTestTraffic({
+			hfTest: body.hf_test,
+			requestUrl,
+			pageUrl: typeof body.page_url === "string" ? body.page_url : null,
+			cookieHeader: extra.cookieHeader,
+			userAgent: extra.userAgent,
+			host: extra.host,
+			origin: extra.origin,
+			vercelEnv: extra.vercelEnv ?? process.env.VERCEL_ENV,
+			address: address || (typeof (body as { address?: unknown }).address === "string" ? String((body as { address?: unknown }).address) : null),
+		})
+	);
 }
 
 function rowFrom(record: PartialLeadInput, session: string, formName: string): PartialLeadRow {

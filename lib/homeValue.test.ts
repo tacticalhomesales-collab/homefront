@@ -222,7 +222,7 @@ if (parsed.ok && !parsed.honeypot) {
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfTest: false }), true);
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "preview", hfTest: false }), false);
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "preview", hfTest: true }), false);
-assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfTest: true }), false);
+assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfTest: true }), true);
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfDemo: "1", hfTest: false }), false);
 
 const limiter = createRateLimiter();

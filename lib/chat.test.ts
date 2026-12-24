@@ -315,12 +315,9 @@ async function pushAlerts() {
 		);
 		const testedPayload = (await tested.json()) as { conversationId: string };
 		assert.equal((await testBox.store.getConversation(testedPayload.conversationId))?.is_test, true);
-		assert.equal(testBox.tasks.length, 1);
-		await testBox.tasks[0]();
+		assert.equal(testBox.tasks.length, 0);
 		assert.equal(testRecorded.calls.some((call) => call.url.includes("api.resend.com")), false);
-		const push = testRecorded.calls.find((call) => call.url.startsWith("https://ntfy.sh/"));
-		assert.equal(push?.headers.get("title"), "TEST Website chat");
-		assert.equal(push?.body, "TEST ping\n/");
+		assert.equal(testRecorded.calls.some((call) => call.url.startsWith("https://ntfy.sh/")), false);
 		assert.equal(testQuiet.logs.includes("[chat-alert] suppressed"), true);
 		assert.equal([...testQuiet.logs, ...testQuiet.errors, ...testQuiet.warnings].join(" ").includes(ntfyToken), false);
 	} finally {

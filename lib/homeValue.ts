@@ -1,6 +1,7 @@
 import { createRateLimiter, type RateLimiter } from "@/lib/chatRateLimit";
 import { LEAD_ATTRIBUTION_KEYS } from "@/lib/leadAttribution";
 import { LEAD_ALERT_TO, type LeadAlertMessage } from "@/lib/leadAlert";
+import { isTestTraffic } from "@/lib/testTraffic";
 import { sellerAddressOk } from "@/lib/sellerLanding";
 
 export const HOME_VALUE_ADDRESS_MAX = 200;
@@ -289,7 +290,10 @@ export function homeValueLeadRow(
 		lead_type: "address-only seller lookup",
 	};
 	if (attribution.page_url) journey.page_url = attribution.page_url;
-	if (attribution.hf_test) journey.hf_test = "1";
+	if (attribution.hf_test || isTestTraffic({ address, pageUrl: attribution.page_url, hfTest: attribution.hf_test })) {
+		journey.hf_test = "1";
+		journey.is_test = true;
+	}
 	if (capture?.session) journey.capture_session = capture.session;
 	if (capture?.trigger) journey.capture_trigger = capture.trigger;
 	for (const key of LEAD_ATTRIBUTION_KEYS) {
@@ -312,7 +316,6 @@ export function requestIsHfTest(attribution: HomeValueAttribution, requestUrl: s
 }
 
 export function shouldWriteHomeValueLead(input: { vercelEnv?: string; hfDemo?: string; hfTest: boolean }): boolean {
-	if (input.hfTest) return false;
 	if (input.hfDemo === "1") return false;
 	if (input.vercelEnv === "production") return true;
 	return false;
@@ -337,10 +340,30 @@ export function planHomeValueAlert(
 		address: string;
 		attribution: HomeValueAttribution;
 		requestUrl: string;
+		userAgent?: string | null;
+		cookieHeader?: string | null;
+		host?: string | null;
+		origin?: string | null;
+		vercelEnv?: string | null;
 	},
 	env: HomeValueEnv = { RESEND_API_KEY: process.env.RESEND_API_KEY },
 ): { status: "suppressed" | "skipped" | "queued"; message: LeadAlertMessage | null } {
-	if (requestIsHfTest(input.attribution, input.requestUrl)) return { status: "suppressed", message: null };
+	if (
+		requestIsHfTest(input.attribution, input.requestUrl) ||
+		isTestTraffic({
+			hfTest: input.attribution.hf_test,
+			requestUrl: input.requestUrl,
+			pageUrl: input.attribution.page_url,
+			cookieHeader: input.cookieHeader,
+			userAgent: input.userAgent,
+			host: input.host,
+			origin: input.origin,
+			vercelEnv: input.vercelEnv ?? process.env.VERCEL_ENV,
+			address: input.address,
+		})
+	) {
+		return { status: "suppressed", message: null };
+	}
 	const message = buildHomeValueAlertMessage(input.address, input.attribution);
 	if (!env.RESEND_API_KEY?.trim()) return { status: "skipped", message };
 	return { status: "queued", message };

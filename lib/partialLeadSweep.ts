@@ -5,6 +5,7 @@ import {
 } from "@/lib/partialLead";
 import { planPartialAlert, type PartialAlertState } from "@/lib/partialLeadAlert";
 import { normalizeSweepAddress, partialRowIsTestSave } from "@/lib/sellerEstimateRecord";
+import { isSilentKnollTestAddress, isTestTraffic } from "@/lib/testTraffic";
 
 export const PARTIAL_SWEEP_ADDRESS_WINDOW_MS = 30 * 60 * 1000;
 
@@ -23,7 +24,14 @@ function contactScore(row: PartialSweepRow): number {
 }
 
 export function pickPartialSweepRow(rows: PartialSweepRow[]): PartialSweepRow | null {
-	const open = rows.filter((row) => !row.submitted && partialHasMeaningfulContent(row) && !partialRowIsTestSave(row.fields));
+	const open = rows.filter(
+		(row) =>
+			!row.submitted &&
+			partialHasMeaningfulContent(row) &&
+			!partialRowIsTestSave(row.fields) &&
+			!isSilentKnollTestAddress(row.address) &&
+			!isTestTraffic({ address: row.address, storedTest: partialRowIsTestSave(row.fields) }),
+	);
 	if (!open.length) return null;
 	return [...open].sort((a, b) => contactScore(b) - contactScore(a) || b.updated_at.localeCompare(a.updated_at))[0] || null;
 }

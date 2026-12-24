@@ -68,6 +68,11 @@ assert.deepEqual(planHomeValueCapture({ write: false, hfTest: true, existing: nu
 	alert: false,
 	duplicate: false,
 });
+assert.deepEqual(planHomeValueCapture({ write: true, hfTest: true, existing: null, savedOk: true }), {
+	insert: true,
+	alert: false,
+	duplicate: false,
+});
 
 const merged = mergeHomeValueStepTwoJourney(step1.journey, {
 	source: "seller_consultation",
@@ -189,7 +194,8 @@ async function runHandlerTests() {
 	);
 	const testJson = (await testVisit.json()) as { ok?: boolean; captured?: boolean };
 	assert.equal(testJson.ok, true);
-	assert.equal(saved.length, 0);
+	assert.equal(saved.length, 1);
+	assert.equal((saved[0] as { journey?: { hf_test?: unknown; is_test?: unknown } }).journey?.is_test, true);
 	assert.equal(alerts.length, 0);
 
 	const parsed = parseHomeValueRequest(selectBody);
