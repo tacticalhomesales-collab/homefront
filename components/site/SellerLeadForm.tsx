@@ -406,7 +406,10 @@ export default function SellerLeadForm({
 
 	useEffect(() => {
 		function closeOnOutside(event: PointerEvent) {
-			if (!suggestBox.current?.contains(event.target as Node)) setSuggestOpen(false);
+			const target = event.target as Node | null;
+			if (suggestBox.current?.contains(target)) return;
+			if (target instanceof Element && target.closest("[data-hf-seller-form]")) return;
+			setSuggestOpen(false);
 		}
 		document.addEventListener("pointerdown", closeOnOutside);
 		return () => document.removeEventListener("pointerdown", closeOnOutside);
