@@ -1,5 +1,5 @@
-export const SELLER_VIDEO_SRC = "/seller-video/seller-video-720.mp4";
-export const SELLER_VIDEO_POSTER = "/seller-video/seller-video-poster.webp";
+export const SELLER_VIDEO_SRC = "/seller-video/seller-video-v4-720.mp4";
+export const SELLER_VIDEO_POSTER = "/seller-video/seller-video-v4-poster.jpg";
 export const SELLER_VIDEO_POSTER_WIDTH = 720;
 export const SELLER_VIDEO_POSTER_HEIGHT = 1280;
 export const SELLER_VIDEO_TAP_FOR_SOUND = "Tap for sound";
