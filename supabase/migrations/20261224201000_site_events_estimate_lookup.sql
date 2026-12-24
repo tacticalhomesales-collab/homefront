@@ -2,9 +2,9 @@
 -- This file is not applied by the app deploy.
 -- Apply it by hand on project gqgsbvztvwrbvgbitdua only after the owner approves.
 -- It does not alter public."Leads", grants, or any other table.
--- Timestamp is after supabase/migrations/20261224162053_site_events_seller_video.sql
--- from PR #88. The CHECK list is a superset of production types, PR #88 video
--- types, and this PR's estimate types, so applying this file last keeps both.
+-- Timestamp is after supabase/migrations/20261224162053_site_events_seller_video.sql.
+-- Production already allows the 23 original types plus the six seller_video_* types.
+-- This CHECK list keeps all 29 live types and adds estimate_clicked and estimate_failed.
 
 alter table public.site_events
   drop constraint site_events_event_type_check;
