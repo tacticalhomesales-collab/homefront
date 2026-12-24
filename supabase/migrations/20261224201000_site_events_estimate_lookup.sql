@@ -2,11 +2,9 @@
 -- This file is not applied by the app deploy.
 -- Apply it by hand on project gqgsbvztvwrbvgbitdua only after the owner approves.
 -- It does not alter public."Leads", grants, or any other table.
--- Includes every type currently allowed on main, the seller video types from
--- the open seller-video site_events PR, and the new estimate lookup types so a
--- later apply of either CHECK rewrite does not drop the other PR's names if
--- this file is applied last. If the video PR is applied after this file, that
--- later rewrite must also keep estimate_clicked and estimate_failed.
+-- Timestamp is after supabase/migrations/20261224162053_site_events_seller_video.sql
+-- from PR #88. The CHECK list is a superset of production types, PR #88 video
+-- types, and this PR's estimate types, so applying this file last keeps both.
 
 alter table public.site_events
   drop constraint site_events_event_type_check;
