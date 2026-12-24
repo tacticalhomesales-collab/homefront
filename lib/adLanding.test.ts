@@ -15,7 +15,7 @@ import {
 	pcsLeadNotes,
 	pcsPageHeadline,
 } from "./pcsLanding";
-import { SELLER_ADDRESS_ERROR, SELLER_ADDRESS_LABEL, SELLER_CALL_NOW, SELLER_CHECK_LINES, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONSULT_LINE, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_LOOKUP_NOTE, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_OFFER_LINE, SELLER_PAGE_TITLE, SELLER_REPORT_HEADING, SELLER_SEND_TO_LABEL, SELLER_SEND_TO_PLACEHOLDER, SELLER_SUBMIT_LABEL, SELLER_TALK_PROMPT, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
+import { SELLER_ADDRESS_ERROR, SELLER_ADDRESS_LABEL, SELLER_CALL_NOW, SELLER_CHECK_LINES, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONSENT_SHORT, SELLER_FULL_TERMS_LINK, SELLER_CONSULT_LINE, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_FULL_TERMS_ID, SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_LOOKUP_NOTE, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_OFFER_LINE, SELLER_PAGE_TITLE, SELLER_REPORT_HEADING, SELLER_SEND_TO_LABEL, SELLER_SEND_TO_PLACEHOLDER, SELLER_SUBMIT_LABEL, SELLER_TALK_PROMPT, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
 import { tcpaClickToAgreeText } from "./tcpaDisclosure";
 
 assert.equal(normalizeAdKeyword("  What   is my HOUSE worth? "), "what is my house worth");
@@ -52,6 +52,10 @@ assert.equal(SELLER_META_DESCRIPTION.includes("Comparative Market Analysis"), tr
 assert.equal(SELLER_SUBMIT_LABEL, "Send My Free Report →");
 assert.equal(SELLER_CONSENT, tcpaClickToAgreeText(SELLER_SUBMIT_LABEL));
 assert.equal(SELLER_CONSENT.includes(`By tapping ${SELLER_SUBMIT_LABEL},`), true);
+assert.equal(SELLER_CONSENT.includes("including by automated means"), true);
+assert.equal(SELLER_CONSENT_SHORT, `By tapping ${SELLER_SUBMIT_LABEL}, you agree HomeFront Realty Group may call or text you about your report.`);
+assert.equal(SELLER_FULL_TERMS_LINK, "Full terms below");
+assert.equal(SELLER_FULL_TERMS_ID, "seller-full-terms");
 assert.equal(SELLER_REPORT_HEADING, "Where should we send your full report?");
 assert.equal(SELLER_SEND_TO_LABEL, "Where should we send your report?");
 assert.equal(SELLER_SEND_TO_PLACEHOLDER, "Phone or email");
@@ -207,6 +211,10 @@ assert.equal(sellerForm.includes("autoComplete=\"name\""), false);
 assert.equal(sellerForm.includes("disclosure_version") || sellerForm.includes("tapConsentRecord"), true);
 assert.equal(sellerForm.includes("TcpaDisclosure"), true);
 assert.equal(sellerForm.includes("buttonLabel={SELLER_SUBMIT_LABEL}"), true);
+assert.equal(sellerForm.includes("SELLER_CONSENT_SHORT"), true);
+assert.equal(sellerForm.includes("SELLER_FULL_TERMS_ID"), true);
+assert.equal(sellerForm.includes("SELLER_FULL_TERMS_LINK"), true);
+assert.equal(sellerForm.includes("tapConsentRecord(consentedAt, SELLER_CONSENT)"), true);
 assert.equal(sellerForm.includes("sellerLookupNoteFor"), true);
 assert.equal(sellerForm.includes("SELLER_HERO_LINE_ONE"), true);
 assert.equal(sellerForm.includes("SELLER_HERO_LINE_TWO"), true);
@@ -220,7 +228,9 @@ assert.equal(sellerForm.includes("Want your real price"), false);
 assert.equal(sellerForm.lastIndexOf("SELLER_CMA_BADGE_SUFFIX") < sellerForm.lastIndexOf("SELLER_CMA_REVEAL_SUBHEAD"), true);
 assert.equal(sellerForm.lastIndexOf("SELLER_CMA_REVEAL_SUBHEAD") < sellerForm.lastIndexOf("SELLER_CMA_POINTS.map"), true);
 assert.equal(sellerForm.lastIndexOf("SELLER_CMA_POINTS.map") < sellerForm.lastIndexOf("SELLER_SUBMIT_LABEL"), true);
-assert.equal(sellerForm.lastIndexOf("TcpaDisclosure") < sellerForm.lastIndexOf("{saving ? \"Sending…\" : SELLER_SUBMIT_LABEL}"), true);
+assert.equal(sellerForm.lastIndexOf("SELLER_CONSENT_SHORT") < sellerForm.lastIndexOf("{saving ? \"Sending…\" : SELLER_SUBMIT_LABEL}"), true);
+assert.equal(sellerForm.lastIndexOf("{saving ? \"Sending…\" : SELLER_SUBMIT_LABEL}") < sellerForm.lastIndexOf("TcpaDisclosure"), true);
+assert.equal(sellerForm.lastIndexOf("TeamPhoto className=\"mt-6 block\"") < sellerForm.lastIndexOf("TcpaDisclosure"), true);
 assert.equal(consultForm.includes("type=\"checkbox\""), false);
 assert.equal(consultForm.includes("checkbox\" required"), false);
 assert.equal(consultForm.includes("TcpaDisclosure"), true);

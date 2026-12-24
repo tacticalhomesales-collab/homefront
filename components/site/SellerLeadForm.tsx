@@ -30,6 +30,7 @@ import {
 	SELLER_CMA_REVEAL_TITLE,
 	SELLER_CMA_VALUE,
 	SELLER_CONSENT,
+	SELLER_CONSENT_SHORT,
 	SELLER_ESTIMATE_FALLBACK,
 	SELLER_ESTIMATE_LABEL,
 	SELLER_ESTIMATE_NOTE,
@@ -44,6 +45,8 @@ import {
 	SELLER_CHECK_LINES,
 	SELLER_LOOKUP_NOTE,
 	SELLER_SEND_TO_LABEL,
+	SELLER_FULL_TERMS_ID,
+	SELLER_FULL_TERMS_LINK,
 	SELLER_SEND_TO_PLACEHOLDER,
 	SELLER_SUBMIT_LABEL,
 	SELLER_TALK_PROMPT,
@@ -925,7 +928,12 @@ export default function SellerLeadForm({
 									{error}
 								</p>
 							) : null}
-							<TcpaDisclosure id="seller-lead-consent" buttonLabel={SELLER_SUBMIT_LABEL} />
+							<p id="seller-lead-consent" data-hf-consent="" className="mt-1.5 text-center text-[11px] leading-[14px] text-slate-400">
+								{SELLER_CONSENT_SHORT}{" "}
+								<a href={`#${SELLER_FULL_TERMS_ID}`} className="text-[#38bdf8] underline underline-offset-2">
+									{SELLER_FULL_TERMS_LINK}
+								</a>
+							</p>
 							<button
 								disabled={saving}
 								aria-describedby="seller-lead-consent"
@@ -955,7 +963,12 @@ export default function SellerLeadForm({
 					<div className="mt-2">
 						<SellerContactButtons tone="navy" />
 					</div>
-					<TeamPhoto className="mt-6 mb-24 block" />
+					<TeamPhoto className="mt-6 block" />
+					{done ? null : (
+						<div id={SELLER_FULL_TERMS_ID} className="mt-4 scroll-mt-20">
+							<TcpaDisclosure id="seller-full-terms-text" buttonLabel={SELLER_SUBMIT_LABEL} />
+						</div>
+					)}
 				</>
 			)}
 		</div>
