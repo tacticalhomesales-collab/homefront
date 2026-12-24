@@ -7,7 +7,7 @@ import { attributionWithLanding } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { logAnalyticsEvent } from "@/lib/analyticsEvents";
-import { bindPartialPageExit, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
+import { bindPartialPageExit, flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import {
 	homeValueCaptureAlreadySaved,
 	readHomeValueLeadId,
@@ -324,8 +324,13 @@ export default function SellerLeadForm({
 			if (doneRef.current) return;
 			const nextAddress = addressRef.current;
 			const nextContact = contactRef.current;
+			flushPartialLeadBeacon("home_value", { address: nextAddress });
 			sendPartialIdleAlert("home_value", { address: nextAddress }, true);
-			if (nextContact.trim()) sendPartialIdleAlert("seller", sellerPartialContact(nextContact, nextAddress), true);
+			if (nextContact.trim()) {
+				const sellerFields = sellerPartialContact(nextContact, nextAddress);
+				flushPartialLeadBeacon("seller", sellerFields);
+				sendPartialIdleAlert("seller", sellerFields, true);
+			}
 		};
 		const unbind = bindPartialPageExit(flush);
 		return () => {

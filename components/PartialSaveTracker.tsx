@@ -11,6 +11,7 @@ import {
 } from "@/lib/partialFormCapture";
 import {
 	bindPartialPageExit,
+	flushPartialLeadBeacon,
 	flushPartialLeadSave,
 	markPartialLeadSubmitted,
 	schedulePartialIdleAlert,
@@ -108,7 +109,12 @@ export default function PartialSaveTracker() {
 			for (const form of forms()) {
 				const name = nameOf(form);
 				if (submitted.has(name)) continue;
-				sendPartialIdleAlert(name, fieldsOf(form), true);
+				const fields = fieldsOf(form);
+				const saveTimer = saveTimers.get(name);
+				if (saveTimer?.current) window.clearTimeout(saveTimer.current);
+				if (saveTimer) saveTimer.current = null;
+				flushPartialLeadBeacon(name, fields);
+				sendPartialIdleAlert(name, fields, true);
 			}
 		};
 
@@ -116,7 +122,7 @@ export default function PartialSaveTracker() {
 		const observer = new MutationObserver(bind);
 		observer.observe(document.body, { childList: true, subtree: true });
 		document.addEventListener("input", onInput, true);
-		document.addEventListener("change", onInput, true);
+		document.addEventListener("change", onBlur, true);
 		document.addEventListener("focusout", onBlur, true);
 		document.addEventListener("submit", onSubmit, true);
 		const unbindExit = bindPartialPageExit(flushIdle);
@@ -126,7 +132,7 @@ export default function PartialSaveTracker() {
 			unbindExit();
 			observer.disconnect();
 			document.removeEventListener("input", onInput, true);
-			document.removeEventListener("change", onInput, true);
+			document.removeEventListener("change", onBlur, true);
 			document.removeEventListener("focusout", onBlur, true);
 			document.removeEventListener("submit", onSubmit, true);
 			for (const timer of saveTimers.values()) {

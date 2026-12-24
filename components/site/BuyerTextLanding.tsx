@@ -16,7 +16,7 @@ import {
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
-import { bindPartialPageExit, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
+import { bindPartialPageExit, flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import ContactTiles from "./ContactTiles";
 import PartialSaveNotice from "./PartialSaveNotice";
 import TcpaDisclosure from "./TcpaDisclosure";
@@ -78,6 +78,7 @@ function BuyerForm() {
 	useEffect(() => {
 		const flush = () => {
 			if (sent.current) return;
+			flushPartialLeadBeacon("buyer", draftRef.current);
 			sendPartialIdleAlert("buyer", draftRef.current, true);
 		};
 		const unbind = bindPartialPageExit(flush);

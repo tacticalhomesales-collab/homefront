@@ -31,8 +31,9 @@ function json(status: number, payload: unknown) {
 	});
 }
 
-export function shouldWritePartialLead(input: { vercelEnv?: string; hfDemo?: string }): boolean {
+export function shouldWritePartialLead(input: { vercelEnv?: string; hfDemo?: string; hfTest?: boolean }): boolean {
 	if (input.hfDemo === "1") return false;
+	if (input.hfTest) return input.vercelEnv === "preview";
 	return input.vercelEnv === "production";
 }
 
@@ -76,8 +77,19 @@ export async function handlePartialLeadRequest(req: Request, deps: PartialLeadAp
 	const parsed = parsePartialLead(body, req.url);
 	if (!parsed.ok) return json(400, { ok: false, error: parsed.error });
 	if (parsed.skipped) {
-		if (parsed.reason === "hf_test" && parsed.idleAlert && parsed.preview) {
-			await maybeAlert(parsed.preview, null, true, true, deps);
+		if (parsed.reason === "hf_test" && parsed.preview) {
+			const writeTest = shouldWritePartialLead({
+				vercelEnv: deps.vercelEnv ?? process.env.VERCEL_ENV,
+				hfDemo: deps.hfDemo ?? process.env.HF_DEMO,
+				hfTest: true,
+			});
+			let stored = false;
+			if (writeTest && deps.upsert) {
+				const saved = await deps.upsert(parsed.preview);
+				stored = saved.ok && saved.stored;
+			}
+			if (parsed.idleAlert) await maybeAlert(parsed.preview, null, true, true, deps);
+			return json(200, { ok: true, stored, created: stored, skipped: true });
 		}
 		return json(200, { ok: true, stored: false, created: false, skipped: true });
 	}

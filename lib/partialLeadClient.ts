@@ -12,7 +12,30 @@ import {
 } from "@/lib/partialLead";
 
 const createdForms = new Set<string>();
+const lastSaved = new Map<string, string>();
 const PARTIAL_LEAD_PATH = "/api/partial-lead";
+
+export function partialFieldsSignature(form: string, fields: PartialLeadFields): string {
+	return JSON.stringify({
+		form: slugPartialFormName(form),
+		name: fields.name || "",
+		phone: fields.phone || "",
+		email: fields.email || "",
+		address: fields.address || "",
+		area: fields.area || "",
+		budget: fields.budget || "",
+		notes: fields.notes || "",
+		fields: fields.fields || {},
+	});
+}
+
+export function partialSaveUnchanged(form: string, fields: PartialLeadFields): boolean {
+	return lastSaved.get(slugPartialFormName(form)) === partialFieldsSignature(form, fields);
+}
+
+function rememberPartialSave(form: string, fields: PartialLeadFields) {
+	lastSaved.set(slugPartialFormName(form), partialFieldsSignature(form, fields));
+}
 
 function sessionFormKey(form: string): string {
 	return `${browserVisitId()}|${form}`;
@@ -81,6 +104,8 @@ export function bindPartialPageExit(flush: () => void): () => void {
 export async function savePartialLead(form: string, fields: PartialLeadFields, submitted = false): Promise<void> {
 	if (typeof window === "undefined") return;
 	if (!submitted && !partialHasTypedFields(fields)) return;
+	if (!submitted && partialSaveUnchanged(form, fields)) return;
+	rememberPartialSave(form, fields);
 	try {
 		const response = await postPartial(buildPartialLeadBody(form, fields, submitted), false);
 		if (!response) return;
@@ -114,6 +139,13 @@ export function flushPartialLeadSave(form: string, fields: PartialLeadFields, ti
 	if (timer.current) window.clearTimeout(timer.current);
 	timer.current = null;
 	void savePartialLead(form, fields);
+}
+
+export function flushPartialLeadBeacon(form: string, fields: PartialLeadFields): void {
+	if (typeof window === "undefined") return;
+	if (!partialHasTypedFields(fields) || partialSaveUnchanged(form, fields)) return;
+	rememberPartialSave(form, fields);
+	void postPartial(buildPartialLeadBody(form, fields, false, false), true);
 }
 
 export function sendPartialIdleAlert(form: string, fields: PartialLeadFields, leaving = false): void {

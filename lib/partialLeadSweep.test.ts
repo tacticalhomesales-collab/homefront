@@ -33,8 +33,8 @@ function row(overrides: Partial<PartialSweepRow> = {}): PartialSweepRow {
 
 const nowMs = Date.parse("2026-12-23T23:58:30.000Z");
 
-assert.equal(planPartialSweep({ rows: [row()], nowMs, minIdleMs: 120_000 }).send, true);
-assert.equal(planPartialSweep({ rows: [row({ updated_at: "2026-12-23T23:57:30.000Z" })], nowMs, minIdleMs: 120_000 }).send, false);
+assert.equal(planPartialSweep({ rows: [row()], nowMs, minIdleMs: 30_000 }).send, true);
+assert.equal(planPartialSweep({ rows: [row({ updated_at: "2026-12-23T23:58:10.000Z" })], nowMs, minIdleMs: 30_000 }).send, false);
 assert.equal(planPartialSweep({ rows: [row({ submitted: true })], nowMs, minIdleMs: 0 }).send, false);
 assert.equal(planPartialSweep({ rows: [row({ email: null, address: null, phone: null, name: null })], nowMs, minIdleMs: 0 }).send, false);
 assert.equal(planPartialSweep({ rows: [row({ alert_count: 1, alert_fingerprint: "ea" })], nowMs, minIdleMs: 0 }).send, false);

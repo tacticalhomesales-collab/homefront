@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { missingPartialLeadsTable, parsePartialLead } from "./partialLead";
+import { PARTIAL_SAVE_DEBOUNCE_MS, PARTIAL_SWEEP_IDLE_MS, missingPartialLeadsTable, parsePartialLead } from "./partialLead";
 import { handlePartialLeadRequest, shouldWritePartialLead } from "./partialLeadApi";
 
 const session = "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83";
@@ -33,8 +33,12 @@ assert.equal(testSkip.ok && testSkip.skipped, true);
 assert.equal(parsePartialLead({ session_id: "no", form_name: "buyer", name: "Ada" }).ok, false);
 assert.equal(parsePartialLead({ session_id: session, form_name: "buying", name: "Ada", notes: "Fallbrook" }).ok, true);
 assert.equal(parsePartialLead({ session_id: session, form_name: "BAD NAME", name: "Ada" }).ok, false);
+assert.equal(PARTIAL_SAVE_DEBOUNCE_MS, 750);
+assert.equal(PARTIAL_SWEEP_IDLE_MS, 30_000);
 assert.equal(shouldWritePartialLead({ vercelEnv: "preview" }), false);
+assert.equal(shouldWritePartialLead({ vercelEnv: "preview", hfTest: true }), true);
 assert.equal(shouldWritePartialLead({ vercelEnv: "production" }), true);
+assert.equal(shouldWritePartialLead({ vercelEnv: "production", hfTest: true }), false);
 assert.equal(missingPartialLeadsTable({ code: "42P01", message: "relation partial_leads does not exist" }), true);
 
 const sql = readFileSync(new URL("../supabase/migrations/20261222180100_create_partial_leads.sql", import.meta.url), "utf8");
@@ -132,6 +136,29 @@ async function runApiTests() {
 	);
 	assert.equal(beacon.status, 200);
 	assert.equal(((await beacon.json()) as { skipped?: boolean }).skipped, true);
+
+	let previewStored = 0;
+	const previewTest = await handlePartialLeadRequest(
+		new Request("https://preview.example/api/partial-lead", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				session_id: session,
+				form_name: "home_value",
+				address: "100 Test Preview Ave, Fallbrook, CA",
+				hf_test: "1",
+			}),
+		}),
+		{
+			vercelEnv: "preview",
+			upsert: async () => {
+				previewStored += 1;
+				return { ok: true as const, created: true, stored: true };
+			},
+		},
+	);
+	assert.equal(previewStored, 1);
+	assert.equal(((await previewTest.json()) as { stored?: boolean }).stored, true);
 }
 
 runApiTests()
