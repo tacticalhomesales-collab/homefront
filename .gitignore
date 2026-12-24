@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# Copied from pdfjs-dist at build time. Do not commit the generated worker bundle.
+/public/pdfjs/
+
 # production
 /build
 

@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import ReportPdfViewer from "@/components/report/ReportPdfViewer";
 import ReportViewBeacon from "@/components/report/ReportViewBeacon";
 import {
 	REPORT_PHONE_DISPLAY,
@@ -67,9 +68,7 @@ export default async function ReportPage({
 					<p className="mt-3 text-sm leading-relaxed text-slate-200">{REPORT_PREPARED_BY}</p>
 				</header>
 
-				<section className="overflow-hidden rounded-2xl border border-[#2b4568] bg-[#172840]">
-					<iframe title="Market analysis PDF" src={fileSrc} className="h-[70dvh] min-h-[420px] w-full bg-white" />
-				</section>
+				<ReportPdfViewer src={fileSrc} />
 
 				<a
 					href={downloadHref}
