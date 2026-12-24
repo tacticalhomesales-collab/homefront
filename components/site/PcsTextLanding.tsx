@@ -19,6 +19,8 @@ import {
 } from "@/lib/pcsLanding";
 import { buildApiUrl } from "@/lib/publicApp";
 import ContactTiles from "./ContactTiles";
+import LeadConsentShort from "./LeadConsentShort";
+import LeadFullTerms from "./LeadFullTerms";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
 import SiteHeader from "./SiteHeader";
@@ -40,6 +42,7 @@ export default function PcsTextLanding({ headline = PCS_HEADLINE }: { headline?:
 				<PcsForm />
 				<TeamPhoto className="mt-4 block" />
 				<ContactTiles offer="general" className="mt-3" layout="row" onNavy draft={PCS_SMS} />
+				<LeadFullTerms id="pcs-full-terms">{PCS_CONSENT}</LeadFullTerms>
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
 				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
@@ -234,6 +237,7 @@ function PcsForm() {
 					{error}
 				</p>
 			) : null}
+			<LeadConsentShort id="pcs-lead-consent" buttonLabel={PCS_SUBMIT_LABEL} about="your move" termsId="pcs-full-terms" />
 			<button
 				disabled={saving}
 				aria-describedby="pcs-lead-consent"
@@ -241,9 +245,6 @@ function PcsForm() {
 			>
 				{saving ? "Sending…" : PCS_SUBMIT_LABEL}
 			</button>
-			<p id="pcs-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
-				{PCS_CONSENT}
-			</p>
 		</form>
 	);
 }
