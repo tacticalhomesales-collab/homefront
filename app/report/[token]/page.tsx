@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import ReportDownloadButton from "@/components/report/ReportDownloadButton";
 import ReportPdfViewer from "@/components/report/ReportPdfViewer";
 import ReportViewBeacon from "@/components/report/ReportViewBeacon";
 import {
@@ -82,12 +83,7 @@ export default async function ReportPage({
 
 				<ReportPdfViewer src={fileSrc} />
 
-				<a
-					href={downloadHref}
-					className="flex min-h-14 items-center justify-center rounded-full bg-[#38bdf8] px-5 text-lg font-bold text-[#101c2e]"
-				>
-					Download PDF
-				</a>
+				<ReportDownloadButton href={downloadHref} token={token} isTest={isTest} />
 
 				<section className="rounded-2xl border border-[#2b4568] bg-[#172840] px-4 py-5">
 					<p className="text-base font-semibold text-white">Questions? Call or text {REPORT_PHONE_DISPLAY}</p>

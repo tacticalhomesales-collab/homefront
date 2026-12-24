@@ -10,6 +10,7 @@ import { matchPrograms, MatchResult } from "@/lib/matcher";
 import { buildMatchSummary, MatchSummary } from "@/lib/matchSummary";
 import { CA_PROGRAMS_STATEWIDE_V0 } from "@/lib/programs/ca_statewide_v0";
 import { resolveLeadContact } from "@/lib/leadContact";
+import { keepExistingActivity } from "@/lib/reportLeadActivity";
 
 export type LeadPayload = {
 	lead_name?: string | null;
@@ -238,6 +239,9 @@ export async function updateSupabaseLead(leadId: string, payload: LeadPayload) {
 	const prepared = prepareLeadWrite(payload);
 	if (!prepared.ok) return prepared;
 
+	const { data: existing } = await supabaseAdmin.from("Leads").select("journey").eq("id", leadId).maybeSingle();
+	const journey = keepExistingActivity(existing?.journey, prepared.finalJourney);
+
 	const { data, error } = await supabaseAdmin
 		.from("Leads")
 		.update({
@@ -245,7 +249,7 @@ export async function updateSupabaseLead(leadId: string, payload: LeadPayload) {
 			lead_phone: prepared.lead_phone,
 			lead_email: prepared.lead_email,
 			ref_code: prepared.ref_code,
-			journey: prepared.finalJourney,
+			journey,
 			status: "new",
 		})
 		.eq("id", leadId)
