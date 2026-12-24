@@ -31,6 +31,8 @@ export type ChatDeps = {
 	requestUrl: string;
 	origin: string;
 	cookieHeader: string | null;
+	userAgent?: string | null;
+	host?: string | null;
 	transport?: (url: string, init: RequestInit) => Promise<Response>;
 };
 
@@ -71,6 +73,8 @@ export function depsFromRequest(req: Request, store: ChatStore, limiter: RateLim
 			proto: req.headers.get("x-forwarded-proto"),
 		}),
 		cookieHeader: req.headers.get("cookie"),
+		userAgent: req.headers.get("user-agent"),
+		host: req.headers.get("x-forwarded-host") || req.headers.get("host"),
 	};
 }
 
@@ -140,6 +144,9 @@ export async function startConversation(req: Request, deps: ChatDeps): Promise<R
 		requestUrl: deps.requestUrl,
 		cookieHeader: deps.cookieHeader,
 		flag: body.hf_test,
+		userAgent: deps.userAgent,
+		host: deps.host,
+		origin: deps.origin,
 	});
 	const visitorToken = newVisitorToken();
 	const id = randomUUID();
@@ -227,6 +234,9 @@ export async function postVisitorMessage(req: Request, deps: ChatDeps): Promise<
 		cookieHeader: deps.cookieHeader,
 		flag: body.hf_test,
 		stored: conversation.is_test,
+		userAgent: deps.userAgent,
+		host: deps.host,
+		origin: deps.origin,
 	});
 	const previous = conversation.last_message_at;
 	const createdAt = new Date(now).toISOString();

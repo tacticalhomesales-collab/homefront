@@ -38,6 +38,7 @@ assert.equal(planPartialSweep({ rows: [row({ updated_at: "2026-12-23T23:58:10.00
 assert.equal(planPartialSweep({ rows: [row({ submitted: true })], nowMs, minIdleMs: 0 }).send, false);
 assert.equal(planPartialSweep({ rows: [row({ email: null, address: null, phone: null, name: null })], nowMs, minIdleMs: 0 }).send, false);
 assert.equal(planPartialSweep({ rows: [row({ alert_count: 1, alert_fingerprint: "ea" })], nowMs, minIdleMs: 0 }).send, false);
+assert.equal(planPartialSweep({ rows: [row({ address: "4657 Silent Knoll Dr, Fallbrook, CA 92028" })], nowMs, minIdleMs: 0 }).send, false);
 assert.equal(planPartialSweep({ rows: [row({ email: null, address: "100 Test Street" })], nowMs, minIdleMs: 0 }).send, true);
 
 const home = row({ form_name: "home_value", email: null, alert_count: 0 });

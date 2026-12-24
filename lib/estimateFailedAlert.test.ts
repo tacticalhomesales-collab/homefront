@@ -55,6 +55,8 @@ assert.equal(planEstimateFailedAlert(input).send, true);
 assert.equal(planEstimateFailedAlert({ ...input, hfTest: true }).send, false);
 assert.equal(planEstimateFailedAlert({ ...input, userAgent: "Googlebot/2.1" }).send, false);
 assert.equal(planEstimateFailedAlert({ ...input, vercelEnv: "preview" }).send, false);
+assert.equal(planEstimateFailedAlert({ ...input, addressTyped: "4657 Silent Knoll Dr, Fallbrook, CA 92028" }).send, false);
+assert.equal(planEstimateFailedAlert({ ...input, userAgent: "Mozilla/5.0 HeadlessChrome/120.0" }).send, false);
 
 resetEstimateFailedAlertCache();
 assert.equal(claimEstimateFailedAlert(input.sessionId, input.addressTyped, input.leadId, now), true);
@@ -97,7 +99,7 @@ async function runDeliverAndHandlerTests() {
 		},
 	);
 	assert.equal(previewCalls.some((url) => url.includes("ntfy") || url.includes("hfexampletopic")), false);
-	assert.equal(previewCalls.some((url) => url.includes("api.resend.com")), true);
+	assert.equal(previewCalls.some((url) => url.includes("api.resend.com")), false);
 
 	resetHomeValueCaptureCache();
 	resetEstimateFailedAlertCache();

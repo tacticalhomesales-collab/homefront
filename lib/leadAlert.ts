@@ -1,3 +1,5 @@
+import { alertsAllowedInThisEnv, isTestTraffic } from "@/lib/testTraffic";
+
 export const LEAD_ALERT_TO = "kienan@thehomefront.ai";
 const DEFAULT_FROM = "HomeFront <alerts@thehomefront.ai>";
 const FIELD_CAP = 500;
@@ -19,6 +21,12 @@ export type LeadAlertInput = {
 	hf_test?: unknown;
 	page_url?: string | null;
 	requestUrl?: string | null;
+	cookieHeader?: string | null;
+	userAgent?: string | null;
+	host?: string | null;
+	origin?: string | null;
+	vercelEnv?: string | null;
+	address?: string | null;
 };
 
 type AlertEnv = {
@@ -41,10 +49,27 @@ export function planLeadAlert(
 
 export function isLeadAlertSuppressed(input: LeadAlertInput): boolean {
 	if (/^\s*test\s*$/i.test(String(input.lead_name || ""))) return true;
-	if (isHfTestFlag(input.hf_test)) return true;
-	if (urlHasHfTest(input.requestUrl)) return true;
-	if (urlHasHfTest(input.page_url)) return true;
 	const journey = input.journey;
+	const address =
+		input.address ||
+		(journey && typeof journey.property_address === "string" ? journey.property_address : null) ||
+		(journey && typeof journey.normalized_address === "string" ? journey.normalized_address : null);
+	if (
+		isTestTraffic({
+			hfTest: input.hf_test ?? journey?.hf_test ?? journey?.is_test,
+			requestUrl: input.requestUrl,
+			pageUrl: input.page_url || (journey && typeof journey.page_url === "string" ? journey.page_url : null),
+			cookieHeader: input.cookieHeader,
+			userAgent: input.userAgent,
+			host: input.host,
+			origin: input.origin,
+			vercelEnv: input.vercelEnv ?? process.env.VERCEL_ENV,
+			address,
+			storedTest: journey?.is_test === true || journey?.hf_test === true,
+		})
+	) {
+		return true;
+	}
 	if (!journey) return false;
 	if (isHfTestFlag(journey.hf_test)) return true;
 	if (typeof journey.page_url === "string" && urlHasHfTest(journey.page_url)) return true;
@@ -135,6 +160,10 @@ export function scheduleLeadAlert(
 
 /** Email the office only. Never texts the lead. Never throws. Logs no names, phones, or message text. */
 export async function deliverLeadAlert(message: LeadAlertMessage): Promise<void> {
+	if (!alertsAllowedInThisEnv()) {
+		console.error("[lead-alert] suppressed");
+		return;
+	}
 	const apiKey = process.env.RESEND_API_KEY?.trim();
 	if (!apiKey) {
 		console.error("[lead-alert] not sent reason=missing_RESEND_API_KEY");

@@ -1,4 +1,5 @@
 import { planNtfy, type ChatEnv } from "@/lib/chatCore";
+import { alertsAllowedInThisEnv, isSilentKnollTestAddress } from "@/lib/testTraffic";
 import {
 	REPORT_ALERT_FROM,
 	type ReportAlertEnv,
@@ -29,6 +30,10 @@ export async function deliverReportEngagementAlert(
 	},
 	send: typeof fetch = fetch,
 ): Promise<void> {
+	if (!alertsAllowedInThisEnv() || isSilentKnollTestAddress(input.propertyAddress)) {
+		console.log("[report-engagement] suppressed");
+		return;
+	}
 	const subject = reportEngagementSubject(input.leadName, input.propertyAddress);
 	const text = reportEngagementBody(input);
 	const apiKey = env.RESEND_API_KEY?.trim();

@@ -4,6 +4,7 @@ import { parseCaptureSession, parseHomeValueLeadId } from "@/lib/homeValueCaptur
 import { parsePartialSession } from "@/lib/partialLead";
 import { shouldWritePartialLead } from "@/lib/partialLeadApi";
 import { parseSellerEstimateRecord, type SellerEstimateRecord } from "@/lib/sellerEstimateRecord";
+import { isTestTraffic } from "@/lib/testTraffic";
 import { supabaseAdmin } from "@/lib/supabaseServer";
 
 export type SellerEstimateOutcomeInput = {
@@ -19,7 +20,14 @@ export type SellerEstimateOutcomeInput = {
 export function requestIsEstimateHfTest(body: SellerEstimateOutcomeInput, requestUrl: string): boolean {
 	if (body.hf_test === 1 || body.hf_test === "1" || body.hf_test === true) return true;
 	if (typeof body.page_url === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(body.page_url)) return true;
-	return /(?:^|[?&])hf_test=1(?:&|$)/.test(requestUrl);
+	if (/(?:^|[?&])hf_test=1(?:&|$)/.test(requestUrl)) return true;
+	return isTestTraffic({
+		hfTest: body.hf_test,
+		requestUrl,
+		pageUrl: typeof body.page_url === "string" ? body.page_url : null,
+		address: typeof body.address === "string" ? body.address : null,
+		vercelEnv: process.env.VERCEL_ENV,
+	});
 }
 
 export async function saveSellerEstimateOutcome(

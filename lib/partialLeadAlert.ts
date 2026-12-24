@@ -1,5 +1,6 @@
 import { LEAD_ALERT_TO } from "@/lib/leadAlert";
 import { planNtfy, type ChatEnv } from "@/lib/chatCore";
+import { alertsAllowedInThisEnv } from "@/lib/testTraffic";
 import {
 	partialAlertFingerprint,
 	partialHasMeaningfulContent,
@@ -99,6 +100,10 @@ export async function deliverPartialAlert(
 	},
 	send: typeof fetch = fetch,
 ): Promise<void> {
+	if (!alertsAllowedInThisEnv()) {
+		console.log("[partial-alert] skipped hf_test form=env");
+		return;
+	}
 	const push = planNtfy(env);
 	const tasks: Promise<void>[] = [];
 	if (push.ok) {

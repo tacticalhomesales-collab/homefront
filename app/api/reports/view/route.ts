@@ -10,6 +10,7 @@ import {
 	shouldSendReportAlert,
 	urlHasHfTest,
 } from "@/lib/reportLinks";
+import { testTrafficFromRequest } from "@/lib/testTraffic";
 import { getReportLinkByToken, insertReportView, markReportAlerted, recordCountedView } from "@/lib/reportStore";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +43,12 @@ export async function POST(request: Request) {
 			isHfTestValue(body.hf_test) ||
 			urlHasHfTest(typeof body.page_url === "string" ? body.page_url : null) ||
 			urlHasHfTest(request.headers.get("referer")) ||
-			urlHasHfTest(request.url);
+			urlHasHfTest(request.url) ||
+			testTrafficFromRequest(request, {
+				hfTest: body.hf_test,
+				pageUrl: typeof body.page_url === "string" ? body.page_url : null,
+				address: link.property_address,
+			});
 
 		await insertReportView({
 			report_link_id: link.id,

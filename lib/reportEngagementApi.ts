@@ -20,6 +20,11 @@ import {
 	type ReportLinkRow,
 	type ReportViewRow,
 } from "@/lib/reportLinks";
+import { isSilentKnollTestAddress, testTrafficFromRequest } from "@/lib/testTraffic";
+
+function testTrafficFromAddress(address: string | null | undefined): boolean {
+	return isSilentKnollTestAddress(address);
+}
 
 export type ReportEngagementApiDeps = {
 	getLinkByToken: (token: string) => Promise<ReportLinkRow | null>;
@@ -81,7 +86,10 @@ export async function handleReportEngagementRequest(request: Request, deps: Repo
 	const hfTest =
 		parsed.value.hfTest ||
 		isHfTestValue((body as { hf_test?: unknown }).hf_test) ||
-		urlHasHfTest(referrer);
+		urlHasHfTest(referrer) ||
+		testTrafficFromRequest(request, {
+			hfTest: (body as { hf_test?: unknown }).hf_test,
+		});
 
 	try {
 		const link = await deps.getLinkByToken(parsed.value.token);
@@ -90,9 +98,15 @@ export async function handleReportEngagementRequest(request: Request, deps: Repo
 		if (!view || view.report_link_id !== link.id) return json(404, { error: "Not found" });
 		if (!viewIsFresh(view.viewed_at, deps.nowMs ?? Date.now())) return json(404, { error: "Not found" });
 
+		const testTraffic =
+			hfTest ||
+			testTrafficFromRequest(request, {
+				hfTest: (body as { hf_test?: unknown }).hf_test,
+				address: link.property_address,
+			});
 		if (
 			shouldSkipReportEngagement({
-				hfTest,
+				hfTest: testTraffic,
 				isBot,
 				viewIsTest: view.is_test,
 				viewIsBot: view.is_bot,
@@ -180,6 +194,7 @@ async function sendFollowup(row: ReportEngagementRow, link: ReportLinkRow, deps:
 		totalPages: row.metadata.total_pages,
 		device: row.metadata.device,
 	};
+	if (testTrafficFromAddress(link.property_address)) return false;
 	try {
 		await (deps.notify ?? deliverReportEngagementAlert)(payload);
 	} catch (error) {

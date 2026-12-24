@@ -20,9 +20,13 @@ export default function LeadTestPage() {
 				lead_phone: "5550000000",
 				lead_email: "test+admin@homefront.app",
 				ref_code: "TEST-ADMIN",
+				hf_test: "1",
+				page_url: typeof window !== "undefined" ? `${window.location.origin}/admin/lead-test?hf_test=1` : "/admin/lead-test?hf_test=1",
 				journey: {
 					source: "admin_test",
 					note: "Single test lead created from /admin/lead-test page",
+					hf_test: "1",
+					is_test: true,
 				},
 			};
 
@@ -51,7 +55,7 @@ export default function LeadTestPage() {
 			<div className="w-full max-w-lg px-6 py-8 rounded-2xl bg-white/5 border border-white/10">
 				<h1 className="text-2xl font-extrabold mb-4">Lead Test (Supabase)</h1>
 				<p className="text-sm text-white/70 mb-4">
-					This sends a single test lead through the regular <code>/api/lead</code> route into Supabase.
+					This saves a single test lead through the regular <code>/api/lead</code> route into Supabase. It is marked as test traffic, so it does not email, push, or text.
 				</p>
 				<button
 					onClick={sendTestLead}

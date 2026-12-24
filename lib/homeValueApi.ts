@@ -14,6 +14,7 @@ import {
 } from "@/lib/homeValue";
 import { planHomeValueCapture, type HomeValueLeadRecord } from "@/lib/homeValueCapture";
 import type { LeadAlertMessage } from "@/lib/leadAlert";
+import { testTrafficFromRequest } from "@/lib/testTraffic";
 import {
 	claimEstimateFailedAlert,
 	estimateAlertDevice,
@@ -91,7 +92,15 @@ export async function handleHomeValueRequest(req: Request, deps: HomeValueApiDep
 		RESEND_API_KEY: process.env.RESEND_API_KEY,
 		HF_DEMO: process.env.HF_DEMO,
 	};
-	const hfTest = requestIsHfTest(parsed.attribution, req.url);
+	const hfTest =
+		requestIsHfTest(parsed.attribution, req.url) ||
+		testTrafficFromRequest(req, {
+			hfTest: parsed.attribution.hf_test,
+			pageUrl: parsed.attribution.page_url,
+			address: parsed.address,
+			vercelEnv: env.VERCEL_ENV,
+		});
+	if (hfTest) parsed.attribution.hf_test = true;
 	const write = shouldWriteHomeValueLead({
 		vercelEnv: env.VERCEL_ENV,
 		hfDemo: env.HF_DEMO,
@@ -328,7 +337,12 @@ async function persistHomeValueCaptureOnce(input: {
 		savedOk,
 	});
 	const messagePlan = planHomeValueAlert(
-		{ address: input.address, attribution: input.attribution, requestUrl: input.requestUrl },
+		{
+			address: input.address,
+			attribution: input.attribution,
+			requestUrl: input.requestUrl,
+			vercelEnv: input.env.VERCEL_ENV,
+		},
 		{ RESEND_API_KEY: input.env.RESEND_API_KEY },
 	);
 
