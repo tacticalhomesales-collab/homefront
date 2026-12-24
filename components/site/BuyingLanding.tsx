@@ -25,6 +25,7 @@ import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { buyingServingBadge, formatVisitorPlace, type VisitorLocation } from "@/lib/visitorLocation";
 import { homeDisplay } from "./homeFont";
+import LocalListingsCarousel from "./LocalListingsCarousel";
 import NavyPageClass from "./NavyPageClass";
 import LeadConsentShort from "./LeadConsentShort";
 import LeadFullTerms from "./LeadFullTerms";
@@ -47,7 +48,7 @@ export default function BuyingLanding({ visitor = null }: { visitor?: VisitorLoc
 		<div className={`${homeDisplay.variable} hf-site min-h-screen bg-[#101c2e] text-white`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<NavyPageClass />
 			<SiteHeader locked dense homeLink />
-			<main className="mx-auto max-w-lg px-4 pb-6 pt-2 md:max-w-xl">
+			<main className="mx-auto max-w-lg px-4 pb-6 pt-2 max-md:pr-[5.5rem] md:max-w-xl">
 				<h1 className={`${homeDisplay.className} text-[30px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>
 					{BUYING_HEADLINE}
 				</h1>
@@ -63,6 +64,7 @@ export default function BuyingLanding({ visitor = null }: { visitor?: VisitorLoc
 				<div className="mt-4">
 					<SavingsCard compact className="!p-4" />
 				</div>
+				<LocalListingsCarousel pagePath="/buying" />
 				<LeadFullTerms id="buying-full-terms">{BUYING_CONSENT}</LeadFullTerms>
 			</main>
 			<footer className="px-4 pb-32 text-center text-xs leading-relaxed text-white/80 max-md:pr-[10.75rem]">
