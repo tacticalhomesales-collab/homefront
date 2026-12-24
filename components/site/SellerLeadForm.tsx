@@ -58,6 +58,11 @@ import {
 import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation";
 import { tapConsentRecord } from "@/lib/tcpaDisclosure";
 import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
+import {
+	didYouMeanSuggestion,
+	pickSameHouseCityState,
+	type SellerAddressSuggestion,
+} from "@/lib/sellerAddressMatch";
 import SampleCmaDemo from "./SampleCmaDemo";
 import SellerVideo from "./SellerVideo";
 import TcpaDisclosure from "./TcpaDisclosure";
@@ -97,10 +102,7 @@ type HomeValuePayload = {
 	captured?: boolean;
 };
 
-type AddressSuggestion = {
-	address: string;
-	radarId?: string | null;
-};
+type AddressSuggestion = SellerAddressSuggestion;
 
 function money(value: number): string {
 	return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
@@ -121,6 +123,32 @@ function lastSaleLabel(specs: HomeValueSpecs): string | null {
 	if (specs.lastSoldValue != null) return `Sold ${compactMoney(specs.lastSoldValue)}`;
 	if (specs.lastSoldYear != null) return `Sold ${specs.lastSoldYear}`;
 	return null;
+}
+
+function DidYouMeanChoice({
+	suggestion,
+	onAccept,
+}: {
+	suggestion: AddressSuggestion;
+	onAccept: () => void;
+}) {
+	return (
+		<div
+			className="mt-2 rounded-[12px] border border-[#2b4568] bg-[#101c2e] px-3 py-2"
+			data-hf-did-you-mean=""
+		>
+			<button
+				type="button"
+				onClick={onAccept}
+				className="flex min-h-11 w-full items-center rounded-[12px] border border-[#2b4568] bg-[#172840] px-3 text-left text-[13px] font-bold leading-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
+			>
+				<span>
+					<span className="text-[#38bdf8]">Did you mean </span>
+					<span className="text-[#fbbf24]">{suggestion.address}?</span>
+				</span>
+			</button>
+		</div>
+	);
 }
 
 function PinIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -264,7 +292,9 @@ export default function SellerLeadForm({
 	const [step, setStep] = useState<Step>("address");
 	const [address, setAddress] = useState("");
 	const [radarId, setRadarId] = useState<string | null>(null);
+	const radarIdRef = useRef<string | null>(null);
 	const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
+	const [didYouMean, setDidYouMean] = useState<AddressSuggestion | null>(null);
 	const [suggestOpen, setSuggestOpen] = useState(false);
 	const [activeSuggestion, setActiveSuggestion] = useState(-1);
 	const suggestBox = useRef<HTMLDivElement>(null);
@@ -423,16 +453,26 @@ export default function SellerLeadForm({
 		pickedAddress.current = suggestion.address;
 		setAddress(suggestion.address);
 		setRadarId(suggestion.radarId || null);
+		radarIdRef.current = suggestion.radarId || null;
 		setSuggestions([]);
 		setSuggestOpen(false);
 		setActiveSuggestion(-1);
+		setDidYouMean(null);
 		captureInFlight.current = captureAddress(suggestion.address, suggestion.radarId || null);
 	}
 
-	async function lookup(event?: FormEvent<HTMLFormElement>) {
+	async function loadAddressSuggestions(query: string): Promise<AddressSuggestion[]> {
+		const response = await fetch(buildApiUrl(`/api/address-suggest?q=${encodeURIComponent(query)}`));
+		const payload = (await response.json().catch(() => null)) as { suggestions?: AddressSuggestion[] } | null;
+		return Array.isArray(payload?.suggestions) ? payload.suggestions.filter((item) => item.address) : [];
+	}
+
+	async function lookup(event?: FormEvent<HTMLFormElement>, confirmed?: AddressSuggestion) {
 		event?.preventDefault();
 		if (looking.current) return;
-		const propertyAddress = address.trim();
+		logSiteEvent("estimate_clicked");
+		let propertyAddress = (confirmed?.address || address).trim();
+		let selectedRadarId = confirmed?.radarId || radarIdRef.current || radarId;
 		if (!sellerAddressOk(propertyAddress)) {
 			setError(SELLER_ADDRESS_ERROR);
 			return;
@@ -451,8 +491,30 @@ export default function SellerLeadForm({
 			return;
 		}
 		looking.current = true;
-		setStep("loading");
 		setError("");
+		setDidYouMean(null);
+		if (!selectedRadarId) {
+			try {
+				const next = await loadAddressSuggestions(propertyAddress);
+				const match = pickSameHouseCityState(propertyAddress, next);
+				const confirm = match ? didYouMeanSuggestion(propertyAddress, [match]) : null;
+				if (confirm) {
+					looking.current = false;
+					setSuggestions(next.slice(0, 5));
+					setSuggestOpen(false);
+					setDidYouMean(confirm);
+					return;
+				}
+				if (match) {
+					propertyAddress = match.address;
+					selectedRadarId = match.radarId || null;
+					pickSuggestion(match);
+				}
+			} catch {
+				// Keep the typed address if suggestions are unavailable.
+			}
+		}
+		setStep("loading");
 		if (captureInFlight.current) await captureInFlight.current;
 		const session = rememberHomeValueSession();
 		const attribution = attributionPayload();
@@ -462,7 +524,7 @@ export default function SellerLeadForm({
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					property_address: propertyAddress,
-					radar_id: radarId,
+					radar_id: selectedRadarId,
 					company,
 					page_url: window.location.href,
 					capture_session: session,
@@ -480,10 +542,12 @@ export default function SellerLeadForm({
 			setPreview(payload.preview === true);
 			setLabel(payload.label ?? (payload.preview ? SELLER_PREVIEW_LABEL : null));
 			setFallback(payload.estimate ? null : payload.fallback || SELLER_ESTIMATE_FALLBACK);
+			if (!payload.estimate) logSiteEvent("estimate_failed", { error: "no_estimate" });
 			setLookedUpAddress(propertyAddress);
 			setRevealOpen(true);
 			setStep("result");
 		} catch {
+			logSiteEvent("estimate_failed", { error: "lookup" });
 			setEstimate(null);
 			setSpecsLine(null);
 			setSpecs(null);
@@ -496,6 +560,13 @@ export default function SellerLeadForm({
 		} finally {
 			looking.current = false;
 		}
+	}
+
+	function acceptDidYouMean() {
+		if (!didYouMean) return;
+		const chosen = didYouMean;
+		pickSuggestion(chosen);
+		void lookup(undefined, chosen);
 	}
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
@@ -619,6 +690,8 @@ export default function SellerLeadForm({
 								pickedAddress.current = "";
 								setAddress(event.target.value);
 								setRadarId(null);
+								radarIdRef.current = null;
+								setDidYouMean(null);
 							}}
 							onBlur={() => flushPartialLeadSave("home_value", { address }, addressTimer)}
 							onFocus={() => {
@@ -669,6 +742,7 @@ export default function SellerLeadForm({
 						</ul>
 					) : null}
 				</div>
+				{didYouMean ? <DidYouMeanChoice suggestion={didYouMean} onAccept={acceptDidYouMean} /> : null}
 				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 					Company
 					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
@@ -727,6 +801,8 @@ export default function SellerLeadForm({
 								pickedAddress.current = "";
 								setAddress(event.target.value);
 								setRadarId(null);
+								radarIdRef.current = null;
+								setDidYouMean(null);
 							}}
 							onBlur={() => flushPartialLeadSave("home_value", { address }, addressTimer)}
 							onFocus={() => {
@@ -777,6 +853,7 @@ export default function SellerLeadForm({
 						</ul>
 					) : null}
 				</div>
+				{didYouMean ? <DidYouMeanChoice suggestion={didYouMean} onAccept={acceptDidYouMean} /> : null}
 				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 					Company
 					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />

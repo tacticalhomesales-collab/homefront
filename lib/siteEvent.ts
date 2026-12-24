@@ -29,6 +29,8 @@ export const SITE_EVENT_TYPES = [
 	"seller_video_autoplay_sound",
 	"seller_video_autoplay_muted",
 	"seller_video_progress",
+	"estimate_clicked",
+	"estimate_failed",
 ] as const;
 
 export type SiteEventType = (typeof SITE_EVENT_TYPES)[number];
