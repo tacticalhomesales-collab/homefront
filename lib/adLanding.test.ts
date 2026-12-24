@@ -39,11 +39,11 @@ assert.equal(SELLER_HERO_LINE_TWO, "Estimate.");
 assert.equal(SELLER_ADDRESS_LABEL, "PROPERTY ADDRESS");
 assert.equal(SELLER_LOOKUP_NOTE, "Nationwide data · Takes 5 seconds");
 assert.equal(SELLER_OFFER_LINE, "Free 8+ page market analysis, delivered within 24 hours");
-assert.equal(SELLER_CONSULT_LINE, "Includes a free consultation to walk through it");
+assert.equal(SELLER_CONSULT_LINE, "Optional free consultation after your report");
 assert.deepEqual([...SELLER_CHECK_LINES], [
 	"Free 8+ page market analysis",
 	"Delivered within 24 hours",
-	"Free consultation to walk through it",
+	"Optional free consultation after your report",
 ]);
 assert.equal(SELLER_TALK_PROMPT, "Prefer to talk with our team directly?");
 assert.equal(SELLER_PAGE_TITLE.includes("North County"), false);
@@ -77,7 +77,7 @@ assert.equal(SELLER_CMA_BADGE_SUFFIX, "IN-DEPTH MARKET ANALYSIS");
 assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "Want the full picture? Free in-depth 8+ page analysis, delivered within 24 hours");
 assert.deepEqual([...SELLER_CMA_POINTS], [
 	"Free 8+ page market analysis, delivered within 24 hours",
-	"Includes a free consultation to walk through it",
+	"Optional free consultation after your report",
 	"Custom seller net sheet — what you'd walk away with",
 ]);
 assert.equal(SELLER_ESTIMATE_FALLBACK.includes("8+ page"), true);
@@ -86,13 +86,13 @@ assert.equal(SELLER_META_DESCRIPTION.includes("8+ page"), true);
 assert.equal(SELLER_THANKS, "Thank you — we received your request");
 assert.equal(
 	SELLER_THANKS_BODY,
-	"A HomeFront representative has your address and is starting on your custom in-depth market analysis and seller net sheet. We'll reach out soon.",
+	"A HomeFront representative has your address and is starting on your custom in-depth market analysis and seller net sheet. We'll deliver it within 24 hours.",
 );
 assert.equal(SELLER_NEXT_LABEL, "WHAT HAPPENS NEXT");
 assert.deepEqual([...SELLER_NEXT_STEPS], [
 	"We review real nearby sales and your property details",
 	"We build your 8+ page custom CMA & seller net sheet",
-	"A team member sends it over and answers any questions",
+	"We deliver your report within 24 hours",
 ]);
 assert.equal(SELLER_TEXT_NOW, "Text us");
 assert.equal(SELLER_CALL_NOW, "Call us");
