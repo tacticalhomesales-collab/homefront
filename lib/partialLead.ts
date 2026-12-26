@@ -275,6 +275,8 @@ export function isBlockedPartialPath(pathname: string): boolean {
 		path === "/api" ||
 		path.startsWith("/api/") ||
 		path === "/report" ||
-		path.startsWith("/report/")
+		path.startsWith("/report/") ||
+		path === "/r" ||
+		path.startsWith("/r/")
 	);
 }

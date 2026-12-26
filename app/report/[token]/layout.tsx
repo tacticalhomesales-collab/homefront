@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
 	title: "Your Market Analysis",
-	description: "Your market analysis from HomeFront Realty Group.",
+	description: "HomeFront Realty Group · Stemmerman Realty Group",
 	robots: {
 		index: false,
 		follow: false,
