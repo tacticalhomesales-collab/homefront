@@ -269,6 +269,11 @@ body.hf-sample-cma-open .hf-chat-backdrop {
     visibility: hidden;
     pointer-events: none;
   }
+
+  body:has([data-hf-buyer-page]) #credential_picker_container {
+    top: 8px !important;
+    bottom: auto !important;
+  }
 }
 
 .hf-sticky-contact-bar {

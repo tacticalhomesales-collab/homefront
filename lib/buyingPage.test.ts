@@ -33,8 +33,8 @@ assert.equal(BUYING_SUBMIT_LABEL, "Send my search");
 assert.equal(BUYING_CONTACT_LABEL, "Phone or email");
 assert.equal(BUYING_AREA_LABEL, "Where do you want to live?");
 assert.deepEqual([...BUYING_CHECK_LINES], [
-	"Share the city or area you want",
-	"We look for homes that fit",
+	"Tell us how to reach you",
+	"We find homes that fit",
 	"Talk with our team by call or text",
 ]);
 assert.equal(BUYING_WHAT_YOU_GET, "Here's what you'll get");
@@ -79,7 +79,11 @@ assert.equal(buyingPage.includes("QuickLeadForm"), false);
 assert.equal(buyingPage.includes("visitorLocationFromHeaders"), true);
 assert.equal(buyingPage.includes("buyerVideoAssets"), true);
 assert.equal(buyingLanding.includes("buyingServingBadge"), true);
-assert.equal(buyingLanding.includes("formatVisitorPlace"), true);
+assert.equal(buyingLanding.includes("formatVisitorPlace"), false);
+assert.equal(buyingLanding.includes("BUYING_AREA_LABEL"), false);
+assert.equal(buyingLanding.includes("area: null"), true);
+assert.equal(buyingLanding.includes("budget: null"), true);
+assert.equal(buyingLanding.includes('data-partial-managed="buying"'), true);
 assert.equal(buyingLanding.includes("Serving buyers in"), false);
 assert.equal(buyingChrome.includes("#101c2e"), true);
 assert.equal(buyingLanding.includes("#172840"), true);
@@ -89,7 +93,8 @@ assert.equal(buyingLanding.includes("SavingsCard"), false);
 assert.equal(buyingChrome.includes("homeLink"), true);
 assert.equal(buyingLanding.includes("type=\"checkbox\""), false);
 assert.equal(buyingLanding.includes("BUYING_CONSENT"), true);
-assert.equal(buyingLanding.includes("BUYING_LOOKING_LABEL"), true);
+assert.equal(buyingLanding.includes("BUYING_LOOKING_LABEL"), false);
+assert.equal(buyingLanding.includes("BUYING_CONTACT_LABEL"), true);
 assert.equal(buyingLanding.includes("LeadConsentShort"), true);
 assert.equal(buyingLanding.includes('about="your homes"'), true);
 assert.equal(buyingLanding.includes("consent_text: BUYING_CONSENT"), true);

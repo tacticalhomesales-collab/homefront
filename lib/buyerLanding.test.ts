@@ -21,7 +21,7 @@ assert.equal(BUYER_HEADLINE.includes("Oceanside"), false);
 assert.equal(BUYER_PAGE_TITLE, "Buying a Home Made Simple | HomeFront Realty Group");
 assert.deepEqual([...BUYER_CHECK_LINES], [
 	"Tell us how to reach you",
-	"We follow up about homes that fit",
+	"We find homes that fit",
 	"Talk with our team by call or text",
 ]);
 assert.equal(BUYER_WHAT_YOU_GET, "Here's what you'll get");

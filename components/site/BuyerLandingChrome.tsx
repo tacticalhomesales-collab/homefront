@@ -15,7 +15,7 @@ export const BUYER_LANDING_FOOTER =
 
 export function BuyerHero({ lineOne, lineTwo }: { lineOne: string; lineTwo: string }) {
 	return (
-		<h1 className={`${homeDisplay.className} text-center text-[28px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
+		<h1 className={`${homeDisplay.className} text-center text-[24px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
 			{lineOne}
 			<br />
 			<span className="text-[#38bdf8]">{lineTwo}</span>
@@ -115,11 +115,11 @@ export function BuyerLandingShell({
 			style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}
 		>
 			<NavyPageClass />
-			<SiteHeader locked homeLink />
-			<main className="mx-auto max-w-xl px-4 pb-8 pt-3 md:max-w-5xl">
-				<div className="mt-1 pb-16">
+			<SiteHeader locked dense homeLink />
+			<main className="mx-auto max-w-xl px-4 pb-8 pt-1 md:max-w-5xl">
+				<div className="pb-16">
 					<BuyerHero lineOne={lineOne} lineTwo={lineTwo} />
-					<div className="mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
+					<div className="mt-1 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
 						<BuyerVideo
 							ready={videoReady}
 							src={videoSrc}
@@ -127,7 +127,7 @@ export function BuyerLandingShell({
 							posterWidth={videoPosterWidth}
 							posterHeight={videoPosterHeight}
 						/>
-						<div className="mt-2 md:mt-0">
+						<div className="mt-1.5 md:mt-0">
 							{children}
 							{afterForm}
 						</div>

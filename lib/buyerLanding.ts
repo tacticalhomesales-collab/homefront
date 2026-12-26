@@ -14,14 +14,15 @@ export const BUYER_PAGE_TITLE = "Buying a Home Made Simple | HomeFront Realty Gr
 export const BUYER_META_DESCRIPTION = "Text or call HomeFront to talk through buying your next home.";
 export const BUYER_THANKS = "Got it. We'll be in touch soon.";
 export const BUYER_SUBMIT_LABEL = "Connect with HomeFront";
+export const BUYER_CONTACT_LABEL = "Phone or email";
 export const BUYER_CHECK_LINES = [
 	"Tell us how to reach you",
-	"We follow up about homes that fit",
+	"We find homes that fit",
 	"Talk with our team by call or text",
 ] as const;
 export const BUYER_WHAT_YOU_GET = "Here's what you'll get";
 export const BUYER_WHAT_YOU_GET_POINTS = [
-	"A conversation about the homes and area you want",
+	"A conversation about the homes that fit you",
 	"Clear next steps for touring and making an offer",
 	"Help from Stemmerman Realty Group and the HomeFront team",
 ] as const;
