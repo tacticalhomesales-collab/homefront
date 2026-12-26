@@ -72,18 +72,13 @@ export default function BuyingLanding({
 			afterForm={<BuyerWhatYouGet heading={BUYING_WHAT_YOU_GET} points={BUYING_WHAT_YOU_GET_POINTS} />}
 			terms={<LeadFullTerms id="buying-full-terms">{BUYING_CONSENT}</LeadFullTerms>}
 		>
-			{badge ? (
-				<p className="mb-2 inline-flex rounded-full border border-[#38bdf8]/40 bg-[#172840] px-3 py-1 text-[12px] font-bold tracking-[0.02em] text-[#38bdf8]">
-					{badge}
-				</p>
-			) : null}
-			<BuyingForm visitor={visitor} />
+			<BuyingForm visitor={visitor} badge={badge} />
 			<span className="sr-only">{BUYING_HEADLINE}</span>
 		</BuyerLandingShell>
 	);
 }
 
-function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
+function BuyingForm({ visitor, badge }: { visitor: VisitorLocation | null; badge: string | null }) {
 	const sent = useRef(false);
 	const [name, setName] = useState("");
 	const [contact, setContact] = useState("");
@@ -228,6 +223,7 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 				{saving ? "Sending…" : BUYING_SUBMIT_LABEL}
 			</button>
 			<BuyerCheckLines lines={BUYING_CHECK_LINES} />
+			{badge ? <p className="mt-2 text-center text-xs text-slate-400">{badge}</p> : null}
 		</form>
 	);
 }
