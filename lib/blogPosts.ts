@@ -1,6 +1,6 @@
 import { CAMP_PENDLETON_BAH_POST } from "@/lib/blogCampPendletonPost";
 import { FALLBROOK_BONSALL_POST } from "@/lib/blogFallbrookBonsallPost";
-import { HOUSE_WORTH_POST } from "@/lib/blogHouseWorthPost";
+import { HOUSE_WORTH_POST, HOUSE_WORTH_POST_SLUG } from "@/lib/blogHouseWorthPost";
 import { campPendletonBahCopy } from "@/lib/campPendletonBah2027";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_SOURCE_NOTE } from "@/lib/marketReport";
 
@@ -80,6 +80,14 @@ export type BlogPost = {
 export const BLOG_AUTHOR_BYLINE = "Kienan Wubs, DRE #02044387 · Marine Corps veteran";
 export const BLOG_AUTHOR_BROKERAGE = "HomeFront Realty Group · Stemmerman Realty Group, DRE #02160224";
 export const BLOG_AUTHOR_PHOTO = "/photos/team-kienan.jpg";
+
+/** Signature-style top byline used only on the house-worth article. */
+export const BLOG_AUTHOR_SIGNATURE_NAME = "Kienan Wubs";
+export const BLOG_AUTHOR_SIGNATURE_ROLE = "Founder & Team Lead, HomeFront Realty Group";
+export const BLOG_AUTHOR_SIGNATURE_CREDENTIALS = "MBA | USMC (Ret.)";
+export const BLOG_AUTHOR_SIGNATURE_BROKERAGE = "Stemmerman Realty Group | Brokerage DRE #02160224";
+export const BLOG_AUTHOR_SIGNATURE_LICENSE = "CA DRE #02044387";
+export const BLOG_AUTHOR_SIGNATURE_JOB_TITLE = "Founder & Team Lead";
 
 const fallbrookMarket = MARKET_REPORT_CITIES.find((city) => city.id === "fallbrook");
 const oceansideMarket = MARKET_REPORT_CITIES.find((city) => city.id === "oceanside");
@@ -323,7 +331,8 @@ export function blogArticleJsonLd(post: BlogPost): Record<string, unknown> {
 					"@type": "Person",
 					name: "Kienan Wubs",
 					identifier: "DRE #02044387",
-					jobTitle: "Marine Corps veteran",
+					jobTitle:
+						post.slug === HOUSE_WORTH_POST_SLUG ? BLOG_AUTHOR_SIGNATURE_JOB_TITLE : "Marine Corps veteran",
 					url: `${SITE_ORIGIN}/team/kienan`,
 					worksFor: [
 						{
