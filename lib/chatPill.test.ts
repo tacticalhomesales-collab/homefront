@@ -80,6 +80,8 @@ assert.equal(isPublicChatPath("/chat"), false);
 assert.equal(isPublicChatPath("/chat/inbox"), false);
 assert.equal(isPublicChatPath("/chat/reply/abc"), false);
 assert.equal(isPublicChatPath("/report/abc"), false);
+assert.equal(isPublicChatPath("/r/fZUW4x_n"), false);
+assert.equal(isPublicChatPath("/reviews"), true);
 
 assert.equal(isSellerConsultationPage("/consultation", "?offer=seller"), true);
 assert.equal(isSellerConsultationPage("/consultation", "offer=seller&hf_test=1"), true);

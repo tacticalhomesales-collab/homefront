@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import ReportEngagementTracker from "@/components/report/ReportEngagementTracker";
@@ -14,9 +15,32 @@ import {
 	splitReportAddress,
 	urlHasHfTest,
 } from "@/lib/reportLinks";
+import { currentReportPreviewOrigin } from "@/lib/reportPreviewOrigin";
+import { reportPreviewMetadata } from "@/lib/reportPreviewMeta";
 import { getReportLinkByToken, insertReportView } from "@/lib/reportStore";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+	params,
+}: {
+	params: Promise<{ token: string }>;
+}): Promise<Metadata> {
+	const { token } = await params;
+	const origin = await currentReportPreviewOrigin();
+	if (!isReportToken(token)) return reportPreviewMetadata({ origin });
+	try {
+		const link = await getReportLinkByToken(token);
+		if (!link || link.revoked_at) return reportPreviewMetadata({ origin });
+		return reportPreviewMetadata({
+			token: link.token,
+			propertyAddress: link.property_address,
+			origin,
+		});
+	} catch {
+		return reportPreviewMetadata({ origin });
+	}
+}
 
 export default async function ReportPage({
 	params,

@@ -9,6 +9,7 @@ import {
 	requestOrigin,
 	validateReportPdf,
 } from "@/lib/reportLinks";
+import { reportShortUrl } from "@/lib/reportShortLink";
 import { insertReportLink, leadExists, uploadReportPdf } from "@/lib/reportStore";
 
 export const dynamic = "force-dynamic";
@@ -77,8 +78,10 @@ export async function POST(request: Request) {
 			storage_path: storagePath,
 			created_by: "report-upload-api",
 		});
+		const origin = requestOrigin(request);
 		return json(200, {
-			url: reportPageUrl(row.token, requestOrigin(request)),
+			url: reportPageUrl(row.token, origin),
+			shortUrl: reportShortUrl(row.token, origin),
 			token: row.token,
 			id: row.id,
 		});
