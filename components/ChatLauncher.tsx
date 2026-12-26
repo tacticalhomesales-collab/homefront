@@ -8,7 +8,7 @@ import {
 	CHAT_PILL_PX,
 	CHAT_PILL_WIDTH,
 	isPublicChatPath,
-	isSellerConsultationPage,
+	isCompactAdLandingPage,
 	placeChatPill,
 	sellerChatHiddenWhileFormVisible,
 	type Box,
@@ -28,7 +28,7 @@ export default function ChatLauncher() {
 	const pathname = usePathname() || "/";
 	const search = useSearchParams().toString();
 	const allowed = isPublicChatPath(pathname);
-	const sellerPage = isSellerConsultationPage(pathname, search);
+	const sellerPage = isCompactAdLandingPage(pathname, search);
 	const [open, setOpen] = useState(false);
 	const [unread, setUnread] = useState(false);
 	const [Panel, setPanel] = useState<ComponentType<PanelProps> | null>(null);
@@ -186,7 +186,7 @@ function launcherBaseBottom(): number {
 }
 
 function sellerFormBlocksChat(): boolean {
-	const forms = document.querySelectorAll<HTMLElement>("[data-hf-seller-form]");
+	const forms = document.querySelectorAll<HTMLElement>("[data-hf-seller-form], [data-hf-buyer-form]");
 	for (const form of forms) {
 		const rect = form.getBoundingClientRect();
 		if (

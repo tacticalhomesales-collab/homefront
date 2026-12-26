@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { BUYER_ADDRESS_DRAFT, BUYER_HEADLINE, BUYER_META_DESCRIPTION, BUYER_NAME_FALLBACK, BUYER_PAGE_TITLE, BUYER_SEND_DISCLOSURE, BUYER_SUBMIT_LABEL, BUYER_THANKS, buyerHeadline, buyerInitialAreas, buyerLeadName, buyerPageHeadline, buyerPlaceName, buyerRequestNotes, buyerSmsDraft, buyerTapConsent } from "./buyerLanding";
+import { BUYER_ADDRESS_DRAFT, BUYER_CHECK_LINES, BUYER_HEADLINE, BUYER_HERO_LINE_ONE, BUYER_HERO_LINE_TWO, BUYER_META_DESCRIPTION, BUYER_NAME_FALLBACK, BUYER_PAGE_TITLE, BUYER_SEND_DISCLOSURE, BUYER_SUBMIT_LABEL, BUYER_TALK_PROMPT, BUYER_THANKS, BUYER_WHAT_YOU_GET, BUYER_WHAT_YOU_GET_POINTS, buyerHeadline, buyerInitialAreas, buyerLeadName, buyerPageHeadline, buyerPlaceName, buyerRequestNotes, buyerSmsDraft, buyerTapConsent } from "./buyerLanding";
 import { TCPA_DISCLOSURE_VERSION, tcpaClickToAgreeText } from "./tcpaDisclosure";
 import { areaFromNotes, budgetFromNotes } from "./leadAlert";
 
@@ -13,10 +13,20 @@ assert.equal(buyerPlaceName("Temecula123!!!"), "Temecula");
 assert.equal(buyerPlaceName("a".repeat(80)).length <= 30, true);
 assert.equal(buyerHeadline("Temecula"), "Found a home in Temecula?");
 assert.equal(buyerHeadline("North County"), "Found a home in North County?");
-assert.equal(BUYER_HEADLINE, "Buy with a plan.");
+assert.equal(BUYER_HEADLINE, "Buying a Home Made Simple.");
+assert.equal(BUYER_HERO_LINE_ONE, "Buying a Home");
+assert.equal(BUYER_HERO_LINE_TWO, "Made Simple.");
 assert.equal(BUYER_HEADLINE.includes("Fallbrook"), false);
 assert.equal(BUYER_HEADLINE.includes("Oceanside"), false);
-assert.equal(BUYER_PAGE_TITLE, "Buy with a plan | HomeFront Realty Group");
+assert.equal(BUYER_PAGE_TITLE, "Buying a Home Made Simple | HomeFront Realty Group");
+assert.deepEqual([...BUYER_CHECK_LINES], [
+	"Tell us how to reach you",
+	"We follow up about homes that fit",
+	"Talk with our team by call or text",
+]);
+assert.equal(BUYER_WHAT_YOU_GET, "Here's what you'll get");
+assert.equal(BUYER_WHAT_YOU_GET_POINTS.length, 3);
+assert.equal(BUYER_TALK_PROMPT, "Prefer to talk with our team directly?");
 assert.equal(buyerPageHeadline(undefined), BUYER_HEADLINE);
 assert.equal(buyerPageHeadline("oceanside"), BUYER_HEADLINE);
 assert.equal(buyerPageHeadline("fallbrook"), BUYER_HEADLINE);
@@ -30,7 +40,7 @@ assert.equal(buyerPageHeadline("fallbrook", "realtor"), BUYER_HEADLINE);
 assert.equal(buyerPageHeadline(undefined, "Fallbrook Homes For Sale"), BUYER_HEADLINE);
 assert.equal(buyerPageHeadline(undefined, "<script>alert(1)</script>"), BUYER_HEADLINE);
 assert.equal(buyerPageHeadline("fallbrook", "not a keyword", "realtor"), BUYER_HEADLINE);
-const buyerCopy = [BUYER_HEADLINE, BUYER_PAGE_TITLE, BUYER_META_DESCRIPTION, BUYER_SEND_DISCLOSURE, BUYER_SUBMIT_LABEL, BUYER_THANKS].join("\n");
+const buyerCopy = [BUYER_HEADLINE, BUYER_HERO_LINE_ONE, BUYER_HERO_LINE_TWO, BUYER_PAGE_TITLE, BUYER_META_DESCRIPTION, BUYER_SEND_DISCLOSURE, BUYER_SUBMIT_LABEL, BUYER_THANKS, BUYER_TALK_PROMPT, BUYER_WHAT_YOU_GET, ...BUYER_CHECK_LINES, ...BUYER_WHAT_YOU_GET_POINTS].join("\n");
 assert.equal(/\bfree\b|no[- ]obligation|\bmortgage\b|\bloan\b|\bva\b|gunnery|gunny|gysgt|local realtor/i.test(buyerCopy), false);
 assert.equal(/\brate\b|\blien\b|contractor/i.test(buyerCopy), false);
 assert.equal(BUYER_THANKS, "Got it. We'll be in touch soon.");

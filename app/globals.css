@@ -246,7 +246,8 @@ body.hf-sample-cma-open .hf-chat-backdrop {
 /* Seller ads page on phones: keep Chat now as the small circle, above the
    Text us / Call bar, and hide it while the form card is on screen. */
 @media (max-width: 767px) {
-  body:has([data-hf-seller-page]) .hf-chat-pill {
+  body:has([data-hf-seller-page]) .hf-chat-pill,
+  body:has([data-hf-buyer-page]) .hf-chat-pill {
     width: 54px !important;
     max-width: 54px !important;
     justify-content: center !important;
@@ -255,14 +256,16 @@ body.hf-sample-cma-open .hf-chat-backdrop {
     animation: none;
   }
 
-  body:has([data-hf-seller-page]) .hf-chat-label {
+  body:has([data-hf-seller-page]) .hf-chat-label,
+  body:has([data-hf-buyer-page]) .hf-chat-label {
     max-width: 0 !important;
     margin-left: 0 !important;
     opacity: 0 !important;
     animation: none;
   }
 
-  body:has([data-hf-seller-page]):not(.hf-seller-chat-clear) #hf-chat-pill {
+  body:has([data-hf-seller-page]):not(.hf-seller-chat-clear) #hf-chat-pill,
+  body:has([data-hf-buyer-page]):not(.hf-seller-chat-clear) #hf-chat-pill {
     visibility: hidden;
     pointer-events: none;
   }
