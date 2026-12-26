@@ -42,6 +42,20 @@ export function isSellerConsultationPage(pathname: string, search: string): bool
 	return new URLSearchParams(query).get("offer") === "seller";
 }
 
+/** Buyer ads page and /buying use the same phone chat treatment as the seller estimate page. */
+export function isBuyerLandingPage(pathname: string, search: string): boolean {
+	const raw = pathname.split("?")[0]?.split("#")[0] || "/";
+	const path = raw.startsWith("/") ? raw : `/${raw}`;
+	if (path === "/buying") return true;
+	if (path !== "/consultation") return false;
+	const query = search.startsWith("?") ? search.slice(1) : search;
+	return new URLSearchParams(query).get("offer") === "buyer";
+}
+
+export function isCompactAdLandingPage(pathname: string, search: string): boolean {
+	return isSellerConsultationPage(pathname, search) || isBuyerLandingPage(pathname, search);
+}
+
 export function boxIntersectsViewport(box: Box, viewportWidth: number, viewportHeight: number): boolean {
 	return box.bottom > 0 && box.top < viewportHeight && box.right > 0 && box.left < viewportWidth;
 }

@@ -5,11 +5,16 @@ import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import {
-	BUYER_ADDRESS_DRAFT,
+	BUYER_CHECK_LINES,
 	BUYER_HEADLINE,
+	BUYER_HERO_LINE_ONE,
+	BUYER_HERO_LINE_TWO,
 	BUYER_SEND_DISCLOSURE,
 	BUYER_SUBMIT_LABEL,
+	BUYER_TALK_PROMPT,
 	BUYER_THANKS,
+	BUYER_WHAT_YOU_GET,
+	BUYER_WHAT_YOU_GET_POINTS,
 	buyerLeadName,
 	buyerTapConsent,
 } from "@/lib/buyerLanding";
@@ -17,40 +22,51 @@ import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { PHONE_OR_EMAIL_LABEL, resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { bindPartialPageExit, flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
-import ContactTiles from "./ContactTiles";
 import PartialSaveNotice from "./PartialSaveNotice";
 import LeadConsentShort from "./LeadConsentShort";
 import LeadFullTerms from "./LeadFullTerms";
 import TcpaDisclosure from "./TcpaDisclosure";
-import { homeDisplay } from "./homeFont";
-import NavyPageClass from "./NavyPageClass";
-import SavingsCard from "./SavingsCard";
-import SiteHeader from "./SiteHeader";
-import TeamPhoto from "./TeamPhoto";
+import { BuyerCheckLines, BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 
 const field =
-	"mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
-const card = "mt-2 rounded-[18px] border border-[#2b4568] bg-[#172840] p-3 text-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
+	"mt-0.5 h-11 min-h-[44px] w-full rounded-[12px] border border-[#d7e0ea] bg-white px-3 py-2 text-base font-semibold leading-tight text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const card = "rounded-[16px] border border-[#2b4568] bg-[#172840] p-3 text-white shadow-xl";
 
-export default function BuyerTextLanding({ headline = BUYER_HEADLINE }: { headline?: string }) {
+export default function BuyerTextLanding({
+	headline = BUYER_HEADLINE,
+	videoReady = false,
+	videoSrc,
+	videoPoster,
+	videoPosterWidth,
+	videoPosterHeight,
+}: {
+	headline?: string;
+	videoReady?: boolean;
+	videoSrc?: string;
+	videoPoster?: string;
+	videoPosterWidth?: number;
+	videoPosterHeight?: number;
+}) {
+	void headline;
 	return (
-		<div className={`${homeDisplay.variable} hf-site min-h-screen bg-[#101c2e] text-white`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
-			<NavyPageClass />
-			<SiteHeader locked dense homeLink />
-			<main className="mx-auto max-w-lg px-4 pb-4 pt-2">
-				<h1 className={`${homeDisplay.className} text-[32px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>{headline}</h1>
-				<BuyerForm />
-				<SavingsCard className="mt-3 !pb-3" />
-				<TeamPhoto className="mt-4 block" />
-				<ContactTiles offer="buyer" className="mt-3" layout="row" onNavy draft={BUYER_ADDRESS_DRAFT} />
+		<BuyerLandingShell
+			lineOne={BUYER_HERO_LINE_ONE}
+			lineTwo={BUYER_HERO_LINE_TWO}
+			videoReady={videoReady}
+			videoSrc={videoSrc}
+			videoPoster={videoPoster}
+			videoPosterWidth={videoPosterWidth}
+			videoPosterHeight={videoPosterHeight}
+			talkPrompt={BUYER_TALK_PROMPT}
+			afterForm={<BuyerWhatYouGet heading={BUYER_WHAT_YOU_GET} points={BUYER_WHAT_YOU_GET_POINTS} />}
+			terms={
 				<LeadFullTerms id="buyer-full-terms">
 					<TcpaDisclosure id="buyer-full-terms-text" buttonLabel={BUYER_SUBMIT_LABEL} />
 				</LeadFullTerms>
-			</main>
-			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
-				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
-			</footer>
-		</div>
+			}
+		>
+			<BuyerForm />
+		</BuyerLandingShell>
 	);
 }
 
@@ -159,12 +175,12 @@ function BuyerForm() {
 	}
 
 	return (
-		<form className={card} data-partial-managed="buyer" onSubmit={(event) => void submit(event)}>
-			<label className="block text-[13px] font-bold leading-none text-white">
+		<form className={card} data-partial-managed="buyer" data-hf-buyer-form="" onSubmit={(event) => void submit(event)}>
+			<label className="block text-[11px] font-bold leading-tight tracking-wider text-slate-400">
 				Name
 				<input className={field} value={name} onChange={(event) => setName(event.target.value)} onBlur={() => flushPartialLeadSave("buyer", draft, partialTimer)} autoComplete="name" maxLength={100} />
 			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
+			<label className="mt-1.5 block text-[11px] font-bold leading-tight tracking-wider text-slate-400">
 				{PHONE_OR_EMAIL_LABEL}
 				<input
 					className={field}
@@ -176,7 +192,7 @@ function BuyerForm() {
 					maxLength={24}
 				/>
 			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
+			<label className="mt-1.5 block text-[11px] font-bold leading-tight tracking-wider text-slate-400">
 				Email
 				<input
 					className={field}
@@ -201,10 +217,12 @@ function BuyerForm() {
 			<button
 				disabled={saving}
 				aria-describedby="buyer-lead-consent"
-				className="mt-1.5 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
+				data-hf-cta=""
+				className="mt-2 flex h-11 min-h-[44px] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
+			<BuyerCheckLines lines={BUYER_CHECK_LINES} />
 			<PartialSaveNotice />
 		</form>
 	);

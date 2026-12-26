@@ -7,11 +7,26 @@ export const BUYER_TEAM_PHOTO_WIDTH = 1080;
 export const BUYER_TEAM_PHOTO_HEIGHT = 810;
 
 export const BUYER_ADDRESS_DRAFT = "Hi, I'd like homes that match my area and budget.";
-export const BUYER_HEADLINE = "Buy with a plan.";
-export const BUYER_PAGE_TITLE = "Buy with a plan | HomeFront Realty Group";
+export const BUYER_HEADLINE = "Buying a Home Made Simple.";
+export const BUYER_HERO_LINE_ONE = "Buying a Home";
+export const BUYER_HERO_LINE_TWO = "Made Simple.";
+export const BUYER_PAGE_TITLE = "Buying a Home Made Simple | HomeFront Realty Group";
 export const BUYER_META_DESCRIPTION = "Text or call HomeFront to talk through buying your next home.";
 export const BUYER_THANKS = "Got it. We'll be in touch soon.";
 export const BUYER_SUBMIT_LABEL = "Connect with HomeFront";
+export const BUYER_CHECK_LINES = [
+	"Tell us how to reach you",
+	"We follow up about homes that fit",
+	"Talk with our team by call or text",
+] as const;
+export const BUYER_WHAT_YOU_GET = "Here's what you'll get";
+export const BUYER_WHAT_YOU_GET_POINTS = [
+	"A conversation about the homes and area you want",
+	"Clear next steps for touring and making an offer",
+	"Help from Stemmerman Realty Group and the HomeFront team",
+] as const;
+export const BUYER_TALK_PROMPT = "Prefer to talk with our team directly?";
+export const BUYER_CALL_NOW = "Call us";
 export const BUYER_SEND_DISCLOSURE = tcpaClickToAgreeText(BUYER_SUBMIT_LABEL);
 export const BUYER_NAME_FALLBACK = "Website lead";
 

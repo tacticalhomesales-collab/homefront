@@ -268,6 +268,7 @@ const videoPlay = parseSiteEvent({
 		video_duration: 30.5,
 		muted: true,
 		autoplay: true,
+		video: "seller",
 		name: "Ada",
 		phone: "4425550100",
 		email: "ada@example.com",
@@ -284,6 +285,7 @@ assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.watch_
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.video_duration, 30.5);
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.muted, true);
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.autoplay, true);
+assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.video, "seller");
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.gclid, "gclid-video");
 assert.equal(videoPlay.ok && !videoPlay.skipped && videoPlay.row.metadata.utm_term, "fallbrook realtor");
 assert.equal(videoPlay.ok && !videoPlay.skipped && "name" in videoPlay.row.metadata, false);

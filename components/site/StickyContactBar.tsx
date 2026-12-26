@@ -41,7 +41,7 @@ export default function StickyContactBar() {
 		const read = () => {
 			if (!alive) return;
 			const offer = new URLSearchParams(window.location.search).get("offer");
-			const hideSticky = pathname === "/consultation" && (offer === "buyer" || offer === "pcs");
+			const hideSticky = pathname === "/buying" || (pathname === "/consultation" && (offer === "buyer" || offer === "pcs"));
 			setHideAdSticky(hideSticky);
 			if (quiet || hideSticky) {
 				setVisible(false);

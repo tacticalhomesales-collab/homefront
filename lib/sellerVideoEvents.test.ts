@@ -108,4 +108,21 @@ assert.equal(live?.metadata.watch_seconds, 0);
 assert.equal(live?.metadata.device, "desktop");
 assert.equal("video_duration" in (live?.metadata || {}), false);
 
+const buyerPlay = planSellerVideoSiteEvent(
+	SELLER_VIDEO_PLAY_EVENT,
+	"https://www.thehomefront.ai/buying?hf_test=1",
+	null,
+	{ watch_seconds: 2, muted: true, autoplay: true },
+	visit,
+	390,
+	"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+	true,
+	"buyer",
+);
+assert.equal(buyerPlay?.event_type, "seller_video_play");
+assert.equal(buyerPlay?.path, "/buying");
+assert.equal(buyerPlay?.metadata.video, "buyer");
+assert.equal(buyerPlay?.metadata.offer, "buyer");
+assert.equal(buyerPlay?.hf_test, "1");
+
 console.log("sellerVideoEvents tests passed");

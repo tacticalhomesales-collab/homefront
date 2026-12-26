@@ -4,6 +4,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { trackGa4Event } from "@/lib/contactTracking";
 import {
+	BUYER_VIDEO_METADATA,
+	BUYER_VIDEO_POSTER_ALT,
+} from "@/lib/buyerVideo";
+import {
 	SELLER_VIDEO_AUTOPLAY_MUTED_EVENT,
 	SELLER_VIDEO_AUTOPLAY_SOUND_EVENT,
 	SELLER_VIDEO_COMPLETE_EVENT,
@@ -27,6 +31,26 @@ import { logSellerVideoSiteEvent, snapshotFromVideo } from "@/lib/sellerVideoEve
 
 const RESTART_UNDER_SECONDS = 3;
 
+export type LandingVideoVariant = "seller" | "buyer";
+
+export type LandingVideoConfig = {
+	variant: LandingVideoVariant;
+	src: string;
+	poster: string;
+	posterWidth: number;
+	posterHeight: number;
+	posterAlt: string;
+};
+
+const SELLER_VIDEO_CONFIG: LandingVideoConfig = {
+	variant: "seller",
+	src: SELLER_VIDEO_SRC,
+	poster: SELLER_VIDEO_POSTER,
+	posterWidth: SELLER_VIDEO_POSTER_WIDTH,
+	posterHeight: SELLER_VIDEO_POSTER_HEIGHT,
+	posterAlt: "Kienan Wubs of HomeFront Realty Group introducing a free market analysis",
+};
+
 function subscribeReducedMotion(onStoreChange: () => void) {
 	const media = window.matchMedia("(prefers-reduced-motion: reduce)");
 	media.addEventListener("change", onStoreChange);
@@ -37,7 +61,31 @@ function reducedMotionSnapshot() {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export default function SellerVideo() {
+export default function SellerVideo({
+	variant = "seller",
+	src,
+	poster,
+	posterWidth,
+	posterHeight,
+	posterAlt,
+}: {
+	variant?: LandingVideoVariant;
+	src?: string;
+	poster?: string;
+	posterWidth?: number;
+	posterHeight?: number;
+	posterAlt?: string;
+}) {
+	const config: LandingVideoConfig = {
+		variant,
+		src: src || (variant === "buyer" ? "" : SELLER_VIDEO_CONFIG.src),
+		poster: poster || (variant === "buyer" ? "" : SELLER_VIDEO_CONFIG.poster),
+		posterWidth: posterWidth || (variant === "buyer" ? 1080 : SELLER_VIDEO_CONFIG.posterWidth),
+		posterHeight: posterHeight || (variant === "buyer" ? 810 : SELLER_VIDEO_CONFIG.posterHeight),
+		posterAlt: posterAlt || (variant === "buyer" ? BUYER_VIDEO_POSTER_ALT : SELLER_VIDEO_CONFIG.posterAlt),
+	};
+	const videoTag = variant === "buyer" ? BUYER_VIDEO_METADATA : undefined;
+	const gaExtra = videoTag ? { video: videoTag } : undefined;
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const playSent = useRef(false);
 	const completeSent = useRef(false);
@@ -65,14 +113,14 @@ export default function SellerVideo() {
 	}
 
 	function logVideoEvent(eventType: SellerVideoSiteEvent) {
-		logSellerVideoSiteEvent(eventType, currentSnapshot());
+		logSellerVideoSiteEvent(eventType, currentSnapshot(), videoTag);
 	}
 
 	function flushWatchProgress() {
 		const snapshot = currentSnapshot();
 		if (!shouldSendSellerVideoProgress(lastProgressSent.current, snapshot.watch_seconds)) return;
 		lastProgressSent.current = snapshot.watch_seconds;
-		logSellerVideoSiteEvent(SELLER_VIDEO_PROGRESS_EVENT, snapshot);
+		logSellerVideoSiteEvent(SELLER_VIDEO_PROGRESS_EVENT, snapshot, videoTag);
 	}
 
 	function markPlay() {
@@ -80,7 +128,7 @@ export default function SellerVideo() {
 		setEnded(false);
 		if (!playSent.current) {
 			playSent.current = true;
-			trackGa4Event(SELLER_VIDEO_PLAY_EVENT);
+			trackGa4Event(SELLER_VIDEO_PLAY_EVENT, gaExtra);
 			logVideoEvent(SELLER_VIDEO_PLAY_EVENT);
 		}
 	}
@@ -89,7 +137,7 @@ export default function SellerVideo() {
 		if (autoplayPathSent.current) return;
 		autoplayPathSent.current = true;
 		autoplayStarted.current = true;
-		trackGa4Event(withSound ? SELLER_VIDEO_AUTOPLAY_SOUND_EVENT : SELLER_VIDEO_AUTOPLAY_MUTED_EVENT);
+		trackGa4Event(withSound ? SELLER_VIDEO_AUTOPLAY_SOUND_EVENT : SELLER_VIDEO_AUTOPLAY_MUTED_EVENT, gaExtra);
 		logVideoEvent(withSound ? SELLER_VIDEO_AUTOPLAY_SOUND_EVENT : SELLER_VIDEO_AUTOPLAY_MUTED_EVENT);
 	}
 
@@ -110,7 +158,7 @@ export default function SellerVideo() {
 
 	useEffect(() => {
 		const video = videoRef.current;
-		if (!video) return;
+		if (!video || !config.src) return;
 		if (reducedMotion) {
 			video.pause();
 			return;
@@ -146,7 +194,7 @@ export default function SellerVideo() {
 		};
 		// Autoplay is started once per motion preference. Play helpers close over refs.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [reducedMotion]);
+	}, [reducedMotion, config.src]);
 
 	useEffect(() => {
 		if (!needsSoundTap || soundLocked.current) return;
@@ -159,7 +207,7 @@ export default function SellerVideo() {
 			video.muted = false;
 			setMuted(false);
 			setNeedsSoundTap(false);
-			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT, gaExtra);
 			logVideoEvent(SELLER_VIDEO_UNMUTE_EVENT);
 			void video
 				.play()
@@ -218,7 +266,7 @@ export default function SellerVideo() {
 		const video = videoRef.current;
 		if (!video) return;
 		if (ended || video.ended) {
-			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT, gaExtra);
 			logVideoEvent(SELLER_VIDEO_UNMUTE_EVENT);
 			await playFromStart(true);
 			return;
@@ -229,7 +277,7 @@ export default function SellerVideo() {
 			video.muted = false;
 			setMuted(false);
 			setNeedsSoundTap(false);
-			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT);
+			trackGa4Event(SELLER_VIDEO_UNMUTE_EVENT, gaExtra);
 			logVideoEvent(SELLER_VIDEO_UNMUTE_EVENT);
 			try {
 				await video.play();
@@ -253,40 +301,53 @@ export default function SellerVideo() {
 	}
 
 	const showPoster = !started;
-	const showPlay = !started && !ended && (reducedMotion || autoplayFailed);
+	const showPlay = Boolean(config.src) && !started && !ended && (reducedMotion || autoplayFailed);
+	const frameAttr = variant === "buyer" ? { "data-hf-buyer-video": "" } : { "data-hf-seller-video": "" };
 
 	return (
-		<div className="mx-auto w-[min(100%,190px)] md:w-full md:max-w-[320px]" data-hf-seller-video="" data-hf-chat-obstacle="">
+		<div className="mx-auto w-[min(100%,190px)] md:w-full md:max-w-[320px]" {...frameAttr} data-hf-chat-obstacle="">
 			<div className="relative overflow-hidden rounded-[18px] border border-[#2b4568] bg-[#172840] shadow-xl">
-				<video
-					ref={videoRef}
-					className="mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-contain md:max-h-[70vh]"
-					poster={SELLER_VIDEO_POSTER}
-					muted={muted}
-					playsInline
-					preload="metadata"
-					controls={false}
-					onPlay={() => markPlay()}
-					onTimeUpdate={() => sampleWatch()}
-					onPause={() => flushWatchProgress()}
-					onEnded={() => {
-						setEnded(true);
-						setStarted(true);
-						if (!completeSent.current) {
-							completeSent.current = true;
-							trackGa4Event(SELLER_VIDEO_COMPLETE_EVENT);
-							logVideoEvent(SELLER_VIDEO_COMPLETE_EVENT);
-						}
-					}}
-				>
-					<source src={SELLER_VIDEO_SRC} type="video/mp4" />
-				</video>
-				{showPoster ? (
+				{config.src ? (
+					<video
+						ref={videoRef}
+						className="mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-contain md:max-h-[70vh]"
+						poster={config.poster}
+						muted={muted}
+						playsInline
+						preload="metadata"
+						controls={false}
+						onPlay={() => markPlay()}
+						onTimeUpdate={() => sampleWatch()}
+						onPause={() => flushWatchProgress()}
+						onEnded={() => {
+							setEnded(true);
+							setStarted(true);
+							if (!completeSent.current) {
+								completeSent.current = true;
+								trackGa4Event(SELLER_VIDEO_COMPLETE_EVENT, gaExtra);
+								logVideoEvent(SELLER_VIDEO_COMPLETE_EVENT);
+							}
+						}}
+					>
+						<source src={config.src} type="video/mp4" />
+					</video>
+				) : (
 					<Image
-						src={SELLER_VIDEO_POSTER}
-						alt="Kienan Wubs of HomeFront Realty Group introducing a free market analysis"
-						width={SELLER_VIDEO_POSTER_WIDTH}
-						height={SELLER_VIDEO_POSTER_HEIGHT}
+						src={config.poster}
+						alt={config.posterAlt}
+						width={config.posterWidth}
+						height={config.posterHeight}
+						priority
+						sizes="(min-width: 768px) 320px, 190px"
+						className="mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-cover md:max-h-[70vh]"
+					/>
+				)}
+				{config.src && showPoster ? (
+					<Image
+						src={config.poster}
+						alt={config.posterAlt}
+						width={config.posterWidth}
+						height={config.posterHeight}
 						priority
 						sizes="(min-width: 768px) 320px, 190px"
 						className="absolute inset-0 h-full w-full object-cover"

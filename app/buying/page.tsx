@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import BuyingLanding from "@/components/site/BuyingLanding";
 import { BUYING_META_DESCRIPTION, BUYING_PAGE_TITLE } from "@/lib/buyingPage";
+import { buyerVideoAssets } from "@/lib/buyerVideoReady";
 import { pageMeta } from "@/lib/pageMeta";
 import { visitorLocationFromHeaders } from "@/lib/visitorLocation";
 
@@ -18,10 +19,18 @@ export default async function BuyingPage({
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
 	const visitor = visitorLocationFromHeaders(await headers(), await searchParams);
+	const video = buyerVideoAssets();
 	return (
 		<>
 			<ContactTrackingReady />
-			<BuyingLanding visitor={visitor} />
+			<BuyingLanding
+				visitor={visitor}
+				videoReady={video.ready}
+				videoSrc={video.src}
+				videoPoster={video.poster}
+				videoPosterWidth={video.posterWidth}
+				videoPosterHeight={video.posterHeight}
+			/>
 		</>
 	);
 }
