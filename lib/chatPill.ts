@@ -33,10 +33,11 @@ export function isPublicChatPath(pathname: string): boolean {
 	return !PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
-/** Seller ads page only. Other consultation offers keep the normal launcher. */
+/** Seller estimate pages. Other consultation offers keep the normal launcher. */
 export function isSellerConsultationPage(pathname: string, search: string): boolean {
 	const raw = pathname.split("?")[0]?.split("#")[0] || "/";
 	const path = raw.startsWith("/") ? raw : `/${raw}`;
+	if (path === "/sell") return true;
 	if (path !== "/consultation") return false;
 	const query = search.startsWith("?") ? search.slice(1) : search;
 	return new URLSearchParams(query).get("offer") === "seller";

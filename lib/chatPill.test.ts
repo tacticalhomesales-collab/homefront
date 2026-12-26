@@ -85,7 +85,9 @@ assert.equal(isSellerConsultationPage("/consultation", "?offer=seller"), true);
 assert.equal(isSellerConsultationPage("/consultation", "offer=seller&hf_test=1"), true);
 assert.equal(isSellerConsultationPage("/consultation", "?offer=buyer"), false);
 assert.equal(isSellerConsultationPage("/consultation", ""), false);
-assert.equal(isSellerConsultationPage("/sell", "?offer=seller"), false);
+assert.equal(isSellerConsultationPage("/sell", ""), true);
+assert.equal(isSellerConsultationPage("/sell", "?hf_test=1"), true);
+assert.equal(isSellerConsultationPage("/sell", "?offer=seller"), true);
 assert.equal(
 	sellerChatHiddenWhileFormVisible({
 		sellerPage: true,
