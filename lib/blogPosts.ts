@@ -77,7 +77,8 @@ export type BlogPost = {
 	ctaNote?: string;
 };
 
-export const BLOG_AUTHOR_BYLINE = "Kienan Wubs, DRE #02044387 · Marine Corps veteran, HomeFront Realty Group";
+export const BLOG_AUTHOR_BYLINE = "Kienan Wubs, DRE #02044387 · Marine Corps veteran";
+export const BLOG_AUTHOR_BROKERAGE = "HomeFront Realty Group · Stemmerman Realty Group, DRE #02160224";
 export const BLOG_AUTHOR_PHOTO = "/photos/team-kienan.jpg";
 
 const fallbrookMarket = MARKET_REPORT_CITIES.find((city) => city.id === "fallbrook");
@@ -322,19 +323,38 @@ export function blogArticleJsonLd(post: BlogPost): Record<string, unknown> {
 					"@type": "Person",
 					name: "Kienan Wubs",
 					identifier: "DRE #02044387",
-					jobTitle: "Marine Corps veteran, HomeFront Realty Group, Stemmerman Realty Group",
+					jobTitle: "Marine Corps veteran",
 					url: `${SITE_ORIGIN}/team/kienan`,
+					worksFor: [
+						{
+							"@type": "Organization",
+							name: "HomeFront Realty Group",
+							url: SITE_ORIGIN,
+						},
+						{
+							"@type": "Organization",
+							name: "Stemmerman Realty Group",
+							identifier: "DRE #02160224",
+						},
+					],
 				}
 			: {
 					"@type": "Organization",
 					name: "HomeFront Realty Group",
 					url: SITE_ORIGIN,
 				},
-		publisher: {
-			"@type": "Organization",
-			name: "HomeFront Realty Group",
-			url: SITE_ORIGIN,
-		},
+		publisher: [
+			{
+				"@type": "Organization",
+				name: "HomeFront Realty Group",
+				url: SITE_ORIGIN,
+			},
+			{
+				"@type": "Organization",
+				name: "Stemmerman Realty Group",
+				identifier: "DRE #02160224",
+			},
+		],
 	};
 }
 
