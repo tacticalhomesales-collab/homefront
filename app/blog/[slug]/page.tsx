@@ -13,6 +13,7 @@ import BlogRichText from "@/components/site/BlogRichText";
 import BlogStatStrip from "@/components/site/BlogStatStrip";
 import OrganicPage from "@/components/site/OrganicPage";
 import { homeDisplay } from "@/components/site/homeFont";
+import { HOUSE_WORTH_POST_SLUG } from "@/lib/blogHouseWorthPost";
 import {
 	BLOG_POSTS,
 	blogArticleJsonLd,
@@ -75,7 +76,10 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 					{blogPostHeading(post)}
 				</h1>
 				{post.subtitle ? <p className="mt-2 text-base font-normal text-slate-300 sm:text-lg">{post.subtitle}</p> : null}
-				<BlogAuthorByline published={post.published} />
+				<BlogAuthorByline
+					published={post.published}
+					signature={post.slug === HOUSE_WORTH_POST_SLUG}
+				/>
 				{post.stats && post.stats.length > 0 ? <BlogStatStrip stats={post.stats} /> : null}
 				<p className="mt-4 text-base leading-relaxed text-[#e2e8f0]">
 					<BlogRichText text={post.lede} />

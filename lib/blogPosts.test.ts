@@ -3,6 +3,12 @@ import { strict as assert } from "node:assert";
 import {
 	BLOG_AUTHOR_BROKERAGE,
 	BLOG_AUTHOR_BYLINE,
+	BLOG_AUTHOR_SIGNATURE_BROKERAGE,
+	BLOG_AUTHOR_SIGNATURE_CREDENTIALS,
+	BLOG_AUTHOR_SIGNATURE_JOB_TITLE,
+	BLOG_AUTHOR_SIGNATURE_LICENSE,
+	BLOG_AUTHOR_SIGNATURE_NAME,
+	BLOG_AUTHOR_SIGNATURE_ROLE,
 	BLOG_POSTS,
 	blogArticleJsonLd,
 	blogFaqJsonLd,
@@ -34,6 +40,24 @@ const buyerBanned = /\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt
 
 assert.equal(BLOG_AUTHOR_BYLINE, "Kienan Wubs, DRE #02044387 · Marine Corps veteran");
 assert.equal(BLOG_AUTHOR_BROKERAGE, "HomeFront Realty Group · Stemmerman Realty Group, DRE #02160224");
+assert.equal(BLOG_AUTHOR_SIGNATURE_NAME, "Kienan Wubs");
+assert.equal(BLOG_AUTHOR_SIGNATURE_ROLE, "Founder & Team Lead, HomeFront Realty Group");
+assert.equal(BLOG_AUTHOR_SIGNATURE_CREDENTIALS, "MBA | USMC (Ret.)");
+assert.equal(BLOG_AUTHOR_SIGNATURE_BROKERAGE, "Stemmerman Realty Group | Brokerage DRE #02160224");
+assert.equal(BLOG_AUTHOR_SIGNATURE_LICENSE, "CA DRE #02044387");
+assert.equal(BLOG_AUTHOR_SIGNATURE_JOB_TITLE, "Founder & Team Lead");
+assert.equal(
+	/\bcontractor\b|\blien\b|\bloan\b|\bmlo\b|gunnery|gunny|gysgt/i.test(
+		[
+			BLOG_AUTHOR_SIGNATURE_NAME,
+			BLOG_AUTHOR_SIGNATURE_ROLE,
+			BLOG_AUTHOR_SIGNATURE_CREDENTIALS,
+			BLOG_AUTHOR_SIGNATURE_BROKERAGE,
+			BLOG_AUTHOR_SIGNATURE_LICENSE,
+		].join("\n"),
+	),
+	false,
+);
 assert.equal(BLOG_POSTS.length, 5);
 assert.equal(BLOG_POSTS[0]?.slug, HOUSE_WORTH_POST_SLUG);
 assert.equal(BLOG_POSTS[0]?.title, "How Much Is My House Worth in Fallbrook, Oceanside, or Vista?");
@@ -161,7 +185,7 @@ const houseWorthAuthor = houseWorthLd.author as {
 	jobTitle: string;
 	worksFor: Array<{ name: string }>;
 };
-assert.equal(houseWorthAuthor.jobTitle, "Marine Corps veteran");
+assert.equal(houseWorthAuthor.jobTitle, "Founder & Team Lead");
 assert.equal(houseWorthAuthor.worksFor.some((org) => org.name === "HomeFront Realty Group"), true);
 assert.equal(houseWorthAuthor.worksFor.some((org) => org.name === "Stemmerman Realty Group"), true);
 const houseWorthPublisher = houseWorthLd.publisher as Array<{ name: string }>;
@@ -352,6 +376,7 @@ assert.equal(campPendletonBahCopy().includes("O-3E"), true);
 const bahArticle = blogArticleJsonLd(bahPost!);
 assert.equal((bahArticle.author as { "@type": string; name: string })["@type"], "Person");
 assert.equal((bahArticle.author as { name: string }).name, "Kienan Wubs");
+assert.equal((bahArticle.author as { jobTitle: string }).jobTitle, "Marine Corps veteran");
 assert.equal(bahArticle.image, "https://www.thehomefront.ai/photos/hero-dusk.jpg");
 assert.equal(blogIndexJsonLd()["@type"], "CollectionPage");
 
@@ -421,7 +446,17 @@ assert.equal(blogIndex.includes("rounded-t-2xl") || blogCover.includes("rounded-
 assert.equal(blogCover.includes("hero-dusk") || blogIndex.includes("post.cover"), true);
 assert.equal(blogByline.includes("/photos/team-kienan.jpg") || blogByline.includes("BLOG_AUTHOR_PHOTO"), true);
 assert.equal(blogByline.includes("BLOG_AUTHOR_BROKERAGE"), true);
+assert.equal(blogByline.includes("BLOG_AUTHOR_SIGNATURE_NAME"), true);
+assert.equal(blogByline.includes("BLOG_AUTHOR_SIGNATURE_ROLE"), true);
+assert.equal(blogByline.includes("BLOG_AUTHOR_SIGNATURE_CREDENTIALS"), true);
+assert.equal(blogByline.includes("BLOG_AUTHOR_SIGNATURE_BROKERAGE"), true);
+assert.equal(blogByline.includes("BLOG_AUTHOR_SIGNATURE_LICENSE"), true);
+assert.equal(blogByline.includes("signature"), true);
+assert.equal(blogByline.includes("SIGNATURE_LINE"), true);
 assert.equal(blogByline.includes("font-semibold text-white"), true);
+assert.equal(blogByline.includes("font-bold text-white"), true);
+assert.equal(blogArticle.includes("HOUSE_WORTH_POST_SLUG"), true);
+assert.equal(blogArticle.includes("signature={post.slug === HOUSE_WORTH_POST_SLUG}"), true);
 assert.equal(blogByline.includes("object-top"), true);
 assert.equal(blogByline.includes("h-12 w-12"), true);
 assert.equal(blogByline.includes("overflow-hidden rounded-full"), true);
