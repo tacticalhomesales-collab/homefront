@@ -74,11 +74,11 @@ assert.equal(
 const root = path.dirname(fileURLToPath(import.meta.url));
 const api = readFileSync(path.join(root, "../app/api/reports/route.ts"), "utf8");
 assert.equal(api.includes("shortUrl: reportShortUrl"), true);
-const shortPage = readFileSync(path.join(root, "../app/r/[code]/page.tsx"), "utf8");
-assert.equal(shortPage.includes("generateMetadata"), true);
-assert.equal(shortPage.includes("insertReportView"), false);
-assert.equal(shortPage.includes("redirect(destination)"), true);
-assert.equal(shortPage.includes("hf_test"), false);
+const shortRoute = readFileSync(path.join(root, "../app/r/[code]/route.ts"), "utf8");
+assert.equal(shortRoute.includes("og:title"), true);
+assert.equal(shortRoute.includes("insertReportView"), false);
+assert.equal(shortRoute.includes("status: 307"), true);
+assert.equal(shortRoute.includes("reportPathWithQuery"), true);
 const reportPage = readFileSync(path.join(root, "../app/report/[token]/page.tsx"), "utf8");
 assert.equal(reportPage.includes("generateMetadata"), true);
 assert.equal(/generateMetadata[\s\S]*insertReportView/.test(reportPage.split("export default")[0] || ""), false);
