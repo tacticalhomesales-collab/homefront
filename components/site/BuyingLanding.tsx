@@ -24,6 +24,7 @@ import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { buyingServingBadge, formatVisitorPlace, type VisitorLocation } from "@/lib/visitorLocation";
+import ContactTiles from "./ContactTiles";
 import { homeDisplay } from "./homeFont";
 import NavyPageClass from "./NavyPageClass";
 import LeadConsentShort from "./LeadConsentShort";
@@ -57,6 +58,7 @@ export default function BuyingLanding({ visitor = null }: { visitor?: VisitorLoc
 						{badge}
 					</p>
 				) : null}
+				<ContactTiles offer="buyer" className="mt-3" layout="row" onNavy />
 				<div className={badge ? "mt-2" : "mt-3"}>
 					<BuyingForm visitor={visitor} />
 				</div>

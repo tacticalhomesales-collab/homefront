@@ -25,6 +25,7 @@ import {
 	sellLeadName,
 	sellLeadNotes,
 } from "@/lib/sellPage";
+import ContactTiles from "./ContactTiles";
 import { homeDisplay } from "./homeFont";
 import LeadConsentShort from "./LeadConsentShort";
 import LeadFullTerms from "./LeadFullTerms";
@@ -51,6 +52,7 @@ export default function SellLanding() {
 					{SELL_HEADLINE}
 				</h1>
 				<p className="mt-1.5 text-[15px] leading-snug text-white/80">{SELL_SUBHEAD}</p>
+				<ContactTiles offer="seller" className="mt-3" layout="row" onNavy />
 				<div className="mt-3">
 					<SellForm />
 				</div>
