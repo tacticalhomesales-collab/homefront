@@ -5,7 +5,7 @@ export default function BlogCtas({
 	variant = "default",
 	note,
 }: {
-	variant?: "default" | "pcs" | "buyer";
+	variant?: "default" | "pcs" | "buyer" | "seller";
 	note?: string;
 }) {
 	if (variant === "buyer") {
@@ -30,6 +30,27 @@ export default function BlogCtas({
 					<span aria-hidden="true"> · </span>
 					<Link href="/consultation?offer=buyer" className="inline-flex min-h-11 items-center font-semibold text-[#38bdf8] underline underline-offset-2">
 						Buyer consultation
+					</Link>
+				</p>
+			</div>
+		);
+	}
+
+	if (variant === "seller") {
+		return (
+			<div className="mt-8">
+				<HomeWorthCta label="Get your instant home estimate" href="/consultation?offer=seller" />
+				{note ? <p className="mt-3 text-base leading-relaxed text-[#e2e8f0]">{note}</p> : null}
+				<p className="mt-3 text-sm leading-relaxed text-[#cbd5e1]">
+					<Link
+						href="/blog/how-does-selling-a-home-in-fallbrook-or-north-county-work"
+						className="inline-flex min-h-11 items-center font-semibold text-[#38bdf8] underline underline-offset-2"
+					>
+						How selling a home works
+					</Link>
+					<span aria-hidden="true"> · </span>
+					<Link href="/market-report" className="inline-flex min-h-11 items-center font-semibold text-[#38bdf8] underline underline-offset-2">
+						North County market update
 					</Link>
 				</p>
 			</div>

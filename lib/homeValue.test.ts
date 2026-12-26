@@ -20,6 +20,7 @@ import {
 	fetchPropertyRadarSuggestions,
 	cityFromAddress,
 	normalizeSellerAddress,
+	pagePathFromUrl,
 	propertyRadarCriteria,
 	propertyRadarPropertyUrl,
 	propertyRadarStreetInput,
@@ -211,6 +212,8 @@ if (parsed.ok && !parsed.honeypot) {
 	assert.equal(row.journey.property_address, parsed.address);
 	assert.equal(row.journey.source, "home_value");
 	assert.equal(row.journey.page_path, "/consultation");
+	assert.equal(pagePathFromUrl("https://www.thehomefront.ai/sell?hf_test=1"), "/sell");
+	assert.equal(pagePathFromUrl("https://www.thehomefront.ai/consultation?offer=seller"), "/consultation");
 	assert.equal(row.journey.gclid, "GCLID-SECRET-99");
 	assert.equal(row.journey.gbraid, "gb");
 	assert.equal(row.journey.wbraid, "wb");

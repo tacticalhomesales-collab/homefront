@@ -24,10 +24,12 @@ assert.equal(isInternalTrackingPath("/blog"), false);
 assert.equal(isInternalTrackingPath("/blog/fallbrook-vs-bonsall-real-estate-guide"), false);
 assert.equal(isInternalTrackingPath("/market-report"), false);
 assert.equal(isInternalTrackingPath("/report/abc"), true);
+assert.equal(isInternalTrackingPath("/r/fZUW4x_n"), true);
 assert.equal(shouldTrackPublicPage("/consultation"), true);
 assert.equal(shouldTrackPublicPage("/admin"), false);
 assert.equal(shouldTrackPublicPage("/api/event"), false);
 assert.equal(shouldTrackPublicPage("/report/abc"), false);
+assert.equal(shouldTrackPublicPage("/r/fZUW4x_n"), false);
 
 assert.equal(pageViewKey("/buying", "?utm_term=fallbrook+real+estate"), "/buying|utm_term=fallbrook+real+estate");
 assert.equal(pageViewKey("/buying", "utm_source=google"), "/buying|utm_source=google");

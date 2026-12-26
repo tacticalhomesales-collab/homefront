@@ -5,6 +5,7 @@ import {
 	type ReportViewRow,
 	type ReportViewSource,
 } from "@/lib/reportLinks";
+import { isReportShortCode } from "@/lib/reportShortLink";
 
 const LINK_COLUMNS =
 	"id, token, lead_id, lead_name, property_address, lead_email, storage_path, created_at, created_by, revoked_at, first_viewed_at, view_count, last_alerted_at";
@@ -28,6 +29,17 @@ export async function getReportLinkByToken(token: string): Promise<ReportLinkRow
 	const { data, error } = await supabaseAdmin.from("report_links").select(LINK_COLUMNS).eq("token", token).maybeSingle();
 	if (error) throw new Error("report_store");
 	return (data as ReportLinkRow | null) ?? null;
+}
+
+export async function getReportLinksByTokenPrefix(code: string): Promise<ReportLinkRow[]> {
+	if (!isReportShortCode(code)) return [];
+	const { data, error } = await supabaseAdmin
+		.from("report_links")
+		.select(LINK_COLUMNS)
+		.filter("token", "match", `^${code}`)
+		.limit(3);
+	if (error) throw new Error("report_store");
+	return (data as ReportLinkRow[] | null) ?? [];
 }
 
 export async function getReportLinkById(id: string): Promise<ReportLinkRow | null> {
