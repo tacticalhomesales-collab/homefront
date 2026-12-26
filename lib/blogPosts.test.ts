@@ -13,6 +13,7 @@ import {
 } from "./blogPosts";
 import { CAMP_PENDLETON_BAH_POST_SLUG } from "./blogCampPendletonPost";
 import { FALLBROOK_BONSALL_POST_SLUG } from "./blogFallbrookBonsallPost";
+import { HOUSE_WORTH_POST_SLUG } from "./blogHouseWorthPost";
 import {
 	CAMP_PENDLETON_BAH_2027,
 	bahChange,
@@ -29,20 +30,26 @@ const bahPostBanned =
 	/\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt|\bnmls\b|loan originator|interest rate|monthly payment|\bapr\b/i;
 const buyerBanned = /\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt/i;
 
-assert.equal(BLOG_POSTS.length, 4);
-assert.equal(BLOG_POSTS[0]?.slug, FALLBROOK_BONSALL_POST_SLUG);
-assert.equal(BLOG_POSTS[0]?.title, "Buying in Fallbrook vs. Bonsall: Horse Creek Ridge, Citro, De Luz");
-assert.equal(BLOG_POSTS[0]?.heading, "Buying in Fallbrook vs. Bonsall");
-assert.equal(BLOG_POSTS[0]?.subtitle, "Comparing Horse Creek Ridge, Citro, and De Luz");
-assert.equal(blogPostHeading(BLOG_POSTS[0]!), "Buying in Fallbrook vs. Bonsall");
+assert.equal(BLOG_POSTS.length, 5);
+assert.equal(BLOG_POSTS[0]?.slug, HOUSE_WORTH_POST_SLUG);
+assert.equal(BLOG_POSTS[0]?.title, "How Much Is My House Worth in Fallbrook, Oceanside, or Vista?");
+assert.equal(BLOG_POSTS[0]?.heading, "How Much Is My House Worth");
+assert.equal(BLOG_POSTS[0]?.subtitle, "Online estimate vs. assessed value vs. market analysis");
+assert.equal(blogPostHeading(BLOG_POSTS[0]!), "How Much Is My House Worth");
 assert.equal(BLOG_POSTS[0]?.cover.src, "/photos/hero-luxury.jpg");
-assert.equal(BLOG_POSTS[1]?.slug, CAMP_PENDLETON_BAH_POST_SLUG);
-assert.equal(BLOG_POSTS[1]?.title, "2027 Camp Pendleton BAH Rates & VA Home Buying Guide");
-assert.equal(BLOG_POSTS[1]?.cover.src, "/photos/hero-dusk.jpg");
-assert.equal(BLOG_POSTS[2]?.title, "How Does Selling a Home in Fallbrook or North County Work?");
-assert.equal(BLOG_POSTS[2]?.cover.src, "/photos/hero-luxury.jpg");
-assert.equal(BLOG_POSTS[3]?.title, "PCSing to Camp Pendleton? How to Choose Between Fallbrook, Oceanside, and Temecula");
-assert.equal(BLOG_POSTS[3]?.cover.src, "/photos/hero-d3.jpg");
+assert.equal(BLOG_POSTS[1]?.slug, FALLBROOK_BONSALL_POST_SLUG);
+assert.equal(BLOG_POSTS[1]?.title, "Buying in Fallbrook vs. Bonsall: Horse Creek Ridge, Citro, De Luz");
+assert.equal(BLOG_POSTS[1]?.heading, "Buying in Fallbrook vs. Bonsall");
+assert.equal(BLOG_POSTS[1]?.subtitle, "Comparing Horse Creek Ridge, Citro, and De Luz");
+assert.equal(blogPostHeading(BLOG_POSTS[1]!), "Buying in Fallbrook vs. Bonsall");
+assert.equal(BLOG_POSTS[1]?.cover.src, "/photos/hero-luxury.jpg");
+assert.equal(BLOG_POSTS[2]?.slug, CAMP_PENDLETON_BAH_POST_SLUG);
+assert.equal(BLOG_POSTS[2]?.title, "2027 Camp Pendleton BAH Rates & VA Home Buying Guide");
+assert.equal(BLOG_POSTS[2]?.cover.src, "/photos/hero-dusk.jpg");
+assert.equal(BLOG_POSTS[3]?.title, "How Does Selling a Home in Fallbrook or North County Work?");
+assert.equal(BLOG_POSTS[3]?.cover.src, "/photos/hero-luxury.jpg");
+assert.equal(BLOG_POSTS[4]?.title, "PCSing to Camp Pendleton? How to Choose Between Fallbrook, Oceanside, and Temecula");
+assert.equal(BLOG_POSTS[4]?.cover.src, "/photos/hero-d3.jpg");
 
 for (const post of BLOG_POSTS) {
 	assert.ok(post.slug.length > 8, post.slug);
@@ -57,7 +64,7 @@ for (const post of BLOG_POSTS) {
 	} else {
 		assert.equal(banned.test(copy), false, `${post.slug} contains banned copy`);
 	}
-	if (post.slug === FALLBROOK_BONSALL_POST_SLUG) {
+	if (post.slug === FALLBROOK_BONSALL_POST_SLUG || post.slug === HOUSE_WORTH_POST_SLUG) {
 		assert.equal(buyerBanned.test(copy), false, `${post.slug} contains buyer-banned copy`);
 	}
 	const article = blogArticleJsonLd(post);
@@ -67,6 +74,85 @@ for (const post of BLOG_POSTS) {
 	assert.ok(faq);
 	assert.equal(faq?.["@type"], "FAQPage");
 }
+
+const houseWorth = blogPostBySlug(HOUSE_WORTH_POST_SLUG);
+assert.ok(houseWorth);
+assert.equal(houseWorth?.published, "2026-12-26");
+assert.equal(houseWorth?.eyebrow, "Selling in North County");
+assert.equal(houseWorth?.heading?.includes("920"), false);
+assert.equal(/\d{5}/.test(houseWorth?.heading ?? ""), false);
+assert.equal(houseWorth?.author, "Kienan Wubs, DRE #02044387");
+assert.equal(houseWorth?.authorDetail?.includes("Marine Corps veteran"), true);
+assert.equal(houseWorth?.cta, "seller");
+assert.equal(houseWorth?.stats?.length, 3);
+assert.equal(houseWorth?.stats?.[0]?.value, "$922,500");
+assert.equal(houseWorth?.stats?.[1]?.value, "$835,000");
+assert.equal(houseWorth?.stats?.[2]?.value, "7.24%");
+assert.equal(houseWorth?.comparison?.rows.length, 4);
+assert.equal(houseWorth?.comparison?.columns.length, 4);
+assert.equal(houseWorth?.faqs.length, 3);
+assert.equal(houseWorth?.faqs[0]?.question, "Is assessed value the same as market value?");
+assert.equal(houseWorth?.faqs[1]?.question, "How accurate is a Zestimate?");
+assert.equal(houseWorth?.faqs[2]?.question, "Is a market analysis an appraisal?");
+assert.equal(houseWorth?.faqs[2]?.answer.startsWith("No."), true);
+assert.equal(houseWorth?.sections.some((section) => section.showComparison), true);
+
+const houseWorthCopy = blogPostCopy(houseWorth!);
+for (const phrase of [
+	"how much is my house worth",
+	"what is my home worth",
+	"most accurate home value estimator",
+	"How accurate are Zillow estimates",
+	"Assessed value vs. market value",
+	"Home values in Vista CA",
+	"$922,500",
+	"$835,000",
+	"$716,500",
+	"1.80%",
+	"7.24%",
+	"1.75%",
+	"2.01%",
+	"7.99%",
+	"7.09%",
+	"$66,800",
+	"https://www.zillow.com/z/zestimate/",
+	"https://www.redfin.com/redfin-estimate",
+	"https://www.boe.ca.gov/proptaxes/pdf/pub29.pdf",
+	"https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=51",
+	"https://www.consumerfinance.gov/ask-cfpb/what-is-an-appraisal-en-167/",
+	"https://singlefamily.fanniemae.com/media/39861/display",
+	"/blog/how-does-selling-a-home-in-fallbrook-or-north-county-work",
+	"/market-report",
+	"starting point, not a list price",
+	"Stemmerman Realty Group",
+	"Marine Corps veteran",
+	"DRE #02160224",
+]) {
+	assert.equal(houseWorthCopy.toLowerCase().includes(phrase.toLowerCase()), true, phrase);
+}
+assert.equal(/vista median of \$|vista.{0,40}\$[0-9]/i.test(houseWorthCopy), false);
+assert.equal(houseWorthCopy.includes("7.94%"), false);
+assert.equal(houseWorthCopy.includes("7.06%"), false);
+assert.equal(/\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt|\bloan\b|\bmortgage\b|\brate\b|contractor|\blien\b/i.test(houseWorthCopy), false);
+
+const houseWorthMeta = pageMeta({
+	title: `${houseWorth!.title} | HomeFront`,
+	description: houseWorth!.description,
+	path: `/blog/${HOUSE_WORTH_POST_SLUG}`,
+	type: "article",
+	image: {
+		url: "/photos/hero-luxury.jpg",
+		width: 1600,
+		height: 1067,
+		alt: houseWorth!.cover.alt,
+	},
+});
+assert.equal(houseWorthMeta.alternates?.canonical, `/blog/${HOUSE_WORTH_POST_SLUG}`);
+assert.equal(houseWorthMeta.openGraph?.url, `https://www.thehomefront.ai/blog/${HOUSE_WORTH_POST_SLUG}`);
+const houseWorthLd = blogArticleJsonLd(houseWorth!);
+assert.equal(houseWorthLd.headline, "How Much Is My House Worth in Fallbrook, Oceanside, or Vista?");
+assert.equal(houseWorthLd.url, `https://www.thehomefront.ai/blog/${HOUSE_WORTH_POST_SLUG}`);
+assert.equal(blogFaqJsonLd(houseWorth!)?.["@type"], "FAQPage");
 
 const sellingPost = blogPostBySlug("how-does-selling-a-home-in-fallbrook-or-north-county-work");
 const pcsPost = blogPostBySlug("pcsing-to-camp-pendleton-fallbrook-oceanside-or-temecula");
@@ -265,6 +351,7 @@ const sitemap = indexableSitemapPaths();
 assert.equal(sitemap.includes("/blog"), true);
 assert.equal(sitemap.includes("/blog/2027-camp-pendleton-bah-rates-va-buying-guide"), true);
 assert.equal(sitemap.includes(`/blog/${FALLBROOK_BONSALL_POST_SLUG}`), true);
+assert.equal(sitemap.includes(`/blog/${HOUSE_WORTH_POST_SLUG}`), true);
 assert.equal(sitemap.includes("/neighbor-news"), true);
 for (const post of BLOG_POSTS) {
 	assert.equal(sitemap.includes(`/blog/${post.slug}`), true);
@@ -279,6 +366,7 @@ const blogByline = readFileSync(new URL("../components/site/BlogAuthorByline.tsx
 const blogStats = readFileSync(new URL("../components/site/BlogStatStrip.tsx", import.meta.url), "utf8");
 const blogCards = readFileSync(new URL("../components/site/BlogCards.tsx", import.meta.url), "utf8");
 const blogTable = readFileSync(new URL("../components/site/BlogCompareTable.tsx", import.meta.url), "utf8");
+const blogRichText = readFileSync(new URL("../components/site/BlogRichText.tsx", import.meta.url), "utf8");
 const homeWorthCta = readFileSync(new URL("../components/site/HomeWorthCta.tsx", import.meta.url), "utf8");
 const organic = readFileSync(new URL("../components/site/OrganicPage.tsx", import.meta.url), "utf8");
 const sitemapFile = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
@@ -334,9 +422,15 @@ assert.equal(blogArticle.includes("BlogCompareTable"), true);
 assert.equal(blogArticle.includes("text-slate-300"), true);
 assert.equal(blogTable.includes("md:hidden"), true);
 assert.equal(blogTable.includes("md:block"), true);
+assert.equal(blogTable.includes("overflow-x-auto"), true);
+assert.equal(blogRichText.includes("https://"), true);
+assert.equal(blogArticle.includes("showComparison"), true);
 assert.equal(bahTable.includes("md:hidden"), true);
 assert.equal(bahTable.includes("overflow-x-auto"), true);
 assert.equal(blogCtas.includes("/consultation?offer=seller") || homeWorthCta.includes("/consultation?offer=seller"), true);
+assert.equal(blogCtas.includes('variant === "seller"'), true);
+assert.equal(blogCtas.includes("Get your instant home estimate"), true);
+assert.equal(blogCtas.includes("/market-report"), true);
 assert.equal(blogCtas.includes("/consultation?offer=pcs"), true);
 assert.equal(blogCtas.includes("/consultation?offer=buyer"), true);
 assert.equal(blogCtas.includes("/buying"), true);

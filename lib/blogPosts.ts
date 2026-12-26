@@ -1,5 +1,6 @@
 import { CAMP_PENDLETON_BAH_POST } from "@/lib/blogCampPendletonPost";
 import { FALLBROOK_BONSALL_POST } from "@/lib/blogFallbrookBonsallPost";
+import { HOUSE_WORTH_POST } from "@/lib/blogHouseWorthPost";
 import { campPendletonBahCopy } from "@/lib/campPendletonBah2027";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_SOURCE_NOTE } from "@/lib/marketReport";
 
@@ -30,14 +31,15 @@ export type BlogCard = {
 
 export type BlogComparisonRow = {
 	label: string;
-	fallbrook: string;
-	bonsall: string;
+	fallbrook?: string;
+	bonsall?: string;
+	cells?: string[];
 };
 
 export type BlogComparison = {
 	heading: string;
 	caption: string;
-	columns: [string, string, string];
+	columns: readonly string[];
 	rows: BlogComparisonRow[];
 };
 
@@ -46,6 +48,7 @@ export type BlogSection = {
 	paragraphs: string[];
 	showBahTable?: boolean;
 	showDisclaimer?: boolean;
+	showComparison?: boolean;
 	cards?: BlogCard[];
 };
 
@@ -70,7 +73,7 @@ export type BlogPost = {
 	stats?: BlogStat[];
 	comparison?: BlogComparison;
 	disclaimer?: string;
-	cta?: "default" | "pcs" | "buyer";
+	cta?: "default" | "pcs" | "buyer" | "seller";
 	ctaNote?: string;
 };
 
@@ -93,6 +96,7 @@ if (!fallbrookMarket || !oceansideMarket || !temeculaMarket) {
  * Official BAH tables may be published when every pay-grade figure is sourced.
  */
 export const BLOG_POSTS: readonly BlogPost[] = [
+	HOUSE_WORTH_POST,
 	FALLBROOK_BONSALL_POST,
 	CAMP_PENDLETON_BAH_POST,
 	{
@@ -288,7 +292,7 @@ export function blogPostCopy(post: BlogPost): string {
 		post.comparison?.heading ?? "",
 		post.comparison?.caption ?? "",
 		...(post.comparison?.columns ?? []),
-		...(post.comparison?.rows ?? []).flatMap((row) => [row.label, row.fallbrook, row.bonsall]),
+		...(post.comparison?.rows ?? []).flatMap((row) => [row.label, row.fallbrook ?? "", row.bonsall ?? "", ...(row.cells ?? [])]),
 		...post.sections.flatMap((section) => [
 			section.heading,
 			...section.paragraphs,
