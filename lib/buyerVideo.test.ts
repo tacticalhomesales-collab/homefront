@@ -15,13 +15,15 @@ assert.equal(BUYER_VIDEO_METADATA, "buyer");
 
 const publicRoot = new URL("../public/", import.meta.url);
 assert.equal(existsSync(new URL(`.${BUYER_VIDEO_FALLBACK_POSTER}`, publicRoot)), true);
+assert.equal(existsSync(new URL(`.${BUYER_VIDEO_SRC}`, publicRoot)), true);
+assert.equal(existsSync(new URL(`.${BUYER_VIDEO_POSTER}`, publicRoot)), true);
 
 const assets = buyerVideoAssets();
+assert.equal(assets.ready, true);
 assert.equal(assets.src, BUYER_VIDEO_SRC);
-if (!existsSync(new URL(`.${BUYER_VIDEO_SRC}`, publicRoot))) {
-	assert.equal(assets.ready, false);
-	assert.equal(assets.poster, BUYER_VIDEO_FALLBACK_POSTER);
-}
+assert.equal(assets.poster, BUYER_VIDEO_POSTER);
+assert.equal(assets.posterWidth, 720);
+assert.equal(assets.posterHeight, 1280);
 
 const buyerVideo = readFileSync(new URL("../components/site/BuyerVideo.tsx", import.meta.url), "utf8");
 const landingVideo = readFileSync(new URL("../components/site/SellerVideo.tsx", import.meta.url), "utf8");
@@ -31,6 +33,8 @@ assert.equal(buyerVideo.includes('variant="buyer"'), true);
 assert.equal(buyerVideo.includes("ready ? src"), true);
 assert.equal(landingVideo.includes("config.src ?"), true);
 assert.equal(landingVideo.includes("BUYER_VIDEO_METADATA"), true);
+assert.equal(landingVideo.includes("<track"), false);
+assert.equal(landingVideo.includes("text/vtt"), false);
 assert.equal(consultPage.includes("buyerVideoAssets"), true);
 assert.equal(buyingPage.includes("buyerVideoAssets"), true);
 assert.equal(/\bfree\b|no[- ]obligation|local realtor|gunnery|gunny|gysgt/i.test(buyerVideo), false);
