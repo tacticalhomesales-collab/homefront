@@ -5,7 +5,6 @@ import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import {
-	BUYER_CHECK_LINES,
 	BUYER_CONTACT_LABEL,
 	BUYER_HEADLINE,
 	BUYER_HERO_LINE_ONE,
@@ -27,7 +26,7 @@ import PartialSaveNotice from "./PartialSaveNotice";
 import LeadConsentShort from "./LeadConsentShort";
 import LeadFullTerms from "./LeadFullTerms";
 import TcpaDisclosure from "./TcpaDisclosure";
-import { BuyerCheckLines, BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
+import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
 const field =
@@ -247,7 +246,6 @@ function BuyerForm() {
 			>
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
-			<BuyerCheckLines lines={BUYER_CHECK_LINES} />
 			<PartialSaveNotice />
 		</form>
 	);

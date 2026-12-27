@@ -306,10 +306,10 @@ export default function SellerVideo({
 	const showPlay = Boolean(config.src) && !started && !ended && (reducedMotion || autoplayFailed);
 	const frameAttr = variant === "buyer" ? { "data-hf-buyer-video": "" } : { "data-hf-seller-video": "" };
 	const mediaClass = compact
-		? "mx-auto block h-auto max-h-[132px] w-full object-contain md:max-h-[70vh]"
+		? "mx-auto block h-auto max-h-[220px] w-full object-contain md:max-h-[70vh]"
 		: "mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-contain md:max-h-[70vh]";
 	const frameClass = compact
-		? "mx-auto w-[min(100%,148px)] md:w-full md:max-w-[320px]"
+		? "mx-auto w-[min(100%,168px)] md:w-full md:max-w-[320px]"
 		: "mx-auto w-[min(100%,190px)] md:w-full md:max-w-[320px]";
 
 	return (
@@ -347,7 +347,7 @@ export default function SellerVideo({
 						height={config.posterHeight}
 						priority
 						sizes="(min-width: 768px) 320px, 190px"
-						className={compact ? "mx-auto block h-auto max-h-[132px] w-full object-cover md:max-h-[70vh]" : "mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-cover md:max-h-[70vh]"}
+						className={compact ? "mx-auto block h-auto max-h-[220px] w-full object-cover md:max-h-[70vh]" : "mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-cover md:max-h-[70vh]"}
 					/>
 				)}
 				{config.src && showPoster ? (
@@ -384,7 +384,7 @@ export default function SellerVideo({
 					<button
 						type="button"
 						onClick={() => void onSoundTap()}
-						className={`absolute inset-x-2 z-20 flex items-center justify-center rounded-full bg-[#fbbf24] px-3 font-extrabold text-[#101c2e] shadow-[0_8px_20px_rgba(0,0,0,0.35)] ${compact ? "bottom-2 min-h-9 text-[13px]" : "bottom-3 min-h-12 text-[15px]"}`}
+						className={`absolute z-20 flex items-center justify-center rounded-full bg-[#fbbf24] font-extrabold text-[#101c2e] shadow-[0_8px_20px_rgba(0,0,0,0.35)] ${compact ? "inset-x-6 bottom-1 min-h-7 px-2 text-[11px]" : "inset-x-2 bottom-3 min-h-12 px-3 text-[15px]"}`}
 					>
 						{SELLER_VIDEO_TAP_FOR_SOUND}
 					</button>
@@ -393,7 +393,7 @@ export default function SellerVideo({
 					<button
 						type="button"
 						onClick={() => void onSoundTap()}
-						className="absolute bottom-3 left-3 z-20 rounded-full bg-[#101c2e]/90 px-3 py-2 text-[13px] font-extrabold text-white ring-1 ring-[#38bdf8]"
+						className={`absolute z-20 rounded-full bg-[#101c2e]/90 font-extrabold text-white ring-1 ring-[#38bdf8] ${compact ? "bottom-1 left-2 px-2 py-1 text-[11px]" : "bottom-3 left-3 px-3 py-2 text-[13px]"}`}
 					>
 						{muted ? SELLER_VIDEO_TAP_FOR_SOUND : SELLER_VIDEO_MUTE}
 					</button>

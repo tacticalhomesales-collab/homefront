@@ -5,7 +5,6 @@ import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import {
-	BUYING_CHECK_LINES,
 	BUYING_CONSENT,
 	BUYING_CONTACT_LABEL,
 	BUYING_HEADLINE,
@@ -26,7 +25,7 @@ import { buildApiUrl } from "@/lib/publicApp";
 import { buyingServingBadge, type VisitorLocation } from "@/lib/visitorLocation";
 import LeadConsentShort from "./LeadConsentShort";
 import LeadFullTerms from "./LeadFullTerms";
-import { BuyerCheckLines, BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
+import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
 const field =
@@ -248,7 +247,6 @@ function BuyingForm({ badge }: { badge: string | null }) {
 			>
 				{saving ? "Sending…" : BUYING_SUBMIT_LABEL}
 			</button>
-			<BuyerCheckLines lines={BUYING_CHECK_LINES} />
 			{badge ? <p className="mt-2 text-center text-xs text-slate-400">{badge}</p> : null}
 			<PartialSaveNotice />
 		</form>

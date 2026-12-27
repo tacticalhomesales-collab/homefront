@@ -107,6 +107,7 @@ assert.equal(buyingChrome.includes("Call us"), true);
 assert.equal(buyingLanding.includes("sms_consent: true"), true);
 assert.equal(buyingChrome.includes("pb-28"), true);
 assert.equal(buyingLanding.includes("BUYING_HERO_LINE_ONE"), true);
+assert.equal(buyingLanding.includes("BuyerCheckLines"), false);
 assert.equal(buyingLanding.includes("#fbbf24"), true);
 assert.equal(/\bfree\b|no[- ]obligation|\bmortgage\b|\bloan\b|\brate\b|VA loan|contractor|\blien\b|gunnery|gunny|gysgt/i.test(buyingLanding + buyingChrome), false);
 
