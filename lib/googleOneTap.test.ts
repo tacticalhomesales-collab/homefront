@@ -89,6 +89,30 @@ assert.equal(
 	shouldPromptGoogleOneTap({
 		clientId: CLIENT_ID,
 		pathname: "/consultation",
+		search: "?offer=buyer&gclid=abc&utm_source=google&utm_medium=cpc",
+	}),
+	true,
+);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/buying",
+		search: "?gclid=abc&utm_source=google&hf_test=1&hf_onetap_test=1",
+	}),
+	true,
+);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/consultation",
+		search: "?offer=buyer&hf_test=1&hf_onetap_test=1",
+	}),
+	true,
+);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/consultation",
 		search: "?offer=seller",
 	}),
 	true,

@@ -9,6 +9,8 @@ import {
 	chatMobileYOffset,
 	isLinkStyledButton,
 	isPublicChatPath,
+	isBuyerLandingPage,
+	isCompactAdLandingPage,
 	isSellerConsultationPage,
 	pillHitsControl,
 	placeChatPill,
@@ -90,6 +92,13 @@ assert.equal(isSellerConsultationPage("/consultation", ""), false);
 assert.equal(isSellerConsultationPage("/sell", ""), true);
 assert.equal(isSellerConsultationPage("/sell", "?hf_test=1"), true);
 assert.equal(isSellerConsultationPage("/sell", "?offer=seller"), true);
+assert.equal(isBuyerLandingPage("/consultation", "?offer=buyer"), true);
+assert.equal(isBuyerLandingPage("/consultation", "offer=buyer&hf_test=1"), true);
+assert.equal(isBuyerLandingPage("/buying", "?hf_test=1"), true);
+assert.equal(isBuyerLandingPage("/consultation", "?offer=seller"), false);
+assert.equal(isCompactAdLandingPage("/consultation", "?offer=buyer"), true);
+assert.equal(isCompactAdLandingPage("/buying", ""), true);
+assert.equal(isCompactAdLandingPage("/sell", ""), true);
 assert.equal(
 	sellerChatHiddenWhileFormVisible({
 		sellerPage: true,

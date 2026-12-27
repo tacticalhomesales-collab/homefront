@@ -25,6 +25,7 @@ export function planSellerVideoSiteEvent(
 	width: number,
 	userAgent: string,
 	test: boolean,
+	video?: "buyer" | "seller",
 ): SellerVideoEventBody | null {
 	const row = planSiteEvent(eventType, href, referrer);
 	if (!row) return null;
@@ -46,6 +47,8 @@ export function planSellerVideoSiteEvent(
 	if (sessionId) metadata.session_id = sessionId;
 	const offer = offerFromSearch(search);
 	if (offer) metadata.offer = offer;
+	else if (video === "buyer") metadata.offer = "buyer";
+	if (video) metadata.video = video;
 	metadata.device = deviceKind(width, userAgent);
 	if (merged.gclid) metadata.gclid = merged.gclid;
 	if (merged.utm_source) metadata.utm_source = merged.utm_source;
@@ -64,7 +67,11 @@ export function planSellerVideoSiteEvent(
  * Mirror a seller video GA4 event into site_events via /api/event.
  * hf_test=1 still posts, tagged so the route skips the store.
  */
-export function logSellerVideoSiteEvent(eventType: SellerVideoSiteEvent, snapshot: SellerVideoWatchSnapshot) {
+export function logSellerVideoSiteEvent(
+	eventType: SellerVideoSiteEvent,
+	snapshot: SellerVideoWatchSnapshot,
+	video?: "buyer" | "seller",
+) {
 	if (typeof window === "undefined") return;
 	try {
 		const pathname = window.location.pathname;
@@ -79,6 +86,7 @@ export function logSellerVideoSiteEvent(eventType: SellerVideoSiteEvent, snapsho
 			window.innerWidth,
 			navigator.userAgent,
 			readTestMode(),
+			video,
 		);
 		if (!body) return;
 		const w = window as Window & { __hfLastSellerVideoEvent?: SellerVideoEventBody; __hfSellerVideoEvents?: SellerVideoEventBody[] };

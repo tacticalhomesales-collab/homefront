@@ -172,6 +172,7 @@ export default function GoogleOneTap() {
 				const name = typeof payload.name === "string" ? payload.name : "";
 				const email = typeof payload.email === "string" ? payload.email : "";
 				rememberCapturedLead({ name, email, source: "google_one_tap" });
+				window.dispatchEvent(new Event("hf-lead-identity"));
 				logAnalyticsEvent("one_tap_signed_in", oneTapAnalyticsDetails({ userAgent: navigator.userAgent }));
 				if (!cancelled) setToast(oneTapSuccessMessage(name));
 			} catch {
