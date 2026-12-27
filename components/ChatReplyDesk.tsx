@@ -193,6 +193,8 @@ export default function ChatReplyDesk({ conversationId, token, visitorName, visi
 				</label>
 				<textarea
 					id="hf-reply-draft"
+					name="message"
+					autoComplete="off"
 					value={draft}
 					onChange={(event) => setDraft(event.target.value)}
 					rows={4}

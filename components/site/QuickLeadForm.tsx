@@ -133,11 +133,14 @@ export default function QuickLeadForm({
 					<label className="block text-sm font-bold">
 						{seller ? "Property address" : "City or area"}
 						<input
+							id={seller ? "street-address" : "address-level2"}
+							name={seller ? "street-address" : "address-level2"}
+							type="text"
 							value={detail}
 							onChange={(event) => setDetail(event.target.value)}
 							className={field}
 							placeholder={seller ? "Street, city" : "City or neighborhood"}
-							autoComplete="off"
+							autoComplete={seller ? "street-address" : "address-level2"}
 						/>
 					</label>
 					{error ? (
@@ -151,15 +154,15 @@ export default function QuickLeadForm({
 				<form className="mt-3 grid gap-3" onSubmit={(event) => void submit(event)}>
 					<label className="text-sm font-bold">
 						Name
-						<input value={name} onChange={(event) => setName(event.target.value)} className={field} autoComplete="name" />
+						<input id="name" name="name" type="text" value={name} onChange={(event) => setName(event.target.value)} className={field} autoComplete="name" />
 					</label>
 					<label className="text-sm font-bold">
 						Mobile
-						<input value={phone} onChange={(event) => setPhone(event.target.value)} className={field} inputMode="tel" autoComplete="tel" />
+						<input id="tel" name="tel" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} className={field} inputMode="tel" autoComplete="tel" />
 					</label>
 					<label className="text-sm font-bold">
 						Email, optional
-						<input value={email} onChange={(event) => setEmail(event.target.value)} className={field} inputMode="email" autoComplete="email" />
+						<input id="email" name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} className={field} inputMode="email" autoComplete="email" />
 					</label>
 					<label data-hf-consent="" className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
 						<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />

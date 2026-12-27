@@ -734,6 +734,8 @@ export default function SellerLeadForm({
 							</span>
 						<input
 							id={SELLER_ADDRESS_FIELD_ID}
+							name="street-address"
+							type="text"
 							className={step1AddressField}
 							value={address}
 							readOnly={done}
@@ -767,7 +769,7 @@ export default function SellerLeadForm({
 							aria-expanded={suggestOpen}
 							aria-controls="seller-address-suggest"
 							aria-autocomplete="list"
-							autoComplete="off"
+							autoComplete="street-address"
 							maxLength={200}
 							placeholder="Start typing your address..."
 						/>
@@ -845,6 +847,8 @@ export default function SellerLeadForm({
 							</span>
 						<input
 							id={SELLER_ADDRESS_FIELD_ID}
+							name="street-address"
+							type="text"
 							className={step === "result" && !done ? resultAddressField : addressField}
 							value={address}
 							readOnly={done}
@@ -878,7 +882,7 @@ export default function SellerLeadForm({
 							aria-expanded={suggestOpen}
 							aria-controls="seller-address-suggest"
 							aria-autocomplete="list"
-							autoComplete="off"
+							autoComplete="street-address"
 							maxLength={200}
 							placeholder="Start typing your address..."
 						/>
