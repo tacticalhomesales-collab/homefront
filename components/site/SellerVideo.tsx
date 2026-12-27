@@ -31,6 +31,22 @@ import { logSellerVideoSiteEvent, snapshotFromVideo } from "@/lib/sellerVideoEve
 
 const RESTART_UNDER_SECONDS = 3;
 
+function BuyerSoundButton({ muted, onClick }: { muted: boolean; onClick: () => void }) {
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			aria-label={muted ? "Turn sound on" : "Mute"}
+			className="absolute bottom-1.5 right-1.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(16,28,46,0.7)] text-white ring-1 ring-[#fbbf24]"
+		>
+			<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+				<path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none" />
+				{muted ? <path d="m16 9 5 6M21 9l-5 6" /> : <path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />}
+			</svg>
+		</button>
+	);
+}
+
 export type LandingVideoVariant = "seller" | "buyer";
 
 export type LandingVideoConfig = {
@@ -381,22 +397,30 @@ export default function SellerVideo({
 					</button>
 				) : null}
 				{needsSoundTap && !ended ? (
-					<button
-						type="button"
-						onClick={() => void onSoundTap()}
-						className={`absolute z-20 flex items-center justify-center rounded-full bg-[#fbbf24] font-extrabold text-[#101c2e] shadow-[0_8px_20px_rgba(0,0,0,0.35)] ${compact ? "inset-x-6 bottom-1 min-h-7 px-2 text-[11px]" : "inset-x-2 bottom-3 min-h-12 px-3 text-[15px]"}`}
-					>
-						{SELLER_VIDEO_TAP_FOR_SOUND}
-					</button>
+					variant === "buyer" ? (
+						<BuyerSoundButton muted onClick={() => void onSoundTap()} />
+					) : (
+						<button
+							type="button"
+							onClick={() => void onSoundTap()}
+							className="absolute inset-x-2 bottom-3 z-20 flex min-h-12 items-center justify-center rounded-full bg-[#fbbf24] px-3 text-[15px] font-extrabold text-[#101c2e] shadow-[0_8px_20px_rgba(0,0,0,0.35)]"
+						>
+							{SELLER_VIDEO_TAP_FOR_SOUND}
+						</button>
+					)
 				) : null}
 				{!needsSoundTap && started && !ended ? (
-					<button
-						type="button"
-						onClick={() => void onSoundTap()}
-						className={`absolute z-20 rounded-full bg-[#101c2e]/90 font-extrabold text-white ring-1 ring-[#38bdf8] ${compact ? "bottom-1 left-2 px-2 py-1 text-[11px]" : "bottom-3 left-3 px-3 py-2 text-[13px]"}`}
-					>
-						{muted ? SELLER_VIDEO_TAP_FOR_SOUND : SELLER_VIDEO_MUTE}
-					</button>
+					variant === "buyer" ? (
+						muted ? <BuyerSoundButton muted onClick={() => void onSoundTap()} /> : null
+					) : (
+						<button
+							type="button"
+							onClick={() => void onSoundTap()}
+							className="absolute bottom-3 left-3 z-20 rounded-full bg-[#101c2e]/90 px-3 py-2 text-[13px] font-extrabold text-white ring-1 ring-[#38bdf8]"
+						>
+							{muted ? SELLER_VIDEO_TAP_FOR_SOUND : SELLER_VIDEO_MUTE}
+						</button>
+					)
 				) : null}
 			</div>
 		</div>
