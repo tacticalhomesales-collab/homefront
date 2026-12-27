@@ -11,7 +11,6 @@ import {
 	BUYING_HERO_LINE_ONE,
 	BUYING_HERO_LINE_TWO,
 	BUYING_SUBMIT_LABEL,
-	BUYING_TALK_PROMPT,
 	BUYING_THANKS,
 	BUYING_WHAT_YOU_GET,
 	BUYING_WHAT_YOU_GET_POINTS,
@@ -25,13 +24,13 @@ import { buildApiUrl } from "@/lib/publicApp";
 import { buyingServingBadge, type VisitorLocation } from "@/lib/visitorLocation";
 import BuyerConsentLine from "./BuyerConsentLine";
 import LeadFullTerms from "./LeadFullTerms";
-import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
+import { BuyerContactButtons, BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 import LocalListingsCarousel from "./LocalListingsCarousel";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
 const field =
-	"h-11 min-h-[44px] w-full rounded-[10px] border border-[#d7e0ea] bg-white px-3 py-1.5 text-base font-semibold leading-tight text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
-const card = "rounded-[16px] border border-[#2b4568] bg-[#172840] p-2 text-white shadow-xl";
+	"h-[34px] min-h-[34px] w-full appearance-none rounded-[10px] border border-[#d7e0ea] bg-white px-3 py-0 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const card = "rounded-[16px] border border-[#2b4568] bg-[#172840] p-1.5 text-white shadow-xl";
 
 function contactFromSingleField(raw: string) {
 	const value = raw.trim();
@@ -70,7 +69,6 @@ export default function BuyingLanding({
 			videoPoster={videoPoster}
 			videoPosterWidth={videoPosterWidth}
 			videoPosterHeight={videoPosterHeight}
-			talkPrompt={BUYING_TALK_PROMPT}
 			afterForm={<BuyerWhatYouGet heading={BUYING_WHAT_YOU_GET} points={BUYING_WHAT_YOU_GET_POINTS} />}
 			listings={<LocalListingsCarousel pagePath="/buying" />}
 			terms={<LeadFullTerms id="buying-full-terms">{BUYING_CONSENT}</LeadFullTerms>}
@@ -218,7 +216,7 @@ function BuyingForm({ badge }: { badge: string | null }) {
 					aria-label="Name"
 				/>
 			</label>
-			<label className="mt-1 block">
+			<label className="mt-0.5 block">
 				<span className="sr-only">{BUYING_CONTACT_LABEL}</span>
 				<input
 					className={field}
@@ -244,11 +242,12 @@ function BuyingForm({ badge }: { badge: string | null }) {
 				disabled={saving}
 				aria-describedby="buying-lead-consent"
 				data-hf-cta=""
-				className="mt-1.5 flex h-11 min-h-[44px] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] disabled:opacity-60"
+				className="mt-1.5 flex h-10 min-h-[40px] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : BUYING_SUBMIT_LABEL}
 			</button>
 			<BuyerConsentLine id="buying-lead-consent" termsId="buying-full-terms" />
+			<BuyerContactButtons />
 			{badge ? <p className="mt-2 text-center text-xs text-slate-400">{badge}</p> : null}
 			<PartialSaveNotice />
 		</form>

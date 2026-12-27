@@ -11,7 +11,6 @@ import {
 	BUYER_HERO_LINE_TWO,
 	BUYER_SEND_DISCLOSURE,
 	BUYER_SUBMIT_LABEL,
-	BUYER_TALK_PROMPT,
 	BUYER_THANKS,
 	BUYER_WHAT_YOU_GET,
 	BUYER_WHAT_YOU_GET_POINTS,
@@ -26,12 +25,12 @@ import PartialSaveNotice from "./PartialSaveNotice";
 import BuyerConsentLine from "./BuyerConsentLine";
 import LeadFullTerms from "./LeadFullTerms";
 import TcpaDisclosure from "./TcpaDisclosure";
-import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
+import { BuyerContactButtons, BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
 const field =
-	"h-11 min-h-[44px] w-full rounded-[10px] border border-[#d7e0ea] bg-white px-3 py-1.5 text-base font-semibold leading-tight text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
-const card = "rounded-[16px] border border-[#2b4568] bg-[#172840] p-2 text-white shadow-xl";
+	"h-[34px] min-h-[34px] w-full appearance-none rounded-[10px] border border-[#d7e0ea] bg-white px-3 py-0 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const card = "rounded-[16px] border border-[#2b4568] bg-[#172840] p-1.5 text-white shadow-xl";
 
 function contactFromSingleField(raw: string) {
 	const value = raw.trim();
@@ -70,7 +69,6 @@ export default function BuyerTextLanding({
 			videoPoster={videoPoster}
 			videoPosterWidth={videoPosterWidth}
 			videoPosterHeight={videoPosterHeight}
-			talkPrompt={BUYER_TALK_PROMPT}
 			afterForm={<BuyerWhatYouGet heading={BUYER_WHAT_YOU_GET} points={BUYER_WHAT_YOU_GET_POINTS} />}
 			terms={
 				<LeadFullTerms id="buyer-full-terms">
@@ -215,7 +213,7 @@ function BuyerForm() {
 					aria-label="Name"
 				/>
 			</label>
-			<label className="mt-1 block">
+			<label className="mt-0.5 block">
 				<span className="sr-only">{BUYER_CONTACT_LABEL}</span>
 				<input
 					className={field}
@@ -241,11 +239,12 @@ function BuyerForm() {
 				disabled={saving}
 				aria-describedby="buyer-lead-consent"
 				data-hf-cta=""
-				className="mt-1.5 flex h-11 min-h-[44px] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] disabled:opacity-60"
+				className="mt-1.5 flex h-10 min-h-[40px] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
 			<BuyerConsentLine id="buyer-lead-consent" termsId="buyer-full-terms" />
+			<BuyerContactButtons />
 			<PartialSaveNotice />
 		</form>
 	);

@@ -29,7 +29,7 @@ assert.equal(BUYING_HERO_LINE_TWO, "Made Simple.");
 assert.equal(BUYING_SUBHEAD.includes("off-market"), true);
 assert.equal(BUYING_SUBHEAD.includes("MLS"), true);
 assert.equal(BUYING_PAGE_TITLE.includes("Buying a Home Made Simple"), true);
-assert.equal(BUYING_SUBMIT_LABEL, "Send my search");
+assert.equal(BUYING_SUBMIT_LABEL, "Start my search");
 assert.equal(BUYING_CONTACT_LABEL, "Phone or email");
 assert.equal(BUYING_AREA_LABEL, "Where do you want to live?");
 assert.deepEqual([...BUYING_CHECK_LINES], [
@@ -103,6 +103,8 @@ assert.equal(buyingLanding.includes("BUYING_CONTACT_LABEL"), true);
 assert.equal(buyingLanding.includes("BuyerConsentLine"), true);
 assert.equal(buyingLanding.includes("consent_text: BUYING_CONSENT"), true);
 assert.equal(buyingLanding.indexOf('{saving ? "Sending…" : BUYING_SUBMIT_LABEL}') < buyingLanding.indexOf('id="buying-lead-consent"'), true);
+assert.equal(buyingLanding.indexOf('id="buying-lead-consent"') < buyingLanding.indexOf("<BuyerContactButtons"), true);
+assert.equal(buyingLanding.includes("Send my search"), false);
 assert.equal(buyingLanding.includes("BuyerWhatYouGet"), true);
 assert.equal(buyingChrome.includes("smsHref"), true);
 assert.equal(buyingChrome.includes("tel:+14424368161"), true);
