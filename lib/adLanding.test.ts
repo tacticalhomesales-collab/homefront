@@ -222,7 +222,8 @@ assert.equal(complianceFooter.includes("Brokered by Stemmerman Realty Group, DRE
 assert.equal(sellerForm.includes("data-hf-seller-form"), true);
 assert.equal(sellerForm.includes("type=\"checkbox\""), false);
 assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
-assert.equal(sellerForm.includes("SELLER_EMAIL_LABEL"), true);
+assert.equal(sellerForm.includes("SELLER_EMAIL_LABEL"), false);
+assert.equal(sellerForm.includes('htmlFor="email"'), true);
 assert.equal(sellerForm.includes("SELLER_PHONE_LABEL"), true);
 assert.equal(sellerForm.includes('id="email"'), true);
 assert.equal(sellerForm.includes('name="email"'), true);

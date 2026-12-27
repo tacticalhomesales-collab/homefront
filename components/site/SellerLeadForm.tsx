@@ -45,7 +45,6 @@ import {
 	SELLER_CHECK_LINES,
 	SELLER_LOOKUP_NOTE,
 	SELLER_SEND_TO_LABEL,
-	SELLER_EMAIL_LABEL,
 	SELLER_PHONE_LABEL,
 	SELLER_EMAIL_REQUIRED,
 	SELLER_FULL_TERMS_ID,
@@ -1085,9 +1084,8 @@ export default function SellerLeadForm({
 							))}
 						</ul>
 						<form className="mt-1.5" data-partial-managed="seller" onSubmit={(event) => void submit(event)}>
-							<p className="text-[12px] font-bold leading-tight text-white">{SELLER_SEND_TO_LABEL}</p>
-							<label htmlFor="email" className="mt-1.5 block text-[12px] font-bold leading-tight text-white">
-								{SELLER_EMAIL_LABEL}
+							<label htmlFor="email" className="block text-[12px] font-bold leading-tight text-white">
+								{SELLER_SEND_TO_LABEL}
 								<input
 									id="email"
 									name="email"
