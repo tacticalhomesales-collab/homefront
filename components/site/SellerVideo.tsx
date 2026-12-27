@@ -315,8 +315,13 @@ export default function SellerVideo({
 	const showPoster = !started;
 	const showPlay = Boolean(config.src) && !started && !ended && (reducedMotion || autoplayFailed);
 	const frameAttr = variant === "buyer" ? { "data-hf-buyer-video": "" } : { "data-hf-seller-video": "" };
-	const mediaClass = "mx-auto block aspect-[9/16] h-auto w-full object-cover md:max-h-[70vh]";
-	const frameClass = "mx-auto w-[min(100%,210px)] md:w-full md:max-w-[320px]";
+	const seller = variant !== "buyer";
+	const mediaClass = seller
+		? "mx-auto block aspect-[9/16] h-auto w-full object-cover max-md:h-[var(--hf-seller-video-h)] max-md:w-auto max-md:max-w-full md:max-h-[70vh]"
+		: "mx-auto block aspect-[9/16] h-auto w-full object-cover md:max-h-[70vh]";
+	const frameClass = seller
+		? "mx-auto w-[min(100%,210px)] max-md:w-[min(100%,calc(var(--hf-seller-video-h)*9/16))] md:w-full md:max-w-[320px]"
+		: "mx-auto w-[min(100%,210px)] md:w-full md:max-w-[320px]";
 
 	return (
 		<div className={frameClass} {...frameAttr} data-hf-chat-obstacle="">

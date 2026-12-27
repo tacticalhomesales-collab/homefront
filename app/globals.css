@@ -246,6 +246,10 @@ body.hf-sample-cma-open .hf-chat-backdrop {
 /* Seller ads page on phones: keep Chat now as the small circle, above the
    Text us / Call bar, and hide it while the form card is on screen. */
 @media (max-width: 767px) {
+  [data-hf-seller-page] {
+    --hf-seller-video-h: clamp(220px, calc(100svh - var(--hf-sticky-bar) - 21.5rem), 373px);
+  }
+
   body:has([data-hf-seller-page]) .hf-chat-pill {
     width: 54px !important;
     max-width: 54px !important;
