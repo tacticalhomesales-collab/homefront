@@ -835,6 +835,9 @@ export default function SellerLeadForm({
 						className={`mt-1 ${step1EmailField}`}
 						value={email}
 						onChange={(event) => setEmail(event.target.value)}
+						onAnimationStart={(event) => {
+							if (event.animationName === "hf-on-autofill") setEmail(event.currentTarget.value);
+						}}
 						onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address), sellerTimer)}
 						maxLength={200}
 						placeholder="Where to send your full report"
