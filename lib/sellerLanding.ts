@@ -25,6 +25,9 @@ export const SELLER_FULL_TERMS_LINK = "Full terms below";
 export const SELLER_REPORT_HEADING = "Where should we send your full report?";
 export const SELLER_SEND_TO_LABEL = "Where should we send your report?";
 export const SELLER_SEND_TO_PLACEHOLDER = "Phone or email";
+export const SELLER_EMAIL_LABEL = "Email";
+export const SELLER_PHONE_LABEL = "Phone (optional, if you'd like a text)";
+export const SELLER_EMAIL_REQUIRED = "Enter your email so we can send your report.";
 export const SELLER_SEND_TO_CONFIRM = "We'll send your report to";
 export const SELLER_THANKS = "Thank you — we received your request";
 export const SELLER_THANKS_BODY =
@@ -56,6 +59,15 @@ export const SELLER_ESTIMATE_FALLBACK =
 	"We received your address — request your free 8+ page custom CMA below";
 export const SELLER_ESTIMATE_NOTE =
 	"This is an automated estimate. Local upgrades and lot size shift the real value.";
+
+/** Seller report delivery needs an email. Phone is optional and only used when present. */
+export function sellerEmailRequired(emailRaw: unknown): boolean {
+	return typeof emailRaw === "string" && Boolean(emailRaw.trim());
+}
+
+export function sellerPhoneEntered(phoneRaw: unknown): boolean {
+	return typeof phoneRaw === "string" && Boolean(phoneRaw.trim());
+}
 
 /** A street address with a house number and a street name, not a city or a single character. */
 export function sellerAddressOk(raw: string): boolean {

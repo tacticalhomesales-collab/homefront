@@ -15,7 +15,7 @@ import {
 	pcsLeadNotes,
 	pcsPageHeadline,
 } from "./pcsLanding";
-import { SELLER_ADDRESS_ERROR, SELLER_ADDRESS_LABEL, SELLER_CALL_NOW, SELLER_CHECK_LINES, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONSENT_SHORT, SELLER_FULL_TERMS_LINK, SELLER_CONSULT_LINE, SELLER_CONTACT_LABEL, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_FULL_TERMS_ID, SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_LOOKUP_NOTE, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_OFFER_LINE, SELLER_PAGE_TITLE, SELLER_REPORT_HEADING, SELLER_SEND_TO_LABEL, SELLER_SEND_TO_PLACEHOLDER, SELLER_SUBMIT_LABEL, SELLER_TALK_PROMPT, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerPageHeadline } from "./sellerLanding";
+import { SELLER_ADDRESS_ERROR, SELLER_ADDRESS_LABEL, SELLER_CALL_NOW, SELLER_CHECK_LINES, SELLER_CMA_BADGE_SUFFIX, SELLER_CMA_POINTS, SELLER_CMA_REVEAL_SUBHEAD, SELLER_CMA_REVEAL_TITLE, SELLER_CMA_VALUE, SELLER_CONSENT, SELLER_CONSENT_SHORT, SELLER_FULL_TERMS_LINK, SELLER_CONSULT_LINE, SELLER_CONTACT_LABEL, SELLER_EMAIL_LABEL, SELLER_EMAIL_REQUIRED, SELLER_ESTIMATE_FALLBACK, SELLER_ESTIMATE_LABEL, SELLER_FULL_TERMS_ID, SELLER_HEADLINE, SELLER_HERO_LINE_ONE, SELLER_HERO_LINE_TWO, SELLER_KEYWORD_HEADLINES, SELLER_LOADING_LABEL, SELLER_LOOKUP_NOTE, SELLER_META_DESCRIPTION, SELLER_NEXT_LABEL, SELLER_NEXT_STEPS, SELLER_OFFER_LINE, SELLER_PAGE_TITLE, SELLER_PHONE_LABEL, SELLER_REPORT_HEADING, SELLER_SEND_TO_LABEL, SELLER_SEND_TO_PLACEHOLDER, SELLER_SUBMIT_LABEL, SELLER_TALK_PROMPT, SELLER_TEXT_NOW, SELLER_THANKS, SELLER_THANKS_BODY, sellerAddressOk, sellerEmailRequired, sellerPageHeadline, sellerPhoneEntered } from "./sellerLanding";
 import { tcpaClickToAgreeText } from "./tcpaDisclosure";
 
 assert.equal(normalizeAdKeyword("  What   is my HOUSE worth? "), "what is my house worth");
@@ -59,6 +59,13 @@ assert.equal(SELLER_FULL_TERMS_ID, "seller-full-terms");
 assert.equal(SELLER_REPORT_HEADING, "Where should we send your full report?");
 assert.equal(SELLER_SEND_TO_LABEL, "Where should we send your report?");
 assert.equal(SELLER_SEND_TO_PLACEHOLDER, "Phone or email");
+assert.equal(SELLER_EMAIL_LABEL, "Email");
+assert.equal(SELLER_PHONE_LABEL, "Phone (optional, if you'd like a text)");
+assert.equal(SELLER_EMAIL_REQUIRED, "Enter your email so we can send your report.");
+assert.equal(sellerEmailRequired("ada@example.com"), true);
+assert.equal(sellerEmailRequired("  "), false);
+assert.equal(sellerPhoneEntered("4425550100"), true);
+assert.equal(sellerPhoneEntered(""), false);
 assert.equal(sellerAddressOk("1"), false);
 assert.equal(sellerAddressOk("Fallbrook CA"), false);
 assert.equal(sellerAddressOk("12 Main Street, Fallbrook"), true);
@@ -215,7 +222,21 @@ assert.equal(complianceFooter.includes("Brokered by Stemmerman Realty Group, DRE
 assert.equal(sellerForm.includes("data-hf-seller-form"), true);
 assert.equal(sellerForm.includes("type=\"checkbox\""), false);
 assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
-assert.equal(sellerForm.includes("SELLER_SEND_TO_PLACEHOLDER"), true);
+assert.equal(sellerForm.includes("SELLER_EMAIL_LABEL"), true);
+assert.equal(sellerForm.includes("SELLER_PHONE_LABEL"), true);
+assert.equal(sellerForm.includes('id="email"'), true);
+assert.equal(sellerForm.includes('name="email"'), true);
+assert.equal(sellerForm.includes('type="email"'), true);
+assert.equal(sellerForm.includes('inputMode="email"'), true);
+assert.equal(sellerForm.includes('autoComplete="email"'), true);
+assert.equal(sellerForm.includes('id="tel"'), true);
+assert.equal(sellerForm.includes('name="tel"'), true);
+assert.equal(sellerForm.includes('type="tel"'), true);
+assert.equal(sellerForm.includes('inputMode="tel"'), true);
+assert.equal(sellerForm.includes('autoComplete="tel"'), true);
+assert.equal(sellerForm.includes('autoComplete="on"'), false);
+assert.equal(sellerForm.includes("sms_consent: phoneConsent"), true);
+assert.equal(sellerForm.includes("sellerPhoneEntered(phone)"), true);
 assert.equal(sellerForm.includes("SampleCmaDemo"), true);
 assert.equal(sellerForm.includes("SellerVideo"), true);
 assert.equal(sellerForm.includes("mt-4 mb-24 block overflow-hidden rounded-[18px]"), false);

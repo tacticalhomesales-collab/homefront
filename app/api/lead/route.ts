@@ -5,6 +5,7 @@ import { findHomeValueAddressLead } from "@/lib/homeValueStore";
 import { createSupabaseLead, LeadPayload, updateSupabaseLead } from "@/lib/leads";
 import { planLeadAlert, scheduleLeadAlert } from "@/lib/leadAlert";
 import { CONTACT_EITHER_MESSAGE, EMAIL_INVALID_MESSAGE, PHONE_INVALID_MESSAGE } from "@/lib/leadContact";
+import { sellerPhoneEntered } from "@/lib/sellerLanding";
 import { testTrafficFromRequest } from "@/lib/testTraffic";
 
 type LeadBody = LeadPayload & {
@@ -39,6 +40,22 @@ function leadAddress(body: LeadBody): string | null {
 	return null;
 }
 
+function isSellerConsultationLead(body: LeadBody): boolean {
+	const journey = body.journey;
+	if (!journey || typeof journey !== "object") return false;
+	const record = journey as { source?: unknown; offer?: unknown };
+	return record.source === "seller_consultation";
+}
+
+function sellerJourneyWithoutPhoneConsent(journey: Record<string, unknown>): Record<string, unknown> {
+	const next = { ...journey };
+	delete next.consent_text;
+	delete next.consented_at;
+	delete next.disclosure_version;
+	next.sms_consent = false;
+	return next;
+}
+
 function leadIsHfTest(body: LeadBody, req: Request): boolean {
 	if (body.hf_test === 1 || body.hf_test === "1" || body.hf_test === true) return true;
 	if (typeof body.page_url === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(body.page_url)) return true;
@@ -69,13 +86,17 @@ export async function POST(req: Request) {
 			return json(200, { ok: true });
 		}
 
-		const smsConsent = body.sms_consent === true;
+		const sellerLead = isSellerConsultationLead(body);
+		const sellerPhone = sellerPhoneEntered(body.lead_phone);
+		const smsConsent = sellerLead ? sellerPhone && body.sms_consent === true : body.sms_consent === true;
 		let journey = journeyWithConsent(body.journey, smsConsent);
+		if (sellerLead && !sellerPhone) journey = sellerJourneyWithoutPhoneConsent(journey);
 		if (testTraffic) {
 			journey = { ...journey, hf_test: "1", is_test: true };
 		}
 		const linked = await enrichExistingHomeValueLead(body, journey);
 		if (linked) journey = linked.journey;
+		if (sellerLead && !sellerPhone) journey = sellerJourneyWithoutPhoneConsent(journey);
 		const payload = {
 			lead_name: body.lead_name,
 			lead_phone: body.lead_phone,
