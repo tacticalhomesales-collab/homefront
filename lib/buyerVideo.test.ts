@@ -8,7 +8,7 @@ import {
 } from "./buyerVideo";
 import { buyerVideoAssets } from "./buyerVideoReady";
 
-assert.equal(BUYER_VIDEO_SRC, "/buyer-video/buyer-video-720.mp4");
+assert.equal(BUYER_VIDEO_SRC, "/buyer-video/buyer-video-720-v2.mp4");
 assert.equal(BUYER_VIDEO_POSTER, "/buyer-video/buyer-video-poster.jpg");
 assert.equal(BUYER_VIDEO_FALLBACK_POSTER, "/photos/team-four-1080.jpg");
 assert.equal(BUYER_VIDEO_METADATA, "buyer");

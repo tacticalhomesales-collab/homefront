@@ -5,7 +5,7 @@ import {
 } from "@/lib/buyerLanding";
 
 /** Buyer landing video. Missing files still fall back to the team photo. */
-export const BUYER_VIDEO_SRC = "/buyer-video/buyer-video-720.mp4";
+export const BUYER_VIDEO_SRC = "/buyer-video/buyer-video-720-v2.mp4";
 export const BUYER_VIDEO_POSTER = "/buyer-video/buyer-video-poster.jpg";
 export const BUYER_VIDEO_POSTER_WIDTH = 720;
 export const BUYER_VIDEO_POSTER_HEIGHT = 1280;
