@@ -11,7 +11,6 @@ import {
 	BUYER_HERO_LINE_TWO,
 	BUYER_SEND_DISCLOSURE,
 	BUYER_SUBMIT_LABEL,
-	BUYER_TALK_PROMPT,
 	BUYER_THANKS,
 	BUYER_WHAT_YOU_GET,
 	BUYER_WHAT_YOU_GET_POINTS,
@@ -26,7 +25,7 @@ import PartialSaveNotice from "./PartialSaveNotice";
 import BuyerConsentLine from "./BuyerConsentLine";
 import LeadFullTerms from "./LeadFullTerms";
 import TcpaDisclosure from "./TcpaDisclosure";
-import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
+import { BuyerContactButtons, BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
 const field =
@@ -70,7 +69,6 @@ export default function BuyerTextLanding({
 			videoPoster={videoPoster}
 			videoPosterWidth={videoPosterWidth}
 			videoPosterHeight={videoPosterHeight}
-			talkPrompt={BUYER_TALK_PROMPT}
 			afterForm={<BuyerWhatYouGet heading={BUYER_WHAT_YOU_GET} points={BUYER_WHAT_YOU_GET_POINTS} />}
 			terms={
 				<LeadFullTerms id="buyer-full-terms">
@@ -246,6 +244,7 @@ function BuyerForm() {
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
 			<BuyerConsentLine id="buyer-lead-consent" termsId="buyer-full-terms" />
+			<BuyerContactButtons />
 			<PartialSaveNotice />
 		</form>
 	);

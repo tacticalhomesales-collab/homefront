@@ -11,7 +11,6 @@ import {
 	BUYING_HERO_LINE_ONE,
 	BUYING_HERO_LINE_TWO,
 	BUYING_SUBMIT_LABEL,
-	BUYING_TALK_PROMPT,
 	BUYING_THANKS,
 	BUYING_WHAT_YOU_GET,
 	BUYING_WHAT_YOU_GET_POINTS,
@@ -25,7 +24,7 @@ import { buildApiUrl } from "@/lib/publicApp";
 import { buyingServingBadge, type VisitorLocation } from "@/lib/visitorLocation";
 import BuyerConsentLine from "./BuyerConsentLine";
 import LeadFullTerms from "./LeadFullTerms";
-import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
+import { BuyerContactButtons, BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
 const field =
@@ -69,7 +68,6 @@ export default function BuyingLanding({
 			videoPoster={videoPoster}
 			videoPosterWidth={videoPosterWidth}
 			videoPosterHeight={videoPosterHeight}
-			talkPrompt={BUYING_TALK_PROMPT}
 			afterForm={<BuyerWhatYouGet heading={BUYING_WHAT_YOU_GET} points={BUYING_WHAT_YOU_GET_POINTS} />}
 			terms={<LeadFullTerms id="buying-full-terms">{BUYING_CONSENT}</LeadFullTerms>}
 		>
@@ -247,6 +245,7 @@ function BuyingForm({ badge }: { badge: string | null }) {
 				{saving ? "Sending…" : BUYING_SUBMIT_LABEL}
 			</button>
 			<BuyerConsentLine id="buying-lead-consent" termsId="buying-full-terms" />
+			<BuyerContactButtons />
 			{badge ? <p className="mt-2 text-center text-xs text-slate-400">{badge}</p> : null}
 			<PartialSaveNotice />
 		</form>
