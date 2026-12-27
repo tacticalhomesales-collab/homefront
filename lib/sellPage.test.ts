@@ -71,6 +71,7 @@ assert.equal(sellerPage.includes("pb-28"), true);
 assert.equal(sellerPage.includes("Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224"), true);
 assert.equal(sellerForm.includes("page_path: window.location.pathname"), true);
 assert.equal(sellerForm.includes("/api/home-value"), true);
+assert.equal(sellerForm.includes('autoComplete="street-address"'), true);
 assert.equal(nextConfig.includes('source: "/sell"'), false);
 assert.equal(/\bmortgage\b|\bloan\b|\brate\b|VA loan|contractor|\blien\b|gunnery|gunny|gysgt/i.test(sellLanding + sellerPage), false);
 

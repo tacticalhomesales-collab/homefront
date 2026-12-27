@@ -84,7 +84,13 @@ export default function BulkReferralForm() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <form
+      className="flex flex-col gap-6"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void handleSubmit();
+      }}
+    >
       <div className="overflow-x-auto">
         <table className="min-w-full text-white text-sm">
           <thead>
@@ -100,20 +106,29 @@ export default function BulkReferralForm() {
               <tr key={idx}>
                 <td className="px-2 py-1">
                   <input
+                    id={`bulk-name-${idx}`}
+                    name={`name-${idx}`}
                     type="text"
-                    className="w-full px-2 py-1 rounded bg-white/10 border border-white/15 text-white"
+                    autoComplete="off"
+                    className="w-full px-2 py-1 rounded bg-white/10 border border-white/15 text-base text-white"
                     placeholder="Name"
                     value={row.name}
                     onChange={e => handleChange(idx, "name", e.target.value)}
+                    aria-label="Name"
                   />
                 </td>
                 <td className="px-2 py-1">
                   <input
+                    id={`bulk-tel-${idx}`}
+                    name={`tel-${idx}`}
                     type="tel"
-                    className="w-full px-2 py-1 rounded bg-white/10 border border-white/15 text-white"
+                    inputMode="tel"
+                    autoComplete="off"
+                    className="w-full px-2 py-1 rounded bg-white/10 border border-white/15 text-base text-white"
                     placeholder="Phone"
                     value={row.phone}
                     onChange={e => handleChange(idx, "phone", e.target.value)}
+                    aria-label="Phone"
                   />
                 </td>
                 <td className="px-2 py-1">
@@ -153,14 +168,13 @@ export default function BulkReferralForm() {
           Add Another
         </button>
         <button
-          type="button"
+          type="submit"
           className="px-4 py-2 rounded-xl bg-[#ff385c] text-white font-bold shadow hover:bg-[#ff385c]/90 transition"
           disabled={!canSubmit || submitting}
-          onClick={handleSubmit}
         >
           {submitting ? "Submitting..." : "Submit All"}
         </button>
       </div>
-    </div>
+    </form>
   );
 }

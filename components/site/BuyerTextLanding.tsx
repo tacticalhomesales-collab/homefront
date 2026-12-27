@@ -203,6 +203,9 @@ function BuyerForm() {
 			<label className="block">
 				<span className="sr-only">Name</span>
 				<input
+					id="name"
+					name="name"
+					type="text"
 					className={field}
 					value={name}
 					onChange={(event) => setName(event.target.value)}
@@ -216,6 +219,10 @@ function BuyerForm() {
 			<label className="mt-0.5 block">
 				<span className="sr-only">{BUYER_CONTACT_LABEL}</span>
 				<input
+					id="tel"
+					name="tel"
+					type="text"
+					inputMode="text"
 					className={field}
 					value={contact}
 					onChange={(event) => setContact(event.target.value)}

@@ -47,28 +47,39 @@ export default function ReferLocationPage() {
             Enter a City or ZIP for your friend's search area.
           </p>
         </div>
-        <div className="relative z-50">
+        <form
+          className="relative z-50"
+          onSubmit={(event) => {
+            event.preventDefault();
+            goNext();
+          }}
+        >
           <div className="w-[calc(100%+2.5rem)] -mx-5">
+            <label className="block">
+              <span className="sr-only">City or ZIP</span>
             <input
+              id="postal-code"
+              name="postal-code"
+              type="text"
               value={value}
               onChange={(e) => setValue(e.target.value)}
               inputMode="text"
               autoComplete="postal-code"
               placeholder="City or ZIP (e.g., 92028)"
-               className={["w-full rounded-2xl px-4 py-2.5","bg-white/10 border border-white/15 text-white text-[15px] font-extrabold","placeholder:text-white/35","outline-none","focus:border-white/25 focus:ring-4 focus:ring-[#ff385c]/20",].join(" ")}
+               className={["w-full rounded-2xl px-4 py-2.5","bg-white/10 border border-white/15 text-white text-base font-extrabold","placeholder:text-white/35","outline-none","focus:border-white/25 focus:ring-4 focus:ring-[#ff385c]/20",].join(" ")}
             />
+            </label>
           </div>
           <div className="mt-3 w-[calc(100%+2.5rem)] -mx-5">
             <button
-              type="button"
+              type="submit"
               disabled={!canContinue || pressed}
-              onClick={goNext}
                className={["cursor-pointer pointer-events-auto block w-full py-2.5 rounded-xl","text-[15px] font-extrabold active:scale-[0.99] transition","select-none touch-manipulation","focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30",!canContinue || pressed? "bg-white/5 border border-white/10 text-white/40 cursor-not-allowed": active? "bg-[#ff385c] text-white shadow-[0_10px_30px_rgba(255,56,92,0.25)]":"border border-white/15 bg-white/10 text-white hover:bg-white/15",].join(" ")}
             >
               Continue
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </AppShell>
   );

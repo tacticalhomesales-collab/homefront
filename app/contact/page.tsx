@@ -265,42 +265,54 @@ export default function ContactPage() {
           <label className="block mt-[2px]">
             <span className="block text-[10px] font-extrabold tracking-wide text-white/70">NAME</span>
             <input
+              id="name"
+              name="name"
+              type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               autoComplete="name"
-              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-[11px] font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
+              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-base font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
               placeholder="First & last"
             />
           </label>
           <label className="block mt-[2px]">
             <span className="block text-[10px] font-extrabold tracking-wide text-white/70">PHONE NUMBER</span>
             <input
+              id="tel"
+              name="tel"
+              type="tel"
               value={phone}
               onChange={(e) => setPhone(formatPhone(e.target.value))}
               inputMode="tel"
               autoComplete="tel"
-              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-[11px] font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
+              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-base font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
               placeholder="(555) 555-5555"
             />
           </label>
           <label className="block mt-[2px]">
             <span className="block text-[10px] font-extrabold tracking-wide text-white/70">EMAIL</span>
             <input
+              id="email"
+              name="email"
+              type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               inputMode="email"
               autoComplete="email"
-              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-[11px] font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
+              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-base font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
               placeholder="name@email.com"
             />
           </label>
           <label className="block mt-[2px]">
             <span className="block text-[10px] font-extrabold tracking-wide text-white/70">NOTES (OPTIONAL)</span>
             <textarea
+              id="notes"
+              name="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              autoComplete="off"
               rows={1}
-              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-[11px] font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
+              className="mt-[2px] w-full rounded px-[8px] py-[7px] text-base font-semibold bg-white/10 border border-white/15 text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff385c]/30"
               placeholder="Anything we should know?"
             />
           </label>

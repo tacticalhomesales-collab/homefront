@@ -110,22 +110,32 @@ export default function RentalPropertyPage() {
 
         {/* Step 1: Location Input */}
         {step === 1 && (
-          <div className="mt-3 relative z-50 flex flex-col items-center gap-3">
+          <form
+            className="mt-3 relative z-50 flex flex-col items-center gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSubmitLocation();
+            }}
+          >
             <div className="w-full max-w-xs">
+              <label className="block">
+                <span className="sr-only">City or ZIP Code</span>
               <input
+                id="postal-code"
+                name="postal-code"
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && onSubmitLocation()}
+                autoComplete="postal-code"
                 placeholder="City or ZIP Code"
-                className="w-full px-4 py-2.5 rounded-2xl border border-white/15 bg-white/10 text-white text-[15px] font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
+                className="w-full px-4 py-2.5 rounded-2xl border border-white/15 bg-white/10 text-white text-base font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
               />
+              </label>
             </div>
             <div className="w-full max-w-xs">
               <button
-                type="button"
+                type="submit"
                 disabled={!location.trim() || pressed}
-                onClick={onSubmitLocation}
                 className={[
                   "w-full py-2.5 rounded-xl text-[15px] font-extrabold transition active:scale-[0.99]",
                   "select-none touch-manipulation",
@@ -137,7 +147,7 @@ export default function RentalPropertyPage() {
                 Next
               </button>
             </div>
-          </div>
+          </form>
         )}
 
         {/* Step 2: Property Type */}
@@ -153,22 +163,33 @@ export default function RentalPropertyPage() {
 
         {/* Step 3: Units (multi-family only) */}
         {step === 3 && (
-          <div className="mt-3 relative z-50 flex flex-col items-center gap-3">
+          <form
+            className="mt-3 relative z-50 flex flex-col items-center gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSubmitUnits();
+            }}
+          >
             <div className="w-full max-w-xs">
+              <label className="block">
+                <span className="sr-only">Number of units</span>
               <input
+                id="units"
+                name="units"
                 type="number"
+                inputMode="numeric"
+                autoComplete="off"
                 value={units}
                 onChange={(e) => setUnits(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && onSubmitUnits()}
                 placeholder="e.g. 4"
                 className="w-full px-5 py-3 rounded-2xl border border-white/15 bg-white/10 text-white text-[18px] font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
               />
+              </label>
             </div>
             <div className="w-full max-w-xs">
               <button
-                type="button"
+                type="submit"
                 disabled={!units.trim() || pressed}
-                onClick={onSubmitUnits}
                 className={[
                   "w-full py-3 rounded-2xl text-[18px] font-extrabold transition active:scale-[0.99]",
                   "select-none touch-manipulation",
@@ -180,7 +201,7 @@ export default function RentalPropertyPage() {
                 Next
               </button>
             </div>
-          </div>
+          </form>
         )}
 
         <p className="mt-5 text-[11px] text-white/45 text-center">
