@@ -247,6 +247,8 @@ assert.equal(sellerForm.includes("contactReady"), false);
 assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
 assert.equal(sellerPage.includes("md:max-w-5xl"), true);
 assert.equal(sellerForm.includes("autoComplete=\"name\""), false);
+assert.equal(sellerForm.includes('autoComplete="street-address"'), true);
+assert.equal(sellerForm.includes('name="street-address"'), true);
 assert.equal(sellerForm.includes("disclosure_version") || sellerForm.includes("tapConsentRecord"), true);
 assert.equal(sellerForm.includes("TcpaDisclosure"), true);
 assert.equal(sellerForm.includes("buttonLabel={SELLER_SUBMIT_LABEL}"), true);

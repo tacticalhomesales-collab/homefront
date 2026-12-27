@@ -308,6 +308,15 @@ img {
   }
 }
 
+@keyframes hf-on-autofill {
+  from { opacity: 0.99; }
+  to { opacity: 1; }
+}
+
+input:-webkit-autofill {
+  animation-name: hf-on-autofill;
+}
+
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   *,

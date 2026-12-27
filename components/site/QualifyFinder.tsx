@@ -168,9 +168,9 @@ export default function QualifyFinder() {
 							}}
 						>
 							<h3 className="text-lg font-bold">Ask an agent to confirm</h3>
-							<label className="text-sm font-bold">Name<input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" autoComplete="name" /></label>
-							<label className="text-sm font-bold">Mobile<input value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="tel" autoComplete="tel" /></label>
-							<label className="text-sm font-bold">Email, optional<input value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 font-normal" inputMode="email" /></label>
+							<label className="text-sm font-bold">Name<input id="name" name="name" type="text" value={name} onChange={(event) => setName(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" autoComplete="name" /></label>
+							<label className="text-sm font-bold">Mobile<input id="tel" name="tel" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" inputMode="tel" autoComplete="tel" /></label>
+							<label className="text-sm font-bold">Email, optional<input id="email" name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-full bg-[#f3f6fa] px-4 py-3 text-base font-normal" inputMode="email" autoComplete="email" /></label>
 							<label data-hf-consent="" className="flex items-start gap-3 text-xs font-normal leading-snug text-[#3e5166]">
 								<input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />
 								<span>{TCPA}</span>

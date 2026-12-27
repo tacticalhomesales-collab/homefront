@@ -120,11 +120,15 @@ export default function NeighborNewsAlertForm() {
 			<form className="mt-3" onSubmit={(event) => void submit(event)}>
 				<label className="block text-[13px] font-bold leading-none text-white">
 					Name
-					<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+					<input id="name" name="name" type="text" className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
 				</label>
 				<label className="mt-2 block text-[13px] font-bold leading-none text-white">
 					{NEIGHBOR_NEWS_CONTACT_LABEL}
 					<input
+						id="tel"
+						name="tel"
+						type="text"
+						inputMode="text"
 						className={field}
 						value={contact}
 						onChange={(event) => setContact(event.target.value)}
@@ -135,6 +139,9 @@ export default function NeighborNewsAlertForm() {
 				<label className="mt-2 block text-[13px] font-bold leading-none text-white">
 					City or neighborhood, optional
 					<input
+						id="address-level2"
+						name="address-level2"
+						type="text"
 						className={field}
 						value={area}
 						onChange={(event) => setArea(event.target.value)}

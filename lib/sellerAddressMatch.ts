@@ -4,6 +4,23 @@ const STREET_SUFFIXES = new Set([
 	"TERRACE", "TRL", "TRAIL", "PKWY", "PARKWAY", "WAY",
 ]);
 
+const STREET_SUFFIX_CANON: Record<string, string> = {
+	STREET: "ST",
+	DRIVE: "DR",
+	AVENUE: "AVE",
+	ROAD: "RD",
+	LANE: "LN",
+	COURT: "CT",
+	CIRCLE: "CIR",
+	BOULEVARD: "BLVD",
+	PLACE: "PL",
+	TERRACE: "TER",
+	TRAIL: "TRL",
+	PARKWAY: "PKWY",
+};
+
+const UNIT_WORDS = new Set(["APT", "APARTMENT", "UNIT", "STE", "SUITE", "#"]);
+
 const US_STATES = new Set([
 	"AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL",
 	"GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME",
@@ -26,10 +43,32 @@ export type SellerAddressSuggestion = {
 function tokens(raw: string): string[] {
 	return raw
 		.trim()
-		.replace(/,/g, " ")
+		.replace(/\b(?:united states of america|united states|u\.s\.a\.|u\.s\.|usa)\b/gi, " ")
+		.replace(/[.,#]/g, " ")
 		.replace(/\s+/g, " ")
 		.split(" ")
-		.filter(Boolean);
+		.filter(Boolean)
+		.filter((token, index, parts) => !(token.toUpperCase() === "US" && index === parts.length - 1));
+}
+
+function canonToken(token: string): string {
+	const upper = token.replace(/\./g, "").toUpperCase();
+	return STREET_SUFFIX_CANON[upper] || upper;
+}
+
+export function normalizeSellerAddressFormat(raw: string): string {
+	const parts = tokens(raw).map(canonToken);
+	const cleaned: string[] = [];
+	for (let index = 0; index < parts.length; index += 1) {
+		const token = parts[index] || "";
+		if (/^\d{5}(?:-\d{4})?$/.test(token)) continue;
+		if (UNIT_WORDS.has(token)) {
+			cleaned.push("UNIT");
+			continue;
+		}
+		cleaned.push(token);
+	}
+	return cleaned.join(" ");
 }
 
 export function sellerHouseNumber(raw: string): string | null {
@@ -80,7 +119,7 @@ export function sellerCityFromAddress(raw: string): string | null {
 function streetEndIndex(parts: string[]): number {
 	let index = 1;
 	while (index < parts.length) {
-		const token = (parts[index] || "").replace(/\./g, "").toUpperCase();
+		const token = canonToken(parts[index] || "");
 		if (STREET_SUFFIXES.has(token)) return index + 1;
 		if (US_STATES.has(token) || /^\d{5}/.test(token)) return index;
 		index += 1;
@@ -95,9 +134,18 @@ function streetName(raw: string): string {
 	const end = streetEndIndex(parts);
 	return parts
 		.slice(start, end)
-		.filter((token) => !STREET_SUFFIXES.has(token.replace(/\./g, "").toUpperCase()))
-		.join(" ")
-		.toUpperCase();
+		.map(canonToken)
+		.filter((token) => !STREET_SUFFIXES.has(token) && !UNIT_WORDS.has(token) && token !== "UNIT")
+		.join(" ");
+}
+
+export function sellerAddressFormattingOnly(typed: string, suggestion: string): boolean {
+	if (!sameHouseCityState(typed, suggestion) && !sameHouseCityState(normalizeSellerAddressFormat(typed), normalizeSellerAddressFormat(suggestion))) {
+		const typedHouse = sellerHouseNumber(typed);
+		const suggestionHouse = sellerHouseNumber(suggestion);
+		if (!typedHouse || typedHouse !== suggestionHouse) return false;
+	}
+	return streetSpellingExact(typed, suggestion);
 }
 
 function editDistance(left: string, right: string): number {
@@ -131,7 +179,24 @@ export function sameHouseCityState(typed: string, suggestion: string): boolean {
 }
 
 export function streetSpellingExact(typed: string, suggestion: string): boolean {
-	return streetName(typed) === streetName(suggestion);
+	return streetName(normalizeSellerAddressFormat(typed)) === streetName(normalizeSellerAddressFormat(suggestion));
+}
+
+export function isBrowserAddressAutofill(input: {
+	previous: string;
+	next: string;
+	inputType?: string | null;
+	animationName?: string | null;
+}): boolean {
+	if (input.animationName === "hf-on-autofill") return true;
+	const next = input.next;
+	const previous = input.previous;
+	if (!next || next === previous) return false;
+	const jump = Math.abs(next.length - previous.length);
+	const inputType = input.inputType ?? "";
+	if (inputType === "insertReplacementText") return true;
+	if (!inputType && jump >= 6) return true;
+	return jump >= 6;
 }
 
 export function closeStreetSpelling(typed: string, suggestion: string): boolean {

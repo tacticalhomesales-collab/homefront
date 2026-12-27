@@ -204,6 +204,9 @@ function BuyingForm({ badge }: { badge: string | null }) {
 			<label className="block">
 				<span className="sr-only">Name</span>
 				<input
+					id="name"
+					name="name"
+					type="text"
 					className={field}
 					value={name}
 					onChange={(event) => setName(event.target.value)}
@@ -217,6 +220,10 @@ function BuyingForm({ badge }: { badge: string | null }) {
 			<label className="mt-0.5 block">
 				<span className="sr-only">{BUYING_CONTACT_LABEL}</span>
 				<input
+					id="tel"
+					name="tel"
+					type="text"
+					inputMode="text"
 					className={field}
 					value={contact}
 					onChange={(event) => setContact(event.target.value)}

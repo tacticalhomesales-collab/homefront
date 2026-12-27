@@ -65,7 +65,9 @@ import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
 import { reportSellerEstimateOutcome } from "@/lib/sellerEstimateClient";
 import {
 	didYouMeanSuggestion,
+	isBrowserAddressAutofill,
 	pickSameHouseCityState,
+	streetSpellingExact,
 	type SellerAddressSuggestion,
 } from "@/lib/sellerAddressMatch";
 import SampleCmaDemo from "./SampleCmaDemo";
@@ -302,6 +304,7 @@ export default function SellerLeadForm({
 	const suggestBox = useRef<HTMLDivElement>(null);
 	const estimateCard = useRef<HTMLDivElement>(null);
 	const pickedAddress = useRef("");
+	const addressAutofilled = useRef(false);
 	const suggestSeq = useRef(0);
 	const captureInFlight = useRef<Promise<void> | null>(null);
 	const addressRef = useRef("");
@@ -486,6 +489,31 @@ export default function SellerLeadForm({
 		}
 	}
 
+	function applyAddressValue(next: string, nativeEvent?: Event | null, animationName?: string | null) {
+		const previous = address;
+		const inputType = nativeEvent && "inputType" in nativeEvent ? String((nativeEvent as InputEvent).inputType || "") : "";
+		const autofilled = isBrowserAddressAutofill({
+			previous,
+			next,
+			inputType,
+			animationName,
+		});
+		setAddress(next);
+		setRadarId(null);
+		radarIdRef.current = null;
+		setDidYouMean(null);
+		if (autofilled && next.trim()) {
+			addressAutofilled.current = true;
+			pickedAddress.current = next;
+			setSuggestions([]);
+			setSuggestOpen(false);
+			setActiveSuggestion(-1);
+			return;
+		}
+		addressAutofilled.current = false;
+		pickedAddress.current = "";
+	}
+
 	function pickSuggestion(suggestion: AddressSuggestion) {
 		suggestSeq.current += 1;
 		pickedAddress.current = suggestion.address;
@@ -541,7 +569,11 @@ export default function SellerLeadForm({
 				const next = await loadAddressSuggestions(propertyAddress);
 				const match = pickSameHouseCityState(propertyAddress, next);
 				const confirm = match ? didYouMeanSuggestion(propertyAddress, [match]) : null;
-				if (confirm) {
+				if (confirm && addressAutofilled.current && streetSpellingExact(propertyAddress, confirm.address)) {
+					propertyAddress = confirm.address;
+					selectedRadarId = confirm.radarId || null;
+					pickSuggestion(confirm);
+				} else if (confirm) {
 					looking.current = false;
 					setSuggestions(next.slice(0, 5));
 					setSuggestOpen(false);
@@ -734,19 +766,20 @@ export default function SellerLeadForm({
 							</span>
 						<input
 							id={SELLER_ADDRESS_FIELD_ID}
+							name="street-address"
+							type="text"
 							className={step1AddressField}
 							value={address}
 							readOnly={done}
 							onChange={(event) => {
-								pickedAddress.current = "";
-								setAddress(event.target.value);
-								setRadarId(null);
-								radarIdRef.current = null;
-								setDidYouMean(null);
+								applyAddressValue(event.target.value, event.nativeEvent);
+							}}
+							onAnimationStart={(event) => {
+								if (event.animationName === "hf-on-autofill") applyAddressValue(event.currentTarget.value, null, event.animationName);
 							}}
 							onBlur={() => flushPartialLeadSave("home_value", { address }, addressTimer)}
 							onFocus={() => {
-								if (suggestions.length) setSuggestOpen(true);
+								if (!addressAutofilled.current && suggestions.length) setSuggestOpen(true);
 							}}
 							onKeyDown={(event) => {
 								if (!suggestOpen || !suggestions.length) return;
@@ -767,7 +800,7 @@ export default function SellerLeadForm({
 							aria-expanded={suggestOpen}
 							aria-controls="seller-address-suggest"
 							aria-autocomplete="list"
-							autoComplete="off"
+							autoComplete="street-address"
 							maxLength={200}
 							placeholder="Start typing your address..."
 						/>
@@ -845,19 +878,20 @@ export default function SellerLeadForm({
 							</span>
 						<input
 							id={SELLER_ADDRESS_FIELD_ID}
+							name="street-address"
+							type="text"
 							className={step === "result" && !done ? resultAddressField : addressField}
 							value={address}
 							readOnly={done}
 							onChange={(event) => {
-								pickedAddress.current = "";
-								setAddress(event.target.value);
-								setRadarId(null);
-								radarIdRef.current = null;
-								setDidYouMean(null);
+								applyAddressValue(event.target.value, event.nativeEvent);
+							}}
+							onAnimationStart={(event) => {
+								if (event.animationName === "hf-on-autofill") applyAddressValue(event.currentTarget.value, null, event.animationName);
 							}}
 							onBlur={() => flushPartialLeadSave("home_value", { address }, addressTimer)}
 							onFocus={() => {
-								if (suggestions.length) setSuggestOpen(true);
+								if (!addressAutofilled.current && suggestions.length) setSuggestOpen(true);
 							}}
 							onKeyDown={(event) => {
 								if (!suggestOpen || !suggestions.length) return;
@@ -878,7 +912,7 @@ export default function SellerLeadForm({
 							aria-expanded={suggestOpen}
 							aria-controls="seller-address-suggest"
 							aria-autocomplete="list"
-							autoComplete="off"
+							autoComplete="street-address"
 							maxLength={200}
 							placeholder="Start typing your address..."
 						/>

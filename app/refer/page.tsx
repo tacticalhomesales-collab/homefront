@@ -136,47 +136,67 @@ export default function ReferPage() {
         </div>
         {/* Tab Content */}
         {tab === 'single' ? (
-          <div className="relative z-50 flex flex-col gap-2">
+          <form
+            className="relative z-50 flex flex-col gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleContinue();
+            }}
+          >
             {/* Friend Info */}
             <div className="flex flex-col gap-1 text-left">
               <label className="flex flex-col">
                 <span className="text-[9px] font-bold text-white/70 uppercase tracking-wide mb-0.5">Name</span>
                 <input
+                  id="name"
+                  name="name"
                   type="text"
+                  autoComplete="off"
                   placeholder="John Smith"
                   value={friendName}
                   onChange={(e) => setFriendName(e.target.value)}
-                  className="w-full px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#ff385c]/50"
+                  className="w-full px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-base text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#ff385c]/50"
                 />
               </label>
               <label className="flex flex-col">
                 <span className="text-[9px] font-bold text-white/70 uppercase tracking-wide mb-0.5">Phone</span>
                 <input
+                  id="tel"
+                  name="tel"
                   type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
                   placeholder="(555) 123-4567"
                   value={friendPhone}
                   onChange={(e) => setFriendPhone(e.target.value)}
-                  className="w-full px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#ff385c]/50"
+                  className="w-full px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-base text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#ff385c]/50"
                 />
               </label>
               <label className="flex flex-col">
                 <span className="text-[9px] font-bold text-white/70 uppercase tracking-wide mb-0.5">Email <span className="text-white/40">(Optional)</span></span>
                 <input
+                  id="email"
+                  name="email"
                   type="email"
+                  inputMode="email"
+                  autoComplete="off"
                   placeholder="john@example.com"
                   value={friendEmail}
                   onChange={(e) => setFriendEmail(e.target.value)}
-                  className="w-full px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#ff385c]/50"
+                  className="w-full px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-base text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#ff385c]/50"
                 />
               </label>
                 <label className="flex flex-col">
                   <span className="text-[9px] font-bold text-white/70 uppercase tracking-wide mb-0.5">Location</span>
                   <input
+                    id="address-level2"
+                    name="address-level2"
                     type="text"
+                    autoComplete="off"
                     placeholder="City, State or Base"
                     value={friendLocation}
                     onChange={(e) => setFriendLocation(e.target.value)}
-                    className="w-full px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#ff385c]/50"
+                    className="w-full px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-base text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#ff385c]/50"
                   />
                 </label>
             </div>
@@ -191,9 +211,8 @@ export default function ReferPage() {
             </div>
             {/* Continue */}
             <button
-              type="button"
+              type="submit"
               disabled={!canContinue || pressed}
-              onClick={handleContinue}
               className={[
                 "mt-0.5 w-full py-1 rounded-xl text-[12px] font-extrabold transition",
                 "focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30",
@@ -205,7 +224,7 @@ export default function ReferPage() {
             >
               Continue
             </button>
-          </div>
+          </form>
         ) : (
           <BulkReferralForm />
         )}

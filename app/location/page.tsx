@@ -63,28 +63,39 @@ export default function LocationPage() {
           </p>
         </div>
         {/* Input and button */}
-        <div className="mt-2 relative z-50 flex flex-col items-center gap-3">
+        <form
+          className="mt-2 relative z-50 flex flex-col items-center gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            goNext();
+          }}
+        >
           <div className="w-full max-w-xs">
+            <label className="block">
+              <span className="sr-only">City or ZIP</span>
             <input
+              id="postal-code"
+              name="postal-code"
+              type="text"
               value={value}
               onChange={(e) => setValue(e.target.value)}
               inputMode="text"
               autoComplete="postal-code"
               placeholder="City or ZIP (e.g., 92028)"
-              className="w-full rounded-2xl px-4 py-2.5 border border-white/15 bg-white/10 text-white text-[15px] font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
+              className="w-full rounded-2xl px-4 py-2.5 border border-white/15 bg-white/10 text-white text-base font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
             />
+            </label>
           </div>
           <div className="w-full max-w-xs">
             <button
-              type="button"
+              type="submit"
               disabled={!canContinue}
-              onClick={goNext}
               className={["cursor-pointer pointer-events-auto block w-full py-2.5 rounded-xl text-[15px] font-extrabold transition active:scale-[0.99] select-none touch-manipulation focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30",!canContinue || pressed? "bg-white/5 border border-white/10 text-white/40 cursor-not-allowed": active? "bg-[#ff385c] text-white shadow-[0_10px_30px_rgba(255,56,92,0.25)]":"border border-white/15 bg-white/10 text-white hover:bg-white/15 cursor-pointer",].join(" ")}
             >
               Continue
             </button>
           </div>
-        </div>
+        </form>
         <p className="mt-5 text-[11px] text-white/45 text-center">
           Not affiliated with any government agency.
         </p>

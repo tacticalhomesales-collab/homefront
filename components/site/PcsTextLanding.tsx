@@ -161,25 +161,33 @@ function PcsForm() {
 		<form className={card} onSubmit={(event) => void submit(event)}>
 			<label className="block text-[13px] font-bold leading-none text-white">
 				Name
-				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
+				<input id="name" name="name" type="text" className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
 			</label>
 			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
 				Approximate arrival date
 				<input
+					id="arrival"
+					name="arrival"
+					type="text"
 					className={field}
 					value={arrival}
 					onChange={(event) => setArrival(event.target.value)}
 					placeholder={PCS_ARRIVAL_PLACEHOLDER}
+					autoComplete="off"
 					maxLength={40}
 				/>
 			</label>
 			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
 				Location
 				<input
+					id="address-level2"
+					name="address-level2"
+					type="text"
 					className={field}
 					value={location}
 					onChange={(event) => setLocation(event.target.value)}
 					placeholder={PCS_LOCATION_PLACEHOLDER}
+					autoComplete="address-level2"
 					maxLength={80}
 				/>
 			</label>
@@ -209,6 +217,9 @@ function PcsForm() {
 			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
 				Mobile phone
 				<input
+					id="tel"
+					name="tel"
+					type="tel"
 					className={field}
 					value={phone}
 					onChange={(event) => setPhone(event.target.value)}
@@ -220,6 +231,9 @@ function PcsForm() {
 			<label className="mt-1 block text-[13px] font-bold leading-none text-white">
 				Email <span className="font-normal text-slate-400">(optional)</span>
 				<input
+					id="email"
+					name="email"
+					type="email"
 					className={field}
 					value={email}
 					onChange={(event) => setEmail(event.target.value)}
