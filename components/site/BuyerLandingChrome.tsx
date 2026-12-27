@@ -58,13 +58,13 @@ export function BuyerWhatYouGet({ heading, points }: { heading: string; points: 
 
 export function BuyerContactButtons({ draft = SMS_DRAFTS.buyer }: { draft?: string }) {
 	return (
-		<div className="grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={draft}>
+		<div className="mt-1.5 grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={draft}>
 			<a
 				href={smsHref(draft)}
 				data-hf-cta=""
 				data-hf-text-us=""
 				onClick={(event) => onTextUsClick(draft, event)}
-				className="flex h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[#2b4568] bg-[#172840] px-3 text-[13px] font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
+				className="flex h-[38px] items-center justify-center gap-1.5 rounded-[10px] border border-[#2b4568] bg-[#172840] px-3 text-[13px] font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
 			>
 				<ChatBubbleIcon className="h-4 w-4 text-[#38bdf8]" />
 				Text us
@@ -74,7 +74,7 @@ export function BuyerContactButtons({ draft = SMS_DRAFTS.buyer }: { draft?: stri
 				data-hf-cta=""
 				onClick={onCallUsClick}
 				aria-label="Call (442) 436-8161"
-				className="flex h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-white px-3 text-[13px] font-bold whitespace-nowrap text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+				className="flex h-[38px] items-center justify-center gap-1.5 rounded-[10px] bg-white px-3 text-[13px] font-bold whitespace-nowrap text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 			>
 				<PhoneHandsetIcon />
 				Call us
@@ -91,7 +91,6 @@ export function BuyerLandingShell({
 	videoPoster,
 	videoPosterWidth,
 	videoPosterHeight,
-	talkPrompt,
 	children,
 	afterForm,
 	terms,
@@ -103,7 +102,6 @@ export function BuyerLandingShell({
 	videoPoster?: string;
 	videoPosterWidth?: number;
 	videoPosterHeight?: number;
-	talkPrompt: string;
 	children: ReactNode;
 	afterForm?: ReactNode;
 	terms?: ReactNode;
@@ -116,10 +114,10 @@ export function BuyerLandingShell({
 		>
 			<NavyPageClass />
 			<SiteHeader locked dense homeLink />
-			<main className="mx-auto max-w-xl px-4 pb-8 pt-1 md:max-w-5xl">
+			<main className="mx-auto max-w-xl px-4 pb-8 pt-0.5 md:max-w-5xl">
 				<div className="pb-16">
 					<BuyerHero lineOne={lineOne} lineTwo={lineTwo} />
-					<div className="mt-1 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
+					<div className="mt-0.5 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
 						<BuyerVideo
 							ready={videoReady}
 							src={videoSrc}
@@ -127,18 +125,12 @@ export function BuyerLandingShell({
 							posterWidth={videoPosterWidth}
 							posterHeight={videoPosterHeight}
 						/>
-						<div className="mt-1.5 md:mt-0">
+						<div className="mt-0.5 md:mt-0">
 							{children}
 							{afterForm}
 						</div>
 					</div>
 					<TeamPhoto className="mt-4 block overflow-hidden rounded-[18px] border border-[#2b4568]" />
-					<div className="mt-5">
-						<p className="text-center text-sm text-white/60">{talkPrompt}</p>
-						<div className="mt-2">
-							<BuyerContactButtons />
-						</div>
-					</div>
 					{terms}
 				</div>
 			</main>

@@ -43,7 +43,7 @@ export function isSellerConsultationPage(pathname: string, search: string): bool
 	return new URLSearchParams(query).get("offer") === "seller";
 }
 
-/** Buyer ads page and /buying use the same phone chat treatment as the seller estimate page. */
+/** Buyer ads page and /buying. Chat on these pages uses the normal launcher. */
 export function isBuyerLandingPage(pathname: string, search: string): boolean {
 	const raw = pathname.split("?")[0]?.split("#")[0] || "/";
 	const path = raw.startsWith("/") ? raw : `/${raw}`;
@@ -54,7 +54,7 @@ export function isBuyerLandingPage(pathname: string, search: string): boolean {
 }
 
 export function isCompactAdLandingPage(pathname: string, search: string): boolean {
-	return isSellerConsultationPage(pathname, search) || isBuyerLandingPage(pathname, search);
+	return isSellerConsultationPage(pathname, search);
 }
 
 export function boxIntersectsViewport(box: Box, viewportWidth: number, viewportHeight: number): boolean {
