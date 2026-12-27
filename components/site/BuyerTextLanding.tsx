@@ -30,7 +30,7 @@ import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
 const field =
-	"h-11 min-h-[44px] w-full rounded-[10px] border border-[#d7e0ea] bg-white px-3 py-1.5 text-base font-semibold leading-tight text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+	"h-10 min-h-[40px] w-full appearance-none rounded-[10px] border border-[#d7e0ea] bg-white px-3 py-1 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const card = "rounded-[16px] border border-[#2b4568] bg-[#172840] p-2 text-white shadow-xl";
 
 function contactFromSingleField(raw: string) {
@@ -215,7 +215,7 @@ function BuyerForm() {
 					aria-label="Name"
 				/>
 			</label>
-			<label className="mt-1 block">
+			<label className="mt-0.5 block">
 				<span className="sr-only">{BUYER_CONTACT_LABEL}</span>
 				<input
 					className={field}
