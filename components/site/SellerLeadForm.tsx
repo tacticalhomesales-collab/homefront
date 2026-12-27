@@ -732,9 +732,9 @@ export default function SellerLeadForm({
 	}, [step, done, estimate]);
 
 	return (
-		<div className="mt-1 pb-16">
+		<div className="mt-0.5 pb-16 md:mt-1">
 			{step1 ? (
-				<h1 className={`${homeDisplay.className} text-center text-[28px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
+				<h1 className={`${homeDisplay.className} text-center text-[26px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
 					{SELLER_HERO_LINE_ONE}
 					<br />
 					<span className="text-[#38bdf8]">{SELLER_HERO_LINE_TWO}</span>
@@ -748,11 +748,11 @@ export default function SellerLeadForm({
 				</h1>
 			)}
 			{step1 ? (
-				<div className="mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
+				<div className="mt-1.5 md:mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
 					<SellerVideo />
-					<div className="mt-2 md:mt-0">
+					<div className="mt-1.5 md:mt-0">
 			<form className="mt-0" data-partial-managed="home_value" onSubmit={(event) => void lookup(event)}>
-				<div className="rounded-[16px] border border-[#2b4568] bg-[#172840] p-3 shadow-xl" data-hf-seller-form="">
+				<div className="rounded-[16px] border border-[#2b4568] bg-[#172840] p-2.5 shadow-xl md:p-3" data-hf-seller-form="">
 				<div className="relative" ref={suggestBox}>
 					<label className="block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
 						{SELLER_ADDRESS_LABEL}
@@ -823,7 +823,7 @@ export default function SellerLeadForm({
 					) : null}
 				</div>
 				{didYouMean ? <DidYouMeanChoice suggestion={didYouMean} onAccept={acceptDidYouMean} /> : null}
-				<label htmlFor="hv-email" className="mt-2 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+				<label htmlFor="hv-email" className="mt-1.5 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
 					Email (optional)
 					<input
 						id="hv-email"
@@ -854,7 +854,7 @@ export default function SellerLeadForm({
 				<button
 					disabled={step === "loading"}
 					data-hf-cta=""
-					className="mt-2 flex h-11 min-h-[44px] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+					className="mt-1.5 flex h-11 min-h-[44px] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
 				>
 					{step === "loading" ? (
 						<>

@@ -40,6 +40,8 @@ assert.equal(video.includes("bg-[#fbbf24]"), true);
 assert.equal(video.includes("bottom-1"), true);
 assert.equal(video.includes("w-[min(100%,210px)]"), true);
 assert.equal(video.includes("aspect-[9/16]"), true);
+assert.equal(video.includes("--hf-seller-video-h"), true);
+assert.equal(video.includes('variant !== "buyer"'), true);
 assert.equal(video.includes("max-h-[min(26vh,188px)]"), false);
 assert.equal(video.includes("Turn sound on"), false);
 assert.equal(video.includes("NotAllowedError"), true);
