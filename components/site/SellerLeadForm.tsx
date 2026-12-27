@@ -76,6 +76,7 @@ const field = "mt-0.5 h-11 min-h-[44px] w-full rounded-[12px] border border-[#2b
 const addressField = "h-14 min-h-[56px] w-full rounded-full border-2 border-[#2b4568] bg-white py-4 pl-12 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const resultAddressField = "h-11 min-h-[44px] w-full rounded-full border-2 border-[#2b4568] bg-white py-2 pl-11 pr-4 text-base font-semibold leading-none text-[#14233a] shadow-[0_10px_28px_rgba(0,0,0,0.22)] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const step1AddressField = "h-11 min-h-[44px] w-full rounded-[12px] border border-[#d7e0ea] bg-white py-2 pl-10 pr-3 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const step1EmailField = "h-11 min-h-[44px] w-full rounded-[12px] border border-[#d7e0ea] bg-white py-2 px-3 text-base font-semibold leading-none text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
 const card = "rounded-[18px] border border-white/10 bg-white text-[#14233a] shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
 
 type Step = "address" | "loading" | "result";
@@ -515,12 +516,8 @@ export default function SellerLeadForm({
 			setError(SELLER_ADDRESS_ERROR);
 			return;
 		}
-		if (email.trim() || phone.trim()) {
-			if (!sellerEmailRequired(email)) {
-				setError(SELLER_EMAIL_REQUIRED);
-				return;
-			}
-			const resolved = resolveLeadContact(phone, email);
+		if (email.trim()) {
+			const resolved = resolveLeadContact("", email);
 			if (!resolved.ok) {
 				setError(resolved.message);
 				return;
@@ -794,6 +791,22 @@ export default function SellerLeadForm({
 					) : null}
 				</div>
 				{didYouMean ? <DidYouMeanChoice suggestion={didYouMean} onAccept={acceptDidYouMean} /> : null}
+				<label htmlFor="hv-email" className="mt-2 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+					Email (optional)
+					<input
+						id="hv-email"
+						name="email"
+						type="email"
+						inputMode="email"
+						autoComplete="email"
+						className={`mt-1 ${step1EmailField}`}
+						value={email}
+						onChange={(event) => setEmail(event.target.value)}
+						onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address), sellerTimer)}
+						maxLength={200}
+						placeholder="Where to send your full report"
+					/>
+				</label>
 				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 					Company
 					<input value={company} onChange={(event) => setCompany(event.target.value)} tabIndex={-1} autoComplete="off" />
