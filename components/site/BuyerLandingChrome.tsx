@@ -116,10 +116,10 @@ export function BuyerLandingShell({
 		>
 			<NavyPageClass />
 			<SiteHeader locked dense homeLink />
-			<main className="mx-auto max-w-xl px-4 pb-8 pt-1 md:max-w-5xl">
+			<main className="mx-auto max-w-xl px-4 pb-8 pt-0.5 md:max-w-5xl">
 				<div className="pb-16">
 					<BuyerHero lineOne={lineOne} lineTwo={lineTwo} />
-					<div className="mt-1 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
+					<div className="mt-0.5 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
 						<BuyerVideo
 							ready={videoReady}
 							src={videoSrc}
@@ -127,7 +127,7 @@ export function BuyerLandingShell({
 							posterWidth={videoPosterWidth}
 							posterHeight={videoPosterHeight}
 						/>
-						<div className="mt-1.5 md:mt-0">
+						<div className="mt-0.5 md:mt-0">
 							{children}
 							{afterForm}
 						</div>

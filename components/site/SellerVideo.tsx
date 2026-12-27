@@ -306,10 +306,10 @@ export default function SellerVideo({
 	const showPlay = Boolean(config.src) && !started && !ended && (reducedMotion || autoplayFailed);
 	const frameAttr = variant === "buyer" ? { "data-hf-buyer-video": "" } : { "data-hf-seller-video": "" };
 	const mediaClass = compact
-		? "mx-auto block h-auto max-h-[220px] w-full object-contain md:max-h-[70vh]"
+		? "mx-auto block aspect-[9/16] h-auto w-full object-cover md:max-h-[70vh]"
 		: "mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-contain md:max-h-[70vh]";
 	const frameClass = compact
-		? "mx-auto w-[min(100%,168px)] md:w-full md:max-w-[320px]"
+		? "mx-auto w-[min(100%,210px)] md:w-full md:max-w-[320px]"
 		: "mx-auto w-[min(100%,190px)] md:w-full md:max-w-[320px]";
 
 	return (
@@ -347,7 +347,7 @@ export default function SellerVideo({
 						height={config.posterHeight}
 						priority
 						sizes="(min-width: 768px) 320px, 190px"
-						className={compact ? "mx-auto block h-auto max-h-[220px] w-full object-cover md:max-h-[70vh]" : "mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-cover md:max-h-[70vh]"}
+						className={compact ? "mx-auto block aspect-[9/16] h-auto w-full object-cover md:max-h-[70vh]" : "mx-auto block h-auto max-h-[min(26vh,188px)] w-full object-cover md:max-h-[70vh]"}
 					/>
 				)}
 				{config.src && showPoster ? (
