@@ -38,6 +38,7 @@ assert.deepEqual([...BUYING_CHECK_LINES], [
 	"Talk with our team by call or text",
 ]);
 assert.equal(BUYING_WHAT_YOU_GET, "Here's what you'll get");
+assert.equal(BUYING_WHAT_YOU_GET_POINTS[2], "Help from HomeFront Realty Group and access to our resources");
 assert.equal(BUYING_TALK_PROMPT, "Prefer to talk with our team directly?");
 assert.equal(BUYING_LOOKING_LABEL, "Price range / what you're looking for");
 assert.equal(BUYING_AREA_ERROR, "Enter a city or area.");
@@ -95,10 +96,9 @@ assert.equal(buyingLanding.includes("type=\"checkbox\""), false);
 assert.equal(buyingLanding.includes("BUYING_CONSENT"), true);
 assert.equal(buyingLanding.includes("BUYING_LOOKING_LABEL"), false);
 assert.equal(buyingLanding.includes("BUYING_CONTACT_LABEL"), true);
-assert.equal(buyingLanding.includes("LeadConsentShort"), true);
-assert.equal(buyingLanding.includes('about="your homes"'), true);
+assert.equal(buyingLanding.includes("BuyerConsentLine"), true);
 assert.equal(buyingLanding.includes("consent_text: BUYING_CONSENT"), true);
-assert.equal(buyingLanding.indexOf('id="buying-lead-consent"') < buyingLanding.indexOf('{saving ? "Sending…" : BUYING_SUBMIT_LABEL}'), true);
+assert.equal(buyingLanding.indexOf('{saving ? "Sending…" : BUYING_SUBMIT_LABEL}') < buyingLanding.indexOf('id="buying-lead-consent"'), true);
 assert.equal(buyingLanding.includes("BuyerWhatYouGet"), true);
 assert.equal(buyingChrome.includes("smsHref"), true);
 assert.equal(buyingChrome.includes("tel:+14424368161"), true);

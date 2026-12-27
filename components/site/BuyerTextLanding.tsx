@@ -23,7 +23,7 @@ import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { bindPartialPageExit, flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
 import PartialSaveNotice from "./PartialSaveNotice";
-import LeadConsentShort from "./LeadConsentShort";
+import BuyerConsentLine from "./BuyerConsentLine";
 import LeadFullTerms from "./LeadFullTerms";
 import TcpaDisclosure from "./TcpaDisclosure";
 import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
@@ -237,7 +237,6 @@ function BuyerForm() {
 					{error}
 				</p>
 			) : null}
-			<LeadConsentShort id="buyer-lead-consent" buttonLabel={BUYER_SUBMIT_LABEL} about="your homes" termsId="buyer-full-terms" />
 			<button
 				disabled={saving}
 				aria-describedby="buyer-lead-consent"
@@ -246,6 +245,7 @@ function BuyerForm() {
 			>
 				{saving ? "Sending…" : BUYER_SUBMIT_LABEL}
 			</button>
+			<BuyerConsentLine id="buyer-lead-consent" termsId="buyer-full-terms" />
 			<PartialSaveNotice />
 		</form>
 	);

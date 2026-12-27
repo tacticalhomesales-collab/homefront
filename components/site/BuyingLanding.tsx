@@ -23,7 +23,7 @@ import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
 import { buyingServingBadge, type VisitorLocation } from "@/lib/visitorLocation";
-import LeadConsentShort from "./LeadConsentShort";
+import BuyerConsentLine from "./BuyerConsentLine";
 import LeadFullTerms from "./LeadFullTerms";
 import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
@@ -238,7 +238,6 @@ function BuyingForm({ badge }: { badge: string | null }) {
 					{error}
 				</p>
 			) : null}
-			<LeadConsentShort id="buying-lead-consent" buttonLabel={BUYING_SUBMIT_LABEL} about="your homes" termsId="buying-full-terms" />
 			<button
 				disabled={saving}
 				aria-describedby="buying-lead-consent"
@@ -247,6 +246,7 @@ function BuyingForm({ badge }: { badge: string | null }) {
 			>
 				{saving ? "Sending…" : BUYING_SUBMIT_LABEL}
 			</button>
+			<BuyerConsentLine id="buying-lead-consent" termsId="buying-full-terms" />
 			{badge ? <p className="mt-2 text-center text-xs text-slate-400">{badge}</p> : null}
 			<PartialSaveNotice />
 		</form>

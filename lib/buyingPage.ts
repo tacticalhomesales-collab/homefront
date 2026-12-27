@@ -18,7 +18,7 @@ export const BUYING_WHAT_YOU_GET = "Here's what you'll get";
 export const BUYING_WHAT_YOU_GET_POINTS = [
 	"Homes that fit what you are looking for",
 	"Off-market and MLS options from our team",
-	"Help from Stemmerman Realty Group and the HomeFront team",
+	"Help from HomeFront Realty Group and access to our resources",
 ] as const;
 export const BUYING_TALK_PROMPT = "Prefer to talk with our team directly?";
 export const BUYING_TEXT_NOW = "Text us";

@@ -26,6 +26,7 @@ assert.deepEqual([...BUYER_CHECK_LINES], [
 ]);
 assert.equal(BUYER_WHAT_YOU_GET, "Here's what you'll get");
 assert.equal(BUYER_WHAT_YOU_GET_POINTS.length, 3);
+assert.equal(BUYER_WHAT_YOU_GET_POINTS[2], "Help from HomeFront Realty Group and access to our resources");
 assert.equal(BUYER_TALK_PROMPT, "Prefer to talk with our team directly?");
 assert.equal(buyerPageHeadline(undefined), BUYER_HEADLINE);
 assert.equal(buyerPageHeadline("oceanside"), BUYER_HEADLINE);
