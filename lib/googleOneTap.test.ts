@@ -74,12 +74,38 @@ assert.equal(isAllowedOneTapPath("/inbox"), false);
 assert.equal(isAllowedOneTapPath("/partner"), false);
 assert.equal(isAllowedOneTapPath("/api/lead"), false);
 assert.equal(isAllowedOneTapPath("/report/abc"), false);
+assert.equal(isAllowedOneTapPath("/r/fZUW4x_n"), false);
+assert.equal(isAllowedOneTapPath("/reviews"), true);
 
 assert.equal(
 	shouldPromptGoogleOneTap({
 		clientId: CLIENT_ID,
 		pathname: "/consultation",
 		search: "?offer=buyer",
+	}),
+	true,
+);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/consultation",
+		search: "?offer=buyer&gclid=abc&utm_source=google&utm_medium=cpc",
+	}),
+	true,
+);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/buying",
+		search: "?gclid=abc&utm_source=google&hf_test=1&hf_onetap_test=1",
+	}),
+	true,
+);
+assert.equal(
+	shouldPromptGoogleOneTap({
+		clientId: CLIENT_ID,
+		pathname: "/consultation",
+		search: "?offer=buyer&hf_test=1&hf_onetap_test=1",
 	}),
 	true,
 );

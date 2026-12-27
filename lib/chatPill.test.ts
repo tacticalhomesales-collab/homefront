@@ -9,6 +9,8 @@ import {
 	chatMobileYOffset,
 	isLinkStyledButton,
 	isPublicChatPath,
+	isBuyerLandingPage,
+	isCompactAdLandingPage,
 	isSellerConsultationPage,
 	pillHitsControl,
 	placeChatPill,
@@ -80,12 +82,23 @@ assert.equal(isPublicChatPath("/chat"), false);
 assert.equal(isPublicChatPath("/chat/inbox"), false);
 assert.equal(isPublicChatPath("/chat/reply/abc"), false);
 assert.equal(isPublicChatPath("/report/abc"), false);
+assert.equal(isPublicChatPath("/r/fZUW4x_n"), false);
+assert.equal(isPublicChatPath("/reviews"), true);
 
 assert.equal(isSellerConsultationPage("/consultation", "?offer=seller"), true);
 assert.equal(isSellerConsultationPage("/consultation", "offer=seller&hf_test=1"), true);
 assert.equal(isSellerConsultationPage("/consultation", "?offer=buyer"), false);
 assert.equal(isSellerConsultationPage("/consultation", ""), false);
-assert.equal(isSellerConsultationPage("/sell", "?offer=seller"), false);
+assert.equal(isSellerConsultationPage("/sell", ""), true);
+assert.equal(isSellerConsultationPage("/sell", "?hf_test=1"), true);
+assert.equal(isSellerConsultationPage("/sell", "?offer=seller"), true);
+assert.equal(isBuyerLandingPage("/consultation", "?offer=buyer"), true);
+assert.equal(isBuyerLandingPage("/consultation", "offer=buyer&hf_test=1"), true);
+assert.equal(isBuyerLandingPage("/buying", "?hf_test=1"), true);
+assert.equal(isBuyerLandingPage("/consultation", "?offer=seller"), false);
+assert.equal(isCompactAdLandingPage("/consultation", "?offer=buyer"), true);
+assert.equal(isCompactAdLandingPage("/buying", ""), true);
+assert.equal(isCompactAdLandingPage("/sell", ""), true);
 assert.equal(
 	sellerChatHiddenWhileFormVisible({
 		sellerPage: true,

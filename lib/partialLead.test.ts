@@ -38,7 +38,7 @@ assert.equal(PARTIAL_SWEEP_IDLE_MS, 30_000);
 assert.equal(shouldWritePartialLead({ vercelEnv: "preview" }), false);
 assert.equal(shouldWritePartialLead({ vercelEnv: "preview", hfTest: true }), true);
 assert.equal(shouldWritePartialLead({ vercelEnv: "production" }), true);
-assert.equal(shouldWritePartialLead({ vercelEnv: "production", hfTest: true }), false);
+assert.equal(shouldWritePartialLead({ vercelEnv: "production", hfTest: true }), true);
 assert.equal(missingPartialLeadsTable({ code: "42P01", message: "relation partial_leads does not exist" }), true);
 
 const sql = readFileSync(new URL("../supabase/migrations/20261222180100_create_partial_leads.sql", import.meta.url), "utf8");

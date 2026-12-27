@@ -14,6 +14,14 @@ import {
 } from "@/lib/homeValue";
 import { planHomeValueCapture, type HomeValueLeadRecord } from "@/lib/homeValueCapture";
 import type { LeadAlertMessage } from "@/lib/leadAlert";
+import { testTrafficFromRequest } from "@/lib/testTraffic";
+import {
+	claimEstimateFailedAlert,
+	estimateAlertDevice,
+	planEstimateFailedAlert,
+	type EstimateFailedAlertMessage,
+	type EstimateFailReason,
+} from "@/lib/estimateFailedAlert";
 
 export type HomeValueSaveResult = { ok: true; id: string | null } | { ok: false; error: string };
 
@@ -21,6 +29,7 @@ export type HomeValueApiDeps = {
 	findLead?: (input: { session: string; address: string; leadId?: string | null }) => Promise<HomeValueLeadRecord | null>;
 	saveLead?: (row: ReturnType<typeof homeValueLeadRow>) => Promise<HomeValueSaveResult>;
 	scheduleAlert?: (message: LeadAlertMessage) => void;
+	scheduleEstimateFailedAlert?: (message: EstimateFailedAlertMessage) => void;
 	resolveEstimate?: typeof resolveHomeValueEstimate;
 	env?: HomeValueEnv & { HF_DEMO?: string };
 	now?: number;
@@ -83,7 +92,15 @@ export async function handleHomeValueRequest(req: Request, deps: HomeValueApiDep
 		RESEND_API_KEY: process.env.RESEND_API_KEY,
 		HF_DEMO: process.env.HF_DEMO,
 	};
-	const hfTest = requestIsHfTest(parsed.attribution, req.url);
+	const hfTest =
+		requestIsHfTest(parsed.attribution, req.url) ||
+		testTrafficFromRequest(req, {
+			hfTest: parsed.attribution.hf_test,
+			pageUrl: parsed.attribution.page_url,
+			address: parsed.address,
+			vercelEnv: env.VERCEL_ENV,
+		});
+	if (hfTest) parsed.attribution.hf_test = true;
 	const write = shouldWriteHomeValueLead({
 		vercelEnv: env.VERCEL_ENV,
 		hfDemo: env.HF_DEMO,
@@ -105,6 +122,19 @@ export async function handleHomeValueRequest(req: Request, deps: HomeValueApiDep
 				capture_session: session,
 			});
 		}
+		maybeScheduleEstimateFailedAlert({
+			req,
+			parsed,
+			hfTest,
+			session,
+			leadId: parsed.leadId,
+			leadCreated: false,
+			reason: "rate limit",
+			matchedAddress: null,
+			deps,
+			env,
+			now,
+		});
 		return json(200, {
 			...homeValueResponse({ address: parsed.address, provider: "none", estimate: null }),
 			capture_session: session,
@@ -137,21 +167,76 @@ export async function handleHomeValueRequest(req: Request, deps: HomeValueApiDep
 	}
 
 	const resolve = deps.resolveEstimate ?? resolveHomeValueEstimate;
-	const resolved = await resolve(
-		parsed.address,
-		{
-			PROPERTYRADAR_API_KEY: env.PROPERTYRADAR_API_KEY,
-			VERCEL_ENV: env.VERCEL_ENV,
-		},
-		fetch,
-		parsed.radarId,
-	);
+	let resolved: Awaited<ReturnType<typeof resolveHomeValueEstimate>>;
+	try {
+		resolved = await resolve(
+			parsed.address,
+			{
+				PROPERTYRADAR_API_KEY: env.PROPERTYRADAR_API_KEY,
+				VERCEL_ENV: env.VERCEL_ENV,
+			},
+			fetch,
+			parsed.radarId,
+		);
+	} catch (error) {
+		console.error("[home-value] lookup failed", error instanceof Error ? error.name : "Error");
+		resolved = { provider: "none", estimate: null, specs: null, specsLine: null, matchedAddress: null, failReason: "API error" };
+	}
+	if (!resolved.estimate) {
+		maybeScheduleEstimateFailedAlert({
+			req,
+			parsed,
+			hfTest,
+			session,
+			leadId: capture.leadId,
+			leadCreated: Boolean(capture.saved || capture.duplicate || capture.leadId),
+			reason: resolved.failReason === "API error" ? "API error" : "no match",
+			matchedAddress: resolved.matchedAddress ?? null,
+			deps,
+			env,
+			now,
+		});
+	}
 	return json(200, {
 		...homeValueResponse({ address: parsed.address, ...resolved }),
 		lead_id: capture.leadId,
 		capture_session: session,
 		duplicate: capture.duplicate,
 	});
+}
+
+function maybeScheduleEstimateFailedAlert(input: {
+	req: Request;
+	parsed: Extract<ReturnType<typeof parseHomeValueRequest>, { ok: true; honeypot: false }>;
+	hfTest: boolean;
+	session: string;
+	leadId: string | null;
+	leadCreated: boolean;
+	reason: EstimateFailReason;
+	matchedAddress: string | null;
+	deps: HomeValueApiDeps;
+	env: HomeValueEnv & { HF_DEMO?: string };
+	now: number;
+}): void {
+	const userAgent = input.req.headers.get("user-agent");
+	const plan = planEstimateFailedAlert({
+		addressTyped: input.parsed.address,
+		matchedAddress: input.matchedAddress,
+		reason: input.reason,
+		leadCreated: input.leadCreated,
+		leadId: input.leadId,
+		sessionId: input.session,
+		device: estimateAlertDevice(userAgent),
+		pageUrl: input.parsed.attribution.page_url,
+		utmSource: input.parsed.attribution.utm_source,
+		hfTest: input.hfTest,
+		userAgent,
+		vercelEnv: input.env.VERCEL_ENV,
+		now: input.now,
+	});
+	if (!plan.send) return;
+	if (!claimEstimateFailedAlert(input.session, input.parsed.address, input.leadId, input.now)) return;
+	input.deps.scheduleEstimateFailedAlert?.(plan.message);
 }
 
 async function persistHomeValueCapture(input: {
@@ -252,7 +337,12 @@ async function persistHomeValueCaptureOnce(input: {
 		savedOk,
 	});
 	const messagePlan = planHomeValueAlert(
-		{ address: input.address, attribution: input.attribution, requestUrl: input.requestUrl },
+		{
+			address: input.address,
+			attribution: input.attribution,
+			requestUrl: input.requestUrl,
+			vercelEnv: input.env.VERCEL_ENV,
+		},
 		{ RESEND_API_KEY: input.env.RESEND_API_KEY },
 	);
 

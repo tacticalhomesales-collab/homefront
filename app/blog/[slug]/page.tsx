@@ -80,7 +80,9 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 				<p className="mt-4 text-base leading-relaxed text-[#e2e8f0]">
 					<BlogRichText text={post.lede} />
 				</p>
-				{post.comparison ? <BlogCompareTable comparison={post.comparison} /> : null}
+				{post.comparison && !post.sections.some((section) => section.showComparison) ? (
+					<BlogCompareTable comparison={post.comparison} />
+				) : null}
 				{post.takeaways && post.takeaways.length > 0 ? (
 					<section className="relative mt-6 overflow-hidden rounded-[16px] border border-[#2b4568] bg-[#172840] p-4 md:p-5" aria-labelledby="blog-takeaways-heading">
 						<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
@@ -110,6 +112,9 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 							))}
 						</div>
 						{section.cards && section.cards.length > 0 ? <BlogCards cards={section.cards} /> : null}
+						{section.showComparison && post.comparison ? (
+							<BlogCompareTable comparison={post.comparison} showHeading={false} />
+						) : null}
 						{section.showBahTable ? <BahRateTable /> : null}
 						{section.showDisclaimer && post.disclaimer ? (
 							<aside className="relative mt-5 overflow-hidden rounded-[16px] border border-[#fbbf24] bg-[#172840] p-4 md:p-5" aria-label="Buyer education disclaimer">
@@ -134,7 +139,9 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 					))}
 				</section>
 				<BlogCtas
-					variant={post.cta === "buyer" ? "buyer" : post.cta === "pcs" ? "pcs" : "default"}
+					variant={
+						post.cta === "buyer" ? "buyer" : post.cta === "pcs" ? "pcs" : post.cta === "seller" ? "seller" : "default"
+					}
 					note={post.ctaNote}
 				/>
 			</article>

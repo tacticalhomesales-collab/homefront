@@ -114,9 +114,9 @@ export function planHomeValueCapture(input: {
 	existing: HomeValueLeadRecord | null;
 	savedOk: boolean;
 }): { insert: boolean; alert: boolean; duplicate: boolean } {
-	if (!input.write || input.hfTest) return { insert: false, alert: false, duplicate: Boolean(input.existing) };
+	if (!input.write) return { insert: false, alert: false, duplicate: Boolean(input.existing) };
 	if (input.existing) return { insert: false, alert: false, duplicate: true };
-	return { insert: true, alert: input.savedOk, duplicate: false };
+	return { insert: true, alert: input.savedOk && !input.hfTest, duplicate: false };
 }
 
 export function mergeHomeValueStepTwoJourney(
@@ -135,6 +135,7 @@ export function mergeHomeValueStepTwoJourney(
 	if (!merged.capture_session && prior.capture_session) merged.capture_session = prior.capture_session;
 	if (!merged.normalized_address && prior.normalized_address) merged.normalized_address = prior.normalized_address;
 	if (prior.hf_test && !merged.hf_test) merged.hf_test = prior.hf_test;
+	if (prior.estimate && !merged.estimate) merged.estimate = prior.estimate;
 	merged.home_value_step1 = true;
 	if (!merged.source) merged.source = "seller_consultation";
 	return merged;

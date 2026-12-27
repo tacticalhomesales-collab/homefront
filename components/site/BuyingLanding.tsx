@@ -1,40 +1,37 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
 import { readLandingAttribution, rememberLandingAttribution } from "@/lib/landingAttribution";
 import {
-	BUYING_AREA_ERROR,
-	BUYING_AREA_LABEL,
-	BUYING_AREA_PLACEHOLDER,
 	BUYING_CONSENT,
 	BUYING_CONTACT_LABEL,
 	BUYING_HEADLINE,
-	BUYING_LOOKING_LABEL,
-	BUYING_LOOKING_PLACEHOLDER,
-	BUYING_SUBHEAD,
+	BUYING_HERO_LINE_ONE,
+	BUYING_HERO_LINE_TWO,
 	BUYING_SUBMIT_LABEL,
+	BUYING_TALK_PROMPT,
 	BUYING_THANKS,
-	buyingAreaOk,
+	BUYING_WHAT_YOU_GET,
+	BUYING_WHAT_YOU_GET_POINTS,
 	buyingLeadName,
-	buyingLeadNotes,
 } from "@/lib/buyingPage";
+import { bindPartialPageExit, flushPartialLeadBeacon, flushPartialLeadSave, markPartialLeadSubmitted, schedulePartialIdleAlert, schedulePartialLeadSave, sendPartialIdleAlert } from "@/lib/partialLeadClient";
+import PartialSaveNotice from "./PartialSaveNotice";
 import { rememberLeadFormSubmit } from "@/lib/googleOneTapStorage";
 import { resolveLeadContact } from "@/lib/leadContact";
 import { buildApiUrl } from "@/lib/publicApp";
-import { buyingServingBadge, formatVisitorPlace, type VisitorLocation } from "@/lib/visitorLocation";
-import { homeDisplay } from "./homeFont";
-import LocalListingsCarousel from "./LocalListingsCarousel";
-import NavyPageClass from "./NavyPageClass";
-import LeadConsentShort from "./LeadConsentShort";
+import { buyingServingBadge, type VisitorLocation } from "@/lib/visitorLocation";
+import BuyerConsentLine from "./BuyerConsentLine";
 import LeadFullTerms from "./LeadFullTerms";
-import SavingsCard from "./SavingsCard";
-import SiteHeader from "./SiteHeader";
+import { BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
+import LocalListingsCarousel from "./LocalListingsCarousel";
+import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
 const field =
-	"mt-0.5 w-full rounded-[12px] border border-[#2b4568] bg-[#0f1b2d] px-3 py-1 text-base font-normal text-white placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
-const card = "rounded-[18px] border border-[#2b4568] bg-[#172840] p-3 text-white shadow-[0_18px_50px_rgba(0,0,0,0.28)]";
+	"h-11 min-h-[44px] w-full rounded-[10px] border border-[#d7e0ea] bg-white px-3 py-1.5 text-base font-semibold leading-tight text-[#14233a] placeholder:font-medium placeholder:text-[#64748b] focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]";
+const card = "rounded-[16px] border border-[#2b4568] bg-[#172840] p-2 text-white shadow-xl";
 
 function contactFromSingleField(raw: string) {
 	const value = raw.trim();
@@ -42,58 +39,102 @@ function contactFromSingleField(raw: string) {
 	return resolveLeadContact(value, "");
 }
 
-export default function BuyingLanding({ visitor = null }: { visitor?: VisitorLocation | null }) {
+function buyingPartialDraft(name: string, contact: string) {
+	const value = contact.trim();
+	if (value.includes("@")) return { name, email: value };
+	return { name, phone: value };
+}
+
+export default function BuyingLanding({
+	visitor = null,
+	videoReady = false,
+	videoSrc,
+	videoPoster,
+	videoPosterWidth,
+	videoPosterHeight,
+}: {
+	visitor?: VisitorLocation | null;
+	videoReady?: boolean;
+	videoSrc?: string;
+	videoPoster?: string;
+	videoPosterWidth?: number;
+	videoPosterHeight?: number;
+}) {
 	const badge = buyingServingBadge(visitor);
 	return (
-		<div className={`${homeDisplay.variable} hf-site min-h-screen bg-[#101c2e] text-white`} style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
-			<NavyPageClass />
-			<SiteHeader locked dense homeLink />
-			<main className="mx-auto max-w-lg px-4 pb-6 pt-2 max-md:pr-[5.5rem] md:max-w-xl">
-				<h1 className={`${homeDisplay.className} text-[30px] leading-[1.08] tracking-[-0.03em] text-white sm:text-[40px]`}>
-					{BUYING_HEADLINE}
-				</h1>
-				<p className="mt-1.5 text-[15px] leading-snug text-white/80">{BUYING_SUBHEAD}</p>
-				{badge ? (
-					<p className="mt-1.5 inline-flex rounded-full border border-[#38bdf8]/40 bg-[#172840] px-3 py-1 text-[12px] font-bold tracking-[0.02em] text-[#38bdf8]">
-						{badge}
-					</p>
-				) : null}
-				<div className={badge ? "mt-2" : "mt-3"}>
-					<BuyingForm visitor={visitor} />
-				</div>
-				<div className="mt-4">
-					<SavingsCard compact className="!p-4" />
-				</div>
-				<LocalListingsCarousel pagePath="/buying" />
-				<LeadFullTerms id="buying-full-terms">{BUYING_CONSENT}</LeadFullTerms>
-			</main>
-			<footer className="px-4 pb-32 text-center text-xs leading-relaxed text-white/80 max-md:pr-[10.75rem]">
-				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224
-			</footer>
-		</div>
+		<BuyerLandingShell
+			lineOne={BUYING_HERO_LINE_ONE}
+			lineTwo={BUYING_HERO_LINE_TWO}
+			videoReady={videoReady}
+			videoSrc={videoSrc}
+			videoPoster={videoPoster}
+			videoPosterWidth={videoPosterWidth}
+			videoPosterHeight={videoPosterHeight}
+			talkPrompt={BUYING_TALK_PROMPT}
+			afterForm={<BuyerWhatYouGet heading={BUYING_WHAT_YOU_GET} points={BUYING_WHAT_YOU_GET_POINTS} />}
+			listings={<LocalListingsCarousel pagePath="/buying" />}
+			terms={<LeadFullTerms id="buying-full-terms">{BUYING_CONSENT}</LeadFullTerms>}
+		>
+			<BuyingForm badge={badge} />
+			<span className="sr-only">{BUYING_HEADLINE}</span>
+		</BuyerLandingShell>
 	);
 }
 
-function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
+function BuyingForm({ badge }: { badge: string | null }) {
 	const sent = useRef(false);
+	const partialTimer = useRef<number | null>(null);
+	const idleTimer = useRef<number | null>(null);
+	const draftRef = useRef({ name: "", phone: "", email: "" });
 	const [name, setName] = useState("");
 	const [contact, setContact] = useState("");
-	const [area, setArea] = useState(visitor ? formatVisitorPlace(visitor) : "");
-	const [looking, setLooking] = useState("");
 	const [company, setCompany] = useState("");
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [done, setDone] = useState(false);
+	const draft = buyingPartialDraft(name, contact);
+	draftRef.current = { name, phone: draft.phone || "", email: draft.email || "" };
+
+	useEffect(() => {
+		const apply = () => {
+			const next = prefillFromCapturedIdentity(name, contact, readPrefillIdentity());
+			if (next.name !== name) setName(next.name);
+			if (next.contact !== contact) setContact(next.contact);
+		};
+		apply();
+		window.addEventListener(LEAD_IDENTITY_EVENT, apply);
+		return () => window.removeEventListener(LEAD_IDENTITY_EVENT, apply);
+	}, [name, contact]);
+
+	useEffect(() => {
+		const timer = partialTimer;
+		const next = buyingPartialDraft(name, contact);
+		schedulePartialLeadSave("buying", next, timer);
+		const idle = idleTimer;
+		schedulePartialIdleAlert("buying", next, idle);
+		return () => {
+			if (timer.current) window.clearTimeout(timer.current);
+			if (idle.current) window.clearTimeout(idle.current);
+		};
+	}, [name, contact]);
+
+	useEffect(() => {
+		const flush = () => {
+			if (sent.current) return;
+			flushPartialLeadBeacon("buying", draftRef.current);
+			sendPartialIdleAlert("buying", draftRef.current, true);
+		};
+		const unbind = bindPartialPageExit(flush);
+		return () => {
+			flush();
+			unbind();
+		};
+	}, []);
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (sent.current || saving) return;
 		logSiteEvent("submit_clicked");
-		if (!buyingAreaOk(area)) {
-			setError(BUYING_AREA_ERROR);
-			logSiteEvent("submit_error", { error: "missing_area" });
-			return;
-		}
 		const resolved = contactFromSingleField(contact);
 		if (!resolved.ok) {
 			setError(resolved.message);
@@ -110,8 +151,6 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 		const live = attributionFromSearch(window.location.search);
 		const stored = readLandingAttribution() || {};
 		const consentedAt = new Date().toISOString();
-		const place = area.trim();
-		const want = looking.trim();
 		try {
 			const response = await fetch(buildApiUrl("/api/lead"), {
 				method: "POST",
@@ -129,9 +168,9 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 						...live,
 						source: "buying_page",
 						offer: "buyer",
-						area: place,
-						budget: want || undefined,
-						notes: buyingLeadNotes(place, want),
+						area: null,
+						budget: null,
+						notes: "Buyer search",
 						page_path: "/buying",
 						sms_consent: true,
 						consent_text: BUYING_CONSENT,
@@ -151,6 +190,7 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 		setSaving(false);
 		setDone(true);
 		rememberLeadFormSubmit({ name: buyingLeadName(name), email: resolved.email });
+		void markPartialLeadSubmitted("buying", { name, phone: resolved.phone, email: resolved.email });
 		logSiteEvent("submit_success");
 		trackContactAction("lead");
 	}
@@ -164,40 +204,31 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 	}
 
 	return (
-		<form className={card} onSubmit={(event) => void submit(event)}>
-			<label className="block text-[13px] font-bold leading-none text-white">
-				{BUYING_AREA_LABEL}
+		<form className={card} data-partial-managed="buying" data-hf-buyer-form="" onSubmit={(event) => void submit(event)}>
+			<label className="block">
+				<span className="sr-only">Name</span>
 				<input
 					className={field}
-					value={area}
-					onChange={(event) => setArea(event.target.value)}
-					placeholder={BUYING_AREA_PLACEHOLDER}
-					autoComplete="address-level2"
-					maxLength={80}
+					value={name}
+					onChange={(event) => setName(event.target.value)}
+					onBlur={() => flushPartialLeadSave("buying", buyingPartialDraft(name, contact), partialTimer)}
+					autoComplete="name"
+					maxLength={100}
+					placeholder="Name"
+					aria-label="Name"
 				/>
 			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
-				{BUYING_LOOKING_LABEL}
-				<input
-					className={field}
-					value={looking}
-					onChange={(event) => setLooking(event.target.value)}
-					placeholder={BUYING_LOOKING_PLACEHOLDER}
-					maxLength={120}
-				/>
-			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
-				Name
-				<input className={field} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={100} />
-			</label>
-			<label className="mt-1.5 block text-[13px] font-bold leading-none text-white">
-				{BUYING_CONTACT_LABEL}
+			<label className="mt-1 block">
+				<span className="sr-only">{BUYING_CONTACT_LABEL}</span>
 				<input
 					className={field}
 					value={contact}
 					onChange={(event) => setContact(event.target.value)}
+					onBlur={() => flushPartialLeadSave("buying", buyingPartialDraft(name, contact), partialTimer)}
 					autoComplete="tel"
 					maxLength={200}
+					placeholder={BUYING_CONTACT_LABEL}
+					aria-label={BUYING_CONTACT_LABEL}
 				/>
 			</label>
 			<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
@@ -209,15 +240,17 @@ function BuyingForm({ visitor }: { visitor: VisitorLocation | null }) {
 					{error}
 				</p>
 			) : null}
-			<LeadConsentShort id="buying-lead-consent" buttonLabel={BUYING_SUBMIT_LABEL} about="your homes" termsId="buying-full-terms" />
 			<button
 				disabled={saving}
 				aria-describedby="buying-lead-consent"
 				data-hf-cta=""
-				className="mt-2 flex min-h-11 w-full items-center justify-center rounded-full bg-[#38bdf8] px-4 text-base font-bold text-[#101c2e] disabled:opacity-60"
+				className="mt-1.5 flex h-11 min-h-[44px] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] px-4 text-base font-extrabold text-[#0f172a] disabled:opacity-60"
 			>
 				{saving ? "Sending…" : BUYING_SUBMIT_LABEL}
 			</button>
+			<BuyerConsentLine id="buying-lead-consent" termsId="buying-full-terms" />
+			{badge ? <p className="mt-2 text-center text-xs text-slate-400">{badge}</p> : null}
+			<PartialSaveNotice />
 		</form>
 	);
 }

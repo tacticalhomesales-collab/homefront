@@ -29,6 +29,8 @@ export const SITE_EVENT_TYPES = [
 	"seller_video_autoplay_sound",
 	"seller_video_autoplay_muted",
 	"seller_video_progress",
+	"estimate_clicked",
+	"estimate_failed",
 ] as const;
 
 export type SiteEventType = (typeof SITE_EVENT_TYPES)[number];
@@ -70,6 +72,7 @@ export type SiteEventMetadata = {
 	video_duration?: number;
 	muted?: boolean;
 	autoplay?: boolean;
+	video?: "buyer" | "seller";
 };
 
 export type SiteEventInsert = {
@@ -256,6 +259,7 @@ export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (videoDuration != null) metadata.video_duration = videoDuration;
 	if (typeof record.muted === "boolean") metadata.muted = record.muted;
 	if (typeof record.autoplay === "boolean") metadata.autoplay = record.autoplay;
+	if (record.video === "buyer" || record.video === "seller") metadata.video = record.video;
 	const utmSource = metaText(record.utm_source, ATTR_MAX);
 	if (utmSource) metadata.utm_source = utmSource;
 	const utmMedium = metaText(record.utm_medium, ATTR_MAX);

@@ -101,7 +101,7 @@ export function funnelMetadata(input: {
 		metadata.time_on_page_seconds = details.time_on_page_seconds;
 	}
 	if (input.eventType === "page_exit" && details.scroll_depth != null) metadata.scroll_depth = details.scroll_depth;
-	if (input.eventType === "submit_error" && details.error) metadata.error = details.error;
+	if ((input.eventType === "submit_error" || input.eventType === "estimate_failed") && details.error) metadata.error = details.error;
 	if (details.reason) metadata.reason = details.reason;
 	if (details.ua_family) metadata.ua_family = details.ua_family;
 	if (details.form) metadata.form = details.form;

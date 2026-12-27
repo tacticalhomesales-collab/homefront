@@ -11,7 +11,7 @@ export const PILL_OVERLAP_MIN_PX = 8;
 
 export const CHAT_OBSTACLE_SELECTOR = "button, a, input[type='submit'], [data-hf-consent], [data-hf-cta], [data-hf-chat-obstacle]";
 
-const PRIVATE_PREFIXES = ["/admin", "/partner", "/chat", "/report"];
+const PRIVATE_PREFIXES = ["/admin", "/partner", "/chat", "/report", "/r"];
 
 export type Box = { top: number; right: number; bottom: number; left: number };
 
@@ -33,13 +33,28 @@ export function isPublicChatPath(pathname: string): boolean {
 	return !PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
-/** Seller ads page only. Other consultation offers keep the normal launcher. */
+/** Seller estimate pages. Other consultation offers keep the normal launcher. */
 export function isSellerConsultationPage(pathname: string, search: string): boolean {
 	const raw = pathname.split("?")[0]?.split("#")[0] || "/";
 	const path = raw.startsWith("/") ? raw : `/${raw}`;
+	if (path === "/sell") return true;
 	if (path !== "/consultation") return false;
 	const query = search.startsWith("?") ? search.slice(1) : search;
 	return new URLSearchParams(query).get("offer") === "seller";
+}
+
+/** Buyer ads page and /buying use the same phone chat treatment as the seller estimate page. */
+export function isBuyerLandingPage(pathname: string, search: string): boolean {
+	const raw = pathname.split("?")[0]?.split("#")[0] || "/";
+	const path = raw.startsWith("/") ? raw : `/${raw}`;
+	if (path === "/buying") return true;
+	if (path !== "/consultation") return false;
+	const query = search.startsWith("?") ? search.slice(1) : search;
+	return new URLSearchParams(query).get("offer") === "buyer";
+}
+
+export function isCompactAdLandingPage(pathname: string, search: string): boolean {
+	return isSellerConsultationPage(pathname, search) || isBuyerLandingPage(pathname, search);
 }
 
 export function boxIntersectsViewport(box: Box, viewportWidth: number, viewportHeight: number): boolean {

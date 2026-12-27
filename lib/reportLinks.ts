@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { LEAD_ALERT_TO } from "@/lib/leadAlert";
 import { planNtfy, type ChatEnv } from "@/lib/chatCore";
+import { alertsAllowedInThisEnv, isSilentKnollTestAddress } from "@/lib/testTraffic";
 
 export const REPORT_TOKEN_BYTES = 32;
 export const REPORT_PDF_MAX_BYTES = 25 * 1024 * 1024;
@@ -148,7 +149,7 @@ export function splitReportAddress(address: string): { street: string; locality:
 
 export function isPrivateReportPath(pathname: string): boolean {
 	const path = (pathname.split("?")[0] || "").split("#")[0] || "";
-	return path === "/report" || path.startsWith("/report/");
+	return path === "/report" || path.startsWith("/report/") || path === "/r" || path.startsWith("/r/");
 }
 
 export function isCountedReportView(input: { source: ReportViewSource; isBot: boolean; isTest: boolean }): boolean {
@@ -265,6 +266,10 @@ export async function deliverReportAlert(
 	},
 	send: typeof fetch = fetch,
 ): Promise<void> {
+	if (!alertsAllowedInThisEnv() || isSilentKnollTestAddress(input.propertyAddress)) {
+		console.log("[report-alert] suppressed");
+		return;
+	}
 	const subject = reportAlertSubject(input.leadName, input.propertyAddress);
 	const text = reportAlertBody(input);
 	const apiKey = env.RESEND_API_KEY?.trim();

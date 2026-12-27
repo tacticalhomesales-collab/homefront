@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { LEAD_ALERT_TO } from "@/lib/leadAlert";
+import { isTestTraffic } from "@/lib/testTraffic";
 
 export const MESSAGE_MAX = 2000;
 export const CHAT_QUIET_MS = 2 * 60 * 1000;
@@ -139,11 +140,22 @@ export function chatIsTest(input: {
 	cookieHeader?: string | null;
 	flag?: unknown;
 	stored?: boolean;
+	userAgent?: string | null;
+	host?: string | null;
+	origin?: string | null;
+	vercelEnv?: string | null;
 }): boolean {
-	if (input.stored) return true;
-	if (input.flag === 1 || input.flag === "1" || input.flag === true) return true;
-	if (urlHasHfTest(input.pageUrl) || urlHasHfTest(input.requestUrl)) return true;
-	return cookieHasHfTest(input.cookieHeader);
+	return isTestTraffic({
+		hfTest: input.flag,
+		pageUrl: input.pageUrl,
+		requestUrl: input.requestUrl,
+		cookieHeader: input.cookieHeader,
+		storedTest: input.stored,
+		userAgent: input.userAgent,
+		host: input.host,
+		origin: input.origin,
+		vercelEnv: input.vercelEnv ?? process.env.VERCEL_ENV,
+	});
 }
 
 export function shouldAlertVisitorMessage(input: {
@@ -291,8 +303,11 @@ export function queueChatAlerts(
 ): void {
 	const push = planNtfy(env);
 	if (!push.ok && push.reason !== "unset") console.warn(`[chat-push] skipped reason=${push.reason}`);
-	const emailWanted = !input.isTest && input.notifyEmail !== false;
-	if (input.isTest && input.notifyEmail !== false) console.log("[chat-alert] suppressed");
+	if (input.isTest) {
+		console.log("[chat-alert] suppressed");
+		return;
+	}
+	const emailWanted = input.notifyEmail !== false;
 	const canEmail = emailWanted && Boolean(env.RESEND_API_KEY?.trim());
 	if (emailWanted && !canEmail) console.error("[chat-alert] not sent reason=missing_RESEND_API_KEY");
 	if (!canEmail && !push.ok) return;
@@ -311,7 +326,8 @@ export async function deliverChatAlerts(input: ChatAlertInput, env: ChatEnv, tra
 	const send = transport ?? fetch;
 	const tasks: Promise<void>[] = [];
 	const apiKey = env.RESEND_API_KEY?.trim();
-	if (apiKey && !input.isTest && input.notifyEmail !== false) {
+	if (input.isTest) return;
+	if (apiKey && input.notifyEmail !== false) {
 		const from = env.RESEND_FROM?.trim() || DEFAULT_FROM;
 		tasks.push(
 			sendOfficeEmail(send, apiKey, from, chatEmailText(input)),

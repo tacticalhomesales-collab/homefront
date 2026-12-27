@@ -18,7 +18,9 @@ import {
 	parsePropertyRadarSuggestion,
 	extractSellerStreet,
 	fetchPropertyRadarSuggestions,
+	cityFromAddress,
 	normalizeSellerAddress,
+	pagePathFromUrl,
 	propertyRadarCriteria,
 	propertyRadarPropertyUrl,
 	propertyRadarStreetInput,
@@ -174,6 +176,9 @@ assert.equal(usStateFromAddress("4657 Silent Knoll Dr, Fallbrook, CA 92028"), "C
 assert.equal(usStateFromAddress("350 Congress Ave, Austin, TX 78701"), "TX");
 assert.equal(usStateFromAddress("420 E Fig St, Fallbrook"), null);
 assert.equal(usStateFromAddress("123 Main St"), null);
+assert.equal(usStateFromAddress("1377 malony st san marcos ca"), "CA");
+assert.equal(usStateFromAddress("1377 Maloney St, San Marcos, California"), "CA");
+assert.equal(cityFromAddress("1377 malony st san marcos ca"), "San Marcos");
 assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook, CA 92028"), [{ name: "State", value: ["CA"] }]);
 assert.deepEqual(propertyRadarSuggestionCriteria("420 E Fig St, Fallbrook"), []);
 assert.deepEqual(propertyRadarSuggestionCriteria("350 Congress Ave, Austin, TX 78701"), [{ name: "State", value: ["TX"] }]);
@@ -207,6 +212,8 @@ if (parsed.ok && !parsed.honeypot) {
 	assert.equal(row.journey.property_address, parsed.address);
 	assert.equal(row.journey.source, "home_value");
 	assert.equal(row.journey.page_path, "/consultation");
+	assert.equal(pagePathFromUrl("https://www.thehomefront.ai/sell?hf_test=1"), "/sell");
+	assert.equal(pagePathFromUrl("https://www.thehomefront.ai/consultation?offer=seller"), "/consultation");
 	assert.equal(row.journey.gclid, "GCLID-SECRET-99");
 	assert.equal(row.journey.gbraid, "gb");
 	assert.equal(row.journey.wbraid, "wb");
@@ -218,7 +225,7 @@ if (parsed.ok && !parsed.honeypot) {
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfTest: false }), true);
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "preview", hfTest: false }), false);
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "preview", hfTest: true }), false);
-assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfTest: true }), false);
+assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfTest: true }), true);
 assert.equal(shouldWriteHomeValueLead({ vercelEnv: "production", hfDemo: "1", hfTest: false }), false);
 
 const limiter = createRateLimiter();
@@ -494,6 +501,75 @@ async function assertProviders() {
 		},
 	);
 	assert.equal(txLookup.estimate?.mid, 640000);
+
+	const malonyCalls: string[] = [];
+	const malonySuggest = await fetchPropertyRadarSuggestions(
+		"1377 malony st san marcos ca",
+		"radar-key",
+		async (input, init) => {
+			malonyCalls.push(String(input));
+			const body = JSON.parse(String(init?.body || "{}")) as { Criteria?: { name: string; value: string[] }[] };
+			assert.deepEqual(body.Criteria, [{ name: "State", value: ["CA"] }]);
+			const decoded = decodeURIComponent(String(input).replace(/\+/g, " "));
+			if (decoded.includes("Maloney") || decoded.includes("1377 San Marcos")) {
+				return new Response(
+					JSON.stringify({
+						results: [{
+							Label: "1377 MALONEY ST, SAN MARCOS, CA 92069",
+							RadarIDs: ["P161CE70"],
+							Criteria: [
+								{ name: "City", value: ["SAN MARCOS"] },
+								{ name: "State", value: ["CA"] },
+							],
+						}],
+					}),
+					{ status: 200 },
+				);
+			}
+			return new Response(
+				JSON.stringify({
+					results: [
+						{ Label: "123 MALONY ST, PITTSBURG, TX 75686", RadarIDs: ["PD05605E"], Criteria: [{ name: "State", value: ["TX"] }] },
+						{ Label: "MALONY RD, DELAWARE, OH 43015", RadarIDs: ["PB98C8CD"], Criteria: [{ name: "State", value: ["OH"] }] },
+					],
+				}),
+				{ status: 200 },
+			);
+		},
+	);
+	assert.equal(malonySuggest[0]?.address, "1377 Maloney St, San Marcos, CA 92069");
+	assert.equal(malonySuggest[0]?.radarId, "P161CE70");
+	assert.equal(malonySuggest.some((item) => /TX|OH/.test(item.address)), false);
+	assert.equal(malonyCalls.length <= 6, true);
+	assert.equal(malonyCalls.some((url) => decodeURIComponent(url.replace(/\+/g, " ")).includes("Maloney") || decodeURIComponent(url.replace(/\+/g, " ")).includes("1377 San Marcos")), true);
+
+	clearHomeValueLookupCache();
+	const malonyLookup = await fetchPropertyRadarLookup(
+		"1377 malony st san marcos ca",
+		"radar-key",
+		async (input) => {
+			const decoded = decodeURIComponent(String(input).replace(/\+/g, " "));
+			if (String(input).includes("/suggestions/SiteAddress")) {
+				if (decoded.includes("Maloney") || decoded.includes("1377 San Marcos")) {
+					return new Response(
+						JSON.stringify({
+							results: [{ Label: "1377 MALONEY ST, SAN MARCOS, CA 92069", RadarIDs: ["P161CE70"], Criteria: [{ name: "State", value: ["CA"] }, { name: "City", value: ["SAN MARCOS"] }] }],
+						}),
+						{ status: 200 },
+					);
+				}
+				return new Response(
+					JSON.stringify({
+						results: [{ Label: "123 MALONY ST, PITTSBURG, TX 75686", RadarIDs: ["PD05605E"], Criteria: [{ name: "State", value: ["TX"] }] }],
+					}),
+					{ status: 200 },
+				);
+			}
+			assert.equal(String(input).includes("/v1/properties/P161CE70"), true);
+			return new Response(JSON.stringify({ results: [{ AVM: 875000, Beds: 3, Baths: 2, SqFt: 1600 }] }), { status: 200 });
+		},
+	);
+	assert.equal(malonyLookup.estimate?.mid, 875000);
 
 	const source = await import("node:fs").then((fs) => fs.readFileSync(new URL("./homeValue.ts", import.meta.url), "utf8"));
 	assert.equal(source.includes("RENTCAST"), false);

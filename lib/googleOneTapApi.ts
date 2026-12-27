@@ -14,6 +14,7 @@ import {
 import { parseSiteEvent } from "@/lib/siteEvent";
 import type { LeadPayload } from "@/lib/leads";
 import type { LeadAlertInput, LeadAlertMessage, LeadAlertStatus } from "@/lib/leadAlert";
+import { testTrafficFromRequest } from "@/lib/testTraffic";
 
 export type GoogleOneTapLeadResult =
 	| { ok: true; lead?: { lead_phone?: string | null; lead_email?: string | null } | null }
@@ -59,10 +60,14 @@ export async function verifyGoogleIdToken(
 	}
 }
 
-function requestIsHfTest(body: OneTapRequestBody, requestUrl: string): boolean {
+function requestIsHfTest(body: OneTapRequestBody, req: Request): boolean {
 	if (body.hf_test === 1 || body.hf_test === "1" || body.hf_test === true) return true;
 	if (typeof body.page_url === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(body.page_url)) return true;
-	return /(?:^|[?&])hf_test=1(?:&|$)/.test(requestUrl);
+	if (/(?:^|[?&])hf_test=1(?:&|$)/.test(req.url)) return true;
+	return testTrafficFromRequest(req, {
+		hfTest: body.hf_test,
+		pageUrl: typeof body.page_url === "string" ? body.page_url : null,
+	});
 }
 
 async function logCaptureEvent(
@@ -71,7 +76,15 @@ async function logCaptureEvent(
 	insertSiteEvent?: GoogleOneTapDeps["insertSiteEvent"],
 ) {
 	if (!insertSiteEvent) return;
-	if (requestIsHfTest(body, requestUrl)) return;
+	if (
+		body.hf_test === 1 ||
+		body.hf_test === "1" ||
+		body.hf_test === true ||
+		(typeof body.page_url === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(body.page_url)) ||
+		/(?:^|[?&])hf_test=1(?:&|$)/.test(requestUrl)
+	) {
+		return;
+	}
 	const parsed = parseSiteEvent({
 		event_type: ONE_TAP_EVENT_TYPE,
 		path: safePagePath(body.pagePath),
@@ -115,7 +128,8 @@ export async function handleGoogleOneTapRequest(req: Request, deps: GoogleOneTap
 
 	const identity: VerifiedGoogleIdentity = verified.identity;
 	const demo = deps.demoResponse?.(body, req.url) || null;
-	if (demo && !requestIsHfTest(body, req.url)) {
+	const testTraffic = requestIsHfTest(body, req);
+	if (demo && !testTraffic) {
 		return json(200, {
 			ok: true,
 			demo: true,
@@ -127,7 +141,10 @@ export async function handleGoogleOneTapRequest(req: Request, deps: GoogleOneTap
 
 	const pagePath = safePagePath(body.pagePath);
 	const notes = googleOneTapNotes(pagePath);
-	const journey = buildGoogleOneTapJourney({ ...body, pagePath });
+	const journey = {
+		...buildGoogleOneTapJourney({ ...body, pagePath }),
+		...(testTraffic ? { hf_test: "1", is_test: true } : {}),
+	};
 	const result = await deps.createLead({
 		lead_name: identity.name,
 		lead_phone: "",
@@ -150,9 +167,13 @@ export async function handleGoogleOneTapRequest(req: Request, deps: GoogleOneTap
 		lead_phone: savedPhone,
 		lead_email: savedEmail,
 		journey,
-		hf_test: body.hf_test,
+		hf_test: body.hf_test ?? (testTraffic ? "1" : undefined),
 		page_url: typeof body.page_url === "string" ? body.page_url : null,
 		requestUrl: req.url,
+		cookieHeader: req.headers.get("cookie"),
+		userAgent: req.headers.get("user-agent"),
+		host: req.headers.get("x-forwarded-host") || req.headers.get("host"),
+		origin: req.headers.get("origin"),
 	});
 
 	if (plan.status === "queued" && plan.message) {

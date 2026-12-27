@@ -5,6 +5,7 @@ import { findHomeValueAddressLead } from "@/lib/homeValueStore";
 import { createSupabaseLead, LeadPayload, updateSupabaseLead } from "@/lib/leads";
 import { planLeadAlert, scheduleLeadAlert } from "@/lib/leadAlert";
 import { CONTACT_EITHER_MESSAGE, EMAIL_INVALID_MESSAGE, PHONE_INVALID_MESSAGE } from "@/lib/leadContact";
+import { testTrafficFromRequest } from "@/lib/testTraffic";
 
 type LeadBody = LeadPayload & {
 	company?: unknown;
@@ -28,14 +29,31 @@ function json(status: number, payload: unknown) {
 	});
 }
 
-function leadIsHfTest(body: LeadBody, requestUrl: string): boolean {
+function leadAddress(body: LeadBody): string | null {
+	const journey = body.journey;
+	if (journey && typeof journey === "object") {
+		const record = journey as { property_address?: unknown; address?: unknown };
+		if (typeof record.property_address === "string") return record.property_address;
+		if (typeof record.address === "string") return record.address;
+	}
+	return null;
+}
+
+function leadIsHfTest(body: LeadBody, req: Request): boolean {
 	if (body.hf_test === 1 || body.hf_test === "1" || body.hf_test === true) return true;
 	if (typeof body.page_url === "string" && /(?:^|[?&])hf_test=1(?:&|$)/.test(body.page_url)) return true;
-	if (/(?:^|[?&])hf_test=1(?:&|$)/.test(requestUrl)) return true;
+	if (/(?:^|[?&])hf_test=1(?:&|$)/.test(req.url)) return true;
 	const journey = body.journey;
-	if (!journey || typeof journey !== "object") return false;
-	const flag = (journey as { hf_test?: unknown }).hf_test;
-	return flag === 1 || flag === "1" || flag === true;
+	if (journey && typeof journey === "object") {
+		const flag = (journey as { hf_test?: unknown; is_test?: unknown }).hf_test;
+		if (flag === 1 || flag === "1" || flag === true) return true;
+		if ((journey as { is_test?: unknown }).is_test === true) return true;
+	}
+	return testTrafficFromRequest(req, {
+		hfTest: body.hf_test,
+		pageUrl: typeof body.page_url === "string" ? body.page_url : null,
+		address: leadAddress(body),
+	});
 }
 
 export async function POST(req: Request) {
@@ -43,7 +61,8 @@ export async function POST(req: Request) {
 		const body = (await req.json()) as LeadBody;
 		const demo = demoWriteResponse();
 		// Preview stays in demo for normal leads. hf_test=1 still writes so a test lead can be checked, and the alert stays suppressed.
-		if (demo && !leadIsHfTest(body, req.url)) return demo;
+		const testTraffic = leadIsHfTest(body, req);
+		if (demo && !testTraffic) return demo;
 
 		if (typeof body.company === "string" && body.company.trim()) {
 			console.error("[Lead API] ignored reason=spam_field");
@@ -52,6 +71,9 @@ export async function POST(req: Request) {
 
 		const smsConsent = body.sms_consent === true;
 		let journey = journeyWithConsent(body.journey, smsConsent);
+		if (testTraffic) {
+			journey = { ...journey, hf_test: "1", is_test: true };
+		}
 		const linked = await enrichExistingHomeValueLead(body, journey);
 		if (linked) journey = linked.journey;
 		const payload = {
@@ -128,6 +150,11 @@ function finishLead(
 		hf_test: body.hf_test,
 		page_url: typeof body.page_url === "string" ? body.page_url : null,
 		requestUrl: req.url,
+		cookieHeader: req.headers.get("cookie"),
+		userAgent: req.headers.get("user-agent"),
+		host: req.headers.get("x-forwarded-host") || req.headers.get("host"),
+		origin: req.headers.get("origin"),
+		address: leadAddress(body),
 	});
 	if (plan.status === "queued" && plan.message) {
 		scheduleLeadAlert(plan.message, after);

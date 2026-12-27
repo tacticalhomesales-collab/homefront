@@ -68,6 +68,19 @@ assert.equal(exit.session_id, visit);
 assert.equal(exit.time_on_page_seconds, 12);
 assert.equal(exit.scroll_depth, 75);
 
+const estimateFailed = funnelMetadata({
+	eventType: "estimate_failed",
+	search: "?offer=seller",
+	sessionId: visit,
+	width: 390,
+	userAgent: "Mozilla/5.0",
+	details: { error: "lookup" },
+});
+assert.equal(estimateFailed.session_id, visit);
+assert.equal(estimateFailed.offer, "seller");
+assert.equal(estimateFailed.error, "lookup");
+assert.equal("address" in estimateFailed, false);
+
 const memory = new Map<string, string>();
 const storage = {
 	getItem: (key: string) => memory.get(key) ?? null,

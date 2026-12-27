@@ -9,6 +9,7 @@ import MarketingPage from "@/components/site/MarketingPage";
 import NavyPageClass from "@/components/site/NavyPageClass";
 import SellerTextLanding from "@/components/site/SellerTextLanding";
 import { BUYER_META_DESCRIPTION, BUYER_PAGE_TITLE, buyerPageHeadline } from "@/lib/buyerLanding";
+import { buyerVideoAssets } from "@/lib/buyerVideoReady";
 import { pcsPageHeadline, PCS_META_DESCRIPTION, PCS_PAGE_TITLE } from "@/lib/pcsLanding";
 import { sellerPageHeadline, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE } from "@/lib/sellerLanding";
 import { visitorLocationFromHeaders } from "@/lib/visitorLocation";
@@ -67,10 +68,18 @@ export default async function ConsultationPage({ searchParams }: {
   const requested = params.offer;
   const offer = requested === "buyer" || requested === "seller" || requested === "pcs" ? requested : "general";
   if (offer === "buyer") {
+    const video = buyerVideoAssets();
     return (
       <>
         <ContactTrackingReady />
-        <BuyerTextLanding headline={buyerPageHeadline(params.area, params.utm_term, params.kw)} />
+        <BuyerTextLanding
+          headline={buyerPageHeadline(params.area, params.utm_term, params.kw)}
+          videoReady={video.ready}
+          videoSrc={video.src}
+          videoPoster={video.poster}
+          videoPosterWidth={video.posterWidth}
+          videoPosterHeight={video.posterHeight}
+        />
       </>
     );
   }

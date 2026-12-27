@@ -113,6 +113,9 @@ assert.deepEqual(splitReportAddress("1234 Sample Ridge Way, Fallbrook, CA (TEST)
 assert.deepEqual(splitReportAddress("123 Test St"), { street: "123 Test St", locality: "" });
 assert.equal(isPrivateReportPath("/report/abc"), true);
 assert.equal(isPrivateReportPath("/report"), true);
+assert.equal(isPrivateReportPath("/r/fZUW4x_n"), true);
+assert.equal(isPrivateReportPath("/r"), true);
+assert.equal(isPrivateReportPath("/reviews"), false);
 assert.equal(isPrivateReportPath("/sell"), false);
 
 const sql = readFileSync(
@@ -135,6 +138,9 @@ assert.equal(reportPage.includes("ReportEngagementTracker"), true);
 assert.equal(reportPage.includes("Download PDF"), true);
 assert.equal(reportPage.includes("/homefront-badge.png"), true);
 assert.equal(reportPage.includes("REPORT_PREPARED_BY"), true);
+assert.equal(reportPage.includes("generateMetadata"), true);
+assert.equal(reportPage.includes("insertReportView"), true);
+assert.equal(reportPage.includes("reportPreviewMetadata"), true);
 assert.equal(reportPage.includes("Your Market Analysis"), false);
 assert.equal(reportPage.includes("<footer"), true);
 

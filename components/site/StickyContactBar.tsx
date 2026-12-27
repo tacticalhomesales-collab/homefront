@@ -22,7 +22,7 @@ function readFocusedControl(): boolean {
  */
 export default function StickyContactBar() {
 	const pathname = usePathname() || "/";
-	const quiet = pathname === "/chat" || pathname.startsWith("/chat/") || pathname === "/report" || pathname.startsWith("/report/");
+	const quiet = pathname === "/chat" || pathname.startsWith("/chat/") || pathname === "/report" || pathname.startsWith("/report/") || pathname === "/r" || pathname.startsWith("/r/");
 	const [offer, setOffer] = useState<SmsOffer>("general");
 	const [hideAdSticky, setHideAdSticky] = useState(false);
 	const [phone, setPhone] = useState(SMS_PHONE);
@@ -41,7 +41,7 @@ export default function StickyContactBar() {
 		const read = () => {
 			if (!alive) return;
 			const offer = new URLSearchParams(window.location.search).get("offer");
-			const hideSticky = pathname === "/consultation" && (offer === "buyer" || offer === "pcs");
+			const hideSticky = pathname === "/buying" || (pathname === "/consultation" && (offer === "buyer" || offer === "pcs"));
 			setHideAdSticky(hideSticky);
 			if (quiet || hideSticky) {
 				setVisible(false);

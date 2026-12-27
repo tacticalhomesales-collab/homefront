@@ -196,7 +196,7 @@ assert.equal(homePage.includes("<HomeHero />"), true);
 assert.equal(homeScreen.indexOf("<SavingsCard") < homeScreen.indexOf("<LocalListingsCarousel"), true);
 assert.equal(homeScreen.indexOf("<LocalListingsCarousel") < homeScreen.indexOf("<TeamSection"), true);
 assert.equal(buyingLanding.includes("LocalListingsCarousel"), true);
-assert.equal(buyingLanding.indexOf("<SavingsCard") < buyingLanding.indexOf("<LocalListingsCarousel"), true);
+assert.equal(buyingLanding.includes('pagePath="/buying"'), true);
 assert.equal(/\bfree\b|no[- ]obligation/i.test(buyingLanding + carousel), false);
 
 assert.equal(visitorLocation.includes("x-vercel-ip-city"), true);
