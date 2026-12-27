@@ -109,7 +109,7 @@ export default function BulkReferralForm() {
                     id={`bulk-name-${idx}`}
                     name={`name-${idx}`}
                     type="text"
-                    autoComplete="name"
+                    autoComplete="off"
                     className="w-full px-2 py-1 rounded bg-white/10 border border-white/15 text-base text-white"
                     placeholder="Name"
                     value={row.name}
@@ -123,7 +123,7 @@ export default function BulkReferralForm() {
                     name={`tel-${idx}`}
                     type="tel"
                     inputMode="tel"
-                    autoComplete="tel"
+                    autoComplete="off"
                     className="w-full px-2 py-1 rounded bg-white/10 border border-white/15 text-base text-white"
                     placeholder="Phone"
                     value={row.phone}

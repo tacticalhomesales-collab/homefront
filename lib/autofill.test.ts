@@ -17,6 +17,8 @@ const qualify = source("../components/site/QualifyFinder.tsx");
 const showing = source("../components/ShowingRequest.tsx");
 const chat = source("../components/ChatPanel.tsx");
 const quickLead = source("../components/site/QuickLeadForm.tsx");
+const referPage = source("../app/refer/page.tsx");
+const bulkRefer = source("../app/refer/BulkReferralForm.tsx");
 
 assert.equal(sellerForm.includes('autoComplete="street-address"'), true);
 assert.equal(sellerForm.includes('name="street-address"'), true);
@@ -56,5 +58,17 @@ assert.equal(showing.includes('autoComplete="street-address"'), true);
 assert.equal(quickLead.includes('autoComplete={seller ? "street-address" : "address-level2"}'), true);
 assert.equal(chat.includes('autoComplete="off"'), true);
 assert.equal(chat.includes("name or phone"), false);
+assert.equal(referPage.includes('autoComplete="name"'), false);
+assert.equal(referPage.includes('autoComplete="tel"'), false);
+assert.equal(referPage.includes('autoComplete="email"'), false);
+assert.equal(referPage.includes('autoComplete="address-level2"'), false);
+assert.equal(referPage.includes('autoComplete="off"'), true);
+assert.equal(referPage.includes('name="name"'), true);
+assert.equal(referPage.includes('name="tel"'), true);
+assert.equal(referPage.includes("text-base"), true);
+assert.equal(bulkRefer.includes('autoComplete="name"'), false);
+assert.equal(bulkRefer.includes('autoComplete="tel"'), false);
+assert.equal(bulkRefer.includes('autoComplete="off"'), true);
+assert.equal(bulkRefer.includes("text-base"), true);
 
 console.log("autofill tests passed");

@@ -151,7 +151,7 @@ export default function ReferPage() {
                   id="name"
                   name="name"
                   type="text"
-                  autoComplete="name"
+                  autoComplete="off"
                   placeholder="John Smith"
                   value={friendName}
                   onChange={(e) => setFriendName(e.target.value)}
@@ -165,7 +165,7 @@ export default function ReferPage() {
                   name="tel"
                   type="tel"
                   inputMode="tel"
-                  autoComplete="tel"
+                  autoComplete="off"
                   placeholder="(555) 123-4567"
                   value={friendPhone}
                   onChange={(e) => setFriendPhone(e.target.value)}
@@ -179,7 +179,7 @@ export default function ReferPage() {
                   name="email"
                   type="email"
                   inputMode="email"
-                  autoComplete="email"
+                  autoComplete="off"
                   placeholder="john@example.com"
                   value={friendEmail}
                   onChange={(e) => setFriendEmail(e.target.value)}
@@ -192,7 +192,7 @@ export default function ReferPage() {
                     id="address-level2"
                     name="address-level2"
                     type="text"
-                    autoComplete="address-level2"
+                    autoComplete="off"
                     placeholder="City, State or Base"
                     value={friendLocation}
                     onChange={(e) => setFriendLocation(e.target.value)}
