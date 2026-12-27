@@ -12,6 +12,7 @@ const STATIC_PATHS = [
 	"",
 	"/about",
 	"/buying",
+	"/selling",
 	"/sell",
 	"/military-va",
 	"/va-assumable-loans",

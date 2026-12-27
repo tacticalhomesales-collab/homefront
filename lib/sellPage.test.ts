@@ -74,7 +74,8 @@ assert.equal(sellerForm.includes("/api/home-value"), true);
 assert.equal(nextConfig.includes('source: "/sell"'), false);
 assert.equal(/\bmortgage\b|\bloan\b|\brate\b|VA loan|contractor|\blien\b|gunnery|gunny|gysgt/i.test(sellLanding + sellerPage), false);
 
-assert.equal(heroActions.includes('href="/sell"'), true);
+assert.equal(heroActions.includes('href="/selling"'), true);
+assert.equal(heroActions.includes('href="/sell"'), false);
 assert.equal(heroActions.includes("Sell with us"), true);
 assert.equal(heroActions.includes("Get your free instant home estimate"), true);
 assert.equal(heroActions.includes('href="/consultation?offer=seller"'), true);

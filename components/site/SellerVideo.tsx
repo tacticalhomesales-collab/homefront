@@ -397,7 +397,7 @@ export default function SellerVideo({
 					</button>
 				) : null}
 				{needsSoundTap && !ended ? (
-					variant === "buyer" ? (
+					compact ? (
 						<BuyerSoundButton muted onClick={() => void onSoundTap()} />
 					) : (
 						<button
@@ -410,7 +410,7 @@ export default function SellerVideo({
 					)
 				) : null}
 				{!needsSoundTap && started && !ended ? (
-					variant === "buyer" ? (
+					compact ? (
 						muted ? <BuyerSoundButton muted onClick={() => void onSoundTap()} /> : null
 					) : (
 						<button

@@ -35,7 +35,7 @@ assert.equal(landingVideo.includes("config.src ?"), true);
 assert.equal(landingVideo.includes("BUYER_VIDEO_METADATA"), true);
 assert.equal(landingVideo.includes('aria-label={muted ? "Turn sound on" : "Mute"}'), true);
 assert.equal(landingVideo.includes("rgba(16,28,46,0.7)"), true);
-assert.equal(landingVideo.includes('variant === "buyer"'), true);
+assert.equal(landingVideo.includes("compact ? ("), true);
 assert.equal(landingVideo.includes("<track"), false);
 assert.equal(landingVideo.includes("text/vtt"), false);
 assert.equal(consultPage.includes("buyerVideoAssets"), true);

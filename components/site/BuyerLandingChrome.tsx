@@ -56,9 +56,9 @@ export function BuyerWhatYouGet({ heading, points }: { heading: string; points: 
 	);
 }
 
-export function BuyerContactButtons({ draft = SMS_DRAFTS.buyer }: { draft?: string }) {
+export function BuyerContactButtons({ draft = SMS_DRAFTS.buyer, offer = "buyer" }: { draft?: string; offer?: "buyer" | "seller" }) {
 	return (
-		<div className="mt-1.5 grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer="buyer" data-sms-body={draft}>
+		<div className="mt-1.5 grid grid-cols-2 gap-2" data-hf-contact-cta="" data-sms-offer={offer} data-sms-body={draft}>
 			<a
 				href={smsHref(draft)}
 				data-hf-cta=""
@@ -91,6 +91,7 @@ export function BuyerLandingShell({
 	videoPoster,
 	videoPosterWidth,
 	videoPosterHeight,
+	video,
 	children,
 	afterForm,
 	terms,
@@ -102,6 +103,7 @@ export function BuyerLandingShell({
 	videoPoster?: string;
 	videoPosterWidth?: number;
 	videoPosterHeight?: number;
+	video?: ReactNode;
 	children: ReactNode;
 	afterForm?: ReactNode;
 	terms?: ReactNode;
@@ -118,13 +120,15 @@ export function BuyerLandingShell({
 				<div className="pb-16">
 					<BuyerHero lineOne={lineOne} lineTwo={lineTwo} />
 					<div className="mt-0.5 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
-						<BuyerVideo
-							ready={videoReady}
-							src={videoSrc}
-							poster={videoPoster}
-							posterWidth={videoPosterWidth}
-							posterHeight={videoPosterHeight}
-						/>
+						{video ?? (
+							<BuyerVideo
+								ready={videoReady}
+								src={videoSrc}
+								poster={videoPoster}
+								posterWidth={videoPosterWidth}
+								posterHeight={videoPosterHeight}
+							/>
+						)}
 						<div className="mt-0.5 md:mt-0">
 							{children}
 							{afterForm}
