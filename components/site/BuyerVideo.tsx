@@ -24,7 +24,6 @@ export default function BuyerVideo({
 	return (
 		<SellerVideo
 			variant="buyer"
-			compact
 			src={ready ? src : ""}
 			poster={poster}
 			posterWidth={posterWidth}
