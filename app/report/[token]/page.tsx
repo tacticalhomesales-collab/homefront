@@ -112,7 +112,7 @@ export default async function ReportPage({
 						href="/"
 						className="ml-auto shrink-0 rounded-full border border-[#38bdf8]/60 bg-[#172840] px-3 py-1.5 text-xs font-semibold text-[#38bdf8] whitespace-nowrap"
 					>
-						HomeFront.ai →
+						Home
 					</Link>
 				</header>
 
