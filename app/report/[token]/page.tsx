@@ -111,8 +111,11 @@ export default async function ReportPage({
 					{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
 					<a
 						href="/"
-						className="ml-auto shrink-0 rounded-full border border-[#38bdf8]/60 bg-[#172840] px-3 py-1.5 text-xs font-semibold text-[#38bdf8] whitespace-nowrap"
+						className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#0284c7] px-3.5 py-2 text-sm font-bold text-white whitespace-nowrap shadow-[0_4px_14px_rgba(2,132,199,0.38)] hover:bg-[#0369a1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 					>
+						<svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="currentColor" aria-hidden="true">
+							<path d="M12 3.15 3.4 10.3a1 1 0 0 0 1.28 1.54L6 10.86V19a1 1 0 0 0 1 1h3.15v-5.1h3.7V20H17a1 1 0 0 0 1-1v-8.14l1.32.98a1 1 0 1 0 1.28-1.54L12 3.15Z" />
+						</svg>
 						Home
 					</a>
 				</header>
