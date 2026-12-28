@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import ReportEngagementTracker from "@/components/report/ReportEngagementTracker";
+import ReportFloatingHome from "@/components/report/ReportFloatingHome";
 import ReportPdfViewer from "@/components/report/ReportPdfViewer";
 import ReportViewBeacon from "@/components/report/ReportViewBeacon";
 import {
@@ -87,7 +88,8 @@ export default async function ReportPage({
 	const address = splitReportAddress(link.property_address);
 
 	return (
-		<main className="min-h-[100dvh] bg-[#101c2e] px-4 pt-4 pb-24 text-white">
+		<main className="min-h-[100dvh] bg-[#101c2e] px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-24 pr-[calc(1rem+env(safe-area-inset-right))] pl-[calc(1rem+env(safe-area-inset-left))] text-white">
+			<ReportFloatingHome street={address.street} locality={address.locality} />
 			<div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
 				<header className="flex items-center gap-2 px-0.5 pb-1 sm:gap-3">
 					{/* Full document navigation leaves the pdf.js viewer without a client-side transition. */}
@@ -101,23 +103,13 @@ export default async function ReportPage({
 							className="h-9 w-9 shrink-0 object-contain"
 						/>
 					</a>
-					<div className="min-w-0 flex-1">
+					<div className="min-w-0 flex-1 pr-28 sm:pr-32">
 						<p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fbbf24]">Market Analysis</p>
 						<h1 className="mt-0.5 break-words text-[21px] font-semibold leading-snug text-white">{address.street}</h1>
 						{address.locality ? (
 							<p className="mt-0.5 break-words text-[13px] leading-snug text-slate-400">{address.locality}</p>
 						) : null}
 					</div>
-					{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-					<a
-						href="/"
-						className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#0284c7] px-3.5 py-2 text-sm font-bold text-white whitespace-nowrap shadow-[0_4px_14px_rgba(2,132,199,0.38)] hover:bg-[#0369a1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-					>
-						<svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="currentColor" aria-hidden="true">
-							<path d="M12 3.15 3.4 10.3a1 1 0 0 0 1.28 1.54L6 10.86V19a1 1 0 0 0 1 1h3.15v-5.1h3.7V20H17a1 1 0 0 0 1-1v-8.14l1.32.98a1 1 0 1 0 1.28-1.54L12 3.15Z" />
-						</svg>
-						Home
-					</a>
 				</header>
 
 				<ReportPdfViewer src={fileSrc} />
