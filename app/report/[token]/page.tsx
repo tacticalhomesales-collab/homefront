@@ -5,7 +5,6 @@ import ReportEngagementTracker from "@/components/report/ReportEngagementTracker
 import ReportPdfViewer from "@/components/report/ReportPdfViewer";
 import ReportViewBeacon from "@/components/report/ReportViewBeacon";
 import {
-	REPORT_PHONE_DISPLAY,
 	REPORT_PHONE_SMS,
 	REPORT_PHONE_TEL,
 	REPORT_PREPARED_BY,
@@ -126,24 +125,6 @@ export default async function ReportPage({
 				>
 					Download PDF
 				</a>
-
-				<section className="rounded-2xl border border-[#2b4568] bg-[#172840] px-4 py-5">
-					<p className="text-base font-semibold text-white">Questions? Call or text {REPORT_PHONE_DISPLAY}</p>
-					<div className="mt-3 grid grid-cols-2 gap-3">
-						<a
-							href={REPORT_PHONE_TEL}
-							className="flex min-h-12 items-center justify-center rounded-full bg-[#fbbf24] px-4 text-base font-bold text-[#101c2e]"
-						>
-							Call
-						</a>
-						<a
-							href={REPORT_PHONE_SMS}
-							className="flex min-h-12 items-center justify-center rounded-full border border-[#38bdf8] px-4 text-base font-bold text-[#38bdf8]"
-						>
-							Text
-						</a>
-					</div>
-				</section>
 
 				<footer className="px-2 pb-3 pt-1">
 					<p className="text-center text-[11px] leading-relaxed text-slate-400">
