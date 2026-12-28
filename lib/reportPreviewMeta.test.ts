@@ -11,9 +11,12 @@ import {
 	reportPreviewTitle,
 } from "./reportPreviewMeta";
 
-assert.equal(reportPreviewTitle("1836 Via Entrada, Fallbrook, CA 92028"), "1836 Via Entrada — Market Analysis");
-assert.equal(reportPreviewTitle("1234 Sample Ridge Way, Fallbrook, CA (TEST)"), "1234 Sample Ridge Way — Market Analysis");
-assert.equal(reportPreviewTitle("28416 Desert Varnish Way, Temecula, CA 92592"), "28416 Desert Varnish Way — Market Analysis");
+assert.equal(reportPreviewTitle("1836 Via Entrada, Fallbrook, CA 92028"), "1836 Via Entrada");
+assert.equal(reportPreviewTitle("1234 Sample Ridge Way, Fallbrook, CA (TEST)"), "1234 Sample Ridge Way");
+assert.equal(reportPreviewTitle("28416 Desert Varnish Way, Temecula, CA 92592"), "28416 Desert Varnish Way");
+assert.equal(reportPreviewTitle("4018 Lonnie St, Riverside, CA 92503"), "4018 Lonnie Street");
+assert.equal(reportPreviewTitle("12 Oak Ct., Fallbrook, CA"), "12 Oak Court");
+assert.equal(reportPreviewTitle("55 Main Ave, Vista, CA"), "55 Main Avenue");
 assert.equal(reportPreviewTitle(""), "Your Market Analysis");
 assert.equal(reportPreviewTitle(null), "Your Market Analysis");
 assert.equal(reportPreviewOrigin("www.thehomefront.ai", "https"), "https://www.thehomefront.ai");
@@ -25,9 +28,9 @@ const meta = reportPreviewMetadata({
 	propertyAddress: "1234 Sample Ridge Way, Fallbrook, CA (TEST)",
 	origin: "https://www.thehomefront.ai",
 });
-assert.equal(meta.title, "1234 Sample Ridge Way — Market Analysis");
+assert.equal(meta.title, "1234 Sample Ridge Way");
 assert.equal(meta.description, REPORT_PREVIEW_DESCRIPTION);
-assert.equal(meta.openGraph?.title, "1234 Sample Ridge Way — Market Analysis");
+assert.equal(meta.openGraph?.title, "1234 Sample Ridge Way");
 assert.equal(meta.openGraph?.description, REPORT_PREVIEW_DESCRIPTION);
 assert.equal(meta.openGraph?.url, `https://www.thehomefront.ai/report/${token}`);
 assert.equal(meta.twitter && "card" in meta.twitter ? meta.twitter.card : null, "summary_large_image");

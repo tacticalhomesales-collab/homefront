@@ -21,10 +21,25 @@ export const REPORT_PREVIEW_ROBOTS: Metadata["robots"] = {
 	},
 };
 
+const STREET_SUFFIXES: Record<string, string> = {
+	st: "Street", ct: "Court", ln: "Lane", dr: "Drive", ave: "Avenue", av: "Avenue", rd: "Road", blvd: "Boulevard",
+	pl: "Place", cir: "Circle", ter: "Terrace", pkwy: "Parkway", trl: "Trail", hwy: "Highway",
+};
+
+/** Spell out a common abbreviated street suffix at the end of the street line ("4018 Lonnie St" -> "4018 Lonnie Street"). */
+export function expandStreetSuffix(street: string): string {
+	const words = street.trim().split(/\s+/);
+	if (words.length < 2) return street.trim();
+	const last = words[words.length - 1];
+	const full = STREET_SUFFIXES[last.replace(/\.$/, "").toLowerCase()];
+	if (full) words[words.length - 1] = full;
+	return words.join(" ");
+}
+
 export function reportPreviewTitle(propertyAddress: string | null | undefined): string {
 	const street = splitReportAddress(propertyAddress || "").street.trim();
 	if (!street) return REPORT_PREVIEW_FALLBACK_TITLE;
-	return `${street} — Market Analysis`;
+	return expandStreetSuffix(street);
 }
 
 export function reportPreviewOrigin(host: string | null | undefined, proto: string | null | undefined): string {
