@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import ReportEngagementTracker from "@/components/report/ReportEngagementTracker";
-import ReportFloatingHome, { ReportHomeHouseIcon } from "@/components/report/ReportFloatingHome";
+import ReportFloatingHome from "@/components/report/ReportFloatingHome";
 import ReportPdfViewer from "@/components/report/ReportPdfViewer";
 import ReportViewBeacon from "@/components/report/ReportViewBeacon";
 import {
@@ -119,15 +119,6 @@ export default async function ReportPage({
 					className="flex min-h-14 items-center justify-center rounded-full bg-[#38bdf8] px-5 text-lg font-bold text-[#101c2e]"
 				>
 					Download PDF
-				</a>
-
-				{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-				<a
-					href="/"
-					className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0284c7] px-5 text-base font-bold text-white shadow-[0_4px_14px_rgba(2,132,199,0.38)] ring-1 ring-white/30 hover:bg-[#0369a1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-				>
-					<ReportHomeHouseIcon className="h-5 w-5 shrink-0" />
-					Home
 				</a>
 
 				<footer className="px-2 pb-3 pt-1">

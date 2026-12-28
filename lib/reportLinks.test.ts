@@ -160,15 +160,13 @@ assert.equal(reportPage.includes("from \"next/link\""), false);
 assert.equal(reportPage.includes("<a"), true);
 assert.equal(reportPage.includes('aria-label="HomeFront homepage"'), true);
 assert.equal(reportPage.includes("HomeFront.ai →"), false);
-assert.equal(/>\s*Home\s*</.test(reportPage), true);
 assert.equal(reportPage.includes("ReportFloatingHome"), true);
 assert.equal(reportPage.includes("pr-28"), true);
-assert.equal(reportPage.includes("bg-[#0284c7]"), true);
 assert.equal(reportPage.includes("min-w-0 flex-1"), true);
 assert.equal(reportPage.includes("sticky top-"), false);
 assert.equal(reportPage.includes("safe-area-inset-top"), true);
 assert.equal(reportPage.includes("safe-area-inset-right"), true);
-assert.equal((reportPage.match(/>\s*Home\s*</g) || []).length, 1);
+assert.equal((reportPage.match(/>\s*Home\s*</g) || []).length, 0);
 
 const floatingHome = readFileSync(
 	path.join(path.dirname(fileURLToPath(import.meta.url)), "../components/report/ReportFloatingHome.tsx"),
