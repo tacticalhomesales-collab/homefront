@@ -143,6 +143,20 @@ assert.equal(reportPage.includes("insertReportView"), true);
 assert.equal(reportPage.includes("reportPreviewMetadata"), true);
 assert.equal(reportPage.includes("Your Market Analysis"), false);
 assert.equal(reportPage.includes("<footer"), true);
+assert.equal(reportPage.includes('href="/"'), true);
+assert.equal(reportPage.includes("from \"next/link\""), true);
+assert.equal(reportPage.includes('aria-label="HomeFront homepage"'), true);
+assert.equal(reportPage.includes("HomeFront.ai →"), false);
+assert.equal(/>\s*Home\s*</.test(reportPage), true);
+assert.equal(reportPage.includes("ml-auto shrink-0"), true);
+assert.equal(reportPage.includes("Text us"), true);
+assert.equal(reportPage.includes("REPORT_PHONE_SMS"), true);
+assert.equal(reportPage.includes("REPORT_PHONE_TEL"), true);
+assert.equal(reportPage.includes("fixed inset-x-0 bottom-0 z-30"), true);
+assert.equal(reportPage.includes("pb-24"), true);
+assert.equal(reportPage.includes("ReportViewBeacon"), true);
+assert.equal(reportPage.includes("GetTheAppBar"), false);
+assert.equal(reportPage.includes("metaPixel"), false);
 
 const viewer = readFileSync(
 	path.join(path.dirname(fileURLToPath(import.meta.url)), "../components/report/ReportPdfViewer.tsx"),
