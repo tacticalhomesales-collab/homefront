@@ -9,7 +9,7 @@ const veteran = matchQualify({
 	goal: "buy",
 });
 assert.equal(veteran.some((card) => card.id === "va-education"), true);
-assert.equal(veteran.some((card) => card.id === "veteran-savings"), true);
+assert.equal(veteran.some((card) => card.id === "veteran-savings"), false);
 assert.equal(veteran.some((card) => card.id === "first-time"), true);
 assert.equal(veteran.some((card) => card.id === "city"), true);
 assert.equal(veteran.some((card) => /calhfa|down payment assistance/i.test(card.title + card.body)), false);

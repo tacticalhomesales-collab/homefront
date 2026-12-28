@@ -44,11 +44,6 @@ export function matchQualify(answers: QualifyAnswers): QualifyCard[] {
 			href: "/va-homebuying-north-county",
 			hrefLabel: "Read the VA homebuying guide",
 		});
-		cards.push({
-			id: "veteran-savings",
-			title: "Veteran & First Responder Savings",
-			body: "Save up to $10,000 at closing, as a credit when you buy or a lower listing fee when you sell. Savings equal 1% of the purchase or sale price, up to $10,000 (homes priced up to $1,000,000). Commissions are negotiable and not set by law. Buyer credits are subject to lender guidelines. California only. Ask us for details.",
-		});
 	}
 	if (buying && (answers.firstTime === "yes" || answers.firstTime === "unsure")) {
 		cards.push({

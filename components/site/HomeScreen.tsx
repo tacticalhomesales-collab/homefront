@@ -9,7 +9,6 @@ import { isMarketReportCity, type VisitorLocation } from "@/lib/visitorLocation"
 import { BriefIcon, ChartIcon, IconBadge, KeyHomeIcon, TrendIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
-import SavingsCard from "./SavingsCard";
 import TeamSection from "./TeamSection";
 
 const HOME_TEAM = ["kienan", "leo", "levi", "michael", "krista"] as const;
@@ -77,9 +76,6 @@ export default function HomeScreen({
 						</ul>
 						<p className="mt-3 text-sm font-bold text-[#38bdf8]">See the full market update →</p>
 					</Link>
-				</Reveal>
-				<Reveal className="mt-10 md:mt-16">
-					<SavingsCard />
 				</Reveal>
 				<Reveal className="mt-10 md:mt-16">
 					<TeamSection founderCredentials={founderCredentials} notes={HOME_TEAM_NOTES} onNavy memberIds={HOME_TEAM} showTeamLink={false} />
