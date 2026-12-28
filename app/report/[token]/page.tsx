@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReportEngagementTracker from "@/components/report/ReportEngagementTracker";
 import ReportPdfViewer from "@/components/report/ReportPdfViewer";
@@ -88,23 +89,31 @@ export default async function ReportPage({
 	const address = splitReportAddress(link.property_address);
 
 	return (
-		<main className="min-h-[100dvh] bg-[#101c2e] px-4 py-4 text-white">
+		<main className="min-h-[100dvh] bg-[#101c2e] px-4 pt-4 pb-24 text-white">
 			<div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
-				<header className="flex items-center gap-3 px-0.5 pb-1">
-					<img
-						src="/homefront-badge.png"
-						alt="HomeFront"
-						width={40}
-						height={36}
-						className="h-9 w-9 shrink-0 object-contain"
-					/>
-					<div className="min-w-0">
+				<header className="flex items-center gap-2 px-0.5 pb-1 sm:gap-3">
+					<Link href="/" aria-label="HomeFront homepage" className="shrink-0">
+						<img
+							src="/homefront-badge.png"
+							alt="HomeFront"
+							width={40}
+							height={36}
+							className="h-9 w-9 shrink-0 object-contain"
+						/>
+					</Link>
+					<div className="min-w-0 flex-1">
 						<p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fbbf24]">Market Analysis</p>
-						<h1 className="mt-0.5 text-[21px] font-semibold leading-snug text-white">{address.street}</h1>
+						<h1 className="mt-0.5 break-words text-[21px] font-semibold leading-snug text-white">{address.street}</h1>
 						{address.locality ? (
-							<p className="mt-0.5 whitespace-nowrap text-[13px] leading-snug text-slate-400">{address.locality}</p>
+							<p className="mt-0.5 break-words text-[13px] leading-snug text-slate-400">{address.locality}</p>
 						) : null}
 					</div>
+					<Link
+						href="/"
+						className="ml-auto shrink-0 rounded-full border border-[#38bdf8]/60 bg-[#172840] px-3 py-1.5 text-xs font-semibold text-[#38bdf8] whitespace-nowrap"
+					>
+						HomeFront.ai →
+					</Link>
 				</header>
 
 				<ReportPdfViewer src={fileSrc} />
@@ -149,6 +158,22 @@ export default async function ReportPage({
 			{reportViewId && !isTest && !isBot ? (
 				<ReportEngagementTracker token={token} viewId={reportViewId} isTest={isTest} />
 			) : null}
+			<div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#2b4568] bg-[#101c2e]/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] backdrop-blur">
+				<div className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-3">
+					<a
+						href={REPORT_PHONE_SMS}
+						className="flex min-h-11 items-center justify-center rounded-full bg-[#fbbf24] px-4 text-sm font-bold text-[#101c2e]"
+					>
+						Text us
+					</a>
+					<a
+						href={REPORT_PHONE_TEL}
+						className="flex min-h-11 items-center justify-center rounded-full border border-[#38bdf8] bg-[#172840] px-4 text-sm font-bold text-[#38bdf8]"
+					>
+						Call
+					</a>
+				</div>
+			</div>
 		</main>
 	);
 }
