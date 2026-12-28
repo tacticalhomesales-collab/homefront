@@ -1,20 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { pdfPageCanvasSize } from "@/lib/reportPdfLayout";
 
 type PdfDoc = {
 	numPages: number;
 	getPage: (pageNumber: number) => Promise<PdfPage>;
-	destroy: () => Promise<void>;
+	cleanup: () => Promise<unknown>;
+	loadingTask: { destroy: () => Promise<void> };
 };
 
 type PdfPage = {
 	getViewport: (input: { scale: number }) => { width: number; height: number };
 	render: (input: {
-		canvasContext: CanvasRenderingContext2D;
+		canvas: HTMLCanvasElement;
 		viewport: { width: number; height: number };
 	}) => { promise: Promise<void> };
 };
+
+type LoadingTask = {
+	promise: Promise<PdfDoc>;
+	destroy: () => Promise<void>;
+};
+
+function pageCssWidth(canvas: HTMLCanvasElement, host: HTMLElement): number {
+	const wrapWidth = Math.floor(canvas.parentElement?.clientWidth || 0);
+	if (wrapWidth >= 2) return wrapWidth;
+	const hostWidth = Math.floor(host.clientWidth || 0);
+	return hostWidth >= 2 ? hostWidth : 0;
+}
 
 export default function ReportPdfViewer({ src }: { src: string }) {
 	const hostRef = useRef<HTMLDivElement | null>(null);
@@ -26,31 +40,67 @@ export default function ReportPdfViewer({ src }: { src: string }) {
 		if (!host) return;
 		let cancelled = false;
 		let pdf: PdfDoc | null = null;
-		const rendered = new Set<number>();
+		let loadingTask: LoadingTask | null = null;
+		const renderedWidth = new Map<number, number>();
 		const rendering = new Set<number>();
+		let lastHostWidth = 0;
+
+		const releasePdf = () => {
+			const doc = pdf;
+			const task = loadingTask;
+			pdf = null;
+			loadingTask = null;
+			try {
+				void doc?.cleanup();
+			} catch {
+				// Unmount must not throw if pdf.js is already torn down.
+			}
+			try {
+				void task?.destroy();
+			} catch {
+				// pdf.js 6 documents have no destroy(); the loading task does.
+			}
+		};
 
 		const renderPage = async (pageNumber: number, canvas: HTMLCanvasElement) => {
-			if (!pdf || cancelled || rendered.has(pageNumber) || rendering.has(pageNumber)) return;
+			if (!pdf || cancelled || rendering.has(pageNumber)) return;
+			const cssWidth = pageCssWidth(canvas, host);
+			if (cssWidth < 2) return;
+			if (renderedWidth.get(pageNumber) === cssWidth) return;
 			rendering.add(pageNumber);
 			try {
 				const page = await pdf.getPage(pageNumber);
 				if (cancelled) return;
-				const cssWidth = Math.max(1, Math.floor(canvas.parentElement?.clientWidth || host.clientWidth || 320));
+				const laidOutWidth = pageCssWidth(canvas, host);
+				if (laidOutWidth < 2) return;
 				const base = page.getViewport({ scale: 1 });
-				const outputScale = Math.min(window.devicePixelRatio || 1, 2);
-				const viewport = page.getViewport({ scale: (cssWidth / base.width) * outputScale });
-				canvas.width = Math.floor(viewport.width);
-				canvas.height = Math.floor(viewport.height);
-				canvas.style.width = `${cssWidth}px`;
-				canvas.style.height = `${Math.floor(viewport.height / outputScale)}px`;
-				const context = canvas.getContext("2d", { alpha: false });
-				if (!context) throw new Error("canvas");
-				await page.render({ canvasContext: context, viewport }).promise;
-				if (!cancelled) rendered.add(pageNumber);
+				const metrics = pdfPageCanvasSize({
+					cssWidth: laidOutWidth,
+					pageWidth: base.width,
+					pageHeight: base.height,
+					devicePixelRatio: window.devicePixelRatio || 1,
+				});
+				const viewport = page.getViewport({ scale: metrics.scale });
+				canvas.width = Math.max(1, Math.floor(viewport.width));
+				canvas.height = Math.max(1, Math.floor(viewport.height));
+				canvas.style.width = "100%";
+				canvas.style.height = "auto";
+				if (!canvas.getContext("2d", { alpha: false })) throw new Error("canvas");
+				await page.render({ canvas, viewport }).promise;
+				if (!cancelled) renderedWidth.set(pageNumber, laidOutWidth);
 			} catch (error) {
 				console.error("[report-pdf] page render failed", error instanceof Error ? error.name : "Error");
 			} finally {
 				rendering.delete(pageNumber);
+			}
+		};
+
+		const renderVisiblePages = () => {
+			if (!pdf || cancelled) return;
+			for (const wrap of host.querySelectorAll<HTMLElement>("[data-page]")) {
+				const canvas = wrap.querySelector("canvas");
+				const pageNumber = Number(wrap.dataset.page || "0");
+				if (canvas && pageNumber) void renderPage(pageNumber, canvas);
 			}
 		};
 
@@ -66,6 +116,15 @@ export default function ReportPdfViewer({ src }: { src: string }) {
 			{ rootMargin: "600px 0px" },
 		);
 
+		const resizeObserver = new ResizeObserver(() => {
+			const width = Math.floor(host.clientWidth || 0);
+			if (width < 2 || width === lastHostWidth) return;
+			lastHostWidth = width;
+			renderedWidth.clear();
+			renderVisiblePages();
+		});
+		resizeObserver.observe(host);
+
 		(async () => {
 			try {
 				const pdfjs = await import("pdfjs-dist");
@@ -73,17 +132,17 @@ export default function ReportPdfViewer({ src }: { src: string }) {
 				const response = await fetch(src, { credentials: "same-origin", cache: "no-store" });
 				if (!response.ok) throw new Error("pdf");
 				const data = new Uint8Array(await response.arrayBuffer());
-				const loadingTask = pdfjs.getDocument({
+				loadingTask = pdfjs.getDocument({
 					data,
 					cMapUrl: "/pdfjs/cmaps/",
 					cMapPacked: true,
 					standardFontDataUrl: "/pdfjs/standard_fonts/",
 					wasmUrl: "/pdfjs/wasm/",
 					iccUrl: "/pdfjs/iccs/",
-				});
-				pdf = (await loadingTask.promise) as unknown as PdfDoc;
+				}) as unknown as LoadingTask;
+				pdf = await loadingTask.promise;
 				if (cancelled) {
-					await pdf.destroy();
+					releasePdf();
 					return;
 				}
 				host.replaceChildren();
@@ -104,8 +163,11 @@ export default function ReportPdfViewer({ src }: { src: string }) {
 				}
 				setPageCount(pdf.numPages);
 				setStatus("ready");
-				const first = host.querySelector("canvas");
-				if (first) void renderPage(1, first);
+				requestAnimationFrame(() => {
+					requestAnimationFrame(() => {
+						renderVisiblePages();
+					});
+				});
 			} catch (error) {
 				console.error("[report-pdf] load failed", error instanceof Error ? error.name : "Error");
 				if (!cancelled) setStatus("error");
@@ -115,7 +177,8 @@ export default function ReportPdfViewer({ src }: { src: string }) {
 		return () => {
 			cancelled = true;
 			observer.disconnect();
-			void pdf?.destroy();
+			resizeObserver.disconnect();
+			releasePdf();
 		};
 	}, [src]);
 

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReportEngagementTracker from "@/components/report/ReportEngagementTracker";
 import ReportPdfViewer from "@/components/report/ReportPdfViewer";
@@ -92,7 +91,9 @@ export default async function ReportPage({
 		<main className="min-h-[100dvh] bg-[#101c2e] px-4 pt-4 pb-24 text-white">
 			<div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
 				<header className="flex items-center gap-2 px-0.5 pb-1 sm:gap-3">
-					<Link href="/" aria-label="HomeFront homepage" className="shrink-0">
+					{/* Full document navigation leaves the pdf.js viewer without a client-side transition. */}
+					{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+					<a href="/" aria-label="HomeFront homepage" className="shrink-0">
 						<img
 							src="/homefront-badge.png"
 							alt="HomeFront"
@@ -100,7 +101,7 @@ export default async function ReportPage({
 							height={36}
 							className="h-9 w-9 shrink-0 object-contain"
 						/>
-					</Link>
+					</a>
 					<div className="min-w-0 flex-1">
 						<p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fbbf24]">Market Analysis</p>
 						<h1 className="mt-0.5 break-words text-[21px] font-semibold leading-snug text-white">{address.street}</h1>
@@ -108,12 +109,13 @@ export default async function ReportPage({
 							<p className="mt-0.5 break-words text-[13px] leading-snug text-slate-400">{address.locality}</p>
 						) : null}
 					</div>
-					<Link
+					{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+					<a
 						href="/"
 						className="ml-auto shrink-0 rounded-full border border-[#38bdf8]/60 bg-[#172840] px-3 py-1.5 text-xs font-semibold text-[#38bdf8] whitespace-nowrap"
 					>
 						Home
-					</Link>
+					</a>
 				</header>
 
 				<ReportPdfViewer src={fileSrc} />
