@@ -161,11 +161,30 @@ assert.equal(reportPage.includes("<a"), true);
 assert.equal(reportPage.includes('aria-label="HomeFront homepage"'), true);
 assert.equal(reportPage.includes("HomeFront.ai →"), false);
 assert.equal(/>\s*Home\s*</.test(reportPage), true);
-assert.equal(reportPage.includes("ml-auto inline-flex min-h-10 shrink-0"), true);
+assert.equal(reportPage.includes("ReportFloatingHome"), true);
+assert.equal(reportPage.includes("pr-28"), true);
 assert.equal(reportPage.includes("bg-[#0284c7]"), true);
-assert.equal(reportPage.includes('fill="currentColor"'), true);
 assert.equal(reportPage.includes("min-w-0 flex-1"), true);
 assert.equal(reportPage.includes("sticky top-"), false);
+assert.equal(reportPage.includes("safe-area-inset-top"), true);
+assert.equal(reportPage.includes("safe-area-inset-right"), true);
+assert.equal((reportPage.match(/>\s*Home\s*</g) || []).length, 1);
+
+const floatingHome = readFileSync(
+	path.join(path.dirname(fileURLToPath(import.meta.url)), "../components/report/ReportFloatingHome.tsx"),
+	"utf8",
+);
+assert.equal(floatingHome.includes('href="/"'), true);
+assert.equal(floatingHome.includes("pointer-events-none"), true);
+assert.equal(floatingHome.includes("pointer-events-auto"), true);
+assert.equal(floatingHome.includes("fixed inset-x-0 top-0 z-30"), true);
+assert.equal(floatingHome.includes("max-w-3xl"), true);
+assert.equal(floatingHome.includes("safe-area-inset-top"), true);
+assert.equal(floatingHome.includes("safe-area-inset-right"), true);
+assert.equal(floatingHome.includes("bg-[#0284c7]"), true);
+assert.equal(floatingHome.includes('fill="currentColor"'), true);
+assert.equal(floatingHome.includes("ml-auto"), true);
+assert.equal(/>\s*Home\s*</.test(floatingHome), true);
 assert.equal(reportPage.includes("Text us"), true);
 assert.equal(reportPage.includes("REPORT_PHONE_SMS"), true);
 assert.equal(reportPage.includes("REPORT_PHONE_TEL"), true);
