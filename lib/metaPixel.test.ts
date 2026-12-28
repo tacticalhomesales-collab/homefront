@@ -77,6 +77,7 @@ assert.equal(remembered.queue.length, 0);
 assert.equal(remembered.fbq, undefined);
 
 assert.equal(snippet.includes('path === "/report"'), true);
+assert.equal(snippet.includes('path === "/market-analysis"'), true);
 
 const live = runSnippet("?offer=buyer", {});
 assert.equal(live.created.length, 1);

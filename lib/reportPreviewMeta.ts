@@ -24,7 +24,7 @@ export const REPORT_PREVIEW_ROBOTS: Metadata["robots"] = {
 export function reportPreviewTitle(propertyAddress: string | null | undefined): string {
 	const street = splitReportAddress(propertyAddress || "").street.trim();
 	if (!street) return REPORT_PREVIEW_FALLBACK_TITLE;
-	return `${street} · Your Market Analysis`;
+	return `Market Analysis — ${street}`;
 }
 
 export function reportPreviewOrigin(host: string | null | undefined, proto: string | null | undefined): string {

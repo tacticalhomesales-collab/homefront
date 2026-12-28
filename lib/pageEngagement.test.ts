@@ -25,11 +25,15 @@ assert.equal(isInternalTrackingPath("/blog/fallbrook-vs-bonsall-real-estate-guid
 assert.equal(isInternalTrackingPath("/market-report"), false);
 assert.equal(isInternalTrackingPath("/report/abc"), true);
 assert.equal(isInternalTrackingPath("/r/fZUW4x_n"), true);
+assert.equal(isInternalTrackingPath("/market-analysis/W66RZMAS"), true);
+assert.equal(isInternalTrackingPath("/market-analysis"), true);
+assert.equal(isInternalTrackingPath("/market-report"), false);
 assert.equal(shouldTrackPublicPage("/consultation"), true);
 assert.equal(shouldTrackPublicPage("/admin"), false);
 assert.equal(shouldTrackPublicPage("/api/event"), false);
 assert.equal(shouldTrackPublicPage("/report/abc"), false);
 assert.equal(shouldTrackPublicPage("/r/fZUW4x_n"), false);
+assert.equal(shouldTrackPublicPage("/market-analysis/W66RZMAS"), false);
 
 assert.equal(pageViewKey("/buying", "?utm_term=fallbrook+real+estate"), "/buying|utm_term=fallbrook+real+estate");
 assert.equal(pageViewKey("/buying", "utm_source=google"), "/buying|utm_source=google");

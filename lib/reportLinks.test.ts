@@ -115,8 +115,20 @@ assert.equal(isPrivateReportPath("/report/abc"), true);
 assert.equal(isPrivateReportPath("/report"), true);
 assert.equal(isPrivateReportPath("/r/fZUW4x_n"), true);
 assert.equal(isPrivateReportPath("/r"), true);
+assert.equal(isPrivateReportPath("/market-analysis/W66RZMAS"), true);
+assert.equal(isPrivateReportPath("/market-analysis"), true);
+assert.equal(isPrivateReportPath("/market-analysis/"), true);
+assert.equal(isPrivateReportPath("/market-report"), false);
 assert.equal(isPrivateReportPath("/reviews"), false);
 assert.equal(isPrivateReportPath("/sell"), false);
+
+const robots = readFileSync(
+	path.join(path.dirname(fileURLToPath(import.meta.url)), "../app/robots.ts"),
+	"utf8",
+);
+assert.equal(robots.includes('"/r/"'), true);
+assert.equal(robots.includes('"/market-analysis"'), true);
+assert.equal(robots.includes('"/market-analysis/"'), true);
 
 const sql = readFileSync(
 	path.join(path.dirname(fileURLToPath(import.meta.url)), "../supabase/migrations/20261223230000_create_report_links.sql"),

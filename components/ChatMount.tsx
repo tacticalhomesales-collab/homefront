@@ -21,7 +21,7 @@ export default function ChatMount() {
 		const start = () => {
 			if (!alive) return;
 			const path = window.location.pathname;
-			if (path === "/report" || path.startsWith("/report/") || path === "/r" || path.startsWith("/r/")) return;
+			if (path === "/report" || path.startsWith("/report/") || path === "/r" || path.startsWith("/r/") || path === "/market-analysis" || path.startsWith("/market-analysis/")) return;
 			if (started) {
 				if (win.__hfChatWanted && win.__hfChatOpen) win.__hfChatOpen();
 				return;

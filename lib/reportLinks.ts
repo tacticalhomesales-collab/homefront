@@ -149,7 +149,14 @@ export function splitReportAddress(address: string): { street: string; locality:
 
 export function isPrivateReportPath(pathname: string): boolean {
 	const path = (pathname.split("?")[0] || "").split("#")[0] || "";
-	return path === "/report" || path.startsWith("/report/") || path === "/r" || path.startsWith("/r/");
+	return (
+		path === "/report" ||
+		path.startsWith("/report/") ||
+		path === "/r" ||
+		path.startsWith("/r/") ||
+		path === "/market-analysis" ||
+		path.startsWith("/market-analysis/")
+	);
 }
 
 export function isCountedReportView(input: { source: ReportViewSource; isBot: boolean; isTest: boolean }): boolean {

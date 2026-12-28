@@ -277,6 +277,8 @@ export function isBlockedPartialPath(pathname: string): boolean {
 		path === "/report" ||
 		path.startsWith("/report/") ||
 		path === "/r" ||
-		path.startsWith("/r/")
+		path.startsWith("/r/") ||
+		path === "/market-analysis" ||
+		path.startsWith("/market-analysis/")
 	);
 }
