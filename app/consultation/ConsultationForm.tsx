@@ -97,13 +97,13 @@ export default function ConsultationForm({ offer }: { offer: Offer }) {
     <div>
       <h2 className="text-base font-bold leading-snug">Prefer a callback? Leave your info</h2>
       <form onSubmit={submit} className="mt-2 grid gap-1.5 text-sm font-medium">
-      <label>Your name<input className={field} name="name" autoComplete="name" required maxLength={100} /></label>
-      <label>Phone number<input className={field} name="phone" type="tel" autoComplete="tel" required maxLength={24} /></label>
+      <label>Your name<input className={field} id="name" name="name" type="text" autoComplete="name" required maxLength={100} /></label>
+      <label>Phone number<input className={field} id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={24} /></label>
       {buyer && <>
-        <label>Preferred city or ZIP<input className={field} name="area" required maxLength={80} placeholder="e.g. Fallbrook" /></label>
-        <label>Price range<input className={field} name="budget" required maxLength={60} placeholder="e.g. $650,000–$750,000" /></label>
+        <label>Preferred city or ZIP<input className={field} id="area" name="area" type="text" autoComplete="address-level2" required maxLength={80} placeholder="e.g. Fallbrook" /></label>
+        <label>Price range<input className={field} id="budget" name="budget" type="text" autoComplete="off" required maxLength={60} placeholder="e.g. $650,000–$750,000" /></label>
       </>}
-      {offer === "seller" && <label>Property address, including city or ZIP<input className={field} name="property_address" required maxLength={200} placeholder="Street address, unit if applicable, city or ZIP" /></label>}
+      {offer === "seller" && <label>Property address, including city or ZIP<input className={field} id="property_address" name="property_address" type="text" autoComplete="street-address" required maxLength={200} placeholder="Street address, unit if applicable, city or ZIP" /></label>}
       {!specific && <label>What would you like help with?
         <select className={field} name="interest" required defaultValue="">
           <option disabled value="">Choose one</option><option value="buyer">Buying</option><option value="seller">Selling</option><option value="both">Both</option>

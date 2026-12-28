@@ -154,6 +154,9 @@ function VaAssumableForm() {
 			<label className="mt-1 block text-[13px] font-bold leading-tight">
 				Name
 				<input
+					id="name"
+					name="name"
+					type="text"
 					className={field}
 					value={name}
 					onChange={(event) => {
@@ -169,6 +172,9 @@ function VaAssumableForm() {
 			<label className="mt-1 block text-[13px] font-bold leading-tight">
 				Mobile phone
 				<input
+					id="tel"
+					name="tel"
+					type="tel"
 					className={field}
 					value={phone}
 					onChange={(event) => {
@@ -185,6 +191,8 @@ function VaAssumableForm() {
 			<label className="mt-1 block text-[13px] font-bold leading-tight">
 				Email, optional
 				<input
+					id="email"
+					name="email"
 					className={field}
 					value={email}
 					onChange={(event) => setEmail(event.target.value)}

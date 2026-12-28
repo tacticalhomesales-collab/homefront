@@ -193,7 +193,8 @@ assert.equal(carousel.indexOf('id="listing-lead-consent"') < carousel.indexOf('{
 assert.equal(homeHero.includes("/photos/team-four.jpg"), true);
 assert.equal(homeHero.includes("LocalListingsCarousel"), false);
 assert.equal(homePage.includes("<HomeHero />"), true);
-assert.equal(homeScreen.indexOf("<SavingsCard") < homeScreen.indexOf("<LocalListingsCarousel"), true);
+assert.equal(homeScreen.includes("SavingsCard"), false);
+assert.equal(homeScreen.indexOf("See the full market update") < homeScreen.indexOf("<LocalListingsCarousel"), true);
 assert.equal(homeScreen.indexOf("<LocalListingsCarousel") < homeScreen.indexOf("<TeamSection"), true);
 assert.equal(buyingLanding.includes("LocalListingsCarousel"), true);
 assert.equal(buyingLanding.includes('pagePath="/buying"'), true);

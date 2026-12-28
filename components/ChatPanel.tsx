@@ -254,6 +254,8 @@ export default function ChatPanel({ onClose, onSeen }: ChatPanelProps) {
 				</label>
 				<textarea
 					id="hf-chat-draft"
+					name="message"
+					autoComplete="off"
 					value={draft}
 					onChange={(event) => setDraft(event.target.value)}
 					onKeyDown={(event) => {

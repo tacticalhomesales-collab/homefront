@@ -227,8 +227,10 @@ export default function ShowingRequest({
 						<label>
 							First name
 							<input
+								id="given-name"
 								className={field}
 								name="first_name"
+								type="text"
 								autoComplete="given-name"
 								maxLength={80}
 								value={firstName}
@@ -238,6 +240,7 @@ export default function ShowingRequest({
 						<label>
 							Mobile phone
 							<input
+								id="tel"
 								className={field}
 								name="phone"
 								type="tel"
@@ -251,8 +254,11 @@ export default function ShowingRequest({
 						<label>
 							Which home or neighborhood?
 							<input
+								id="neighborhood"
 								className={field}
 								name="neighborhood"
+								type="text"
+								autoComplete="street-address"
 								maxLength={120}
 								value={neighborhood}
 								onChange={(event) => setNeighborhood(event.target.value)}

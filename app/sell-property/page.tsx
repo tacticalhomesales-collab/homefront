@@ -102,22 +102,32 @@ export default function SellPropertyPage() {
 
         {/* Step 1: Location Input */}
         {step === 1 && (
-          <div className="mt-3 relative z-50">
+          <form
+            className="mt-3 relative z-50"
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSubmitLocation();
+            }}
+          >
             <div className="w-[calc(100%+2.5rem)] -mx-5">
+              <label className="block">
+                <span className="sr-only">City or ZIP Code</span>
               <input
+                id="postal-code"
+                name="postal-code"
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && onSubmitLocation()}
+                autoComplete="postal-code"
                 placeholder="City or ZIP Code"
                 className="w-full rounded-2xl px-4 py-3 border border-white/15 bg-white/10 text-white text-[17px] font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
               />
+              </label>
             </div>
             <div className="mt-3 w-[calc(100%+2.5rem)] -mx-5">
               <button
-                type="button"
+                type="submit"
                 disabled={!location.trim() || pressed}
-                onClick={onSubmitLocation}
                 className={[
                   "cursor-pointer pointer-events-auto block w-full py-2.5 rounded-xl text-[15px] font-extrabold transition active:scale-[0.99] select-none touch-manipulation focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30",
                   !location.trim() || pressed
@@ -128,7 +138,7 @@ export default function SellPropertyPage() {
                 Next
               </button>
             </div>
-          </div>
+          </form>
         )}
 
         {/* Step 2: Property Type */}

@@ -63,28 +63,45 @@ export default function PublicServantOrganizationPage() {
           </p>
         </div>
 
-        <div className="mt-2 relative z-50 space-y-3">
+        <form
+          className="mt-2 relative z-50 space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            goNext();
+          }}
+        >
+          <label className="block">
+            <span className="sr-only">Organization</span>
           <input
+            id="organization"
+            name="organization"
+            type="text"
             value={organization}
             onChange={(e) => setOrganization(e.target.value)}
             inputMode="text"
+            autoComplete="organization"
             placeholder="Organization (e.g., Nonprofit, Community Group)"
-            className="w-full rounded-2xl px-4 py-2.5 border border-white/15 bg-white/10 text-white text-[15px] font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
+            className="w-full rounded-2xl px-4 py-2.5 border border-white/15 bg-white/10 text-white text-base font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
           />
+          </label>
+          <label className="block">
+            <span className="sr-only">Your role</span>
           <input
+            id="organization-title"
+            name="organization-title"
+            type="text"
             value={role}
             onChange={(e) => setRole(e.target.value)}
             inputMode="text"
+            autoComplete="organization-title"
             placeholder="Your role (e.g., Volunteer, Coordinator)"
-            className="w-full rounded-2xl px-4 py-2.5 border border-white/15 bg-white/10 text-white text-[15px] font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
+            className="w-full rounded-2xl px-4 py-2.5 border border-white/15 bg-white/10 text-white text-base font-extrabold placeholder:text-white/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30"
           />
-        </div>
-
+          </label>
         <div className="mt-4 w-full">
           <button
-            type="button"
+            type="submit"
             disabled={!canContinue || pressed}
-            onClick={goNext}
             className={[
               "cursor-pointer pointer-events-auto block w-full py-2.5 rounded-xl text-[15px] font-extrabold transition active:scale-[0.99] select-none touch-manipulation focus:outline-none focus-visible:ring-4 focus-visible:ring-[#ff385c]/30",
               !canContinue || pressed
@@ -97,6 +114,7 @@ export default function PublicServantOrganizationPage() {
             Continue
           </button>
         </div>
+        </form>
 
         <p className="mt-5 text-[11px] text-white/45 text-center">
           Not affiliated with any government agency.

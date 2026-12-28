@@ -10,7 +10,6 @@ import { BriefIcon, ChartIcon, IconBadge, KeyHomeIcon, TrendIcon } from "./HomeI
 import { homeDisplay } from "./homeFont";
 import LocalListingsCarousel from "./LocalListingsCarousel";
 import Reveal from "./Reveal";
-import SavingsCard from "./SavingsCard";
 import TeamSection from "./TeamSection";
 
 const HOME_TEAM = ["kienan", "leo", "levi", "michael", "krista"] as const;
@@ -80,9 +79,6 @@ export default function HomeScreen({
 					</Link>
 				</Reveal>
 				<Reveal className="mt-10 md:mt-16">
-					<SavingsCard />
-				</Reveal>
-				<Reveal>
 					<LocalListingsCarousel pagePath="/" />
 				</Reveal>
 				<Reveal className="mt-10 md:mt-16">
