@@ -9,6 +9,8 @@ export function proxy(request: NextRequest) {
 		path.startsWith("/report/") ||
 		path === "/r" ||
 		path.startsWith("/r/") ||
+		path === "/market-analysis" ||
+		path.startsWith("/market-analysis/") ||
 		path.startsWith("/api/reports/file/")
 	) {
 		response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -17,5 +19,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-	matcher: ["/report", "/report/:path*", "/r", "/r/:path*", "/api/reports/file/:path*"],
+	matcher: ["/report", "/report/:path*", "/r", "/r/:path*", "/market-analysis", "/market-analysis/:path*", "/api/reports/file/:path*"],
 };

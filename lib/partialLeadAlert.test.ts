@@ -57,6 +57,7 @@ assert.equal(shouldCapturePartialPage("/partner/login"), false);
 assert.equal(shouldCapturePartialPage("/chat"), false);
 assert.equal(shouldCapturePartialPage("/report/abc"), false);
 assert.equal(shouldCapturePartialPage("/r/fZUW4x_n"), false);
+assert.equal(shouldCapturePartialPage("/market-analysis/W66RZMAS"), false);
 assert.equal(isSecretPartialField({ type: "password", name: "password" }), true);
 assert.equal(isSecretPartialField({ type: "text", name: "card_number", autocomplete: "cc-number" }), true);
 assert.equal(isSecretPartialField({ type: "tel", name: "phone", autocomplete: "tel" }), false);
