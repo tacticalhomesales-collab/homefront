@@ -17,6 +17,7 @@ import {
 } from "@/lib/reportLinks";
 import { currentReportPreviewOrigin } from "@/lib/reportPreviewOrigin";
 import { reportPreviewMetadata } from "@/lib/reportPreviewMeta";
+import { isOwnerReportViewer } from "@/lib/reportOwner";
 import { getReportLinkByToken, insertReportView } from "@/lib/reportStore";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +67,10 @@ export default async function ReportPage({
 	const referrer = clipHeader(headerStore.get("referer"), 500);
 	const forwarded = headerStore.get("x-forwarded-for");
 	const ip = forwarded?.split(",")[0]?.trim().slice(0, 80) || headerStore.get("x-real-ip")?.trim().slice(0, 80) || null;
-	const isTest = query.hf_test === "1" || urlHasHfTest(referrer);
+	const isTest =
+		query.hf_test === "1" ||
+		urlHasHfTest(referrer) ||
+		isOwnerReportViewer({ cookieHeader: headerStore.get("cookie"), ip });
 	const isBot = isBotUserAgent(userAgent);
 	let reportViewId: string | null = null;
 	try {

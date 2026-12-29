@@ -10,6 +10,7 @@ import {
 	shouldSendReportAlert,
 	urlHasHfTest,
 } from "@/lib/reportLinks";
+import { isOwnerReportViewer } from "@/lib/reportOwner";
 import { testTrafficFromRequest } from "@/lib/testTraffic";
 import { getReportLinkByToken, insertReportView, markReportAlerted, recordCountedView } from "@/lib/reportStore";
 
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
 			urlHasHfTest(typeof body.page_url === "string" ? body.page_url : null) ||
 			urlHasHfTest(request.headers.get("referer")) ||
 			urlHasHfTest(request.url) ||
+			isOwnerReportViewer({ cookieHeader: request.headers.get("cookie"), ip: clientIp(request) }) ||
 			testTrafficFromRequest(request, {
 				hfTest: body.hf_test,
 				pageUrl: typeof body.page_url === "string" ? body.page_url : null,
