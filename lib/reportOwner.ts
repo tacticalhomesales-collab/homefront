@@ -42,15 +42,25 @@ export function isOwnerReportViewer(input: {
 	return ipIsReportOwner(input.ip, parseReportOwnerIps(input.ownerIps ?? process.env.REPORT_OWNER_IPS));
 }
 
-export function reportOwnerOptOutSecret(
-	env: { REPORT_OWNER_OPTOUT_KEY?: string; REPORT_UPLOAD_KEY?: string } = process.env,
-): string {
+type ReportOwnerEnv = {
+	REPORT_OWNER_OPTOUT_KEY?: string;
+	REPORT_UPLOAD_KEY?: string;
+};
+
+function currentOwnerEnv(): ReportOwnerEnv {
+	return {
+		REPORT_OWNER_OPTOUT_KEY: process.env.REPORT_OWNER_OPTOUT_KEY,
+		REPORT_UPLOAD_KEY: process.env.REPORT_UPLOAD_KEY,
+	};
+}
+
+export function reportOwnerOptOutSecret(env: ReportOwnerEnv = currentOwnerEnv()): string {
 	return (env.REPORT_OWNER_OPTOUT_KEY || env.REPORT_UPLOAD_KEY || "").trim();
 }
 
 export function authorizeReportOwnerOptOut(
 	presented: string | null | undefined,
-	env: { REPORT_OWNER_OPTOUT_KEY?: string; REPORT_UPLOAD_KEY?: string } = process.env,
+	env: ReportOwnerEnv = currentOwnerEnv(),
 ): boolean {
 	const expected = reportOwnerOptOutSecret(env);
 	const key = (presented || "").trim();
