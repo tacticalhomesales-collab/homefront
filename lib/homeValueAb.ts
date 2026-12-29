@@ -2,6 +2,7 @@ export const HOME_VALUE_AB_COOKIE = "hf_hv_ab";
 export const HOME_VALUE_AB_QUERY = "hf_hv_ab";
 export const HOME_VALUE_AB_MAX_AGE = 90 * 24 * 60 * 60;
 export const HOME_VALUE_AB_VIEW_FORM = "hv_ab_view";
+export const HOME_VALUE_AB_ADDRESS_FORM = "hv_ab_address";
 export const HOME_VALUE_AB_LEAD_FORM = "hv_ab_lead";
 export const HOME_VALUE_AB_REQUEST_HEADING = "Get your in-depth market analysis";
 

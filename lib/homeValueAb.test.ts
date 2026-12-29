@@ -30,7 +30,9 @@ const form = readFileSync(new URL("../components/site/SellerLeadForm.tsx", impor
 assert.equal(form.includes("homeValueAbShowsEstimate"), true);
 assert.equal(form.includes("HOME_VALUE_AB_REQUEST_HEADING"), true);
 assert.equal(form.includes("HOME_VALUE_AB_VIEW_FORM"), true);
+assert.equal(form.includes("HOME_VALUE_AB_ADDRESS_FORM"), true);
 assert.equal(form.includes("HOME_VALUE_AB_LEAD_FORM"), true);
+assert.equal(form.includes('logSiteEvent("address_captured", { form: HOME_VALUE_AB_ADDRESS_FORM, variant })'), true);
 assert.equal(form.includes("homeValueAbShowsEstimate(variant) && estimate"), true);
 const requestSection = form.split('data-hf-hv-request=""')[1]?.split("</section>")[0] || "";
 assert.equal(requestSection.includes("HOME_VALUE_AB_REQUEST_HEADING"), true);

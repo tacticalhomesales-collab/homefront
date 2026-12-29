@@ -62,6 +62,7 @@ import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation
 import { tapConsentRecord } from "@/lib/tcpaDisclosure";
 import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
 import {
+	HOME_VALUE_AB_ADDRESS_FORM,
 	HOME_VALUE_AB_LEAD_FORM,
 	HOME_VALUE_AB_REQUEST_HEADING,
 	HOME_VALUE_AB_VIEW_FORM,
@@ -298,6 +299,7 @@ export default function SellerLeadForm({
 }) {
 	const sent = useRef(false);
 	const looking = useRef(false);
+	const addressLogged = useRef(false);
 	const addressTimer = useRef<number | null>(null);
 	const sellerTimer = useRef<number | null>(null);
 	const addressIdleTimer = useRef<number | null>(null);
@@ -595,6 +597,10 @@ export default function SellerLeadForm({
 			}
 		}
 		lookupFailedRef.current = false;
+		if (!addressLogged.current) {
+			addressLogged.current = true;
+			logSiteEvent("address_captured", { form: HOME_VALUE_AB_ADDRESS_FORM, variant });
+		}
 		if (captureInFlight.current) await captureInFlight.current;
 		const session = rememberHomeValueSession();
 		const attribution = attributionPayload();

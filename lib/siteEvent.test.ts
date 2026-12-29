@@ -327,6 +327,15 @@ assert.equal(abView.ok && !abView.skipped && abView.row.metadata.variant, "reque
 assert.equal(abView.ok && !abView.skipped && "address" in abView.row.metadata, false);
 assert.equal(abView.ok && !abView.skipped && "email" in abView.row.metadata, false);
 
+const abAddress = parseSiteEvent({
+	event_type: "address_captured",
+	path: "/sell",
+	metadata: { form: "hv_ab_address", variant: "instant", address: "3782 Fenley Dr" },
+});
+assert.equal(abAddress.ok && !abAddress.skipped && abAddress.row.metadata.form, "hv_ab_address");
+assert.equal(abAddress.ok && !abAddress.skipped && abAddress.row.metadata.variant, "instant");
+assert.equal(abAddress.ok && !abAddress.skipped && "address" in abAddress.row.metadata, false);
+
 const abLead = parseSiteEvent({
 	event_type: "submit_success",
 	path: "/consultation",
