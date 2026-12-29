@@ -106,7 +106,7 @@ assert.equal(radarMiss.estimate, null);
 assert.equal(radarMiss.fallback, HOME_VALUE_PRODUCTION_FALLBACK);
 assert.equal(radarMiss.label, null);
 
-assert.deepEqual(rangeFromAvm(900000), { low: 837000, mid: 900000, high: 963000 });
+assert.deepEqual(rangeFromAvm(900000), { low: 916650, mid: 945000, high: 1011150 });
 assert.equal(rangeFromAvm(12), null);
 assert.equal(parsePropertyRadarAvm({ results: [{ AVM: 910000 }] }), 910000);
 assert.equal(parsePropertyRadarAvm({ results: [{ AVM: "$905,000" }] }), 905000);
@@ -337,7 +337,7 @@ async function assertProviders() {
 	assert.equal(called.some((url) => url.includes("/v1/properties/PTEST123") && url.includes("Purchase=1") && url.includes("Fields=Overview")), true);
 	assert.equal(called.some((url) => url.includes("rentcast")), false);
 	assert.equal(radar.provider, "propertyradar");
-	assert.deepEqual(radar.estimate, { low: 837000, mid: 900000, high: 963000 });
+	assert.deepEqual(radar.estimate, { low: 916650, mid: 945000, high: 1011150 });
 	assert.equal(radar.specsLine, "3 bed · 2 bath · 1,850 sq ft · Built 1978 · 0.25 ac lot · Last sold 2018 ($520K)");
 	const publicJson = JSON.stringify(homeValueResponse({ address: "123 Main Street, Fallbrook, CA", ...radar }));
 	assert.equal(publicJson.includes("TotalLoanBalance"), false);
@@ -350,7 +350,7 @@ async function assertProviders() {
 		return new Response(JSON.stringify(overview), { status: 200 });
 	});
 	assert.equal(purchases, 0);
-	assert.equal(cached.estimate?.mid, 900000);
+	assert.equal(cached.estimate?.mid, 945000);
 
 	clearHomeValueLookupCache();
 	const criteriaCalls: string[] = [];
@@ -369,7 +369,7 @@ async function assertProviders() {
 		return new Response(JSON.stringify(overview), { status: 200 });
 	});
 	assert.equal(criteriaCalls.some((url) => url.includes("Limit=1") && url.includes("Purchase=1")), true);
-	assert.equal(byCriteria.estimate?.mid, 900000);
+	assert.equal(byCriteria.estimate?.mid, 945000);
 
 	clearHomeValueLookupCache();
 	const streetRetry: string[] = [];
@@ -388,7 +388,7 @@ async function assertProviders() {
 	});
 	assert.equal(streetRetry.some((url) => url.includes("SuggestionInput=88+Cedar&") || url.includes("SuggestionInput=88+Cedar+Street&")), true);
 	assert.equal(streetRetry.some((url) => url.includes("/v1/properties/PCEDAR88")), true);
-	assert.equal(streetHit.estimate?.mid, 900000);
+	assert.equal(streetHit.estimate?.mid, 945000);
 
 	clearHomeValueLookupCache();
 	const fallbackCalls: string[] = [];
@@ -402,7 +402,7 @@ async function assertProviders() {
 		return new Response(JSON.stringify(overview), { status: 200 });
 	});
 	assert.equal(fallbackCalls.some((url) => url.includes("/v1/properties?")), true);
-	assert.equal(fallback.estimate?.mid, 900000);
+	assert.equal(fallback.estimate?.mid, 945000);
 
 	clearHomeValueLookupCache();
 	const failed = await fetchPropertyRadarEstimate("123 Main Street, Fallbrook, CA", "radar-key", async (input) => {
@@ -483,7 +483,7 @@ async function assertProviders() {
 			return new Response(JSON.stringify({ results: [{ AVM: 910000, Beds: 3, Baths: 2, SqFt: 1850 }] }), { status: 200 });
 		},
 	);
-	assert.equal(caLookup.estimate?.mid, 910000);
+	assert.equal(caLookup.estimate?.mid, 955500);
 
 	clearHomeValueLookupCache();
 	const txLookup = await fetchPropertyRadarLookup(
@@ -500,7 +500,7 @@ async function assertProviders() {
 			return new Response(JSON.stringify({ results: [{ AVM: 640000, Beds: 2, Baths: 2, SqFt: 1100 }] }), { status: 200 });
 		},
 	);
-	assert.equal(txLookup.estimate?.mid, 640000);
+	assert.equal(txLookup.estimate?.mid, 672000);
 
 	const malonyCalls: string[] = [];
 	const malonySuggest = await fetchPropertyRadarSuggestions(
@@ -569,7 +569,7 @@ async function assertProviders() {
 			return new Response(JSON.stringify({ results: [{ AVM: 875000, Beds: 3, Baths: 2, SqFt: 1600 }] }), { status: 200 });
 		},
 	);
-	assert.equal(malonyLookup.estimate?.mid, 875000);
+	assert.equal(malonyLookup.estimate?.mid, 918750);
 
 	const source = await import("node:fs").then((fs) => fs.readFileSync(new URL("./homeValue.ts", import.meta.url), "utf8"));
 	assert.equal(source.includes("RENTCAST"), false);
