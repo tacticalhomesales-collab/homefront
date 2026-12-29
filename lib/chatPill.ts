@@ -30,7 +30,8 @@ export type LinkButtonStyle = {
 export function isPublicChatPath(pathname: string): boolean {
 	const raw = pathname.split("?")[0]?.split("#")[0] || "/";
 	const path = raw.startsWith("/") ? raw : `/${raw}`;
-	return !PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+	if (PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return false;
+	return !/^\/[0-9][a-z0-9-]*-[A-Za-z0-9_-]{8}$/.test(path);
 }
 
 /** Seller estimate pages. Other consultation offers keep the normal launcher. */

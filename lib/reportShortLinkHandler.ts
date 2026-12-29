@@ -1,4 +1,9 @@
-import { isReportToken, requestOrigin } from "@/lib/reportLinks";
+import { isReportToken, requestOrigin, type ReportLinkRow } from "@/lib/reportLinks";
+import {
+	REPORT_PRETTY_PATH_HEADER,
+	parseReportPrettyPath,
+	reportPrettySlugMatches,
+} from "@/lib/reportPrettyLink";
 import {
 	REPORT_PREVIEW_DESCRIPTION,
 	REPORT_PREVIEW_IMAGE_ALT,
@@ -13,15 +18,17 @@ import {
 	reportPathWithQuery,
 	uniquePrefixMatch,
 } from "@/lib/reportShortLink";
-import { getReportLinksByTokenPrefix } from "@/lib/reportStore";
 
 export const dynamic = "force-dynamic";
 
 const ROBOTS = { "X-Robots-Tag": "noindex, nofollow, noarchive" };
 
+export type ReportShortLinkLookup = (code: string) => Promise<ReportLinkRow | null>;
+
 async function resolveShortLink(code: string) {
 	if (!isReportShortCode(code)) return null;
 	try {
+		const { getReportLinksByTokenPrefix } = await import("@/lib/reportStore");
 		const matches = await getReportLinksByTokenPrefix(code);
 		const link = uniquePrefixMatch(matches);
 		if (!link || link.revoked_at || !isReportToken(link.token)) return null;
@@ -69,9 +76,33 @@ function previewHtml(input: { title: string; canonicalUrl: string; imageUrl: str
 </html>`;
 }
 
-async function handle(request: Request, code: string, includeBody: boolean) {
-	const link = await resolveShortLink(code);
-	if (!link) return new Response("Not found", { status: 404, headers: ROBOTS });
+function prettyPartsFromRequest(request: Request, code: string) {
+	const url = new URL(request.url);
+	const fromUrl = parseReportPrettyPath(url.pathname);
+	if (fromUrl) return fromUrl.code === code ? fromUrl : null;
+	const header = request.headers.get(REPORT_PRETTY_PATH_HEADER);
+	if (!header) return undefined;
+	const fromHeader = parseReportPrettyPath(header);
+	if (!fromHeader || fromHeader.code !== code) return null;
+	return fromHeader;
+}
+
+function notFound() {
+	return new Response("Not found", { status: 404, headers: ROBOTS });
+}
+
+export async function handleReportShortLinkRequest(
+	request: Request,
+	code: string,
+	includeBody: boolean,
+	lookup: ReportShortLinkLookup = resolveShortLink,
+) {
+	const pretty = prettyPartsFromRequest(request, code);
+	if (pretty === null) return notFound();
+
+	const link = await lookup(code);
+	if (!link) return notFound();
+	if (pretty && !reportPrettySlugMatches(link.property_address, pretty.slug)) return notFound();
 
 	const url = new URL(request.url);
 	const destinationPath = reportPathWithQuery(link.token, url.searchParams);
@@ -95,7 +126,7 @@ async function handle(request: Request, code: string, includeBody: boolean) {
 
 	const html = previewHtml({
 		title: reportPreviewTitle(link.property_address),
-		canonicalUrl: `${origin}/report/${link.token}`,
+		canonicalUrl: pretty ? `${origin}${pretty.path}` : `${origin}/report/${link.token}`,
 		imageUrl: `${origin}${REPORT_PREVIEW_IMAGE_PATH}`,
 		destination,
 	});
@@ -111,10 +142,10 @@ async function handle(request: Request, code: string, includeBody: boolean) {
 
 export async function GET(request: Request, context: { params: Promise<{ code: string }> }) {
 	const { code } = await context.params;
-	return handle(request, code, true);
+	return handleReportShortLinkRequest(request, code, true);
 }
 
 export async function HEAD(request: Request, context: { params: Promise<{ code: string }> }) {
 	const { code } = await context.params;
-	return handle(request, code, false);
+	return handleReportShortLinkRequest(request, code, false);
 }

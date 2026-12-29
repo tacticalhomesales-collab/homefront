@@ -72,7 +72,10 @@ export function isAllowedOneTapPath(pathname: string): boolean {
 
 export function isInternalOneTapPath(pathname: string): boolean {
 	const path = normalizePath(pathname);
-	return BLOCKED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+	return (
+		BLOCKED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)) ||
+		/^\/[0-9][a-z0-9-]*-[A-Za-z0-9_-]{8}$/.test(path)
+	);
 }
 
 export function queryFlag(search: string | undefined, key: string): boolean {

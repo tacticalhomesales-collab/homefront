@@ -121,6 +121,8 @@ assert.equal(isPrivateReportPath("/market-analysis/"), true);
 assert.equal(isPrivateReportPath("/market-report"), false);
 assert.equal(isPrivateReportPath("/reviews"), false);
 assert.equal(isPrivateReportPath("/sell"), false);
+assert.equal(isPrivateReportPath("/415-9th-street-td6uyhwl"), true);
+assert.equal(isPrivateReportPath("/416-9th-street-td6uyhwl"), true);
 
 const robots = readFileSync(
 	path.join(path.dirname(fileURLToPath(import.meta.url)), "../app/robots.ts"),

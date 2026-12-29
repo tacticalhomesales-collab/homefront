@@ -24,7 +24,7 @@ export default function MetaPixelPageViews() {
 		const decision = nextMetaPageView(previousUrl.current, url);
 		previousUrl.current = decision.previousUrl;
 		if (!decision.track || test) return;
-		if (pathname === "/report" || (pathname || "").startsWith("/report/") || pathname === "/r" || (pathname || "").startsWith("/r/") || pathname === "/market-analysis" || (pathname || "").startsWith("/market-analysis/")) return;
+		if (pathname === "/report" || (pathname || "").startsWith("/report/") || pathname === "/r" || (pathname || "").startsWith("/r/") || pathname === "/market-analysis" || (pathname || "").startsWith("/market-analysis/") || /^\/[0-9][a-z0-9-]*-[A-Za-z0-9_-]{8}$/.test(pathname || "")) return;
 
 		if (sendPageView()) return;
 		const timer = window.setInterval(() => {

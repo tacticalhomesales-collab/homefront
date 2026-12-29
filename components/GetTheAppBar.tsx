@@ -45,7 +45,7 @@ export default function GetTheAppBar() {
 		setLink(storeLink(userAgent, preview));
 	}, [preview]);
 
-	if (!link || pathname === "/chat" || pathname.startsWith("/chat/") || pathname === "/report" || pathname.startsWith("/report/") || pathname === "/r" || pathname.startsWith("/r/") || pathname === "/market-analysis" || pathname.startsWith("/market-analysis/")) return null;
+	if (!link || pathname === "/chat" || pathname.startsWith("/chat/") || pathname === "/report" || pathname.startsWith("/report/") || pathname === "/r" || pathname.startsWith("/r/") || pathname === "/market-analysis" || pathname.startsWith("/market-analysis/") || /^\/[0-9][a-z0-9-]*-[A-Za-z0-9_-]{8}$/.test(pathname)) return null;
 
 	return (
 		<div className="flex items-center gap-3 border-b border-[rgba(20,35,58,0.14)] bg-white px-3 py-2 text-[#14233a]">
