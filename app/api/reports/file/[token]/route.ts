@@ -25,6 +25,7 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
 				"Content-Type": "application/pdf",
 				"Content-Disposition": `${download ? "attachment" : "inline"}; filename="${filename}"`,
 				"Cache-Control": "private, no-store",
+				"CDN-Cache-Control": "no-store",
 				"X-Content-Type-Options": "nosniff",
 			},
 		});
