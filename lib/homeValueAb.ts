@@ -5,6 +5,16 @@ export const HOME_VALUE_AB_VIEW_FORM = "hv_ab_view";
 export const HOME_VALUE_AB_ADDRESS_FORM = "hv_ab_address";
 export const HOME_VALUE_AB_LEAD_FORM = "hv_ab_lead";
 export const HOME_VALUE_AB_REQUEST_HEADING = "Get your in-depth market analysis";
+export const HOME_VALUE_AB_REQUEST_HERO_ONE = "Your In-Depth";
+export const HOME_VALUE_AB_REQUEST_HERO_TWO = "Home Analysis";
+export const HOME_VALUE_AB_REQUEST_NOTE = "In-depth market analysis nationwide";
+export const HOME_VALUE_AB_REQUEST_CONTACT_HELP = "Email or phone — one is required";
+export const HOME_VALUE_AB_REQUEST_PHONE_LABEL = "Phone";
+
+export function homeValueAbRequestNote(location: { city: string; state: string } | null): string {
+	if (!location) return HOME_VALUE_AB_REQUEST_NOTE;
+	return `In-depth analysis for ${location.city}, ${location.state} & nationwide`;
+}
 
 export type HomeValueAbVariant = "instant" | "request";
 
