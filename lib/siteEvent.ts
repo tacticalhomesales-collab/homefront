@@ -73,6 +73,7 @@ export type SiteEventMetadata = {
 	muted?: boolean;
 	autoplay?: boolean;
 	video?: "buyer" | "seller";
+	variant?: "instant" | "request";
 };
 
 export type SiteEventInsert = {
@@ -260,6 +261,7 @@ export function sanitizeSiteEventMetadata(input: unknown): SiteEventMetadata {
 	if (typeof record.muted === "boolean") metadata.muted = record.muted;
 	if (typeof record.autoplay === "boolean") metadata.autoplay = record.autoplay;
 	if (record.video === "buyer" || record.video === "seller") metadata.video = record.video;
+	if (record.variant === "instant" || record.variant === "request") metadata.variant = record.variant;
 	const utmSource = metaText(record.utm_source, ATTR_MAX);
 	if (utmSource) metadata.utm_source = utmSource;
 	const utmMedium = metaText(record.utm_medium, ATTR_MAX);

@@ -1,3 +1,4 @@
+import type { HomeValueAbVariant } from "@/lib/homeValueAb";
 import type { VisitorLocation } from "@/lib/visitorLocation";
 import SellerTextLanding from "./SellerTextLanding";
 
@@ -5,9 +6,11 @@ import SellerTextLanding from "./SellerTextLanding";
 export default function SellLanding({
 	headline,
 	visitor = null,
+	variant = "instant",
 }: {
 	headline?: string;
 	visitor?: VisitorLocation | null;
+	variant?: HomeValueAbVariant;
 }) {
-	return <SellerTextLanding headline={headline} visitor={visitor} />;
+	return <SellerTextLanding headline={headline} visitor={visitor} variant={variant} />;
 }
