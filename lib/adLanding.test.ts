@@ -76,7 +76,7 @@ assert.equal(SELLER_ADDRESS_ERROR, "Enter the property address.");
 assert.equal(SELLER_ESTIMATE_LABEL, "Get Instant Estimate →");
 assert.equal(SELLER_LOADING_LABEL, "Looking up your home...");
 assert.equal(SELLER_CONTACT_LABEL, "Phone or email");
-assert.equal(sellerFormHasNameField(), false);
+assert.equal(sellerFormHasNameField(), true);
 
 function sellerFormHasNameField(): boolean {
 	const sellerFormSource = readFileSync(new URL("../components/site/SellerLeadForm.tsx", import.meta.url), "utf8");
@@ -220,6 +220,9 @@ assert.equal(pcsPage.includes("Kienan Wubs, DRE #02044387 | HomeFront Realty Gro
 assert.equal(footer.includes("Brokered by Stemmerman Realty Group, DRE #02160224"), true);
 assert.equal(complianceFooter.includes("Brokered by Stemmerman Realty Group, DRE #02160224"), true);
 assert.equal(sellerForm.includes("data-hf-seller-form"), true);
+assert.equal(sellerForm.includes('id="hv-name"'), true);
+assert.equal(sellerForm.includes("Name (optional)"), false);
+assert.equal(sellerForm.slice(sellerForm.indexOf('id="hv-name"'), sellerForm.indexOf('id="hv-name"') + 420).includes("required"), false);
 assert.equal(sellerForm.includes("type=\"checkbox\""), false);
 assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
 assert.equal(sellerForm.includes("SELLER_EMAIL_LABEL"), false);
@@ -255,7 +258,7 @@ assert.equal(sellerForm.includes("SELLER_SUBMIT_LABEL"), true);
 assert.equal(sellerForm.includes("contactReady"), false);
 assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
 assert.equal(sellerPage.includes("md:max-w-5xl"), true);
-assert.equal(sellerForm.includes("autoComplete=\"name\""), false);
+assert.equal(sellerForm.includes("autoComplete=\"name\""), true);
 assert.equal(sellerForm.includes('autoComplete="street-address"'), true);
 assert.equal(sellerForm.includes('name="street-address"'), true);
 assert.equal(sellerForm.includes("disclosure_version") || sellerForm.includes("tapConsentRecord"), true);

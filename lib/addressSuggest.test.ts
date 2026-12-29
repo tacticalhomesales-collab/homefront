@@ -86,7 +86,7 @@ async function assertSuggestAndRadarLookup() {
 	assert.equal(called[0]?.includes("/v1/properties/PFIG220"), true);
 	assert.equal(called[0]?.includes("Purchase=1"), true);
 	assert.equal(called.some((url) => url.includes("/suggestions/")), false);
-	assert.equal(lookup.estimate?.mid, 751630);
+	assert.equal(lookup.estimate?.mid, 737313);
 	assert.equal(lookup.specsLine?.includes("3 bed"), true);
 
 	const caHome = await resolveAddressSuggestions("4657 Silent Knoll Dr, Fallbrook, CA 92028", "radar-key", async (_input, init) => {

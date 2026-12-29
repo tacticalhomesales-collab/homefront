@@ -16,9 +16,9 @@ export const HOME_VALUE_LEAD_NAME = "Home value request";
 const ATTR_MAX = 200;
 const PAGE_URL_MAX = 500;
 // Instant adjustment using the existing PropertyRadar response; no extra lookup.
-const AVM_UPLIFT = 0.05;
+const AVM_UPLIFT = 0.03;
 const AVM_RANGE_BELOW = 0.03;
-const AVM_RANGE_ABOVE = 0.07;
+const AVM_RANGE_ABOVE = 0.05;
 const LOOKUP_CACHE_MS = 24 * 60 * 60 * 1000;
 const LOOKUP_CACHE_MAX = 200;
 
