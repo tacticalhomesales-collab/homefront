@@ -154,6 +154,7 @@ assert.equal(reportPage.includes("/homefront-badge.png"), true);
 assert.equal(reportPage.includes("REPORT_PREPARED_BY"), true);
 assert.equal(reportPage.includes("generateMetadata"), true);
 assert.equal(reportPage.includes("insertReportView"), true);
+assert.equal(reportPage.includes("isOwnerReportViewer"), true);
 assert.equal(reportPage.includes("reportPreviewMetadata"), true);
 assert.equal(reportPage.includes("Your Market Analysis"), false);
 assert.equal(reportPage.includes("<footer"), true);
