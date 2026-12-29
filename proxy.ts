@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import {
+	HOME_VALUE_AB_COOKIE,
+	homeValueAbCookieHeader,
+	homeValueAbPath,
+	resolveHomeValueAbVariant,
+} from "@/lib/homeValueAb";
 import { isPrivateReportPath } from "@/lib/reportLinks";
 import { REPORT_PRETTY_PATH_HEADER, parseReportPrettyPath } from "@/lib/reportPrettyLink";
 
@@ -17,6 +23,13 @@ export function proxy(request: NextRequest) {
 	}
 
 	const response = NextResponse.next();
+	if (homeValueAbPath(path)) {
+		const variant = resolveHomeValueAbVariant({
+			override: request.nextUrl.searchParams.get("hf_hv_ab"),
+			cookie: request.cookies.get(HOME_VALUE_AB_COOKIE)?.value,
+		});
+		response.headers.append("Set-Cookie", homeValueAbCookieHeader(variant, request.nextUrl.protocol === "https:"));
+	}
 	if (isPrivateReportPath(path) || path.startsWith("/api/reports/file/")) {
 		response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
 	}
@@ -32,6 +45,8 @@ export const config = {
 		"/market-analysis",
 		"/market-analysis/:path*",
 		"/api/reports/file/:path*",
+		"/sell",
+		"/consultation",
 		"/:prettyPath([0-9][a-z0-9-]*-[A-Za-z0-9_-]{8})",
 	],
 };

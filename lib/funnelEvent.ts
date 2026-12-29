@@ -17,6 +17,7 @@ export type FunnelDetails = {
 	reason?: string;
 	ua_family?: "chrome" | "samsung" | "safari" | "in-app" | "other";
 	form?: string;
+	variant?: "instant" | "request";
 };
 
 const memoryClaims = new Set<string>();
@@ -105,6 +106,7 @@ export function funnelMetadata(input: {
 	if (details.reason) metadata.reason = details.reason;
 	if (details.ua_family) metadata.ua_family = details.ua_family;
 	if (details.form) metadata.form = details.form;
+	if (details.variant === "instant" || details.variant === "request") metadata.variant = details.variant;
 	return metadata;
 }
 

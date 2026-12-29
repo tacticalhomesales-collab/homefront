@@ -10,12 +10,15 @@ export const HOME_VALUE_PREVIEW_LABEL =
 export const HOME_VALUE_PRODUCTION_FALLBACK =
 	"We received your address — request your free 8+ page custom CMA below";
 export const HOME_VALUE_ESTIMATE_NOTE =
-	"This is an automated estimate. Local upgrades and lot size shift the real value.";
+	"This is an automated estimate, not an appraisal. Local upgrades and lot size shift the real value.";
 export const HOME_VALUE_LEAD_NAME = "Home value request";
 
 const ATTR_MAX = 200;
 const PAGE_URL_MAX = 500;
-const AVM_BAND = 0.07;
+// Instant adjustment using the existing PropertyRadar response; no extra lookup.
+const AVM_UPLIFT = 0.05;
+const AVM_RANGE_BELOW = 0.03;
+const AVM_RANGE_ABOVE = 0.07;
 const LOOKUP_CACHE_MS = 24 * 60 * 60 * 1000;
 const LOOKUP_CACHE_MAX = 200;
 
@@ -189,9 +192,9 @@ export function previewSampleEstimate(): HomeValueEstimate {
 
 export function rangeFromAvm(avm: number): HomeValueEstimate | null {
 	if (!Number.isFinite(avm) || avm < 10000 || avm > 100_000_000) return null;
-	const mid = Math.round(avm);
-	const low = Math.round(mid * (1 - AVM_BAND));
-	const high = Math.round(mid * (1 + AVM_BAND));
+	const mid = Math.round(avm * (1 + AVM_UPLIFT));
+	const low = Math.round(mid * (1 - AVM_RANGE_BELOW));
+	const high = Math.round(mid * (1 + AVM_RANGE_ABOVE));
 	if (low <= 0 || high <= low) return null;
 	return { low, mid, high };
 }

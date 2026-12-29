@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import SellLanding from "@/components/site/SellLanding";
+import { HOME_VALUE_AB_COOKIE, resolveHomeValueAbVariant } from "@/lib/homeValueAb";
 import { pageMeta } from "@/lib/pageMeta";
 import { SELL_META_DESCRIPTION, SELL_PAGE_TITLE } from "@/lib/sellPage";
 import { sellerPageHeadline } from "@/lib/sellerLanding";
@@ -20,10 +21,14 @@ export default async function SellPage({
 }) {
 	const params = await searchParams;
 	const visitor = visitorLocationFromHeaders(await headers(), params);
+	const variant = resolveHomeValueAbVariant({
+		override: params.hf_hv_ab,
+		cookie: (await cookies()).get(HOME_VALUE_AB_COOKIE)?.value,
+	});
 	return (
 		<>
 			<ContactTrackingReady />
-			<SellLanding headline={sellerPageHeadline(params.utm_term, params.kw)} visitor={visitor} />
+			<SellLanding headline={sellerPageHeadline(params.utm_term, params.kw)} visitor={visitor} variant={variant} />
 		</>
 	);
 }
