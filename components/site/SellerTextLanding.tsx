@@ -1,3 +1,4 @@
+import type { HomeValueAbVariant } from "@/lib/homeValueAb";
 import { SELLER_HEADLINE } from "@/lib/sellerLanding";
 import type { VisitorLocation } from "@/lib/visitorLocation";
 import SellerLeadForm from "./SellerLeadForm";
@@ -7,15 +8,17 @@ import SiteHeader from "./SiteHeader";
 export default function SellerTextLanding({
 	headline = SELLER_HEADLINE,
 	visitor = null,
+	variant = "instant",
 }: {
 	headline?: string;
 	visitor?: VisitorLocation | null;
+	variant?: HomeValueAbVariant;
 }) {
 	return (
 		<div className="min-h-screen bg-[#101c2e] text-white" data-hf-seller-page="" style={{ fontFamily: '"Source Sans 3", "Segoe UI", sans-serif' }}>
 			<SiteHeader locked homeLink />
 			<main className="mx-auto max-w-xl px-4 pb-8 pt-2 md:max-w-5xl md:pt-3">
-				<SellerLeadForm headline={headline} visitor={visitor} />
+				<SellerLeadForm headline={headline} visitor={visitor} variant={variant} />
 			</main>
 			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
 				Kienan Wubs, DRE #02044387 | HomeFront Realty Group | Stemmerman Realty Group, DRE #02160224

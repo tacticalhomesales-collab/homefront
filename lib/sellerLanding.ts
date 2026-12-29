@@ -58,7 +58,7 @@ export const SELLER_PREVIEW_LABEL =
 export const SELLER_ESTIMATE_FALLBACK =
 	"We received your address — request your free 8+ page custom CMA below";
 export const SELLER_ESTIMATE_NOTE =
-	"This is an automated estimate. Local upgrades and lot size shift the real value.";
+	"This is an automated estimate, not an appraisal. Local upgrades and lot size shift the real value.";
 
 /** Seller report delivery needs an email. Phone is optional and only used when present. */
 export function sellerEmailRequired(emailRaw: unknown): boolean {
