@@ -55,6 +55,10 @@ assert.equal(requestLanding.includes("Instant"), false);
 assert.equal(requestLanding.includes("Email (optional)"), false);
 assert.equal(requestLanding.includes("Phone (optional"), false);
 assert.equal(requestLanding.includes("HOME_VALUE_AB_REQUEST_CONTACT_HELP"), true);
+assert.equal(requestLanding.includes("Name"), true);
+assert.equal(requestLanding.includes("optional"), false);
+assert.equal(form.includes("sellLeadName(name)"), true);
+assert.equal(form.includes("order-2"), true);
 assert.equal(form.includes("no obligation"), false);
 
 console.log("homeValue A/B tests passed");
