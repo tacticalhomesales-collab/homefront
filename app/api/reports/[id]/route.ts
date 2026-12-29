@@ -1,7 +1,8 @@
 import { authorizeReportUpload, isReportId, requestOrigin } from "@/lib/reportLinks";
+import { handleReportPdfReplace } from "@/lib/reportPdfReplace";
 import { reportPrettyUrl } from "@/lib/reportPrettyLink";
 import { reportShortCode } from "@/lib/reportShortLink";
-import { getReportLinkById, listReportViews } from "@/lib/reportStore";
+import { getReportLinkById, getReportLinkByToken, listReportViews, replaceReportPdf } from "@/lib/reportStore";
 
 export const dynamic = "force-dynamic";
 
@@ -57,4 +58,12 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 		console.error("[reports] summary failed", error instanceof Error ? error.name : "Error");
 		return json(500, { error: "Could not load the report." });
 	}
+}
+
+export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
+	const { id } = await context.params;
+	return handleReportPdfReplace(request, id, {
+		getLinkByToken: getReportLinkByToken,
+		replacePdf: replaceReportPdf,
+	});
 }

@@ -56,6 +56,15 @@ export async function uploadReportPdf(storagePath: string, bytes: Uint8Array): P
 	if (error) throw new Error("report_store");
 }
 
+export async function replaceReportPdf(storagePath: string, bytes: Uint8Array): Promise<void> {
+	const { error } = await supabaseAdmin.storage.from(REPORT_BUCKET).upload(storagePath, bytes, {
+		contentType: "application/pdf",
+		upsert: true,
+		cacheControl: "0",
+	});
+	if (error) throw new Error("report_store");
+}
+
 export async function downloadReportPdf(storagePath: string): Promise<Blob> {
 	const { data, error } = await supabaseAdmin.storage.from(REPORT_BUCKET).download(storagePath);
 	if (error || !data) throw new Error("report_store");
