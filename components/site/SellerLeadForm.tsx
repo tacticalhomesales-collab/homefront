@@ -61,6 +61,13 @@ import {
 import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation";
 import { tapConsentRecord } from "@/lib/tcpaDisclosure";
 import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
+import {
+	HOME_VALUE_AB_LEAD_FORM,
+	HOME_VALUE_AB_REQUEST_HEADING,
+	HOME_VALUE_AB_VIEW_FORM,
+	homeValueAbShowsEstimate,
+	type HomeValueAbVariant,
+} from "@/lib/homeValueAb";
 import { reportSellerEstimateOutcome } from "@/lib/sellerEstimateClient";
 import {
 	didYouMeanSuggestion,
@@ -283,9 +290,11 @@ function sellerPartialContact(email: string, phone: string, address: string) {
 export default function SellerLeadForm({
 	headline = SELLER_HEADLINE,
 	visitor = null,
+	variant = "instant",
 }: {
 	headline?: string;
 	visitor?: VisitorLocation | null;
+	variant?: HomeValueAbVariant;
 }) {
 	const sent = useRef(false);
 	const looking = useRef(false);
@@ -586,23 +595,50 @@ export default function SellerLeadForm({
 			}
 		}
 		lookupFailedRef.current = false;
-		setStep("loading");
 		if (captureInFlight.current) await captureInFlight.current;
 		const session = rememberHomeValueSession();
 		const attribution = attributionPayload();
+		const lookupBody = {
+			property_address: propertyAddress,
+			radar_id: selectedRadarId,
+			company,
+			page_url: window.location.href,
+			capture_session: session,
+			lead_id: readHomeValueLeadId(propertyAddress),
+			...attribution,
+		};
+		if (!homeValueAbShowsEstimate(variant)) {
+			setEstimate(null);
+			setSpecsLine(null);
+			setSpecs(null);
+			setPreview(false);
+			setLabel(null);
+			setFallback(null);
+			setLookedUpAddress(propertyAddress);
+			setRevealOpen(true);
+			setStep("result");
+			looking.current = false;
+			void fetch(buildApiUrl("/api/home-value"), {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(lookupBody),
+			})
+				.then(async (response) => {
+					const payload = (await response.json().catch(() => null)) as HomeValuePayload | null;
+					if (response.ok && payload?.ok === true) {
+						rememberHomeValueCapture(propertyAddress, payload.lead_id);
+						logAnalyticsEvent("address_captured");
+					}
+				})
+				.catch(() => {});
+			return;
+		}
+		setStep("loading");
 		try {
 			const response = await fetch(buildApiUrl("/api/home-value"), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					property_address: propertyAddress,
-					radar_id: selectedRadarId,
-					company,
-					page_url: window.location.href,
-					capture_session: session,
-					lead_id: readHomeValueLeadId(propertyAddress),
-					...attribution,
-				}),
+				body: JSON.stringify(lookupBody),
 			});
 			const payload = (await response.json().catch(() => null)) as HomeValuePayload | null;
 			if (!response.ok || payload?.ok !== true) throw new Error("lookup");
@@ -697,6 +733,7 @@ export default function SellerLeadForm({
 						property_address: propertyAddress,
 						notes: `Property for market analysis: ${propertyAddress}`,
 						page_path: window.location.pathname,
+						hv_ab_variant: variant,
 						...consent,
 						capture_session: session,
 						home_value_lead_id: readHomeValueLeadId(propertyAddress),
@@ -718,10 +755,13 @@ export default function SellerLeadForm({
 		rememberLeadFormSubmit({ name: "Homeowner", email: resolved.email });
 		void markPartialLeadSubmitted("seller", { phone: resolved.phone, email: resolved.email, address: propertyAddress });
 		void markPartialLeadSubmitted("home_value", { address: propertyAddress });
-		logSiteEvent("submit_success");
+		logSiteEvent("submit_success", { form: HOME_VALUE_AB_LEAD_FORM, variant });
 		trackContactAction("lead");
 	}
 
+	useEffect(() => {
+		logSiteEvent("form_start", { form: HOME_VALUE_AB_VIEW_FORM, variant });
+	}, [variant]);
 	const addressChanged = step === "result" && address.trim() !== lookedUpAddress;
 	const showLookup = !done && (step === "address" || step === "loading" || addressChanged);
 	const confirmedAddress = (lookedUpAddress || address).trim();
@@ -986,8 +1026,8 @@ export default function SellerLeadForm({
 			)}
 
 			{step === "result" ? (
-				<div ref={estimateCard} className="mt-1 scroll-mt-16" data-hf-seller-form="">
-					{estimate ? (
+				<div ref={estimateCard} className="mt-1 scroll-mt-16" data-hf-seller-form="" data-hf-hv-ab={variant}>
+					{homeValueAbShowsEstimate(variant) && estimate ? (
 						<section
 							className="rounded-[16px] border border-[#2b4568] border-l-4 border-l-[#38bdf8] bg-[#172840] px-3 py-2 text-white"
 							data-hf-estimate=""
@@ -1049,6 +1089,11 @@ export default function SellerLeadForm({
 							) : null}
 							<p className="mt-1.5 text-[10px] leading-[13px] text-[#8aa8c7]">{SELLER_ESTIMATE_NOTE}</p>
 						</section>
+					) : variant === "request" ? (
+						<section className="rounded-[16px] border border-[#2b4568] border-l-4 border-l-[#38bdf8] bg-[#172840] px-3 py-3 text-white" data-hf-hv-request="">
+							<p className="text-[18px] font-extrabold leading-tight text-white">{HOME_VALUE_AB_REQUEST_HEADING}</p>
+							<p className="mt-1 text-[13px] leading-snug text-slate-200">Share where to send the report for {confirmedAddress}.</p>
+						</section>
 					) : (
 						<p className={`${card} px-3 py-3 text-sm leading-snug`}>{fallback || SELLER_ESTIMATE_FALLBACK}</p>
 					)}
@@ -1063,6 +1108,10 @@ export default function SellerLeadForm({
 					>
 						<span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#38bdf8] via-[#fbbf24] to-[#38bdf8]" aria-hidden="true" />
 						<summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+							{variant === "request" ? (
+								<p className="mt-1.5 text-[16px] font-extrabold leading-tight text-white">{HOME_VALUE_AB_REQUEST_HEADING}</p>
+							) : (
+								<>
 							<span data-hf-cta="" className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border border-[#fbbf24] bg-[#fbbf24]/15 px-3 py-1.5">
 								<s className="text-[12px] font-bold leading-none text-[#fbbf24]/70">{SELLER_CMA_VALUE} Value</s>
 								<span className="text-[12px] font-extrabold uppercase tracking-[0.04em] text-[#fbbf24]">
@@ -1072,6 +1121,8 @@ export default function SellerLeadForm({
 							<p className="mt-1.5 text-[16px] font-extrabold leading-tight text-white">
 								{SELLER_CMA_REVEAL_SUBHEAD}
 							</p>
+								</>
+							)}
 						</summary>
 						<ul className="mt-1.5 space-y-1">
 							{SELLER_CMA_POINTS.map((point, index) => (

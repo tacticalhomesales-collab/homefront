@@ -317,6 +317,23 @@ for (const eventType of videoTypes) {
 	assert.equal(parsed.ok && !parsed.skipped && parsed.row.event_type, eventType);
 }
 
+const abView = parseSiteEvent({
+	event_type: "form_start",
+	path: "/sell",
+	metadata: { form: "hv_ab_view", variant: "request", address: "3782 Fenley Dr", email: "ada@example.com" },
+});
+assert.equal(abView.ok && !abView.skipped && abView.row.metadata.form, "hv_ab_view");
+assert.equal(abView.ok && !abView.skipped && abView.row.metadata.variant, "request");
+assert.equal(abView.ok && !abView.skipped && "address" in abView.row.metadata, false);
+assert.equal(abView.ok && !abView.skipped && "email" in abView.row.metadata, false);
+
+const abLead = parseSiteEvent({
+	event_type: "submit_success",
+	path: "/consultation",
+	metadata: { form: "hv_ab_lead", variant: "instant" },
+});
+assert.equal(abLead.ok && !abLead.skipped && abLead.row.metadata.variant, "instant");
+
 const adminSkip = parseSiteEvent({ event_type: "page_view", path: "/admin/lead-test", utm_term: "fallbrook real estate" });
 assert.equal(adminSkip.ok && adminSkip.skipped, true);
 const apiSkip = parseSiteEvent({ event_type: "page_view", path: "/api/event" });
