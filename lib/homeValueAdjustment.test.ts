@@ -13,18 +13,18 @@ async function run() {
 	const fenleySales = [1550000, 1600000, 1675000, 1725000];
 	const medianSale = (fenleySales[1] + fenleySales[2]) / 2;
 	const fenley = rangeFromAvm(1611903)!;
-	assert.deepEqual(fenley, { low: 1641723, mid: 1692498, high: 1810973 });
+	assert.deepEqual(fenley, { low: 1610452, mid: 1660260, high: 1743273 });
 	assert.ok(fenley.mid >= medianSale);
 	assert.ok(fenley.high > fenley.mid && fenley.mid > fenley.low);
-	assert.equal(Math.round((fenley.high - fenley.mid) / fenley.mid * 100), 7);
+	assert.equal(Math.round((fenley.high - fenley.mid) / fenley.mid * 100), 5);
 	assert.equal(Math.round((fenley.mid - fenley.low) / fenley.mid * 100), 3);
 
-	assert.deepEqual(rangeFromAvm(2060976), { low: 2099104, mid: 2164025, high: 2315507 });
+	assert.deepEqual(rangeFromAvm(2060976), { low: 2059121, mid: 2122805, high: 2228945 });
 	for (const invalid of [Number.NaN, Number.POSITIVE_INFINITY, 0, 9999, 100_000_001]) {
 		assert.equal(rangeFromAvm(invalid), null);
 	}
-	assert.equal(rangeFromAvm(10000)?.mid, 10500);
-	assert.equal(rangeFromAvm(100_000_000)?.mid, 105_000_000);
+	assert.equal(rangeFromAvm(10000)?.mid, 10300);
+	assert.equal(rangeFromAvm(100_000_000)?.mid, 103_000_000);
 
 	clearHomeValueLookupCache();
 	const calls: string[] = [];

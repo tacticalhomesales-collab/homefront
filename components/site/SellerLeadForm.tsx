@@ -61,6 +61,7 @@ import {
 import { sellerLookupNoteFor, type VisitorLocation } from "@/lib/visitorLocation";
 import { tapConsentRecord } from "@/lib/tcpaDisclosure";
 import { SELLER_ADDRESS_FIELD_ID } from "@/lib/sampleCma";
+import { sellLeadName } from "@/lib/sellPage";
 import {
 	HOME_VALUE_AB_ADDRESS_FORM,
 	HOME_VALUE_AB_LEAD_FORM,
@@ -284,12 +285,14 @@ function SellerContactButtons({ tone }: { tone: "navy" | "light" | "step1" }) {
 	);
 }
 
-function sellerPartialContact(email: string, phone: string, address: string) {
-	const draft: { email?: string; phone?: string; address: string } = { address };
+function sellerPartialContact(email: string, phone: string, address: string, name = "") {
+	const draft: { email?: string; phone?: string; address: string; name?: string } = { address };
 	const nextEmail = email.trim();
 	const nextPhone = phone.trim();
+	const nextName = name.trim();
 	if (nextEmail) draft.email = nextEmail;
 	if (nextPhone) draft.phone = nextPhone;
+	if (nextName) draft.name = nextName;
 	return draft;
 }
 
@@ -326,6 +329,7 @@ export default function SellerLeadForm({
 	const addressRef = useRef("");
 	const emailRef = useRef("");
 	const phoneRef = useRef("");
+	const nameRef = useRef("");
 	const doneRef = useRef(false);
 	const stepRef = useRef<Step>("address");
 	const lookupFailedRef = useRef(false);
@@ -333,6 +337,7 @@ export default function SellerLeadForm({
 	const [lookedUpAddress, setLookedUpAddress] = useState("");
 	const [email, setEmail] = useState("");
 	const [phone, setPhone] = useState("");
+	const [name, setName] = useState("");
 	const [company, setCompany] = useState("");
 	const [revealOpen, setRevealOpen] = useState(false);
 	const [error, setError] = useState("");
@@ -363,8 +368,8 @@ export default function SellerLeadForm({
 
 	useEffect(() => {
 		const timer = sellerTimer;
-		if (!email.trim() && !phone.trim()) return;
-		const draft = sellerPartialContact(email, phone, address);
+		if (!email.trim() && !phone.trim() && !name.trim()) return;
+		const draft = sellerPartialContact(email, phone, address, name);
 		schedulePartialLeadSave("seller", draft, timer);
 		const idle = sellerIdleTimer;
 		schedulePartialIdleAlert("seller", draft, idle);
@@ -372,11 +377,12 @@ export default function SellerLeadForm({
 			if (timer.current) window.clearTimeout(timer.current);
 			if (idle.current) window.clearTimeout(idle.current);
 		};
-	}, [email, phone, address]);
+	}, [email, phone, address, name]);
 
 	addressRef.current = address;
 	emailRef.current = email;
 	phoneRef.current = phone;
+	nameRef.current = name;
 	doneRef.current = done;
 	stepRef.current = step;
 
@@ -386,6 +392,7 @@ export default function SellerLeadForm({
 			const nextAddress = addressRef.current;
 			const nextEmail = emailRef.current;
 			const nextPhone = phoneRef.current;
+			const nextName = nameRef.current;
 			if (stepRef.current === "loading" && nextAddress.trim()) {
 				reportSellerEstimateOutcome({
 					address: nextAddress,
@@ -395,8 +402,8 @@ export default function SellerLeadForm({
 			}
 			flushPartialLeadBeacon("home_value", { address: nextAddress });
 			sendPartialIdleAlert("home_value", { address: nextAddress }, true);
-			if (nextEmail.trim() || nextPhone.trim()) {
-				const sellerFields = sellerPartialContact(nextEmail, nextPhone, nextAddress);
+			if (nextEmail.trim() || nextPhone.trim() || nextName.trim()) {
+				const sellerFields = sellerPartialContact(nextEmail, nextPhone, nextAddress, nextName);
 				flushPartialLeadBeacon("seller", sellerFields);
 				sendPartialIdleAlert("seller", sellerFields, true);
 			}
@@ -741,7 +748,7 @@ export default function SellerLeadForm({
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
-					lead_name: "Homeowner",
+					lead_name: sellLeadName(name),
 					lead_phone: resolved.phone,
 					lead_email: resolved.email,
 					sms_consent: phoneConsent,
@@ -776,8 +783,8 @@ export default function SellerLeadForm({
 		setSaving(false);
 		setStep("result");
 		setDone(true);
-		rememberLeadFormSubmit({ name: "Homeowner", email: resolved.email });
-		void markPartialLeadSubmitted("seller", { phone: resolved.phone, email: resolved.email, address: propertyAddress });
+		rememberLeadFormSubmit({ name: sellLeadName(name), email: resolved.email });
+		void markPartialLeadSubmitted("seller", { name: name.trim(), phone: resolved.phone, email: resolved.email, address: propertyAddress });
 		void markPartialLeadSubmitted("home_value", { address: propertyAddress });
 		logSiteEvent("submit_success", { form: HOME_VALUE_AB_LEAD_FORM, variant });
 		trackContactAction("lead");
@@ -798,7 +805,7 @@ export default function SellerLeadForm({
 	return (
 		<div className="mt-0.5 pb-16 md:mt-1">
 			{step1 ? (
-				<h1 className={`${homeDisplay.className} text-center text-[26px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
+				<h1 className={`${homeDisplay.className} text-center text-[22px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
 					{variant === "request" ? HOME_VALUE_AB_REQUEST_HERO_ONE : SELLER_HERO_LINE_ONE}
 					<br />
 					<span className="text-[#38bdf8]">{variant === "request" ? HOME_VALUE_AB_REQUEST_HERO_TWO : SELLER_HERO_LINE_TWO}</span>
@@ -812,9 +819,11 @@ export default function SellerLeadForm({
 				</h1>
 			)}
 			{step1 ? (
-				<div className="mt-1.5 md:mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
-					<SellerVideo />
-					<div className="mt-1.5 md:mt-0">
+				<div className="mt-1 flex flex-col md:mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
+					<div className="order-2 mt-3 md:order-none md:mt-0">
+						<SellerVideo />
+					</div>
+					<div className="order-1 md:order-none">
 			<form className="mt-0" data-partial-managed={variant === "request" ? "seller" : "home_value"} onSubmit={(event) => void (variant === "request" ? submitRequest(event) : lookup(event))}>
 				<div className="rounded-[16px] border border-[#2b4568] bg-[#172840] p-2.5 shadow-xl md:p-3" data-hf-seller-form="" data-hf-hv-ab={variant}>
 				<div className="relative" ref={suggestBox}>
@@ -889,8 +898,23 @@ export default function SellerLeadForm({
 				{didYouMean ? <DidYouMeanChoice suggestion={didYouMean} onAccept={acceptDidYouMean} /> : null}
 				{variant === "request" ? (
 					<>
-						<p className="mt-1.5 text-[11px] font-bold leading-tight tracking-wider text-slate-400">{SELLER_SEND_TO_LABEL}</p>
-						<label htmlFor="hv-request-email" className="mt-1.5 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+						<label htmlFor="hv-name" className="mt-1 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+							Name
+							<input
+								id="hv-name"
+								name="name"
+								type="text"
+								autoComplete="name"
+								className={`mt-0.5 ${step1EmailField}`}
+								value={name}
+								onChange={(event) => setName(event.target.value)}
+								onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
+								maxLength={100}
+								placeholder="Name"
+							/>
+						</label>
+						<p className="mt-1 text-[11px] font-bold leading-tight tracking-wider text-slate-400">{SELLER_SEND_TO_LABEL}</p>
+						<label htmlFor="hv-request-email" className="mt-1 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
 							Email
 							<input
 								id="hv-request-email"
@@ -898,15 +922,15 @@ export default function SellerLeadForm({
 								type="email"
 								inputMode="email"
 								autoComplete="email"
-								className={`mt-1 ${step1EmailField}`}
+								className={`mt-0.5 ${step1EmailField}`}
 								value={email}
 								onChange={(event) => setEmail(event.target.value)}
-								onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address), sellerTimer)}
+								onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
 								maxLength={200}
 								placeholder="Email"
 							/>
 						</label>
-						<label htmlFor="hv-tel" className="mt-1.5 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+						<label htmlFor="hv-tel" className="mt-1 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
 							{HOME_VALUE_AB_REQUEST_PHONE_LABEL}
 							<input
 								id="hv-tel"
@@ -914,10 +938,10 @@ export default function SellerLeadForm({
 								type="tel"
 								inputMode="tel"
 								autoComplete="tel"
-								className={`mt-1 ${step1EmailField}`}
+								className={`mt-0.5 ${step1EmailField}`}
 								value={phone}
 								onChange={(event) => setPhone(event.target.value)}
-								onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address), sellerTimer)}
+								onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
 								maxLength={40}
 								placeholder="Phone"
 							/>
@@ -925,7 +949,7 @@ export default function SellerLeadForm({
 						<p className="mt-1 text-[11px] leading-tight text-slate-400">{HOME_VALUE_AB_REQUEST_CONTACT_HELP}</p>
 					</>
 				) : (
-				<label htmlFor="hv-email" className="mt-1.5 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+				<label htmlFor="hv-email" className="mt-1 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
 					Email (optional)
 					<input
 						id="hv-email"
@@ -939,7 +963,7 @@ export default function SellerLeadForm({
 						onAnimationStart={(event) => {
 							if (event.animationName === "hf-on-autofill") setEmail(event.currentTarget.value);
 						}}
-						onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address), sellerTimer)}
+						onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
 						maxLength={200}
 						placeholder="Where to send your full report"
 					/>
@@ -952,14 +976,6 @@ export default function SellerLeadForm({
 				{error && showLookup ? (
 					<p role="alert" className="mt-1 text-sm text-white">
 						{error}
-					</p>
-				) : null}
-				{variant === "request" && sellerPhoneEntered(phone) ? (
-					<p id="seller-lead-consent" data-hf-consent="" className="mt-1.5 text-center text-[11px] leading-[14px] text-slate-400">
-						{SELLER_CONSENT_SHORT}{" "}
-						<a href={`#${SELLER_FULL_TERMS_ID}`} className="text-[#38bdf8] underline underline-offset-2">
-							{SELLER_FULL_TERMS_LINK}
-						</a>
 					</p>
 				) : null}
 				<button
@@ -978,6 +994,14 @@ export default function SellerLeadForm({
 						SELLER_ESTIMATE_LABEL
 					)}
 				</button>
+				{variant === "request" && sellerPhoneEntered(phone) ? (
+					<p id="seller-lead-consent" data-hf-consent="" className="mt-1 text-center text-[11px] leading-[14px] text-slate-400">
+						{SELLER_CONSENT_SHORT}{" "}
+						<a href={`#${SELLER_FULL_TERMS_ID}`} className="text-[#38bdf8] underline underline-offset-2">
+							{SELLER_FULL_TERMS_LINK}
+						</a>
+					</p>
+				) : null}
 				<ul className="mt-2 space-y-0.5">
 					{SELLER_CHECK_LINES.map((line) => (
 						<li key={line} className="flex items-start gap-1.5 text-[13px] font-medium leading-snug text-slate-200">
@@ -1220,7 +1244,7 @@ export default function SellerLeadForm({
 									className={field}
 									value={email}
 									onChange={(event) => setEmail(event.target.value)}
-									onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address), sellerTimer)}
+									onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
 									maxLength={200}
 								/>
 							</label>
@@ -1235,7 +1259,7 @@ export default function SellerLeadForm({
 									className={field}
 									value={phone}
 									onChange={(event) => setPhone(event.target.value)}
-									onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address), sellerTimer)}
+									onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
 									maxLength={40}
 								/>
 							</label>
