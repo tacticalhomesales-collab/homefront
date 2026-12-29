@@ -74,6 +74,7 @@ assert.equal(
 const root = path.dirname(fileURLToPath(import.meta.url));
 const api = readFileSync(path.join(root, "../app/api/reports/route.ts"), "utf8");
 assert.equal(api.includes("shortUrl: reportShortUrl"), true);
+assert.equal(api.includes("pretty_url: reportPrettyUrl"), true);
 const shortRoute = readFileSync(path.join(root, "../app/r/[code]/route.ts"), "utf8");
 const marketAnalysisRoute = readFileSync(path.join(root, "../app/market-analysis/[code]/route.ts"), "utf8");
 const shortHandler = readFileSync(path.join(root, "./reportShortLinkHandler.ts"), "utf8");

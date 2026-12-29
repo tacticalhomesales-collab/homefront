@@ -1,4 +1,6 @@
-import { authorizeReportUpload, isReportId } from "@/lib/reportLinks";
+import { authorizeReportUpload, isReportId, requestOrigin } from "@/lib/reportLinks";
+import { reportPrettyUrl } from "@/lib/reportPrettyLink";
+import { reportShortCode } from "@/lib/reportShortLink";
 import { getReportLinkById, listReportViews } from "@/lib/reportStore";
 
 export const dynamic = "force-dynamic";
@@ -22,10 +24,12 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 		const views = await listReportViews(link.id);
 		const beaconViews = views.filter((view) => view.source === "beacon");
 		const realViews = beaconViews.filter((view) => !view.is_bot && !view.is_test);
+		const origin = requestOrigin(request);
 		return json(200, {
 			id: link.id,
 			lead_name: link.lead_name,
 			property_address: link.property_address,
+			pretty_url: reportPrettyUrl(link.property_address, reportShortCode(link.token), origin),
 			lead_email: link.lead_email,
 			created_at: link.created_at,
 			revoked_at: link.revoked_at,

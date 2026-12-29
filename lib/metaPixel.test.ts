@@ -78,6 +78,7 @@ assert.equal(remembered.fbq, undefined);
 
 assert.equal(snippet.includes('path === "/report"'), true);
 assert.equal(snippet.includes('path === "/market-analysis"'), true);
+assert.equal(snippet.includes("[0-9][a-z0-9-]*-[A-Za-z0-9_-]{8}"), true);
 
 const live = runSnippet("?offer=buyer", {});
 assert.equal(live.created.length, 1);

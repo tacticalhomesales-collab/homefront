@@ -27,6 +27,7 @@ assert.equal(isInternalTrackingPath("/report/abc"), true);
 assert.equal(isInternalTrackingPath("/r/fZUW4x_n"), true);
 assert.equal(isInternalTrackingPath("/market-analysis/W66RZMAS"), true);
 assert.equal(isInternalTrackingPath("/market-analysis"), true);
+assert.equal(isInternalTrackingPath("/415-9th-street-td6uyhwl"), true);
 assert.equal(isInternalTrackingPath("/market-report"), false);
 assert.equal(shouldTrackPublicPage("/consultation"), true);
 assert.equal(shouldTrackPublicPage("/admin"), false);

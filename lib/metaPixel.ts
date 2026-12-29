@@ -55,7 +55,7 @@ try {
     try { hfTest = sessionStorage.getItem(${key}) === "1"; } catch (e) { hfTest = false; }
   }
   var path = location.pathname || "";
-  if (path === "/report" || path.indexOf("/report/") === 0 || path === "/r" || path.indexOf("/r/") === 0 || path === "/market-analysis" || path.indexOf("/market-analysis/") === 0) return;
+  if (path === "/report" || path.indexOf("/report/") === 0 || path === "/r" || path.indexOf("/r/") === 0 || path === "/market-analysis" || path.indexOf("/market-analysis/") === 0 || /^\\/[0-9][a-z0-9-]*-[A-Za-z0-9_-]{8}$/.test(path)) return;
   if (hfTest || window.__hfMetaPixel) return;
   window.__hfMetaPixel = 1;
   !function(f,b,e,v,n,t,s)

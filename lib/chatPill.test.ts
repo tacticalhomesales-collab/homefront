@@ -85,6 +85,7 @@ assert.equal(isPublicChatPath("/report/abc"), false);
 assert.equal(isPublicChatPath("/r/fZUW4x_n"), false);
 assert.equal(isPublicChatPath("/market-analysis/W66RZMAS"), false);
 assert.equal(isPublicChatPath("/market-analysis"), false);
+assert.equal(isPublicChatPath("/415-9th-street-td6uyhwl"), false);
 assert.equal(isPublicChatPath("/market-report"), true);
 assert.equal(isPublicChatPath("/reviews"), true);
 
