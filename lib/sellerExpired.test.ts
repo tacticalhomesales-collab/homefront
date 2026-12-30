@@ -28,7 +28,14 @@ assert.equal(sellerPage.includes("expiredLayout"), true);
 assert.equal(sellerPage.includes("data-hf-seller-expired"), true);
 assert.equal(sellerForm.includes("expiredLayout"), true);
 assert.equal(sellerForm.includes("<SellerVideo"), true);
+assert.equal(sellerForm.includes("text-center text-[22px]"), true);
+assert.equal(sellerForm.includes("flex items-center gap-3 md:block"), false);
 assert.equal(sellerForm.indexOf("<SellerVideo") < sellerForm.indexOf("<SampleCmaDemo"), true);
+const expiredCss = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+assert.equal(expiredCss.includes("[data-hf-seller-expired]"), true);
+assert.equal(expiredCss.includes("font-size: 16px"), true);
+assert.equal(expiredCss.includes("--hf-seller-video-h: 200px"), true);
+assert.equal(expiredCss.includes("min-height: 40px"), true);
 assert.equal(buyingPage.includes("seller_expired"), false);
 assert.equal(buyingPage.includes("expiredLayout"), false);
 

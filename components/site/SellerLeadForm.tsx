@@ -809,14 +809,8 @@ export default function SellerLeadForm({
 
 	return (
 		<div className={expiredLayout ? "mt-0 pb-16 md:mt-1" : "mt-0.5 pb-16 md:mt-1"}>
-			{step1 && !expiredLayout ? (
+			{step1 ? (
 				<h1 className={`${homeDisplay.className} text-center text-[22px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
-					{heroLineOne}
-					<br />
-					<span className="text-[#38bdf8]">{heroLineTwo}</span>
-				</h1>
-			) : step1 && expiredLayout ? (
-				<h1 className={`${homeDisplay.className} hidden text-center text-[22px] leading-[1.02] text-white md:block md:text-6xl md:leading-[0.98]`}>
 					{heroLineOne}
 					<br />
 					<span className="text-[#38bdf8]">{heroLineTwo}</span>
@@ -832,21 +826,8 @@ export default function SellerLeadForm({
 			{step1 ? (
 				<>
 				<div className={expiredLayout ? "flex flex-col max-md:min-h-[calc(100svh-3.625rem-var(--hf-sticky-bar))] md:mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8" : "mt-1 flex flex-col md:mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8"}>
-					<div className={expiredLayout ? "order-1 md:order-none" : "order-2 mt-3 md:order-none md:mt-0"}>
-						{expiredLayout ? (
-							<div className="flex items-center gap-3 md:block">
-								<div className="shrink-0">
-									<SellerVideo />
-								</div>
-								<h1 className={`${homeDisplay.className} min-w-0 flex-1 text-left text-[22px] leading-[1.05] text-white md:hidden`}>
-									{heroLineOne}
-									<br />
-									<span className="text-[#38bdf8]">{heroLineTwo}</span>
-								</h1>
-							</div>
-						) : (
-							<SellerVideo />
-						)}
+					<div className={expiredLayout ? "order-1 mt-1 md:order-none md:mt-0" : "order-2 mt-3 md:order-none md:mt-0"}>
+						<SellerVideo />
 					</div>
 					<div className={expiredLayout ? "order-2 mt-1.5 md:order-none md:mt-0" : "order-1 md:order-none"}>
 			<form className="mt-0" data-partial-managed={variant === "request" ? "seller" : "home_value"} onSubmit={(event) => void (variant === "request" ? submitRequest(event) : lookup(event))}>
