@@ -300,12 +300,10 @@ export default function SellerLeadForm({
 	headline = SELLER_HEADLINE,
 	visitor = null,
 	variant = "instant",
-	expiredLayout = false,
 }: {
 	headline?: string;
 	visitor?: VisitorLocation | null;
 	variant?: HomeValueAbVariant;
-	expiredLayout?: boolean;
 }) {
 	const sent = useRef(false);
 	const looking = useRef(false);
@@ -808,9 +806,9 @@ export default function SellerLeadForm({
 	const heroLineTwo = variant === "request" ? HOME_VALUE_AB_REQUEST_HERO_TWO : SELLER_HERO_LINE_TWO;
 
 	return (
-		<div className={expiredLayout ? "mt-0 pb-16 md:mt-1" : "mt-0.5 pb-16 md:mt-1"}>
+		<div className="mt-0 pb-16 md:mt-1">
 			{step1 ? (
-				<h1 className={`${homeDisplay.className} text-center text-[22px] leading-[1.02] text-white md:text-6xl md:leading-[0.98]`}>
+				<h1 className={`${homeDisplay.className} text-center text-[22px] leading-[1.02] text-white md:text-5xl md:leading-[0.98]`}>
 					{heroLineOne}
 					<br />
 					<span className="text-[#38bdf8]">{heroLineTwo}</span>
@@ -825,11 +823,11 @@ export default function SellerLeadForm({
 			)}
 			{step1 ? (
 				<>
-				<div className={expiredLayout ? "flex flex-col max-md:min-h-[calc(100svh-3.625rem-var(--hf-sticky-bar))] md:mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8" : "mt-1 flex flex-col md:mt-2 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8"}>
-					<div className={expiredLayout ? "order-1 mt-1 md:order-none md:mt-0" : "order-2 mt-3 md:order-none md:mt-0"}>
+				<div className="mx-auto flex w-full max-w-xl flex-col max-md:min-h-[calc(100svh-3.625rem-var(--hf-sticky-bar))] md:mt-2">
+					<div className="order-1 mt-1 md:mt-2">
 						<SellerVideo />
 					</div>
-					<div className={expiredLayout ? "order-2 mt-1.5 md:order-none md:mt-0" : "order-1 md:order-none"}>
+					<div className="order-2 mt-1.5 md:mt-3">
 			<form className="mt-0" data-partial-managed={variant === "request" ? "seller" : "home_value"} onSubmit={(event) => void (variant === "request" ? submitRequest(event) : lookup(event))}>
 				<div className="rounded-[16px] border border-[#2b4568] bg-[#172840] p-2.5 shadow-xl md:p-3" data-hf-seller-form="" data-hf-hv-ab={variant}>
 				<div className="relative" ref={suggestBox}>
@@ -1021,10 +1019,9 @@ export default function SellerLeadForm({
 				</div>
 			</form>
 
-			{expiredLayout ? null : <SampleCmaDemo />}
 					</div>
 				</div>
-				{expiredLayout ? <SampleCmaDemo /> : null}
+				<SampleCmaDemo />
 				</>
 			) : (
 			<form className="mt-2" data-partial-managed="home_value" data-hf-seller-form="" onSubmit={(event) => void lookup(event)}>
