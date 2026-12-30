@@ -37,7 +37,7 @@ export type OneTapMomentLog = {
 	reason?: string;
 };
 
-const IN_APP_UA = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|GSA\/|MicroMessenger|Snapchat|TikTok|BytedanceWebview|WebView|; wv\)/i;
+const IN_APP_UA = /FBAN|FBAV|FB_IAB|Instagram|Messenger|LinkedIn|Line\/|Twitter|GSA\/|MicroMessenger|Snapchat|TikTok|BytedanceWebview|WebView|; wv\)/i;
 
 export function userAgentFamily(userAgent: string | null | undefined): UaFamily {
 	const ua = typeof userAgent === "string" ? userAgent : "";

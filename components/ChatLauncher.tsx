@@ -77,55 +77,84 @@ export default function ChatLauncher() {
 		if (!pill) return;
 		let frame = 0;
 		let stopped = false;
+		let writing = false;
+		const visibilityCache = new Map<HTMLElement, boolean>();
+		const onDomChangeRef = { current: () => {} };
+		const mutations = new MutationObserver((records) => {
+			if (writing || stopped) return;
+			if (!records.some((record) => isMeaningfulChatMutation(record, pill))) return;
+			onDomChangeRef.current();
+		});
+		const observe = () => {
+			mutations.observe(document.body, {
+				attributes: true,
+				attributeFilter: ["class", "hidden"],
+				attributeOldValue: true,
+				childList: true,
+				subtree: true,
+			});
+		};
+		const write = (fn: () => void) => {
+			writing = true;
+			mutations.disconnect();
+			try {
+				fn();
+			} finally {
+				observe();
+				writing = false;
+			}
+		};
 		const check = () => {
 			frame = 0;
 			if (stopped) return;
 			const sellerPhone = sellerPage && window.innerWidth < 768;
 			const formHidden = sellerPhone && sellerFormBlocksChat();
-			document.body.classList.toggle("hf-seller-chat-clear", sellerPhone && !formHidden);
-			if (!sellerPhone) document.body.classList.remove("hf-seller-chat-clear");
-			pill.hidden = formHidden;
-			if (formHidden) {
-				pill.dataset.away = "true";
-				return;
-			}
-			const place = placeChatPill({
-				viewportWidth: window.innerWidth,
-				viewportHeight: window.innerHeight,
-				baseBottom: launcherBaseBottom(),
-				baseRight: 16,
-				obstacles: obstacleBoxes(pill),
-				pillWidth: sellerPhone ? CHAT_CIRCLE : CHAT_PILL_WIDTH,
-				pillHeight: CHAT_PILL_PX,
-				circle: CHAT_CIRCLE,
+			write(() => {
+				setClass(document.body, "hf-seller-chat-clear", Boolean(sellerPhone && !formHidden));
+				setHidden(pill, formHidden);
+				if (formHidden) {
+					setDataset(pill, "away", "true");
+					return;
+				}
+				const place = placeChatPill({
+					viewportWidth: window.innerWidth,
+					viewportHeight: window.innerHeight,
+					baseBottom: launcherBaseBottom(),
+					baseRight: 16,
+					obstacles: obstacleBoxes(pill, visibilityCache),
+					pillWidth: sellerPhone ? CHAT_CIRCLE : CHAT_PILL_WIDTH,
+					pillHeight: CHAT_PILL_PX,
+					circle: CHAT_CIRCLE,
+				});
+				setCssVar(pill, "--hf-chat-bottom", `${place.bottom}px`);
+				setCssVar(pill, "--hf-chat-right", `${place.right}px`);
+				setClass(pill, "hf-chat-pill-circle", sellerPhone || place.circle);
+				setClass(pill, "hf-chat-pill-away", false);
+				setDataset(pill, "circle", sellerPhone || place.circle ? "true" : "false");
+				setDataset(pill, "away", "false");
 			});
-			pill.style.setProperty("--hf-chat-bottom", `${place.bottom}px`);
-			pill.style.setProperty("--hf-chat-right", `${place.right}px`);
-			pill.classList.toggle("hf-chat-pill-circle", sellerPhone || place.circle);
-			pill.classList.remove("hf-chat-pill-away");
-			pill.dataset.circle = sellerPhone || place.circle ? "true" : "false";
-			pill.dataset.away = "false";
 		};
 		const schedule = () => {
 			if (frame || stopped) return;
-			frame = window.requestAnimationFrame(() => {
-				frame = window.requestAnimationFrame(check);
-			});
+			frame = window.requestAnimationFrame(check);
+		};
+		onDomChangeRef.current = () => {
+			visibilityCache.clear();
+			schedule();
 		};
 		schedule();
 		window.addEventListener("scroll", schedule, { passive: true });
-		window.addEventListener("resize", schedule, { passive: true });
+		window.addEventListener("resize", onDomChangeRef.current, { passive: true });
 		pill.addEventListener("animationend", schedule);
-		const mutations = new MutationObserver(schedule);
-		mutations.observe(document.body, { attributes: true, attributeFilter: ["class", "hidden"], subtree: true });
+		observe();
 		return () => {
 			stopped = true;
 			window.cancelAnimationFrame(frame);
 			window.removeEventListener("scroll", schedule);
-			window.removeEventListener("resize", schedule);
+			window.removeEventListener("resize", onDomChangeRef.current);
 			pill.removeEventListener("animationend", schedule);
 			mutations.disconnect();
-			document.body.classList.remove("hf-seller-chat-clear");
+			setClass(document.body, "hf-seller-chat-clear", false);
 		};
 	}, [allowed, open, sellerPage]);
 
@@ -137,12 +166,12 @@ export default function ChatLauncher() {
 			return;
 		}
 		const formHidden = !open && sellerPage && window.innerWidth < 768 && sellerFormBlocksChat();
-		pill.hidden = open || formHidden;
-		pill.classList.remove("hf-chat-pill-away");
-		pill.classList.toggle("hf-chat-has-unread", unread && !open && !formHidden);
-		pill.setAttribute("aria-label", unread ? "Chat now, new reply" : "Chat now");
-		pill.dataset.away = formHidden ? "true" : "false";
-		if (!open) pill.removeAttribute("aria-busy");
+		setHidden(pill, open || formHidden);
+		setClass(pill, "hf-chat-pill-away", false);
+		setClass(pill, "hf-chat-has-unread", unread && !open && !formHidden);
+		setAttr(pill, "aria-label", unread ? "Chat now, new reply" : "Chat now");
+		setDataset(pill, "away", formHidden ? "true" : "false");
+		if (!open && pill.hasAttribute("aria-busy")) pill.removeAttribute("aria-busy");
 	}, [allowed, open, unread, sellerPage]);
 
 	useEffect(() => {
@@ -178,6 +207,47 @@ export default function ChatLauncher() {
 
 const TEXT_SELECTOR = "h1, h2, h3, p, label";
 
+function setClass(el: Element, name: string, on: boolean) {
+	if (el.classList.contains(name) === on) return;
+	el.classList.toggle(name, on);
+}
+
+function setHidden(el: HTMLElement, hidden: boolean) {
+	if (el.hidden === hidden) return;
+	el.hidden = hidden;
+}
+
+function setDataset(el: HTMLElement, key: string, value: string) {
+	if (el.dataset[key] === value) return;
+	el.dataset[key] = value;
+}
+
+function setAttr(el: HTMLElement, name: string, value: string) {
+	if (el.getAttribute(name) === value) return;
+	el.setAttribute(name, value);
+}
+
+function setCssVar(el: HTMLElement, name: string, value: string) {
+	if (el.style.getPropertyValue(name) === value) return;
+	el.style.setProperty(name, value);
+}
+
+function isMeaningfulChatMutation(record: MutationRecord, pill: HTMLElement): boolean {
+	const target = record.target;
+	if (target === pill || (target instanceof Node && pill.contains(target))) return false;
+	if (record.type === "attributes" && target === document.body && record.attributeName === "class") {
+		const previous = new Set((record.oldValue || "").split(/\s+/).filter(Boolean));
+		const next = new Set([...document.body.classList]);
+		const changed = [...previous, ...next].filter((name) => previous.has(name) !== next.has(name));
+		if (changed.length > 0 && changed.every((name) => name === "hf-seller-chat-clear")) return false;
+	}
+	if (record.type === "childList") {
+		const nodes = [...record.addedNodes, ...record.removedNodes];
+		if (nodes.length > 0 && nodes.every((node) => node === pill || (node instanceof Node && pill.contains(node)))) return false;
+	}
+	return true;
+}
+
 function launcherBaseBottom(): number {
 	if (!document.body.classList.contains("hf-sticky-contact")) return 16;
 	const bar = document.querySelector<HTMLElement>(".hf-sticky-contact-bar");
@@ -203,28 +273,35 @@ function sellerFormBlocksChat(): boolean {
 	return false;
 }
 
-function obstacleBoxes(pill: HTMLElement): Box[] {
+function obstacleBoxes(pill: HTMLElement, visibilityCache: Map<HTMLElement, boolean>): Box[] {
 	const boxes: Box[] = [];
 	for (const node of document.querySelectorAll<HTMLElement>(`${CHAT_OBSTACLE_SELECTOR}, ${TEXT_SELECTOR}, input, textarea, select`)) {
 		if (node === pill || pill.contains(node) || node.closest("[data-hf-chat-pill], .hf-chat-panel, .hf-chat-backdrop")) continue;
 		if (node.closest(".hf-sticky-contact-bar")) continue;
-		if (!controlIsVisible(node)) continue;
+		if (!controlIsVisible(node, visibilityCache)) continue;
 		const rect = node.getBoundingClientRect();
 		if (rect.width < 8 || rect.height < 8) continue;
 		boxes.push({ top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left });
 	}
 	for (const node of document.querySelectorAll<HTMLElement>("[data-vercel-toolbar], #vercel-toolbar, vercel-live-feedback")) {
-		if (!controlIsVisible(node)) continue;
+		if (!controlIsVisible(node, visibilityCache)) continue;
 		const rect = node.getBoundingClientRect();
 		boxes.push({ top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left });
 	}
 	return boxes;
 }
 
-function controlIsVisible(el: HTMLElement): boolean {
-	if (el.hidden || el.closest("[hidden]")) return false;
-	const style = getComputedStyle(el);
-	if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+function controlIsVisible(el: HTMLElement, visibilityCache: Map<HTMLElement, boolean>): boolean {
+	const cached = visibilityCache.get(el);
+	if (cached != null) return cached;
+	let visible = true;
+	if (el.hidden || el.closest("[hidden]")) visible = false;
+	else {
+		const style = getComputedStyle(el);
+		if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) visible = false;
+	}
+	visibilityCache.set(el, visible);
+	if (!visible) return false;
 	const rect = el.getBoundingClientRect();
 	return rect.width > 0 && rect.height > 0;
 }
