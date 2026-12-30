@@ -917,7 +917,6 @@ export default function SellerLeadForm({
 							maxLength={100}
 							placeholder="Name"
 						/>
-						<p className="mt-1.5 text-[11px] font-bold leading-tight tracking-wider text-slate-400">{SELLER_SEND_TO_LABEL}</p>
 						<label htmlFor="hv-request-email" className="sr-only">
 							Email
 						</label>
@@ -927,7 +926,7 @@ export default function SellerLeadForm({
 							type="email"
 							inputMode="email"
 							autoComplete="email"
-							className={`mt-1 ${step1EmailField}`}
+							className={`mt-1.5 ${step1EmailField}`}
 							value={email}
 							onChange={(event) => setEmail(event.target.value)}
 							onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}

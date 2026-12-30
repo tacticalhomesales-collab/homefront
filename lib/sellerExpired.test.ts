@@ -43,6 +43,7 @@ assert.equal(sellerCss.includes("--hf-seller-video-h: 270px"), true);
 assert.equal(sellerForm.includes('className="sr-only"'), true);
 assert.equal(sellerForm.includes("HOME_VALUE_AB_REQUEST_CONTACT_HELP"), true);
 assert.equal(sellerForm.includes("SELLER_CONSENT_SHORT"), true);
+assert.equal(sellerForm.includes("{SELLER_SEND_TO_LABEL}</p>"), false);
 assert.equal(sellerCss.includes("min-height: 38px"), true);
 assert.equal(sellerCss.includes("min-height: 40px"), true);
 assert.equal(sellerCss.includes("--hf-seller-video-h: clamp(200px, calc(100svh - 30.5rem), 300px)"), true);
