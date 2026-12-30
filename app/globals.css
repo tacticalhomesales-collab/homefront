@@ -248,7 +248,7 @@ body.hf-sample-cma-open .hf-chat-backdrop {
 @media (max-width: 767px) {
   /* Seller pages: headline, centered video, modestly tighter form on the first screen. */
   [data-hf-seller-page] {
-    --hf-seller-video-h: 220px;
+    --hf-seller-video-h: 270px;
   }
 
   [data-hf-seller-page] [data-hf-seller-form] {
@@ -318,7 +318,7 @@ body.hf-sample-cma-open .hf-chat-backdrop {
 /* Seller pages on desktop: headline, centered video, then the form in one column. */
 @media (min-width: 768px) {
   [data-hf-seller-page] {
-    --hf-seller-video-h: clamp(180px, calc(100svh - 32.5rem), 260px);
+    --hf-seller-video-h: clamp(200px, calc(100svh - 30.5rem), 300px);
   }
 
   [data-hf-seller-page] [data-hf-seller-video] {

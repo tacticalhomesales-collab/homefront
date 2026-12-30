@@ -831,12 +831,13 @@ export default function SellerLeadForm({
 			<form className="mt-0" data-partial-managed={variant === "request" ? "seller" : "home_value"} onSubmit={(event) => void (variant === "request" ? submitRequest(event) : lookup(event))}>
 				<div className="rounded-[16px] border border-[#2b4568] bg-[#172840] p-2.5 shadow-xl md:p-3" data-hf-seller-form="" data-hf-hv-ab={variant}>
 				<div className="relative" ref={suggestBox}>
-					<label className="block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+					<label htmlFor={SELLER_ADDRESS_FIELD_ID} className="sr-only">
 						{SELLER_ADDRESS_LABEL}
-						<span className="relative block mt-1">
-							<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
-								<PinIcon className="h-4 w-4" />
-							</span>
+					</label>
+					<span className="relative block">
+						<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
+							<PinIcon className="h-4 w-4" />
+						</span>
 						<input
 							id={SELLER_ADDRESS_FIELD_ID}
 							name="street-address"
@@ -877,8 +878,7 @@ export default function SellerLeadForm({
 							maxLength={200}
 							placeholder="Start typing your address..."
 						/>
-						</span>
-					</label>
+					</span>
 					{suggestOpen && suggestions.length ? (
 						<ul
 							id="seller-address-suggest"
@@ -902,76 +902,78 @@ export default function SellerLeadForm({
 				{didYouMean ? <DidYouMeanChoice suggestion={didYouMean} onAccept={acceptDidYouMean} /> : null}
 				{variant === "request" ? (
 					<>
-						<label htmlFor="hv-name" className="mt-1 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+						<label htmlFor="hv-name" className="sr-only">
 							Name
-							<input
-								id="hv-name"
-								name="name"
-								type="text"
-								autoComplete="name"
-								className={`mt-0.5 ${step1EmailField}`}
-								value={name}
-								onChange={(event) => setName(event.target.value)}
-								onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
-								maxLength={100}
-								placeholder="Name"
-							/>
 						</label>
-						<p className="mt-1 text-[11px] font-bold leading-tight tracking-wider text-slate-400">{SELLER_SEND_TO_LABEL}</p>
-						<label htmlFor="hv-request-email" className="mt-1 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+						<input
+							id="hv-name"
+							name="name"
+							type="text"
+							autoComplete="name"
+							className={`mt-1.5 ${step1EmailField}`}
+							value={name}
+							onChange={(event) => setName(event.target.value)}
+							onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
+							maxLength={100}
+							placeholder="Name"
+						/>
+						<p className="mt-1.5 text-[11px] font-bold leading-tight tracking-wider text-slate-400">{SELLER_SEND_TO_LABEL}</p>
+						<label htmlFor="hv-request-email" className="sr-only">
 							Email
-							<input
-								id="hv-request-email"
-								name="email"
-								type="email"
-								inputMode="email"
-								autoComplete="email"
-								className={`mt-0.5 ${step1EmailField}`}
-								value={email}
-								onChange={(event) => setEmail(event.target.value)}
-								onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
-								maxLength={200}
-								placeholder="Email"
-							/>
 						</label>
-						<label htmlFor="hv-tel" className="mt-1 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+						<input
+							id="hv-request-email"
+							name="email"
+							type="email"
+							inputMode="email"
+							autoComplete="email"
+							className={`mt-1 ${step1EmailField}`}
+							value={email}
+							onChange={(event) => setEmail(event.target.value)}
+							onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
+							maxLength={200}
+							placeholder="Email"
+						/>
+						<label htmlFor="hv-tel" className="sr-only">
 							{HOME_VALUE_AB_REQUEST_PHONE_LABEL}
-							<input
-								id="hv-tel"
-								name="tel"
-								type="tel"
-								inputMode="tel"
-								autoComplete="tel"
-								className={`mt-0.5 ${step1EmailField}`}
-								value={phone}
-								onChange={(event) => setPhone(event.target.value)}
-								onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
-								maxLength={40}
-								placeholder="Phone"
-							/>
 						</label>
+						<input
+							id="hv-tel"
+							name="tel"
+							type="tel"
+							inputMode="tel"
+							autoComplete="tel"
+							className={`mt-1.5 ${step1EmailField}`}
+							value={phone}
+							onChange={(event) => setPhone(event.target.value)}
+							onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
+							maxLength={40}
+							placeholder="Phone"
+						/>
 						<p className="mt-1 text-[11px] leading-tight text-slate-400">{HOME_VALUE_AB_REQUEST_CONTACT_HELP}</p>
 					</>
 				) : (
-				<label htmlFor="hv-email" className="mt-1 block font-bold leading-tight text-[11px] tracking-wider text-slate-400">
+				<>
+				<label htmlFor="hv-email" className="sr-only">
 					Email (optional)
-					<input
-						id="hv-email"
-						name="email"
-						type="email"
-						inputMode="email"
-						autoComplete="email"
-						className={`mt-1 ${step1EmailField}`}
-						value={email}
-						onChange={(event) => setEmail(event.target.value)}
-						onAnimationStart={(event) => {
-							if (event.animationName === "hf-on-autofill") setEmail(event.currentTarget.value);
-						}}
-						onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
-						maxLength={200}
-						placeholder="Where to send your full report"
-					/>
 				</label>
+				<input
+					id="hv-email"
+					name="email"
+					type="email"
+					inputMode="email"
+					autoComplete="email"
+					className={`mt-1.5 ${step1EmailField}`}
+					value={email}
+					onChange={(event) => setEmail(event.target.value)}
+					onAnimationStart={(event) => {
+						if (event.animationName === "hf-on-autofill") setEmail(event.currentTarget.value);
+					}}
+					onBlur={() => flushPartialLeadSave("seller", sellerPartialContact(email, phone, address, name), sellerTimer)}
+					maxLength={200}
+					placeholder="Where to send your full report"
+				/>
+				</>
 				)}
 				<label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
 					Company
