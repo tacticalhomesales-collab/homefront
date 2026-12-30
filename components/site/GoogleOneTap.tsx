@@ -7,6 +7,7 @@ import {
 	buildOneTapPostBody,
 	oneTapSuccessMessage,
 	resolveGoogleClientId,
+	oneTapTestOverride,
 	shouldPromptGoogleOneTap,
 	shouldRememberOneTapDismiss,
 } from "@/lib/googleOneTap";
@@ -20,7 +21,7 @@ import {
 	rememberOneTapDismissed,
 } from "@/lib/googleOneTapStorage";
 import { logAnalyticsEvent } from "@/lib/analyticsEvents";
-import { oneTapAnalyticsDetails, oneTapMomentLog, oneTapSuppressionReason } from "@/lib/oneTapAnalytics";
+import { oneTapAnalyticsDetails, oneTapMomentLog, oneTapSuppressionReason, userAgentFamily } from "@/lib/oneTapAnalytics";
 
 const TOAST_MS = 5000;
 
@@ -102,6 +103,7 @@ export default function GoogleOneTap() {
 			logAnalyticsEvent("one_tap_suppressed", oneTapAnalyticsDetails({ reason: suppression, userAgent: navigator.userAgent }));
 			return;
 		}
+		if (userAgentFamily(navigator.userAgent) === "in-app" && !oneTapTestOverride(search)) return;
 		const eligible = shouldPromptGoogleOneTap({
 			clientId,
 			pathname,
