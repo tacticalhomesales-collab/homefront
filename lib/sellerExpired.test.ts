@@ -34,7 +34,8 @@ assert.equal(sellerForm.indexOf("<SellerVideo") < sellerForm.indexOf("<SampleCma
 const expiredCss = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 assert.equal(expiredCss.includes("[data-hf-seller-expired]"), true);
 assert.equal(expiredCss.includes("font-size: 16px"), true);
-assert.equal(expiredCss.includes("--hf-seller-video-h: 200px"), true);
+assert.equal(expiredCss.includes("--hf-seller-video-h: 220px"), true);
+assert.equal(expiredCss.includes("min-height: 38px"), true);
 assert.equal(expiredCss.includes("min-height: 40px"), true);
 assert.equal(buyingPage.includes("seller_expired"), false);
 assert.equal(buyingPage.includes("expiredLayout"), false);

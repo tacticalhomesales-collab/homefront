@@ -252,7 +252,7 @@ body.hf-sample-cma-open .hf-chat-backdrop {
 
   /* Expired-listing emails: headline, centered video, modestly tighter form on the first screen. */
   [data-hf-seller-expired] {
-    --hf-seller-video-h: 200px;
+    --hf-seller-video-h: 220px;
   }
 
   [data-hf-seller-expired] [data-hf-seller-form] {
@@ -260,15 +260,16 @@ body.hf-sample-cma-open .hf-chat-backdrop {
   }
 
   [data-hf-seller-expired] [data-hf-seller-form] label.mt-1,
-  [data-hf-seller-expired] [data-hf-seller-form] p.mt-1 {
-    margin-top: 0.2rem;
+  [data-hf-seller-expired] [data-hf-seller-form] p.mt-1,
+  [data-hf-seller-expired] [data-hf-seller-form] label span.mt-1 {
+    margin-top: 0.12rem;
   }
 
   [data-hf-seller-expired] [data-hf-seller-form] input:not([type="hidden"]) {
-    height: 40px;
-    min-height: 40px;
-    padding-top: 0.3rem;
-    padding-bottom: 0.3rem;
+    height: 38px;
+    min-height: 38px;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
     font-size: 16px;
   }
 
