@@ -250,6 +250,28 @@ body.hf-sample-cma-open .hf-chat-backdrop {
     --hf-seller-video-h: clamp(220px, calc(100svh - var(--hf-sticky-bar) - 21.5rem), 373px);
   }
 
+  /* Expired-listing emails: video sits under the header, form stays on the first screen. */
+  [data-hf-seller-expired] {
+    --hf-seller-video-h: 216px;
+  }
+
+  [data-hf-seller-expired] [data-hf-seller-form] {
+    padding: 0.45rem 0.55rem 0.5rem;
+  }
+
+  [data-hf-seller-expired] [data-hf-seller-form] label.mt-1,
+  [data-hf-seller-expired] [data-hf-seller-form] p.mt-1 {
+    margin-top: 0.2rem;
+  }
+
+  [data-hf-seller-expired] [data-hf-seller-form] ul.mt-2 {
+    margin-top: 0.35rem;
+  }
+
+  [data-hf-seller-expired] [data-hf-sample-cma] {
+    margin-top: 0.85rem;
+  }
+
   body:has([data-hf-seller-page]) .hf-chat-pill {
     width: 54px !important;
     max-width: 54px !important;
