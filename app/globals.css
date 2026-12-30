@@ -246,26 +246,22 @@ body.hf-sample-cma-open .hf-chat-backdrop {
 /* Seller ads page on phones: keep Chat now as the small circle, above the
    Text us / Call bar, and hide it while the form card is on screen. */
 @media (max-width: 767px) {
+  /* Seller pages: headline, centered video, modestly tighter form on the first screen. */
   [data-hf-seller-page] {
-    --hf-seller-video-h: clamp(220px, calc(100svh - var(--hf-sticky-bar) - 21.5rem), 373px);
+    --hf-seller-video-h: 270px;
   }
 
-  /* Expired-listing emails: headline, centered video, modestly tighter form on the first screen. */
-  [data-hf-seller-expired] {
-    --hf-seller-video-h: 220px;
-  }
-
-  [data-hf-seller-expired] [data-hf-seller-form] {
+  [data-hf-seller-page] [data-hf-seller-form] {
     padding: 0.45rem 0.55rem 0.5rem;
   }
 
-  [data-hf-seller-expired] [data-hf-seller-form] label.mt-1,
-  [data-hf-seller-expired] [data-hf-seller-form] p.mt-1,
-  [data-hf-seller-expired] [data-hf-seller-form] label span.mt-1 {
+  [data-hf-seller-page] [data-hf-seller-form] label.mt-1,
+  [data-hf-seller-page] [data-hf-seller-form] p.mt-1,
+  [data-hf-seller-page] [data-hf-seller-form] label span.mt-1 {
     margin-top: 0.12rem;
   }
 
-  [data-hf-seller-expired] [data-hf-seller-form] input:not([type="hidden"]) {
+  [data-hf-seller-page] [data-hf-seller-form] input:not([type="hidden"]) {
     height: 38px;
     min-height: 38px;
     padding-top: 0.25rem;
@@ -273,22 +269,22 @@ body.hf-sample-cma-open .hf-chat-backdrop {
     font-size: 16px;
   }
 
-  [data-hf-seller-expired] [data-hf-seller-form] [data-hf-cta] {
+  [data-hf-seller-page] [data-hf-seller-form] [data-hf-cta] {
     height: 40px;
     min-height: 40px;
     margin-top: 0.35rem;
     font-size: 16px;
   }
 
-  [data-hf-seller-expired] [data-hf-seller-form] ul.mt-2 {
+  [data-hf-seller-page] [data-hf-seller-form] ul.mt-2 {
     margin-top: 0.35rem;
   }
 
-  [data-hf-seller-expired] [data-hf-seller-form] p.mt-2 {
+  [data-hf-seller-page] [data-hf-seller-form] p.mt-2 {
     margin-top: 0.3rem;
   }
 
-  [data-hf-seller-expired] [data-hf-sample-cma] {
+  [data-hf-seller-page] [data-hf-sample-cma] {
     margin-top: 0.85rem;
   }
 
@@ -316,6 +312,59 @@ body.hf-sample-cma-open .hf-chat-backdrop {
   body:has([data-hf-buyer-page]) #credential_picker_container {
     top: 8px !important;
     bottom: auto !important;
+  }
+}
+
+/* Seller pages on desktop: headline, centered video, then the form in one column. */
+@media (min-width: 768px) {
+  [data-hf-seller-page] {
+    --hf-seller-video-h: clamp(200px, calc(100svh - 30.5rem), 300px);
+  }
+
+  [data-hf-seller-page] [data-hf-seller-video] {
+    width: calc(var(--hf-seller-video-h) * 9 / 16);
+    max-width: 100%;
+  }
+
+  [data-hf-seller-page] [data-hf-seller-video] video,
+  [data-hf-seller-page] [data-hf-seller-video] img {
+    height: var(--hf-seller-video-h);
+    width: auto;
+    max-width: 100%;
+    max-height: var(--hf-seller-video-h);
+  }
+
+  [data-hf-seller-page] [data-hf-seller-form] {
+    padding: 0.55rem 0.7rem 0.6rem;
+  }
+
+  [data-hf-seller-page] [data-hf-seller-form] label.mt-1,
+  [data-hf-seller-page] [data-hf-seller-form] p.mt-1,
+  [data-hf-seller-page] [data-hf-seller-form] label span.mt-1 {
+    margin-top: 0.2rem;
+  }
+
+  [data-hf-seller-page] [data-hf-seller-form] input:not([type="hidden"]) {
+    height: 40px;
+    min-height: 40px;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 16px;
+  }
+
+  [data-hf-seller-page] [data-hf-seller-form] [data-hf-cta] {
+    height: 42px;
+    min-height: 42px;
+    margin-top: 0.45rem;
+    font-size: 16px;
+  }
+
+  [data-hf-seller-page] [data-hf-seller-form] ul.mt-2 {
+    margin-top: 0.45rem;
+  }
+
+  [data-hf-seller-page] [data-hf-seller-form] p.mt-2 {
+    margin-top: 0.35rem;
   }
 }
 

@@ -12,7 +12,6 @@ import { BUYER_META_DESCRIPTION, BUYER_PAGE_TITLE, buyerPageHeadline } from "@/l
 import { buyerVideoAssets } from "@/lib/buyerVideoReady";
 import { pcsPageHeadline, PCS_META_DESCRIPTION, PCS_PAGE_TITLE } from "@/lib/pcsLanding";
 import { HOME_VALUE_AB_COOKIE, resolveHomeValueAbVariant } from "@/lib/homeValueAb";
-import { isSellerExpiredCampaign } from "@/lib/sellerExpired";
 import { sellerPageHeadline, SELLER_META_DESCRIPTION, SELLER_PAGE_TITLE } from "@/lib/sellerLanding";
 import { visitorLocationFromHeaders } from "@/lib/visitorLocation";
 import PcsTextLanding from "@/components/site/PcsTextLanding";
@@ -98,7 +97,6 @@ export default async function ConsultationPage({ searchParams }: {
           headline={sellerPageHeadline(params.utm_term, params.kw)}
           visitor={visitor}
           variant={variant}
-          expiredLayout={isSellerExpiredCampaign(params.utm_campaign)}
         />
       </>
     );
