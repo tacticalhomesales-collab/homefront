@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { IDX_PUBLIC } from "@/lib/ihfKestrel";
 import { homeDisplay } from "./homeFont";
 
 const LINKS = [
-	{ href: "/homes-for-sale", label: "Search Homes" },
+	...(IDX_PUBLIC ? [{ href: "/homes-for-sale", label: "Search Homes" }] : []),
 	{ href: "/buying", label: "Buy" },
 	{ href: "/sell", label: "Sell" },
 	{ href: "/military-va", label: "Military & VA" },

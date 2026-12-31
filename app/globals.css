@@ -39,6 +39,16 @@ html, body {
   overflow-x: auto;
 }
 
+.hf-idx-quick-search {
+  width: 100%;
+  max-width: 100%;
+}
+
+.hf-idx-quick-search .ihf-container {
+  display: block;
+  width: 100%;
+}
+
 @media (max-width: 767px) {
   .hf-idx-page .hf-idx-embed {
     padding-bottom: calc(var(--hf-sticky-bar) + var(--hf-chat-pill-h) + 16px);

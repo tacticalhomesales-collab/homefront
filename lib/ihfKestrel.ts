@@ -1,5 +1,8 @@
 /** Exact iHomefinder Kestrel snippets from the account. Do not reformat. */
 
+/** Flip to true after the MLS feed is live. False hides public IDX entry points. */
+export const IDX_PUBLIC = false;
+
 export const IHF_KESTREL_SCRIPT_SRC = "https://kestrel.idxhome.com/ihf-kestrel.js";
 
 export const IHF_KESTREL_CONFIG_SCRIPT = `	window.ihfKestrel = window.ihfKestrel || {};
