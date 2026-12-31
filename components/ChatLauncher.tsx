@@ -108,7 +108,6 @@ export default function ChatLauncher() {
 			frame = 0;
 			if (stopped) return;
 			const sellerPhone = sellerPage && window.innerWidth < 768;
-			const desktop = window.innerWidth >= 768;
 			const formHidden = sellerPhone && sellerFormBlocksChat();
 			write(() => {
 				setClass(document.body, "hf-seller-chat-clear", Boolean(sellerPhone && !formHidden));
@@ -117,23 +116,23 @@ export default function ChatLauncher() {
 					setDataset(pill, "away", "true");
 					return;
 				}
+				const phone = window.innerWidth < 768;
 				const place = placeChatPill({
 					viewportWidth: window.innerWidth,
 					viewportHeight: window.innerHeight,
 					baseBottom: launcherBaseBottom(),
 					baseRight: 16,
-					obstacles: obstacleBoxes(pill, visibilityCache),
+					obstacles: phone ? submitObstacleBoxes(pill, visibilityCache) : obstacleBoxes(pill, visibilityCache),
 					pillWidth: CHAT_PILL_WIDTH,
 					pillHeight: CHAT_PILL_PX,
 					circle: CHAT_CIRCLE,
-					allowCircle: !desktop,
+					allowCircle: false,
 				});
-				const circle = !desktop && place.circle;
 				setCssVar(pill, "--hf-chat-bottom", `${place.bottom}px`);
 				setCssVar(pill, "--hf-chat-right", `${place.right}px`);
-				setClass(pill, "hf-chat-pill-circle", circle);
+				setClass(pill, "hf-chat-pill-circle", false);
 				setClass(pill, "hf-chat-pill-away", false);
-				setDataset(pill, "circle", circle ? "true" : "false");
+				setDataset(pill, "circle", "false");
 				setDataset(pill, "away", "false");
 			});
 		};
@@ -274,6 +273,21 @@ function sellerFormBlocksChat(): boolean {
 		}
 	}
 	return false;
+}
+
+const SUBMIT_SELECTOR = "form button, form input[type='submit'], button[type='submit'], [data-hf-cta]";
+
+function submitObstacleBoxes(pill: HTMLElement, visibilityCache: Map<HTMLElement, boolean>): Box[] {
+	const boxes: Box[] = [];
+	for (const node of document.querySelectorAll<HTMLElement>(SUBMIT_SELECTOR)) {
+		if (node === pill || pill.contains(node) || node.closest("[data-hf-chat-pill], .hf-chat-panel, .hf-chat-backdrop")) continue;
+		if (node.closest(".hf-sticky-contact-bar")) continue;
+		if (!controlIsVisible(node, visibilityCache)) continue;
+		const rect = node.getBoundingClientRect();
+		if (rect.width < 8 || rect.height < 8) continue;
+		boxes.push({ top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left });
+	}
+	return boxes;
 }
 
 function obstacleBoxes(pill: HTMLElement, visibilityCache: Map<HTMLElement, boolean>): Box[] {

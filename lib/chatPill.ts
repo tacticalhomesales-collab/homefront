@@ -114,8 +114,8 @@ export function pillHitsControl(pill: Box, controls: Box[]): boolean {
 export type PillPlace = { bottom: number; right: number; circle: boolean };
 
 /**
- * Keep the launcher on screen. Prefer the full pill in the corner, then the circle
- * in the corner, then a higher or further-left spot. Never a hidden position.
+ * Keep the launcher on screen. Prefer the full labeled pill in the corner, then a
+ * higher or further-left spot. Never a hidden position. Circle fallback is optional.
  */
 export function placeChatPill(input: {
 	viewportWidth: number;
