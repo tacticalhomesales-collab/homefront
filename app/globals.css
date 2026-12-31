@@ -13,7 +13,7 @@ html, body {
 
 :root {
   --hf-sticky-bar: calc(4rem + env(safe-area-inset-bottom));
-  --hf-chat-pill-h: 54px;
+  --hf-chat-pill-h: 60px;
 }
 
 :focus-visible {
@@ -33,29 +33,60 @@ html, body {
 }
 
 /* Launcher sits 16px off the corner. Only a visible sticky bar lifts it, and that lift is not animated.
-   The entrance is CSS only: a 44px circle grows leftward. The right edge stays put. */
+   Photo stays on the right; the Need help? label sits to its left. No looping animation. */
 .hf-chat-pill {
   right: var(--hf-chat-right, 16px);
   bottom: var(--hf-chat-bottom, 16px);
   box-sizing: border-box;
-  height: 54px;
-  width: 156px;
-  max-width: 168px;
-  justify-content: flex-start;
-  gap: 0;
-  overflow: hidden;
-  padding-left: 16px;
-  padding-right: 18px;
+  height: 60px;
+  width: auto;
+  max-width: none;
+  justify-content: flex-end;
+  gap: 8px;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
   opacity: 1;
-  font-size: 16px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.92), 0 8px 18px rgba(8, 16, 28, 0.28);
-  transition: bottom 150ms ease, right 150ms ease, width 150ms ease;
+  font-size: 14px;
+  box-shadow: none;
+  transition: bottom 150ms ease, right 150ms ease;
 }
 
 .hf-chat-label {
-  margin-left: 8px;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  margin: 0;
+  padding: 0 12px;
   overflow: hidden;
   white-space: nowrap;
+  border: 1px solid #2b4568;
+  border-radius: 999px;
+  background: #172840;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(8, 16, 28, 0.28);
+}
+
+.hf-chat-photo {
+  position: relative;
+  display: block;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #172840;
+  box-shadow: 0 0 0 2px #38bdf8, 0 8px 18px rgba(8, 16, 28, 0.28);
+}
+
+.hf-chat-photo img {
+  display: block;
+  width: 60px;
+  height: 60px;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 18%;
 }
 
 .hf-chat-unread {
@@ -66,27 +97,24 @@ html, body {
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  background: #f3d48a;
-  box-shadow: 0 0 0 2px #1f6fa8;
+  background: #fbbf24;
+  box-shadow: 0 0 0 2px #101c2e;
 }
 
 .hf-chat-pill.hf-chat-has-unread .hf-chat-unread {
   display: block;
 }
 
-/* A control under the pill shrinks it to the circle. It stays visible. */
+/* Keep the Need help? label beside the photo on every screen. */
 .hf-chat-pill.hf-chat-pill-circle {
-  width: 54px !important;
-  max-width: 54px !important;
-  justify-content: center !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
 }
 
 .hf-chat-pill.hf-chat-pill-circle .hf-chat-label {
-  max-width: 0 !important;
-  margin-left: 0 !important;
-  opacity: 0 !important;
+  display: inline-flex !important;
 }
 
 .hf-chat-backdrop {
@@ -134,46 +162,6 @@ html, body {
     bottom: 16px;
     border-radius: 16px;
     box-shadow: 0 12px 40px rgba(20, 35, 58, 0.24);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hf-chat-pill {
-    animation: hf-chat-expand 0.3s ease-out 2.2s both;
-  }
-
-  .hf-chat-label {
-    animation: hf-chat-label 0.3s ease-out 2.2s both;
-  }
-}
-
-@keyframes hf-chat-expand {
-  from {
-    width: 54px;
-    max-width: 54px;
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  to {
-    width: 156px;
-    max-width: 168px;
-    justify-content: flex-start;
-    padding-left: 16px;
-    padding-right: 18px;
-  }
-}
-
-@keyframes hf-chat-label {
-  from {
-    opacity: 0;
-    max-width: 0;
-    margin-left: 0;
-  }
-  to {
-    opacity: 1;
-    max-width: 130px;
-    margin-left: 8px;
   }
 }
 
@@ -243,8 +231,8 @@ body.hf-sample-cma-open .hf-chat-backdrop {
   pointer-events: none;
 }
 
-/* Seller ads page on phones: keep Chat now as the small circle, above the
-   Text us / Call bar, and hide it while the form card is on screen. */
+/* Seller ads page on phones: keep Need help? above the Text us / Call bar,
+   and hide it while the form card is on screen. */
 @media (max-width: 767px) {
   /* Seller pages: headline, centered video, modestly tighter form on the first screen. */
   [data-hf-seller-page] {
@@ -286,22 +274,6 @@ body.hf-sample-cma-open .hf-chat-backdrop {
 
   [data-hf-seller-page] [data-hf-sample-cma] {
     margin-top: 0.85rem;
-  }
-
-  body:has([data-hf-seller-page]) .hf-chat-pill {
-    width: 54px !important;
-    max-width: 54px !important;
-    justify-content: center !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    animation: none;
-  }
-
-  body:has([data-hf-seller-page]) .hf-chat-label {
-    max-width: 0 !important;
-    margin-left: 0 !important;
-    opacity: 0 !important;
-    animation: none;
   }
 
   body:has([data-hf-seller-page]):not(.hf-seller-chat-clear) #hf-chat-pill {

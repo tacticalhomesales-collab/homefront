@@ -152,6 +152,25 @@ assert.equal(openCorner.bottom, 16);
 assert.equal(openCorner.right, 16);
 
 const wideButton = { top: 620, right: 368, bottom: 684, left: 16 };
+const labeledPastCard = placeChatPill({
+	viewportWidth: 384,
+	viewportHeight: 700,
+	baseBottom: 16,
+	baseRight: 16,
+	obstacles: [{ top: 630, right: 300, bottom: 674, left: 180 }],
+	allowCircle: false,
+});
+assert.equal(labeledPastCard.circle, false);
+const labeledPastCardBox = restingPillRect({
+	viewportWidth: 384,
+	viewportHeight: 700,
+	bottom: labeledPastCard.bottom,
+	right: labeledPastCard.right,
+	width: CHAT_PILL_WIDTH,
+	height: CHAT_PILL_PX,
+});
+assert.equal(pillHitsControl(labeledPastCardBox, [{ top: 630, right: 300, bottom: 674, left: 180 }]), false);
+
 const shrunk = placeChatPill({
 	viewportWidth: 384,
 	viewportHeight: 700,
@@ -206,15 +225,36 @@ const photoLift = placeChatPill({
 	baseBottom: 76,
 	baseRight: 16,
 	obstacles: [{ top: 506, right: 374, bottom: 844, left: 16 }],
+	allowCircle: false,
 });
+assert.equal(photoLift.circle, false);
 const photoLiftBox = restingPillRect({
 	viewportWidth: 390,
 	viewportHeight: 844,
 	bottom: photoLift.bottom,
 	right: photoLift.right,
-	width: photoLift.circle ? CHAT_PILL_PX : CHAT_PILL_WIDTH,
+	width: CHAT_PILL_WIDTH,
 	height: CHAT_PILL_PX,
 });
 assert.equal(photoLiftBox.bottom <= 506, true);
+
+const desktopKeepsLabel = placeChatPill({
+	viewportWidth: 1440,
+	viewportHeight: 900,
+	baseBottom: 16,
+	baseRight: 16,
+	obstacles: [{ top: 820, right: 1300, bottom: 884, left: 1180 }],
+	allowCircle: false,
+});
+assert.equal(desktopKeepsLabel.circle, false);
+const desktopKeepsLabelBox = restingPillRect({
+	viewportWidth: 1440,
+	viewportHeight: 900,
+	bottom: desktopKeepsLabel.bottom,
+	right: desktopKeepsLabel.right,
+	width: CHAT_PILL_WIDTH,
+	height: CHAT_PILL_PX,
+});
+assert.equal(pillHitsControl(desktopKeepsLabelBox, [{ top: 820, right: 1300, bottom: 884, left: 1180 }]), false);
 
 console.log("chat pill tests passed");

@@ -1,8 +1,8 @@
 /** Launcher placement ported from the Ask a question pill. No third-party chat script. */
 
-export const CHAT_PILL_PX = 54;
-export const CHAT_PILL_WIDTH = 156;
-export const CHAT_CIRCLE = 54;
+export const CHAT_PILL_PX = 60;
+export const CHAT_PILL_WIDTH = 188;
+export const CHAT_CIRCLE = 60;
 export const CHAT_PLACE_STEP = 8;
 export const CHAT_PLAIN_Y_OFFSET = 16;
 export const CHAT_ABOVE_BAR_PX = 12;
@@ -114,8 +114,8 @@ export function pillHitsControl(pill: Box, controls: Box[]): boolean {
 export type PillPlace = { bottom: number; right: number; circle: boolean };
 
 /**
- * Keep the launcher on screen. Prefer the full pill in the corner, then the circle
- * in the corner, then a higher or further-left spot. Never a hidden position.
+ * Keep the launcher on screen. Prefer the full labeled pill in the corner, then a
+ * higher or further-left spot. Never a hidden position. Circle fallback is optional.
  */
 export function placeChatPill(input: {
 	viewportWidth: number;
@@ -126,14 +126,17 @@ export function placeChatPill(input: {
 	pillWidth?: number;
 	pillHeight?: number;
 	circle?: number;
+	allowCircle?: boolean;
 }): PillPlace {
 	const height = input.pillHeight ?? CHAT_PILL_PX;
 	const pillWidth = input.pillWidth ?? CHAT_PILL_WIDTH;
 	const circle = input.circle ?? CHAT_CIRCLE;
+	const allowCircle = input.allowCircle !== false;
 	const gap = 8;
 	const headerReserve = 72;
 	const maxBottom = Math.max(input.baseBottom, input.viewportHeight - height - gap - headerReserve);
-	const maxRight = Math.max(input.baseRight, input.viewportWidth - circle - gap);
+	const shiftWidth = allowCircle ? circle : pillWidth;
+	const maxRight = Math.max(input.baseRight, input.viewportWidth - shiftWidth - gap);
 	const cleared = input.obstacles.map((box) => ({
 		top: box.top - gap,
 		right: box.right + gap,
@@ -160,23 +163,25 @@ export function placeChatPill(input: {
 	if (fits(input.baseBottom, input.baseRight, pillWidth)) {
 		return { bottom: input.baseBottom, right: input.baseRight, circle: false };
 	}
-	if (fits(input.baseBottom, input.baseRight, circle)) {
+	if (allowCircle && fits(input.baseBottom, input.baseRight, circle)) {
 		return { bottom: input.baseBottom, right: input.baseRight, circle: true };
 	}
 	for (let bottom = input.baseBottom + CHAT_PLACE_STEP; bottom <= maxBottom; bottom += CHAT_PLACE_STEP) {
 		if (fits(bottom, input.baseRight, pillWidth)) return { bottom, right: input.baseRight, circle: false };
-		if (fits(bottom, input.baseRight, circle)) return { bottom, right: input.baseRight, circle: true };
+		if (allowCircle && fits(bottom, input.baseRight, circle)) return { bottom, right: input.baseRight, circle: true };
 	}
 	for (let right = input.baseRight + CHAT_PLACE_STEP; right <= maxRight; right += CHAT_PLACE_STEP) {
-		if (fits(input.baseBottom, right, circle)) return { bottom: input.baseBottom, right, circle: true };
-		if (fits(maxBottom, right, circle)) return { bottom: maxBottom, right, circle: true };
+		if (allowCircle && fits(input.baseBottom, right, circle)) return { bottom: input.baseBottom, right, circle: true };
+		if (allowCircle && fits(maxBottom, right, circle)) return { bottom: maxBottom, right, circle: true };
+		if (!allowCircle && fits(input.baseBottom, right, pillWidth)) return { bottom: input.baseBottom, right, circle: false };
+		if (!allowCircle && fits(maxBottom, right, pillWidth)) return { bottom: maxBottom, right, circle: false };
 	}
 	const corner = restingPillRect({
 		viewportWidth: input.viewportWidth,
 		viewportHeight: input.viewportHeight,
 		bottom: input.baseBottom,
 		right: input.baseRight,
-		width: circle,
+		width: allowCircle ? circle : pillWidth,
 		height,
 	});
 	const blocking = cleared
@@ -188,9 +193,10 @@ export function placeChatPill(input: {
 		.sort((a, b) => a.top - b.top)[0];
 	if (blocking) {
 		const lifted = Math.min(maxBottom, Math.max(input.baseBottom, input.viewportHeight - blocking.top + gap));
-		if (fits(lifted, input.baseRight, circle)) return { bottom: lifted, right: input.baseRight, circle: true };
+		if (fits(lifted, input.baseRight, pillWidth)) return { bottom: lifted, right: input.baseRight, circle: false };
+		if (allowCircle && fits(lifted, input.baseRight, circle)) return { bottom: lifted, right: input.baseRight, circle: true };
 	}
-	return { bottom: input.baseBottom, right: input.baseRight, circle: true };
+	return { bottom: input.baseBottom, right: input.baseRight, circle: allowCircle };
 }
 
 export function isLinkStyledButton(input: LinkButtonStyle): boolean {

@@ -1,10 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { isPublicChatPath } from "@/lib/chatPill";
 
 /**
- * The Chat now pill is plain HTML so it paints with the page.
+ * The Need help? launcher is plain HTML so it paints with the page.
  * The click handler and the panel load after the first paint.
  */
 export default function ChatPillStatic() {
@@ -17,14 +18,23 @@ export default function ChatPillStatic() {
 				id="hf-chat-pill"
 				type="button"
 				data-hf-chat-pill=""
-				aria-label="Chat now"
-				className="hf-chat-pill fixed z-[45] inline-flex items-center rounded-full bg-[#1f6fa8] text-base font-bold leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14233a]"
+				aria-label="Need help?"
+				className="hf-chat-pill fixed z-[45] inline-flex items-center text-sm font-bold leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
 			>
-				<span className="hf-chat-unread" aria-hidden="true" />
-				<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="shrink-0">
-					<path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
-				</svg>
-				<span className="hf-chat-label">Chat now</span>
+				<span className="hf-chat-label">Need help?</span>
+				<span className="hf-chat-photo">
+					<Image
+						src="/photos/team-kienan.jpg"
+						alt=""
+						width={60}
+						height={60}
+						sizes="60px"
+						quality={60}
+						loading="lazy"
+						priority={false}
+					/>
+					<span className="hf-chat-unread" aria-hidden="true" />
+				</span>
 			</button>
 			<script
 				dangerouslySetInnerHTML={{
