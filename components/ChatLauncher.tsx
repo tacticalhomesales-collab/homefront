@@ -21,7 +21,7 @@ type PanelProps = {
 };
 
 /**
- * Chat now pill. The panel code loads on the first tap.
+ * Need help? launcher. The panel code loads on the first tap.
  * No Tawk script and no greeting popup.
  */
 export default function ChatLauncher() {
@@ -108,6 +108,7 @@ export default function ChatLauncher() {
 			frame = 0;
 			if (stopped) return;
 			const sellerPhone = sellerPage && window.innerWidth < 768;
+			const desktop = window.innerWidth >= 768;
 			const formHidden = sellerPhone && sellerFormBlocksChat();
 			write(() => {
 				setClass(document.body, "hf-seller-chat-clear", Boolean(sellerPhone && !formHidden));
@@ -122,15 +123,17 @@ export default function ChatLauncher() {
 					baseBottom: launcherBaseBottom(),
 					baseRight: 16,
 					obstacles: obstacleBoxes(pill, visibilityCache),
-					pillWidth: sellerPhone ? CHAT_CIRCLE : CHAT_PILL_WIDTH,
+					pillWidth: CHAT_PILL_WIDTH,
 					pillHeight: CHAT_PILL_PX,
 					circle: CHAT_CIRCLE,
+					allowCircle: !desktop,
 				});
+				const circle = !desktop && place.circle;
 				setCssVar(pill, "--hf-chat-bottom", `${place.bottom}px`);
 				setCssVar(pill, "--hf-chat-right", `${place.right}px`);
-				setClass(pill, "hf-chat-pill-circle", sellerPhone || place.circle);
+				setClass(pill, "hf-chat-pill-circle", circle);
 				setClass(pill, "hf-chat-pill-away", false);
-				setDataset(pill, "circle", sellerPhone || place.circle ? "true" : "false");
+				setDataset(pill, "circle", circle ? "true" : "false");
 				setDataset(pill, "away", "false");
 			});
 		};
@@ -169,7 +172,7 @@ export default function ChatLauncher() {
 		setHidden(pill, open || formHidden);
 		setClass(pill, "hf-chat-pill-away", false);
 		setClass(pill, "hf-chat-has-unread", unread && !open && !formHidden);
-		setAttr(pill, "aria-label", unread ? "Chat now, new reply" : "Chat now");
+		setAttr(pill, "aria-label", unread ? "Need help?, new reply" : "Need help?");
 		setDataset(pill, "away", formHidden ? "true" : "false");
 		if (!open && pill.hasAttribute("aria-busy")) pill.removeAttribute("aria-busy");
 	}, [allowed, open, unread, sellerPage]);

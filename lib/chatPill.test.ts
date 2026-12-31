@@ -217,4 +217,23 @@ const photoLiftBox = restingPillRect({
 });
 assert.equal(photoLiftBox.bottom <= 506, true);
 
+const desktopKeepsLabel = placeChatPill({
+	viewportWidth: 1440,
+	viewportHeight: 900,
+	baseBottom: 16,
+	baseRight: 16,
+	obstacles: [{ top: 820, right: 1300, bottom: 884, left: 1180 }],
+	allowCircle: false,
+});
+assert.equal(desktopKeepsLabel.circle, false);
+const desktopKeepsLabelBox = restingPillRect({
+	viewportWidth: 1440,
+	viewportHeight: 900,
+	bottom: desktopKeepsLabel.bottom,
+	right: desktopKeepsLabel.right,
+	width: CHAT_PILL_WIDTH,
+	height: CHAT_PILL_PX,
+});
+assert.equal(pillHitsControl(desktopKeepsLabelBox, [{ top: 820, right: 1300, bottom: 884, left: 1180 }]), false);
+
 console.log("chat pill tests passed");
