@@ -5,6 +5,7 @@ import { useState } from "react";
 import { homeDisplay } from "./homeFont";
 
 const LINKS = [
+	{ href: "/homes-for-sale", label: "Search Homes" },
 	{ href: "/buying", label: "Buy" },
 	{ href: "/sell", label: "Sell" },
 	{ href: "/military-va", label: "Military & VA" },

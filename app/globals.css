@@ -32,6 +32,19 @@ html, body {
   color: #ffffff;
 }
 
+/* iHomefinder IDX embeds sit full width under the site chrome. */
+.hf-idx-embed {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 767px) {
+  .hf-idx-page .hf-idx-embed {
+    padding-bottom: calc(var(--hf-sticky-bar) + var(--hf-chat-pill-h) + 16px);
+  }
+}
+
 /* Launcher sits 16px off the corner. Only a visible sticky bar lifts it, and that lift is not animated.
    Photo stays on the right; the Need help? label sits to its left. No looping animation. */
 .hf-chat-pill {

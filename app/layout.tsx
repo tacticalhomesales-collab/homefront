@@ -12,6 +12,7 @@ import StickyContactBar from "@/components/site/StickyContactBar";
 import GoogleOneTap from "@/components/site/GoogleOneTap";
 import { resolveIosAppStoreId } from "@/lib/appBar";
 import { metaPixelNoscriptSrc, metaPixelSnippet, resolveMetaPixelId } from "@/lib/metaPixel";
+import { IHF_KESTREL_CONFIG_SCRIPT, IHF_KESTREL_SCRIPT_SRC } from "@/lib/ihfKestrel";
 import MetaPixelPageViews from "@/components/MetaPixelPageViews";
 
 const iosAppStoreId = resolveIosAppStoreId(process.env.NEXT_PUBLIC_IOS_APP_STORE_ID);
@@ -99,6 +100,10 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full">
       <head>
+        <Script src={IHF_KESTREL_SCRIPT_SRC} strategy="beforeInteractive" />
+        <Script id="ihf-kestrel-config" strategy="beforeInteractive">
+          {IHF_KESTREL_CONFIG_SCRIPT}
+        </Script>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=AW-18483340182"
           strategy="lazyOnload"

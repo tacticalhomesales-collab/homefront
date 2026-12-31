@@ -6,6 +6,8 @@ import { consultationOfferHref } from "@/lib/consultationOffer";
 import { HOME_KIENAN_NOTE } from "@/lib/homeIntro";
 import { MARKET_REPORT_CITIES, MARKET_REPORT_PERIOD, MARKET_REPORT_TITLE, MARKET_REPORT_YOUR_AREA } from "@/lib/marketReport";
 import { isMarketReportCity, type VisitorLocation } from "@/lib/visitorLocation";
+import HomeListingsWidget from "@/components/idx/HomeListingsWidget";
+import QuickSearchWidget from "@/components/idx/QuickSearchWidget";
 import { BriefIcon, ChartIcon, IconBadge, KeyHomeIcon, TrendIcon } from "./HomeIcons";
 import { homeDisplay } from "./homeFont";
 import Reveal from "./Reveal";
@@ -48,6 +50,22 @@ export default function HomeScreen({
 						icon={<BriefIcon />}
 					/>
 				</div>
+				<Reveal className="mt-8 md:mt-10">
+					<section className={`${OPTION3_CARD} p-4 text-white md:p-5`}>
+						<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
+						<h2 className={`${homeDisplay.className} text-[22px] leading-tight font-extrabold tracking-[-0.03em] text-white`}>
+							Homes for sale near Fallbrook, Temecula & Oceanside
+						</h2>
+						<QuickSearchWidget />
+						<HomeListingsWidget />
+						<Link
+							href="/homes-for-sale"
+							className="mt-4 inline-flex min-h-11 items-center justify-center rounded-[12px] bg-[#38bdf8] px-4 text-sm font-extrabold text-[#0f172a]"
+						>
+							Search all homes
+						</Link>
+					</section>
+				</Reveal>
 				<Reveal className="mt-5">
 					<Link href="/market-report" className={`${OPTION3_CARD} block p-4 text-white md:p-5`}>
 						<span className="absolute inset-y-0 left-0 w-1 bg-[#38bdf8]" aria-hidden="true" />
