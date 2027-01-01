@@ -31,6 +31,12 @@ assert.equal(lead[0].name, "conversion");
 assert.equal(lead[0].params.send_to, leadLabel);
 assert.equal(lead.some(event => event.name === "form_submit"), false);
 
+const leadClick = planContactEvents("lead", { test: false, clickIds: { gclid: "GCLID1", gbraid: "GB1", wbraid: "WB1" } });
+assert.equal(leadClick[0].params.gclid, "GCLID1");
+assert.equal(leadClick[0].params.gbraid, "GB1");
+assert.equal(leadClick[0].params.wbraid, "WB1");
+assert.equal(leadClick[0].params.send_to, leadLabel);
+
 const testSms = planContactEvents("sms", { test: true });
 assert.equal(testSms.length, 1);
 assert.equal(testSms[0].name, "sms_tap");
