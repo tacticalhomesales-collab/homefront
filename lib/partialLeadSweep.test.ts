@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
-import { pickPartialSweepRow, planPartialSweep, sweepIdlePartialAlerts, type PartialSweepRow } from "./partialLeadSweep";
+import { PARTIAL_SWEEP_MAX_AGE_MS } from "./partialLead";
+import { partialSweepTooOld, pickPartialSweepRow, planPartialSweep, sweepIdlePartialAlerts, type PartialSweepRow } from "./partialLeadSweep";
 
 function row(overrides: Partial<PartialSweepRow> = {}): PartialSweepRow {
 	return {
@@ -40,6 +41,10 @@ assert.equal(planPartialSweep({ rows: [row({ email: null, address: null, phone: 
 assert.equal(planPartialSweep({ rows: [row({ alert_count: 1, alert_fingerprint: "ea" })], nowMs, minIdleMs: 0 }).send, false);
 assert.equal(planPartialSweep({ rows: [row({ address: "4657 Silent Knoll Dr, Fallbrook, CA 92028" })], nowMs, minIdleMs: 0 }).send, false);
 assert.equal(planPartialSweep({ rows: [row({ email: null, address: "100 Test Street" })], nowMs, minIdleMs: 0 }).send, true);
+const twoDaysAgo = new Date(nowMs - 2 * 24 * 60 * 60 * 1000).toISOString();
+assert.equal(PARTIAL_SWEEP_MAX_AGE_MS, 24 * 60 * 60 * 1000);
+assert.equal(partialSweepTooOld(twoDaysAgo, nowMs), true);
+assert.equal(planPartialSweep({ rows: [row({ updated_at: twoDaysAgo })], nowMs, minIdleMs: 30_000 }).send, false);
 
 const home = row({ form_name: "home_value", email: null, alert_count: 0 });
 const seller = row({ form_name: "seller", email: "test.visitor@example.com" });
@@ -131,7 +136,25 @@ async function runHfTestSweepNeverAlerts() {
 	assert.deepEqual(alerts, []);
 }
 
-Promise.all([runSweep(), runIdleEmailSweepOnce(), runHfTestSweepNeverAlerts()])
+async function runStaleSweepNeverAlerts() {
+	const alerts: string[] = [];
+	const stale = row({
+		email: "old.visitor@example.com",
+		updated_at: twoDaysAgo,
+	});
+	const result = await sweepIdlePartialAlerts({
+		nowMs,
+		listIdle: async () => [stale],
+		claimAlert: async () => true,
+		notify: async (_text, title) => {
+			alerts.push(title);
+		},
+	});
+	assert.equal(result.sent, 0);
+	assert.deepEqual(alerts, []);
+}
+
+Promise.all([runSweep(), runIdleEmailSweepOnce(), runHfTestSweepNeverAlerts(), runStaleSweepNeverAlerts()])
 	.then(() => {
 		console.log("partialLeadSweep tests passed");
 	})

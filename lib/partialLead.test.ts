@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { PARTIAL_SAVE_DEBOUNCE_MS, PARTIAL_SWEEP_IDLE_MS, missingPartialLeadsTable, parsePartialLead } from "./partialLead";
+import { PARTIAL_SAVE_DEBOUNCE_MS, PARTIAL_SWEEP_IDLE_MS, PARTIAL_SWEEP_MAX_AGE_MS, missingPartialLeadsTable, parsePartialLead } from "./partialLead";
 import { handlePartialLeadRequest, shouldWritePartialLead } from "./partialLeadApi";
 
 const session = "8c2f1b4a-6d3e-4f91-9a27-1b6c0d5e7f83";
@@ -35,6 +35,7 @@ assert.equal(parsePartialLead({ session_id: session, form_name: "buying", name: 
 assert.equal(parsePartialLead({ session_id: session, form_name: "BAD NAME", name: "Ada" }).ok, false);
 assert.equal(PARTIAL_SAVE_DEBOUNCE_MS, 750);
 assert.equal(PARTIAL_SWEEP_IDLE_MS, 30_000);
+assert.equal(PARTIAL_SWEEP_MAX_AGE_MS, 24 * 60 * 60 * 1000);
 assert.equal(shouldWritePartialLead({ vercelEnv: "preview" }), false);
 assert.equal(shouldWritePartialLead({ vercelEnv: "preview", hfTest: true }), true);
 assert.equal(shouldWritePartialLead({ vercelEnv: "production" }), true);
