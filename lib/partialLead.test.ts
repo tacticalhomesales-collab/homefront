@@ -137,6 +137,58 @@ async function runApiTests() {
 	assert.equal(beacon.status, 200);
 	assert.equal(((await beacon.json()) as { skipped?: boolean }).skipped, true);
 
+	let beaconStored: { email?: string | null; phone?: string | null } | null = null;
+	const beaconSave = await handlePartialLeadRequest(
+		new Request("https://www.thehomefront.ai/api/partial-lead", {
+			method: "POST",
+			headers: { "Content-Type": "text/plain;charset=UTF-8" },
+			body: JSON.stringify({
+				session_id: session,
+				form_name: "seller",
+				email: "leave.behind@example.com",
+				phone: "4425550199",
+				address: "100 Test Street, Fallbrook, CA",
+			}),
+		}),
+		{
+			vercelEnv: "production",
+			upsert: async (row) => {
+				beaconStored = { email: row.email, phone: row.phone };
+				return { ok: true as const, created: true, stored: true };
+			},
+		},
+	);
+	assert.equal(beaconSave.status, 200);
+	assert.equal(((await beaconSave.json()) as { stored?: boolean }).stored, true);
+	assert.equal(beaconStored?.email, "leave.behind@example.com");
+	assert.equal(beaconStored?.phone, "4425550199");
+
+	const blobJsonSave = await handlePartialLeadRequest(
+		new Request("https://www.thehomefront.ai/api/partial-lead", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: new Blob(
+				[
+					JSON.stringify({
+						session_id: session,
+						form_name: "buyer",
+						email: "buyer.leave@example.com",
+					}),
+				],
+				{ type: "application/json" },
+			),
+		}),
+		{
+			vercelEnv: "production",
+			upsert: async (row) => {
+				beaconStored = { email: row.email, phone: row.phone };
+				return { ok: true as const, created: true, stored: true };
+			},
+		},
+	);
+	assert.equal(blobJsonSave.status, 200);
+	assert.equal(beaconStored?.email, "buyer.leave@example.com");
+
 	let previewStored = 0;
 	const previewTest = await handlePartialLeadRequest(
 		new Request("https://preview.example/api/partial-lead", {

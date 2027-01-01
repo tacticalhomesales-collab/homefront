@@ -117,6 +117,8 @@ function BuyingForm({ badge }: { badge: string | null }) {
 	useEffect(() => {
 		const flush = () => {
 			if (sent.current) return;
+			if (partialTimer.current) window.clearTimeout(partialTimer.current);
+			partialTimer.current = null;
 			flushPartialLeadBeacon("buying", draftRef.current);
 			sendPartialIdleAlert("buying", draftRef.current, true);
 		};

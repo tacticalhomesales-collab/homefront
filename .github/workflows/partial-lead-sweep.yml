@@ -1,0 +1,35 @@
+name: Partial lead sweep
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Site origin for GET /api/partial-lead
+        required: false
+        default: https://www.thehomefront.ai
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Sweep idle partial leads
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://www.thehomefront.ai' }}
+        run: |
+          if [ -z "${CRON_SECRET}" ]; then
+            echo "::notice::CRON_SECRET is not set; skipping partial-lead sweep."
+            exit 0
+          fi
+          BASE_URL="${BASE_URL%/}"
+          curl -fsS --connect-timeout 5 --max-time 20 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${BASE_URL}/api/partial-lead"
+          echo

@@ -389,6 +389,10 @@ export default function SellerLeadForm({
 	useEffect(() => {
 		const flush = () => {
 			if (doneRef.current) return;
+			if (addressTimer.current) window.clearTimeout(addressTimer.current);
+			addressTimer.current = null;
+			if (sellerTimer.current) window.clearTimeout(sellerTimer.current);
+			sellerTimer.current = null;
 			const nextAddress = addressRef.current;
 			const nextEmail = emailRef.current;
 			const nextPhone = phoneRef.current;

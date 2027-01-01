@@ -13,7 +13,10 @@ import {
 
 const createdForms = new Set<string>();
 const lastSaved = new Map<string, string>();
+const pendingSaves = new Map<string, { fields: PartialLeadFields; timer: { current: number | null } }>();
+const leaveFlushers = new Set<() => void>();
 const PARTIAL_LEAD_PATH = "/api/partial-lead";
+let leaveFlushing = false;
 
 export function partialFieldsSignature(form: string, fields: PartialLeadFields): string {
 	return JSON.stringify({
@@ -72,9 +75,10 @@ export function buildPartialLeadBody(form: string, fields: PartialLeadFields, su
 
 function postPartial(body: unknown, leaving: boolean) {
 	const payload = JSON.stringify(body);
-	if (leaving && typeof navigator.sendBeacon === "function") {
+	if (leaving && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
 		try {
-			navigator.sendBeacon(PARTIAL_LEAD_PATH, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+			const queued = navigator.sendBeacon(PARTIAL_LEAD_PATH, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+			if (queued) return Promise.resolve(new Response(null, { status: 204 }));
 		} catch {
 			// keepalive fetch below is the backup when the beacon is dropped.
 		}
@@ -87,7 +91,30 @@ function postPartial(body: unknown, leaving: boolean) {
 	});
 }
 
+function clearPendingPartialSave(form: string) {
+	const key = slugPartialFormName(form);
+	const pending = pendingSaves.get(key);
+	if (pending?.timer.current && typeof window !== "undefined") window.clearTimeout(pending.timer.current);
+	if (pending) pending.timer.current = null;
+	pendingSaves.delete(key);
+}
+
+/** Run every registered leave flush, then any debounce that never reached a form handler. */
+export function flushPendingPartialLeads(): void {
+	if (typeof window === "undefined" || leaveFlushing) return;
+	leaveFlushing = true;
+	try {
+		for (const flush of [...leaveFlushers]) flush();
+		for (const [form, pending] of [...pendingSaves.entries()]) {
+			flushPartialLeadBeacon(form, pending.fields);
+		}
+	} finally {
+		leaveFlushing = false;
+	}
+}
+
 export function bindPartialPageExit(flush: () => void): () => void {
+	leaveFlushers.add(flush);
 	const onHide = () => {
 		if (document.visibilityState === "hidden") flush();
 	};
@@ -95,6 +122,7 @@ export function bindPartialPageExit(flush: () => void): () => void {
 	window.addEventListener("freeze", flush);
 	document.addEventListener("visibilitychange", onHide);
 	return () => {
+		leaveFlushers.delete(flush);
 		window.removeEventListener("pagehide", flush);
 		window.removeEventListener("freeze", flush);
 		document.removeEventListener("visibilitychange", onHide);
@@ -128,8 +156,10 @@ export function schedulePartialLeadSave(
 ): void {
 	if (typeof window === "undefined") return;
 	if (timer.current) window.clearTimeout(timer.current);
+	pendingSaves.set(slugPartialFormName(form), { fields, timer });
 	timer.current = window.setTimeout(() => {
 		timer.current = null;
+		pendingSaves.delete(slugPartialFormName(form));
 		void savePartialLead(form, fields);
 	}, PARTIAL_SAVE_DEBOUNCE_MS);
 }
@@ -138,11 +168,13 @@ export function flushPartialLeadSave(form: string, fields: PartialLeadFields, ti
 	if (typeof window === "undefined") return;
 	if (timer.current) window.clearTimeout(timer.current);
 	timer.current = null;
+	pendingSaves.delete(slugPartialFormName(form));
 	void savePartialLead(form, fields);
 }
 
 export function flushPartialLeadBeacon(form: string, fields: PartialLeadFields): void {
 	if (typeof window === "undefined") return;
+	clearPendingPartialSave(form);
 	if (!partialHasTypedFields(fields) || partialSaveUnchanged(form, fields)) return;
 	rememberPartialSave(form, fields);
 	void postPartial(buildPartialLeadBody(form, fields, false, false), true);
