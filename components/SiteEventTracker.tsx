@@ -12,12 +12,14 @@ import {
 	startPageView,
 	type PageViewState,
 } from "@/lib/pageEngagement";
+import { flushPendingPartialLeads } from "@/lib/partialLeadClient";
 
 function currentHref(): string {
 	return window.location.href;
 }
 
 function flushPageExit(view: PageViewState | null) {
+	flushPendingPartialLeads();
 	if (!view || !claimPageExit(view)) return;
 	logSiteEvent("page_exit", pageExitDetails(view, performance.now()), { href: view.href });
 }

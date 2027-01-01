@@ -121,6 +121,8 @@ function BuyerForm() {
 	useEffect(() => {
 		const flush = () => {
 			if (sent.current) return;
+			if (partialTimer.current) window.clearTimeout(partialTimer.current);
+			partialTimer.current = null;
 			flushPartialLeadBeacon("buyer", draftRef.current);
 			sendPartialIdleAlert("buyer", draftRef.current, true);
 		};

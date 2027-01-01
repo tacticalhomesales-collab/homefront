@@ -1,5 +1,6 @@
 import {
 	PARTIAL_SWEEP_IDLE_MS,
+	PARTIAL_SWEEP_MAX_AGE_MS,
 	partialHasMeaningfulContent,
 	type PartialLeadRow,
 } from "@/lib/partialLead";
@@ -47,6 +48,11 @@ export function sessionPartialAlertState(rows: PartialSweepRow[]): PartialAlertS
 	};
 }
 
+export function partialSweepTooOld(updatedAt: string, nowMs: number, maxAgeMs = PARTIAL_SWEEP_MAX_AGE_MS): boolean {
+	const updatedMs = Date.parse(updatedAt);
+	return !Number.isFinite(updatedMs) || nowMs - updatedMs > maxAgeMs;
+}
+
 export function planPartialSweep(input: {
 	rows: PartialSweepRow[];
 	nowMs?: number;
@@ -55,11 +61,13 @@ export function planPartialSweep(input: {
 	if (!input.rows.length) return { send: false, reason: "missing" };
 	if (input.rows.some((row) => row.submitted)) return { send: false, reason: "submitted" };
 	if (input.rows.length && input.rows.every((row) => partialRowIsTestSave(row.fields))) return { send: false, reason: "hf_test" };
-	const row = pickPartialSweepRow(input.rows);
-	if (!row) return { send: false, reason: input.rows.some((item) => partialRowIsTestSave(item.fields)) ? "hf_test" : "no_contact" };
+	const nowMs = input.nowMs ?? Date.now();
+	const freshRows = input.rows.filter((row) => !partialSweepTooOld(row.updated_at, nowMs));
+	if (!freshRows.length) return { send: false, reason: "too_old" };
+	const row = pickPartialSweepRow(freshRows);
+	if (!row) return { send: false, reason: freshRows.some((item) => partialRowIsTestSave(item.fields)) ? "hf_test" : "no_contact" };
 	const minIdleMs = input.minIdleMs ?? PARTIAL_SWEEP_IDLE_MS;
 	const updatedMs = Date.parse(row.updated_at);
-	const nowMs = input.nowMs ?? Date.now();
 	if (minIdleMs > 0 && (!Number.isFinite(updatedMs) || nowMs - updatedMs < minIdleMs)) {
 		return { send: false, reason: "too_recent" };
 	}
