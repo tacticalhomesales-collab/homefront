@@ -18,7 +18,7 @@ const oneTap = readFileSync(new URL("../components/site/GoogleOneTap.tsx", impor
 assert.equal(buyerForm.includes("prefillFromCapturedIdentity"), true);
 assert.equal(buyingForm.includes("prefillFromCapturedIdentity"), true);
 assert.equal(oneTap.includes("hf-lead-identity"), true);
-assert.equal(buyerForm.includes("BUYER_CONTACT_LABEL"), true);
+assert.equal(buyerForm.includes("BUYER_MOBILE_OR_EMAIL_LABEL"), true);
 assert.equal(buyingForm.includes("BUYING_CONTACT_LABEL"), true);
 
 console.log("leadIdentityPrefill tests passed");

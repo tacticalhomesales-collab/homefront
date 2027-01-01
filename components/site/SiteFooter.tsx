@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import FooterSocial from "./FooterSocial";
 
 function hideMortgageTeaser(pathname: string): boolean {
 	return pathname === "/consultation" || pathname.startsWith("/consultation/") || pathname === "/contact/realtor" || pathname.startsWith("/contact/realtor/");
@@ -29,6 +30,7 @@ export default function SiteFooter() {
 					HomeFront Realty Group · Kienan Wubs, REALTOR® · DRE #02044387 · Brokered by Stemmerman Realty Group, DRE #02160224
 				</p>
 				<p className="mt-2 text-xs">Equal Housing Opportunity</p>
+				<FooterSocial />
 				{showMortgageTeaser ? <p className="mt-2 text-xs">Coming in 2027: mortgage services.</p> : null}
 				<nav aria-label="Footer" className="mt-3 flex flex-wrap items-center justify-center text-sm">
 					<span className="inline-flex items-center">

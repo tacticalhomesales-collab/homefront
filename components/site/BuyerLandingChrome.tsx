@@ -8,6 +8,7 @@ import { homeDisplay } from "./homeFont";
 import BuyerVideo from "./BuyerVideo";
 import NavyPageClass from "./NavyPageClass";
 import SiteHeader from "./SiteHeader";
+import FooterSocial from "./FooterSocial";
 import TeamPhoto from "./TeamPhoto";
 
 export const BUYER_LANDING_FOOTER =
@@ -94,6 +95,8 @@ export function BuyerLandingShell({
 	children,
 	afterForm,
 	terms,
+	formFirst = false,
+	benefit,
 }: {
 	lineOne: string;
 	lineTwo: string;
@@ -105,7 +108,18 @@ export function BuyerLandingShell({
 	children: ReactNode;
 	afterForm?: ReactNode;
 	terms?: ReactNode;
+	formFirst?: boolean;
+	benefit?: string;
 }) {
+	const video = (
+		<BuyerVideo
+			ready={videoReady}
+			src={videoSrc}
+			poster={videoPoster}
+			posterWidth={videoPosterWidth}
+			posterHeight={videoPosterHeight}
+		/>
+	);
 	return (
 		<div
 			className={`${homeDisplay.variable} min-h-screen bg-[#101c2e] text-white`}
@@ -117,24 +131,34 @@ export function BuyerLandingShell({
 			<main className="mx-auto max-w-xl px-4 pb-8 pt-0.5 md:max-w-5xl">
 				<div className="pb-16">
 					<BuyerHero lineOne={lineOne} lineTwo={lineTwo} />
-					<div className="mt-0.5 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
-						<BuyerVideo
-							ready={videoReady}
-							src={videoSrc}
-							poster={videoPoster}
-							posterWidth={videoPosterWidth}
-							posterHeight={videoPosterHeight}
-						/>
-						<div className="mt-0.5 md:mt-0">
-							{children}
-							{afterForm}
-						</div>
+					{benefit ? <p className="mt-1 text-center text-[14px] font-medium leading-snug text-slate-200">{benefit}</p> : null}
+					<div className={`mt-0.5 ${formFirst ? "flex flex-col" : ""} md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8`}>
+						{formFirst ? (
+							<>
+								<div className="order-1 mt-0.5 md:order-2 md:mt-0">
+									{children}
+									{afterForm}
+								</div>
+								<div className="order-2 mt-3 md:order-1 md:mt-0">{video}</div>
+							</>
+						) : (
+							<>
+								{video}
+								<div className="mt-0.5 md:mt-0">
+									{children}
+									{afterForm}
+								</div>
+							</>
+						)}
 					</div>
 					<TeamPhoto className="mt-4 block overflow-hidden rounded-[18px] border border-[#2b4568]" />
 					{terms}
 				</div>
 			</main>
-			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">{BUYER_LANDING_FOOTER}</footer>
+			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
+				<FooterSocial />
+				{BUYER_LANDING_FOOTER}
+			</footer>
 		</div>
 	);
 }

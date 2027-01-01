@@ -25,10 +25,10 @@ assert.equal(sellerForm.includes('name="street-address"'), true);
 assert.equal(sellerForm.includes('autoComplete="off"\n							maxLength={200}'), false);
 assert.equal(sellerForm.includes('autoComplete="email"'), true);
 assert.equal(sellerForm.includes('autoComplete="tel"'), true);
-assert.equal(sellerForm.includes('autoComplete="name"'), true);
+assert.equal(sellerForm.includes('autoComplete="given-name"'), true);
 
-assert.equal(buyerForm.includes('name="name"'), true);
-assert.equal(buyerForm.includes('autoComplete="name"'), true);
+assert.equal(buyerForm.includes('name="given-name"'), true);
+assert.equal(buyerForm.includes('autoComplete="given-name"'), true);
 assert.equal(buyerForm.includes('name="tel"'), true);
 assert.equal(buyerForm.includes('autoComplete="tel"'), true);
 assert.equal(buyerForm.includes("<form"), true);

@@ -34,31 +34,19 @@ assert.equal(homeValueAbCookieHeader("request", true).includes("hf_hv_ab=request
 assert.equal(homeValueAbCookieHeader("request", true).includes("Max-Age=7776000"), true);
 
 const form = readFileSync(new URL("../components/site/SellerLeadForm.tsx", import.meta.url), "utf8");
-assert.equal(form.includes("homeValueAbShowsEstimate"), true);
-assert.equal(form.includes("HOME_VALUE_AB_REQUEST_HEADING"), true);
 assert.equal(form.includes("HOME_VALUE_AB_VIEW_FORM"), true);
 assert.equal(form.includes("HOME_VALUE_AB_ADDRESS_FORM"), true);
 assert.equal(form.includes("HOME_VALUE_AB_LEAD_FORM"), true);
 assert.equal(form.includes('logSiteEvent("address_captured", { form: HOME_VALUE_AB_ADDRESS_FORM, variant })'), true);
 assert.equal(form.includes("HOME_VALUE_AB_REQUEST_HERO_ONE"), true);
 assert.equal(form.includes("HOME_VALUE_AB_REQUEST_HERO_TWO"), true);
-assert.equal(form.includes("submitRequest"), true);
-assert.equal(form.includes("HOME_VALUE_AB_REQUEST_CONTACT_HELP"), true);
-assert.equal(form.includes("HOME_VALUE_AB_REQUEST_PHONE_LABEL"), true);
-assert.equal(form.includes("resolveLeadContact(phone, email).ok"), true);
-assert.equal(form.includes("SELLER_SUBMIT_LABEL"), true);
-assert.equal(form.includes("SELLER_CONSENT_SHORT"), true);
+assert.equal(form.includes("SELLER_VALUE_BUTTON"), true);
+assert.equal(form.includes("SELLER_VALUE_CONSENT"), true);
 assert.equal(form.includes("homeValueAbRequestNote"), true);
-assert.equal(form.includes("homeValueAbShowsEstimate(variant) && estimate"), true);
-const requestLanding = form.split('variant === "request" ? (')[1]?.split(") : (")[0] || "";
-assert.equal(requestLanding.includes("Instant"), false);
-assert.equal(requestLanding.includes("Email (optional)"), false);
-assert.equal(requestLanding.includes("Phone (optional"), false);
-assert.equal(requestLanding.includes("HOME_VALUE_AB_REQUEST_CONTACT_HELP"), true);
-assert.equal(requestLanding.includes("Name"), true);
-assert.equal(requestLanding.includes("optional"), false);
-assert.equal(form.includes("sellLeadName(name)"), true);
+assert.equal(form.includes('step === "contact"'), true);
+assert.equal(form.includes("resolveHomeValueContact"), true);
 assert.equal(form.includes("order-2"), true);
 assert.equal(form.includes("no obligation"), false);
+assert.equal(form.includes("<details"), false);
 
 console.log("homeValue A/B tests passed");

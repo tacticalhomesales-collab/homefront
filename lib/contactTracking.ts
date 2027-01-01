@@ -17,6 +17,14 @@ export const GA4_EVENT_NAMES = {
   lead: "form_submit",
 } as const;
 
+export const GA4_GENERATE_LEAD = "generate_lead";
+
+export type ConversionClickIds = {
+  gclid?: string | null;
+  gbraid?: string | null;
+  wbraid?: string | null;
+};
+
 export type ContactAction = keyof typeof CONVERSION_SEND_TO;
 
 /** sessionStorage flag set by ?hf_test=1. Shared with the Meta Pixel gate. */
@@ -53,12 +61,28 @@ export function locationWithoutContactDetails(href: string): string {
  * Real visits send the Google Ads conversion and, when GA4 is configured, a matching event.
  * ?hf_test=1 still fires an event, marked hf_test, and skips the Ads conversion label.
  */
-export function planContactEvents(action: ContactAction, options: { test: boolean; ga4Id?: string; pageLocation?: string }): PlannedTagEvent[] {
+function clickIdParams(clickIds?: ConversionClickIds): Record<string, string> {
+  const params: Record<string, string> = {};
+  const gclid = clickIds?.gclid?.trim();
+  const gbraid = clickIds?.gbraid?.trim();
+  const wbraid = clickIds?.wbraid?.trim();
+  if (gclid) params.gclid = gclid.slice(0, 200);
+  if (gbraid) params.gbraid = gbraid.slice(0, 200);
+  if (wbraid) params.wbraid = wbraid.slice(0, 200);
+  return params;
+}
+
+export function planContactEvents(
+  action: ContactAction,
+  options: { test: boolean; ga4Id?: string; pageLocation?: string; clickIds?: ConversionClickIds },
+): PlannedTagEvent[] {
   const eventName = GA4_EVENT_NAMES[action];
+  const clicks = clickIdParams(options.clickIds);
   if (options.test) {
     const params: Record<string, string> = {
       transport_type: "beacon",
       hf_test: "1",
+      ...clicks,
     };
     if (options.ga4Id) {
       params.send_to = options.ga4Id;
@@ -75,6 +99,7 @@ export function planContactEvents(action: ContactAction, options: { test: boolea
         transport_type: "beacon",
         value: 1,
         currency: "USD",
+        ...clicks,
       },
     },
   ];
@@ -169,6 +194,29 @@ export function trackGa4Event(name: string, extra?: Record<string, string | numb
   }
 }
 
+function liveClickIds(): ConversionClickIds {
+  const stored = readLandingAttribution();
+  const live = attributionFromSearchSafe();
+  return {
+    gclid: live.gclid || stored?.gclid || null,
+    gbraid: live.gbraid || stored?.gbraid || null,
+    wbraid: live.wbraid || stored?.wbraid || null,
+  };
+}
+
+function attributionFromSearchSafe(): ConversionClickIds {
+  try {
+    const query = new URLSearchParams(window.location.search);
+    return {
+      gclid: query.get("gclid"),
+      gbraid: query.get("gbraid"),
+      wbraid: query.get("wbraid"),
+    };
+  } catch {
+    return {};
+  }
+}
+
 export function trackContactAction(action: ContactAction) {
   if (typeof window === "undefined") return;
   try {
@@ -178,7 +226,8 @@ export function trackContactAction(action: ContactAction) {
       ? locationWithoutContactDetails(window.location.href)
       : undefined;
     const tag = getGtag();
-    for (const event of planContactEvents(action, { test: readTestMode(), ga4Id, pageLocation })) {
+    const clickIds = action === "lead" ? liveClickIds() : undefined;
+    for (const event of planContactEvents(action, { test: readTestMode(), ga4Id, pageLocation, clickIds })) {
       tag("event", event.name, event.params);
     }
   } catch {
@@ -186,6 +235,12 @@ export function trackContactAction(action: ContactAction) {
   }
   if (action === "sms") logSiteEvent("text_tap");
   if (action === "call") logSiteEvent("call_tap");
+}
+
+/** Home-value contact submit. Address lookup must not call this. */
+export function trackHomeValueLeadConversion() {
+  trackContactAction("lead");
+  trackGa4Event(GA4_GENERATE_LEAD);
 }
 
 export type SiteEventPayload = SiteEventInsert & {

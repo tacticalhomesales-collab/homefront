@@ -15,6 +15,33 @@ export const BUYER_META_DESCRIPTION = "Text or call HomeFront to talk through bu
 export const BUYER_THANKS = "Got it. We'll be in touch soon.";
 export const BUYER_SUBMIT_LABEL = "Connect with HomeFront";
 export const BUYER_CONTACT_LABEL = "Phone or email";
+export const BUYER_TOWN_PROMPT = "Which town are you looking in?";
+export const BUYER_TOWNS = [
+	"Fallbrook",
+	"Bonsall",
+	"Temecula",
+	"Oceanside",
+	"Vista",
+	"Carlsbad",
+	"San Marcos",
+	"Other",
+] as const;
+export const BUYER_BENEFIT_LINE =
+	"Pick a town and share how to reach you. A HomeFront agent will follow up about homes that fit.";
+export const BUYER_FIRST_NAME_LABEL = "First name";
+export const BUYER_MOBILE_OR_EMAIL_LABEL = "Mobile or email";
+export const BUYER_TOWN_CONSENT =
+	"By tapping, you agree HomeFront Realty Group / Stemmerman Realty Group may call or text you at this number about your home, including by automated means. Consent isn't a condition of any purchase. Msg & data rates may apply. Reply STOP to opt out.";
+export const BUYER_BROKER_LINE = "HomeFront Realty Group · Stemmerman Realty Group";
+
+export function buyerTownSubmitLabel(town: string): string {
+	const place = town.trim() || "your area";
+	return `Send me homes in ${place}`;
+}
+
+export function isBuyerTown(value: string): value is (typeof BUYER_TOWNS)[number] {
+	return (BUYER_TOWNS as readonly string[]).includes(value);
+}
 export const BUYER_CHECK_LINES = [
 	"Tell us how to reach you",
 	"We find homes that fit",

@@ -38,18 +38,18 @@ assert.equal(SELLER_HERO_LINE_ONE, "Instant Home");
 assert.equal(SELLER_HERO_LINE_TWO, "Estimate.");
 assert.equal(SELLER_ADDRESS_LABEL, "PROPERTY ADDRESS");
 assert.equal(SELLER_LOOKUP_NOTE, "Nationwide data · Takes 5 seconds");
-assert.equal(SELLER_OFFER_LINE, "Free 8+ page market analysis, delivered within 24 hours");
-assert.equal(SELLER_CONSULT_LINE, "Optional free consultation after your report");
+assert.equal(SELLER_OFFER_LINE, "8+ page market analysis, delivered within 24 hours");
+assert.equal(SELLER_CONSULT_LINE, "Optional consultation after your report");
 assert.deepEqual([...SELLER_CHECK_LINES], [
-	"Free 8+ page market analysis",
+	"8+ page market analysis",
 	"Delivered within 24 hours",
-	"Optional free consultation after your report",
+	"Optional consultation after your report",
 ]);
 assert.equal(SELLER_TALK_PROMPT, "Prefer to talk with our team directly?");
 assert.equal(SELLER_PAGE_TITLE.includes("North County"), false);
 assert.equal(SELLER_PAGE_TITLE.includes("What Is My Home Worth?"), true);
-assert.equal(SELLER_META_DESCRIPTION.includes("Comparative Market Analysis"), true);
-assert.equal(SELLER_SUBMIT_LABEL, "Send My Free Report →");
+assert.equal(SELLER_META_DESCRIPTION.includes("home worth"), true);
+assert.equal(SELLER_SUBMIT_LABEL, "Send My Report →");
 assert.equal(SELLER_CONSENT, tcpaClickToAgreeText(SELLER_SUBMIT_LABEL));
 assert.equal(SELLER_CONSENT.includes(`By tapping ${SELLER_SUBMIT_LABEL},`), true);
 assert.equal(SELLER_CONSENT.includes("including by automated means"), true);
@@ -80,24 +80,24 @@ assert.equal(sellerFormHasNameField(), true);
 
 function sellerFormHasNameField(): boolean {
 	const sellerFormSource = readFileSync(new URL("../components/site/SellerLeadForm.tsx", import.meta.url), "utf8");
-	return />\s*Name\s*</.test(sellerFormSource) || sellerFormSource.includes('autoComplete="name"');
+	return />\s*Name\s*</.test(sellerFormSource) || sellerFormSource.includes('autoComplete="given-name"') || sellerFormSource.includes("SELLER_FIRST_NAME_LABEL");
 }
-assert.equal(SELLER_CMA_REVEAL_TITLE, "FREE");
+assert.equal(SELLER_CMA_REVEAL_TITLE, "REPORT");
 assert.equal(SELLER_CMA_VALUE, "$250");
 assert.equal(SELLER_CMA_BADGE_SUFFIX, "IN-DEPTH MARKET ANALYSIS");
-assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "Want the full picture? Free in-depth 8+ page analysis, delivered within 24 hours");
+assert.equal(SELLER_CMA_REVEAL_SUBHEAD, "Want the full picture? In-depth 8+ page analysis, delivered within 24 hours");
 assert.deepEqual([...SELLER_CMA_POINTS], [
-	"Free 8+ page market analysis, delivered within 24 hours",
-	"Optional free consultation after your report",
+	"8+ page market analysis, delivered within 24 hours",
+	"Optional consultation after your report",
 	"Custom seller net sheet — what you'd walk away with",
 ]);
-assert.equal(SELLER_ESTIMATE_FALLBACK.includes("8+ page"), true);
+assert.equal(SELLER_ESTIMATE_FALLBACK.includes("HomeFront agent"), true);
 assert.equal(SELLER_ESTIMATE_FALLBACK.includes("10+ page"), false);
-assert.equal(SELLER_META_DESCRIPTION.includes("8+ page"), true);
+assert.equal(SELLER_META_DESCRIPTION.includes("mobile"), true);
 assert.equal(SELLER_THANKS, "Thank you — we received your request");
 assert.equal(
 	SELLER_THANKS_BODY,
-	"A HomeFront representative has your address and is starting on your custom in-depth market analysis and seller net sheet. We'll deliver it within 24 hours.",
+	"We'll text your home value to the mobile number you entered. A HomeFront agent may follow up.",
 );
 assert.equal(SELLER_NEXT_LABEL, "WHAT HAPPENS NEXT");
 assert.deepEqual([...SELLER_NEXT_STEPS], [
@@ -136,7 +136,7 @@ assert.equal(sellerCopy.includes("INSTANT HOME ESTIMATE"), false);
 assert.equal(sellerCopy.includes("Enter your property address"), false);
 assert.equal(sellerCopy.includes("Enter any US address"), false);
 assert.equal(sellerCopy.includes("10+ page"), false);
-assert.equal(/\bmortgage\b|\bloan\b|\bnmls\b|\blien\b|contractor|gunnery|gunny|gysgt|local realtor/i.test(sellerCopy), false);
+assert.equal(/\bmortgage\b|\bloan\b|\bnmls\b|\blien\b|contractor|gunnery|gunny|gysgt|local realtor|\bfree\b|no[- ]obligation/i.test(sellerCopy), false);
 assert.equal(/\b20\d\d\b/.test(sellerCopy + "\n" + pcsCopy), false);
 
 const buyerPage = readFileSync(new URL("../components/site/BuyerTextLanding.tsx", import.meta.url), "utf8");
@@ -172,20 +172,21 @@ assert.equal(buyerPage.includes("#101c2e") || buyerChrome.includes("#101c2e"), t
 assert.equal(pcsPage.includes("#101c2e"), true);
 assert.equal(buyerPage.includes("Send Me Matching Homes"), false);
 assert.equal(buyerPage.includes("BUYER_SUBHEAD"), false);
-assert.equal(buyerPage.includes("BUYER_SUBMIT_LABEL"), true);
-assert.equal(buyerPage.includes("BUYER_CONTACT_LABEL"), true);
-assert.equal(buyerPage.includes("Phone or email") || buyerPage.includes("BUYER_CONTACT_LABEL"), true);
+assert.equal(buyerPage.includes("BUYER_TOWN_PROMPT"), true);
+assert.equal(buyerPage.includes("BUYER_TOWNS"), true);
+assert.equal(buyerPage.includes("BUYER_MOBILE_OR_EMAIL_LABEL"), true);
 assert.equal(buyerPage.includes("SavingsCard"), false);
 assert.equal(buyerPage.includes("BUYER_AREAS"), false);
 assert.equal(buyerPage.includes("BUYER_BUDGETS"), false);
 assert.equal(buyerPage.includes("type=\"checkbox\""), false);
-assert.equal(buyerPage.includes("BUYER_SEND_DISCLOSURE"), true);
-assert.equal(buyerPage.includes("TcpaDisclosure"), true);
-assert.equal(buyerPage.includes('buttonLabel={BUYER_SUBMIT_LABEL}'), true);
-assert.equal(buyerPage.includes("BuyerConsentLine"), true);
-assert.equal(buyerPage.includes("buyerTapConsent(consentedAt, BUYER_SEND_DISCLOSURE)"), true);
-assert.equal(buyerPage.indexOf('{saving ? "Sending…" : BUYER_SUBMIT_LABEL}') < buyerPage.indexOf('id="buyer-lead-consent"'), true);
+assert.equal(buyerPage.includes("BUYER_TOWN_CONSENT"), true);
+assert.equal(buyerPage.includes("buyerTapConsent(consentedAt, BUYER_TOWN_CONSENT)"), true);
+assert.equal(buyerPage.includes("buyerTownSubmitLabel"), true);
 assert.equal(buyerPage.indexOf('id="buyer-lead-consent"') < buyerPage.indexOf("<BuyerContactButtons"), true);
+assert.equal(buyerPage.includes("form_start"), true);
+assert.equal(buyerPage.includes("area_selected"), true);
+assert.equal(buyerPage.includes('trackContactAction("lead")'), true);
+assert.equal(buyerChrome.includes("formFirst"), true);
 assert.equal(/\bfree\b|no[- ]obligation/i.test("By tapping Connect with HomeFront, you agree HomeFront Realty Group may call or text you about your homes. Full terms below"), false);
 assert.equal(buyerPage.includes("BuyerWhatYouGet"), true);
 assert.equal(buyerPage.includes("<BuyerContactButtons"), true);
@@ -224,66 +225,41 @@ assert.equal(sellerForm.includes('id="hv-name"'), true);
 assert.equal(sellerForm.includes("Name (optional)"), false);
 assert.equal(sellerForm.slice(sellerForm.indexOf('id="hv-name"'), sellerForm.indexOf('id="hv-name"') + 420).includes("required"), false);
 assert.equal(sellerForm.includes("type=\"checkbox\""), false);
-assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
-assert.equal(sellerForm.includes("SELLER_EMAIL_LABEL"), false);
-assert.equal(sellerForm.includes('htmlFor="email"'), true);
-assert.equal(sellerForm.includes("SELLER_PHONE_LABEL"), true);
-assert.equal(sellerForm.includes('id="email"'), true);
+assert.equal(sellerForm.includes("SELLER_EMAIL_OPTIONAL_LABEL"), true);
+assert.equal(sellerForm.includes('id="hv-email"'), true);
 assert.equal(sellerForm.includes('name="email"'), true);
 assert.equal(sellerForm.includes('type="email"'), true);
-assert.equal(sellerForm.includes('inputMode="email"'), true);
 assert.equal(sellerForm.includes('autoComplete="email"'), true);
-assert.equal(sellerForm.includes('id="hv-email"'), true);
-assert.equal(sellerForm.includes("Email (optional)"), true);
-assert.equal(sellerForm.includes("Where to send your full report"), true);
-assert.equal(sellerForm.indexOf('id="hv-email"') > sellerForm.indexOf("SELLER_ADDRESS_LABEL"), true);
-assert.equal(sellerForm.indexOf('id="hv-email"') < sellerForm.lastIndexOf("SELLER_ESTIMATE_LABEL"), true);
-assert.equal(sellerForm.slice(sellerForm.indexOf('id="hv-email"'), sellerForm.indexOf('id="hv-email"') + 520).includes("required"), false);
-assert.equal(sellerForm.includes('if (event.animationName === "hf-on-autofill") setEmail(event.currentTarget.value);'), true);
 assert.equal(sellerForm.includes("addressAutofilled.current"), true);
-assert.equal(sellerForm.includes('id="tel"'), true);
+assert.equal(sellerForm.includes('id="hv-tel"'), true);
 assert.equal(sellerForm.includes('name="tel"'), true);
 assert.equal(sellerForm.includes('type="tel"'), true);
-assert.equal(sellerForm.includes('inputMode="tel"'), true);
 assert.equal(sellerForm.includes('autoComplete="tel"'), true);
-assert.equal(sellerForm.includes('autoComplete="on"'), false);
-assert.equal(sellerForm.includes("sms_consent: phoneConsent"), true);
-assert.equal(sellerForm.includes("sellerPhoneEntered(phone)"), true);
+assert.equal(sellerForm.includes("sms_consent: true"), true);
 assert.equal(sellerForm.includes("SampleCmaDemo"), true);
 assert.equal(sellerForm.includes("SellerVideo"), true);
-assert.equal(sellerForm.includes("mt-4 mb-24 block overflow-hidden rounded-[18px]"), false);
 assert.equal(sellerForm.includes("mt-4 block overflow-hidden rounded-[18px] border border-[#2b4568]"), true);
 assert.equal(sellerForm.includes("SELLER_CHECK_LINES"), true);
-assert.equal(sellerForm.includes("SELLER_SUBMIT_LABEL"), true);
-assert.equal(sellerForm.includes("contactReady"), false);
-assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
+assert.equal(sellerForm.includes("SELLER_VALUE_BUTTON"), true);
+assert.equal(sellerForm.includes("SELLER_ADDRESS_CONTINUE"), true);
+assert.equal(sellerForm.includes("<details"), false);
 assert.equal(sellerPage.includes("md:max-w-5xl"), true);
-assert.equal(sellerForm.includes("autoComplete=\"name\""), true);
+assert.equal(sellerForm.includes('autoComplete="given-name"'), true);
 assert.equal(sellerForm.includes('autoComplete="street-address"'), true);
 assert.equal(sellerForm.includes('name="street-address"'), true);
-assert.equal(sellerForm.includes("disclosure_version") || sellerForm.includes("tapConsentRecord"), true);
-assert.equal(sellerForm.includes("TcpaDisclosure"), true);
-assert.equal(sellerForm.includes("buttonLabel={SELLER_SUBMIT_LABEL}"), true);
-assert.equal(sellerForm.includes("SELLER_CONSENT_SHORT"), true);
+assert.equal(sellerForm.includes("tapConsentRecord"), true);
+assert.equal(sellerForm.includes("SELLER_VALUE_CONSENT"), true);
 assert.equal(sellerForm.includes("SELLER_FULL_TERMS_ID"), true);
-assert.equal(sellerForm.includes("SELLER_FULL_TERMS_LINK"), true);
-assert.equal(sellerForm.includes("tapConsentRecord(consentedAt, SELLER_CONSENT)"), true);
+assert.equal(sellerForm.includes("tapConsentRecord(consentedAt, SELLER_VALUE_CONSENT)"), true);
 assert.equal(sellerForm.includes("sellerLookupNoteFor"), true);
 assert.equal(sellerForm.includes("SELLER_HERO_LINE_ONE"), true);
 assert.equal(sellerForm.includes("SELLER_HERO_LINE_TWO"), true);
 assert.equal(sellerForm.includes("data-hf-cta=\"\""), true);
 assert.equal(sellerForm.includes("bg-[#172840]"), true);
-assert.equal(sellerForm.includes("bg-white px-3 py-2 text-[#14233a]"), false);
-assert.equal(sellerForm.includes("bg-[#fef3c7]"), false);
-assert.equal(sellerForm.includes("w-full items-center justify-center rounded-full bg-[#fbbf24]"), true);
+assert.equal(sellerForm.includes("trackHomeValueLeadConversion"), true);
+assert.equal(sellerForm.includes('trackContactAction("lead")'), false);
 assert.equal(sellerForm.includes("missing_consent"), false);
-assert.equal(sellerForm.includes("Want your real price"), false);
-assert.equal(sellerForm.lastIndexOf("SELLER_CMA_BADGE_SUFFIX") < sellerForm.lastIndexOf("SELLER_CMA_REVEAL_SUBHEAD"), true);
-assert.equal(sellerForm.lastIndexOf("SELLER_CMA_REVEAL_SUBHEAD") < sellerForm.lastIndexOf("SELLER_CMA_POINTS.map"), true);
-assert.equal(sellerForm.lastIndexOf("SELLER_CMA_POINTS.map") < sellerForm.lastIndexOf("SELLER_SUBMIT_LABEL"), true);
-assert.equal(sellerForm.lastIndexOf("SELLER_CONSENT_SHORT") < sellerForm.lastIndexOf("{saving ? \"Sending…\" : SELLER_SUBMIT_LABEL}"), true);
-assert.equal(sellerForm.lastIndexOf("{saving ? \"Sending…\" : SELLER_SUBMIT_LABEL}") < sellerForm.lastIndexOf("TcpaDisclosure"), true);
-assert.equal(sellerForm.lastIndexOf("TeamPhoto className=\"mt-6 block\"") < sellerForm.lastIndexOf("TcpaDisclosure"), true);
+assert.equal(sellerForm.includes("Stemmerman Realty Group"), true);
 assert.equal(consultForm.includes("type=\"checkbox\""), false);
 assert.equal(consultForm.includes("checkbox\" required"), false);
 assert.equal(consultForm.includes("TcpaDisclosure"), true);
