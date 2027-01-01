@@ -67,7 +67,6 @@ export function consultationStepToken(
 	} else if (offer !== "buyer") {
 		return null;
 	} else if (
-		eventType !== "form_start" &&
 		eventType !== "area_selected" &&
 		eventType !== "budget_selected" &&
 		eventType !== "name_entered" &&
@@ -96,7 +95,7 @@ export function funnelMetadata(input: {
 	if (input.eventType === "page_view") metadata.device = deviceKind(input.width, input.userAgent);
 	const details = input.details;
 	if (!details) return metadata;
-	if ((input.eventType === "area_selected" || input.eventType === "form_start") && details.area) metadata.area = details.area;
+	if (input.eventType === "area_selected" && details.area) metadata.area = details.area;
 	if (input.eventType === "budget_selected" && details.budget) metadata.budget = details.budget;
 	if (input.eventType === "scroll_depth" && details.scroll_depth != null) metadata.scroll_depth = details.scroll_depth;
 	if (input.eventType === "page_exit" && details.time_on_page_seconds != null) {
