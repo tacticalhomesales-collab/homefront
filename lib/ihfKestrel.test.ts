@@ -9,8 +9,8 @@ import {
 } from "./ihfKestrel";
 import { indexableSitemapPaths } from "./siteSitemap";
 
-assert.equal(typeof IDX_PUBLIC, "boolean");
-assert.equal(readFileSync(new URL("./ihfKestrel.ts", import.meta.url), "utf8").includes("export const IDX_PUBLIC ="), true);
+assert.equal(IDX_PUBLIC, false);
+assert.equal(readFileSync(new URL("./ihfKestrel.ts", import.meta.url), "utf8").includes("export const IDX_PUBLIC = false"), true);
 assert.equal(IHF_KESTREL_SCRIPT_SRC, "https://kestrel.idxhome.com/ihf-kestrel.js");
 assert.equal(
 	IHF_KESTREL_CONFIG_SCRIPT,

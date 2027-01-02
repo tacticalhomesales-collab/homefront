@@ -1,6 +1,7 @@
 import ContactTrackingReady from "@/components/ContactTrackingReady";
 import HomesForSaleFallback from "@/components/idx/HomesForSaleFallback";
 import IdxEmbed from "@/components/idx/IdxEmbed";
+import SdmlsDisclaimer from "@/components/idx/SdmlsDisclaimer";
 import MarketingPage from "@/components/site/MarketingPage";
 import NavyPageClass from "@/components/site/NavyPageClass";
 import { homeDisplay } from "@/components/site/homeFont";
@@ -31,6 +32,9 @@ export default function IdxSearchPage({
 				) : null}
 				<div className="hf-idx-embed w-full px-0 pb-8">
 					<IdxEmbed code={IHF_PAGE_EMBED_SCRIPT} className="min-h-[70vh] w-full" />
+				</div>
+				<div className="mx-auto max-w-6xl px-4 pb-8 md:px-8">
+					<SdmlsDisclaimer />
 				</div>
 			</main>
 		</MarketingPage>

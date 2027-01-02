@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import SdmlsDisclaimer from "@/components/idx/SdmlsDisclaimer";
 import FooterSocial from "./FooterSocial";
 
 function hideMortgageTeaser(pathname: string): boolean {
@@ -59,6 +60,7 @@ export default function SiteFooter() {
 						</span>
 					)}
 				</nav>
+				{home && !adLanding ? <SdmlsDisclaimer /> : null}
 			</div>
 		</footer>
 	);
