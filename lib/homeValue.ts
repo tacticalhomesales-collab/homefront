@@ -8,7 +8,7 @@ export const HOME_VALUE_ADDRESS_MAX = 200;
 export const HOME_VALUE_PREVIEW_LABEL =
 	"Example preview estimate (live data activates once API key is connected)";
 export const HOME_VALUE_PRODUCTION_FALLBACK =
-	"We received your address — request your free 8+ page custom CMA below";
+	"We received your address. A HomeFront agent can follow up with nearby sales.";
 export const HOME_VALUE_ESTIMATE_NOTE =
 	"This is an automated estimate, not an appraisal. Local upgrades and lot size shift the real value.";
 export const HOME_VALUE_LEAD_NAME = "Home value request";

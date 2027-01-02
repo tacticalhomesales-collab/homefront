@@ -48,10 +48,10 @@ assert.equal(/\bmortgage\b|\bloan\b|\brate\b|\bpayment\b|gunnery|gunny|gysgt/i.t
 
 const sellerForm = readFileSync(new URL("../components/site/SellerLeadForm.tsx", import.meta.url), "utf8");
 assert.equal(sellerForm.includes("SampleCmaDemo"), true);
-assert.equal(sellerForm.includes("SELLER_SEND_TO_LABEL"), true);
-assert.equal(sellerForm.includes("SELLER_EMAIL_LABEL"), false);
-assert.equal(sellerForm.includes('htmlFor="email"'), true);
-assert.equal(sellerForm.includes("SELLER_PHONE_LABEL"), true);
+assert.equal(sellerForm.includes("SELLER_VALUE_BUTTON"), true);
+assert.equal(sellerForm.includes("SELLER_EMAIL_OPTIONAL_LABEL"), true);
+assert.equal(sellerForm.includes('htmlFor="hv-email"'), true);
+assert.equal(sellerForm.includes("SELLER_MOBILE_LABEL"), true);
 assert.equal(sellerForm.includes("SELLER_ADDRESS_FIELD_ID"), true);
 assert.equal(sellerForm.includes("contactReady"), false);
 assert.equal(sellerForm.includes("SellerVideo"), true);

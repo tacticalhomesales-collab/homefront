@@ -21,6 +21,7 @@ export type PartialLeadApiDeps = {
 export async function readPartialLeadBody(req: Request): Promise<unknown> {
 	const raw = await req.text();
 	if (!raw.trim()) throw new Error("invalid_body");
+	// sendBeacon posts a Blob as text/plain or application/json; both are JSON text.
 	return JSON.parse(raw) as unknown;
 }
 

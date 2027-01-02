@@ -8,6 +8,7 @@ import { homeDisplay } from "./homeFont";
 import BuyerVideo from "./BuyerVideo";
 import NavyPageClass from "./NavyPageClass";
 import SiteHeader from "./SiteHeader";
+import FooterSocial from "./FooterSocial";
 import TeamPhoto from "./TeamPhoto";
 
 export const BUYER_LANDING_FOOTER =
@@ -137,7 +138,10 @@ export function BuyerLandingShell({
 					{terms}
 				</div>
 			</main>
-			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">{BUYER_LANDING_FOOTER}</footer>
+			<footer className="px-4 pb-28 text-center text-xs leading-relaxed text-white/80">
+				<FooterSocial />
+				{BUYER_LANDING_FOOTER}
+			</footer>
 		</div>
 	);
 }

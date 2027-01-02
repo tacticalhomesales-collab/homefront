@@ -12,6 +12,7 @@ import {
 	upsertPartialLead,
 } from "@/lib/partialLeadStore";
 import { sweepIdlePartialAlerts } from "@/lib/partialLeadSweep";
+import { authorizePartialLeadSweep } from "@/lib/githubOidc";
 
 export const dynamic = "force-dynamic";
 
@@ -49,9 +50,8 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
-	const secret = process.env.CRON_SECRET?.trim();
-	const auth = req.headers.get("authorization") || "";
-	if (!secret || auth !== `Bearer ${secret}`) {
+	const allowed = await authorizePartialLeadSweep(req.headers.get("authorization"), process.env.CRON_SECRET);
+	if (!allowed) {
 		return new Response(JSON.stringify({ ok: false }), { status: 401, headers: { "Content-Type": "application/json" } });
 	}
 	if (!productionWrites()) {

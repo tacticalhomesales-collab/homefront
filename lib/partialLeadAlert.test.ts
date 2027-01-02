@@ -68,6 +68,7 @@ assert.equal(isPartialManagedForm({ hasAttribute: () => false }), false);
 const buyerForm = readFileSync(new URL("../components/site/BuyerTextLanding.tsx", import.meta.url), "utf8");
 const sellerForm = readFileSync(new URL("../components/site/SellerLeadForm.tsx", import.meta.url), "utf8");
 const tracker = readFileSync(new URL("../components/PartialSaveTracker.tsx", import.meta.url), "utf8");
+const siteEvents = readFileSync(new URL("../components/SiteEventTracker.tsx", import.meta.url), "utf8");
 assert.equal(buyerForm.includes('data-partial-managed="buyer"'), true);
 assert.equal(sellerForm.includes('data-partial-managed="home_value"'), true);
 assert.equal(sellerForm.includes('data-partial-managed="seller"'), true);
@@ -85,6 +86,9 @@ assert.equal(client.includes("visibilitychange"), true);
 assert.equal(client.includes("keepalive: true"), true);
 assert.equal(client.includes('"/api/partial-lead"'), true);
 assert.equal(client.includes("sendBeacon"), true);
+assert.equal(client.includes("flushPendingPartialLeads"), true);
+assert.equal(siteEvents.includes("flushPendingPartialLeads()"), true);
+assert.equal(siteEvents.indexOf("flushPendingPartialLeads()") < siteEvents.indexOf('logSiteEvent("page_exit"'), true);
 
 const sample = buildPartialAlertText(row);
 assert.equal(sample.startsWith("Form: buying"), true);

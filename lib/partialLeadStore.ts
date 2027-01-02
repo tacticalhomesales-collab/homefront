@@ -1,4 +1,4 @@
-import { mergePartialLeadFields, missingPartialLeadsTable, type PartialLeadRow } from "@/lib/partialLead";
+import { mergePartialLeadFields, missingPartialLeadsTable, PARTIAL_SWEEP_MAX_AGE_MS, type PartialLeadRow } from "@/lib/partialLead";
 import type { PartialLeadRecord, PartialLeadStoreResult } from "@/lib/partialLeadApi";
 import type { PartialAlertState } from "@/lib/partialLeadAlert";
 import type { PartialSweepRow } from "@/lib/partialLeadSweep";
@@ -156,12 +156,14 @@ export async function listRecentPartialAlerts(sinceIso: string): Promise<{ addre
 }
 
 export async function listIdlePartialLeads(beforeIso: string): Promise<PartialSweepRow[]> {
+	const afterIso = new Date(Date.now() - PARTIAL_SWEEP_MAX_AGE_MS).toISOString();
 	const { data, error } = await supabaseAdmin
 		.from("partial_leads")
 		.select(SWEEP_SELECT)
 		.eq("submitted", false)
 		.eq("alert_count", 0)
 		.lt("updated_at", beforeIso)
+		.gt("updated_at", afterIso)
 		.order("updated_at", { ascending: true })
 		.limit(40);
 	if (error) {
