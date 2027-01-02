@@ -93,6 +93,7 @@ export function BuyerLandingShell({
 	videoPosterWidth,
 	videoPosterHeight,
 	children,
+	belowHero,
 	afterForm,
 	terms,
 }: {
@@ -104,6 +105,7 @@ export function BuyerLandingShell({
 	videoPosterWidth?: number;
 	videoPosterHeight?: number;
 	children: ReactNode;
+	belowHero?: ReactNode;
 	afterForm?: ReactNode;
 	terms?: ReactNode;
 }) {
@@ -118,6 +120,7 @@ export function BuyerLandingShell({
 			<main className="mx-auto max-w-xl px-4 pb-8 pt-0.5 md:max-w-5xl">
 				<div className="pb-16">
 					<BuyerHero lineOne={lineOne} lineTwo={lineTwo} />
+					{belowHero}
 					<div className="mt-0.5 md:grid md:grid-cols-[minmax(220px,320px)_minmax(0,1fr)] md:items-start md:gap-8">
 						<BuyerVideo
 							ready={videoReady}

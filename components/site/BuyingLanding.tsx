@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { logSiteEvent, trackContactAction } from "@/lib/contactTracking";
 import { attributionFromSearch } from "@/lib/leadAttribution";
@@ -24,6 +25,8 @@ import { buildApiUrl } from "@/lib/publicApp";
 import { buyingServingBadge, type VisitorLocation } from "@/lib/visitorLocation";
 import BuyerConsentLine from "./BuyerConsentLine";
 import LeadFullTerms from "./LeadFullTerms";
+import QuickSearchWidget from "@/components/idx/QuickSearchWidget";
+import { IDX_PUBLIC } from "@/lib/ihfKestrel";
 import { BuyerContactButtons, BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
@@ -68,6 +71,21 @@ export default function BuyingLanding({
 			videoPoster={videoPoster}
 			videoPosterWidth={videoPosterWidth}
 			videoPosterHeight={videoPosterHeight}
+			belowHero={
+				IDX_PUBLIC ? (
+					<div className="mt-2 flex flex-col items-stretch gap-2 md:flex-row md:items-center">
+						<p className="shrink-0 text-center md:text-left">
+							<Link
+								href="/homes-for-sale"
+								className="inline-flex min-h-11 items-center justify-center rounded-[12px] border border-[#2b4568] bg-[#172840] px-4 text-sm font-extrabold text-white"
+							>
+								Search Homes
+							</Link>
+						</p>
+						<QuickSearchWidget className="hf-idx-embed hf-idx-quick-search min-w-0 flex-1" />
+					</div>
+				) : undefined
+			}
 			afterForm={<BuyerWhatYouGet heading={BUYING_WHAT_YOU_GET} points={BUYING_WHAT_YOU_GET_POINTS} />}
 			terms={<LeadFullTerms id="buying-full-terms">{BUYING_CONSENT}</LeadFullTerms>}
 		>
