@@ -28,6 +28,7 @@ import LeadFullTerms from "./LeadFullTerms";
 import QuickSearchWidget from "@/components/idx/QuickSearchWidget";
 import { IDX_PUBLIC } from "@/lib/ihfKestrel";
 import { BuyerContactButtons, BuyerLandingShell, BuyerWhatYouGet } from "./BuyerLandingChrome";
+import LocalListingsCarousel from "./LocalListingsCarousel";
 import { LEAD_IDENTITY_EVENT, prefillFromCapturedIdentity, readPrefillIdentity } from "@/lib/leadIdentityPrefill";
 
 const field =
@@ -87,6 +88,7 @@ export default function BuyingLanding({
 				) : undefined
 			}
 			afterForm={<BuyerWhatYouGet heading={BUYING_WHAT_YOU_GET} points={BUYING_WHAT_YOU_GET_POINTS} />}
+			listings={<LocalListingsCarousel pagePath="/buying" />}
 			terms={<LeadFullTerms id="buying-full-terms">{BUYING_CONSENT}</LeadFullTerms>}
 		>
 			<BuyingForm badge={badge} />

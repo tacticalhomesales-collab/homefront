@@ -95,6 +95,7 @@ export function BuyerLandingShell({
 	children,
 	belowHero,
 	afterForm,
+	listings,
 	terms,
 }: {
 	lineOne: string;
@@ -107,6 +108,7 @@ export function BuyerLandingShell({
 	children: ReactNode;
 	belowHero?: ReactNode;
 	afterForm?: ReactNode;
+	listings?: ReactNode;
 	terms?: ReactNode;
 }) {
 	return (
@@ -134,6 +136,7 @@ export function BuyerLandingShell({
 							{afterForm}
 						</div>
 					</div>
+					{listings}
 					<TeamPhoto className="mt-4 block overflow-hidden rounded-[18px] border border-[#2b4568]" />
 					{terms}
 				</div>
